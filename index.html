@@ -2,2232 +2,1877 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>LeafSocial — Connect, Share &amp; Grow Your Circle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeafSocial — A More Connected Tomorrow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            leaf: {
+              50: '#ECFDF3',
+              100: '#D8F1E3',
+              200: '#B5E4CA',
+              500: '#22A058',
+              600: '#1E8E4E',
+              700: '#16753F',
+              800: '#125C32',
+              900: '#0E4828',
+            },
+            sagebg: '#F3F5F4',
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    :root {
-      --fb-bg: #f0f2f5;
-      --fb-card: #ffffff;
-      --fb-green: #15803d;
-      --fb-green-dark: #14532d;
-      --fb-green-mid: #16a34a;
-      --fb-green-soft: #dcfce7;
-      --fb-green-tint: #f0fdf4;
-      --fb-hover: #f2f3f5;
-      --fb-input: #f0f2f5;
-      --fb-text: #050505;
-      --fb-secondary: #65676b;
-      --fb-divider: #ced0d4;
-      --fb-border: #e4e6eb;
-      --fb-danger: #dc2626;
-      --fb-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-      --fb-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.2);
-      --radius: 10px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
     body {
-      background: var(--fb-bg);
-      color: var(--fb-text);
-      line-height: 1.45;
-      overflow-x: hidden;
-      padding-bottom: 64px;
+      background-color: #F3F5F4;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* ===========================
-       1. LOADING SPLASH & SKELETONS
-       =========================== */
-    #app-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-
-    #app-splash.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+    .animate-spin-slow {
+      animation: spinSlow 6s linear infinite;
     }
-
-    .splash-logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--fb-green), var(--fb-green-mid));
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 2.2rem;
-      box-shadow: 0 10px 24px rgba(21, 128, 61, 0.28);
-      animation: pulseLogo 1.4s ease-in-out infinite;
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
     }
-
-    @keyframes pulseLogo {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 0.7s ease-in-out infinite;
     }
-
-    .splash-dots { display: flex; gap: 6px; }
-    .splash-dots span {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--fb-green);
-      animation: bounceDot 0.9s infinite alternate;
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
     }
-    .splash-dots span:nth-child(2) { animation-delay: 0.2s; }
-    .splash-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-    @keyframes bounceDot {
-      from { opacity: 0.3; transform: translateY(0); }
-      to { opacity: 1; transform: translateY(-5px); }
-    }
-
-    #top-progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 200;
-      background: var(--fb-green-mid);
-      transition: width 0.25s ease, opacity 0.25s ease;
-      opacity: 0;
-    }
-
-    #top-progress.active { opacity: 1; width: 78%; }
-    #top-progress.done { opacity: 1; width: 100%; }
-
-    .skeleton {
-      background: linear-gradient(90deg, #e4e6eb 25%, #f0f2f5 50%, #e4e6eb 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite linear;
-      border-radius: 6px;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .skeleton-card {
-      background: var(--fb-card);
-      border-radius: var(--radius);
-      box-shadow: var(--fb-shadow);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .sk-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .sk-circle { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
-    .sk-line { height: 11px; margin-bottom: 8px; }
-
-    .spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      vertical-align: middle;
-      margin-right: 6px;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ===========================
-       2. FACEBOOK-STYLE TOP BAR
-       =========================== */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 80;
-      height: 56px;
-      background: var(--fb-card);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .fb-nav-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .fb-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--fb-green), var(--fb-green-mid));
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 1.45rem;
-      cursor: pointer;
-      flex-shrink: 0;
-      user-select: none;
-    }
-
-    .fb-search {
-      display: flex;
-      align-items: center;
-      background: var(--fb-input);
-      border-radius: 999px;
-      padding: 0 14px;
-      height: 40px;
-      max-width: 250px;
-      width: 100%;
-    }
-
-    .fb-search input {
-      border: none;
-      background: transparent;
-      outline: none;
-      width: 100%;
-      font-size: 0.92rem;
-      color: var(--fb-text);
-      margin-left: 8px;
-    }
-
-    @media (max-width: 600px) {
-      .fb-search { max-width: 170px; height: 36px; padding: 0 10px; }
-    }
-
-    .fb-nav-center {
-      display: flex;
-      align-items: stretch;
-      height: 56px;
-      gap: 4px;
-    }
-
-    @media (max-width: 820px) {
-      .fb-nav-center { display: none; }
-    }
-
-    .fb-tab {
-      position: relative;
-      border: none;
-      background: transparent;
-      width: 104px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--fb-secondary);
-      cursor: pointer;
-      border-radius: 8px;
-      margin: 4px 0;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .fb-tab:hover { background: var(--fb-hover); color: var(--fb-text); }
-    .fb-tab.active { color: var(--fb-green); background: transparent; }
-    .fb-tab.active::after {
-      content: "";
+    .rec-pulse::before {
+      content: '';
       position: absolute;
-      bottom: -4px;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--fb-green);
-      border-radius: 3px 3px 0 0;
+      inset: -4px;
+      border-radius: 9999px;
+      background: #EF4444;
+      animation: pulseRing 1.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+      z-index: -1;
     }
-
-    .fb-nav-right {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      flex: 1;
-    }
-
-    .fb-circle-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: none;
-      background: var(--fb-input);
-      color: var(--fb-text);
-      font-size: 1.05rem;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .fb-circle-btn:hover { background: #e4e6eb; }
-
-    .fb-join-btn {
-      border: none;
-      background: var(--fb-green);
-      color: #ffffff;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .fb-join-btn:hover { background: var(--fb-green-dark); }
-
-    .fb-user-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--fb-input);
-      padding: 4px 12px 4px 4px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    .fb-user-chip:hover { background: #e4e6eb; }
-
-    /* Mobile Bottom Tab Bar */
-    .mobile-bar {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 80;
-      background: var(--fb-card);
-      border-top: 1px solid var(--fb-border);
-      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
-      justify-content: space-around;
-    }
-
-    @media (max-width: 820px) {
-      .mobile-bar { display: flex; }
-    }
-
-    .mob-tab {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--fb-secondary);
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .mob-tab span.ico { font-size: 1.15rem; }
-    .mob-tab.active { color: var(--fb-green); }
-
-    /* ===========================
-       3. 3-COLUMN FACEBOOK SHELL
-       =========================== */
-    .fb-shell {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 16px 14px;
-      display: grid;
-      grid-template-columns: 280px minmax(0, 620px) 280px;
-      justify-content: space-between;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 1180px) {
-      .fb-shell { grid-template-columns: 240px minmax(0, 1fr); justify-content: stretch; }
-      .fb-right { display: none; }
-    }
-
-    @media (max-width: 820px) {
-      .fb-shell { grid-template-columns: 1fr; padding: 10px 10px; }
-      .fb-left { display: none; }
-    }
-
-    .fb-left,
-    .fb-right {
-      position: sticky;
-      top: 72px;
-      max-height: calc(100vh - 88px);
-      overflow-y: auto;
-    }
-
-    .fb-shortcut {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      font-size: 0.93rem;
-      font-weight: 600;
-      color: var(--fb-text);
-      cursor: pointer;
-      transition: background 0.12s ease;
-    }
-
-    .fb-shortcut:hover { background: #e4e6eb; }
-
-    .fb-shortcut-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--fb-green-soft);
-      color: var(--fb-green);
-      display: grid;
-      place-items: center;
-      font-size: 1.05rem;
-      flex-shrink: 0;
-    }
-
-    .fb-divider { height: 1px; background: var(--fb-divider); margin: 10px 8px; }
-    .fb-section-title { font-size: 0.95rem; font-weight: 700; color: var(--fb-secondary); padding: 4px 10px 8px; }
-
-    .fb-card {
-      background: var(--fb-card);
-      border-radius: var(--radius);
-      box-shadow: var(--fb-shadow);
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    /* Guest Welcome Banner */
-    .guest-banner {
-      background: linear-gradient(135deg, var(--fb-green-dark) 0%, var(--fb-green) 100%);
-      color: #ffffff;
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 14px;
-      box-shadow: var(--fb-shadow);
-    }
-
-    .guest-banner h2 { font-size: 1.25rem; margin-bottom: 6px; }
-    .guest-banner p { font-size: 0.9rem; opacity: 0.93; margin-bottom: 14px; }
-
-    /* ===========================
-       4. AVATARS (IMAGE + INITIAL FALLBACK)
-       =========================== */
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--fb-green), var(--fb-green-mid));
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1rem;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .avatar.sm { width: 32px; height: 32px; font-size: 0.85rem; }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* ===========================
-       5. STORIES CAROUSEL
-       =========================== */
-    .stories-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-    .stories-row::-webkit-scrollbar { display: none; }
-
-    .story-tile {
-      flex: 0 0 116px;
-      height: 175px;
-      border-radius: 12px;
-      background: linear-gradient(160deg, #14532d 0%, #15803d 55%, #22c55e 100%);
-      color: #ffffff;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      position: relative;
-      box-shadow: var(--fb-shadow);
-      transition: transform 0.15s ease;
-    }
-
-    .story-tile:hover { transform: scale(1.02); }
-    .story-tile.active-story { outline: 3px solid var(--fb-green-mid); outline-offset: 2px; }
-
-    .story-tile.create-tile {
-      background: var(--fb-card);
-      color: var(--fb-text);
-      border: 1px solid var(--fb-border);
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .create-tile-top {
-      height: 112px;
-      background: linear-gradient(135deg, var(--fb-green-soft), #bbf7d0);
-      display: grid;
-      place-items: center;
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--fb-green-dark);
-    }
-
-    .create-tile-bottom {
-      position: relative;
-      padding: 18px 8px 8px;
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .create-plus-badge {
-      position: absolute;
-      top: -16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--fb-green);
-      color: #ffffff;
-      border: 3px solid #ffffff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 1.1rem;
-    }
-
-    .story-ring {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.22);
-      border: 2.5px solid #ffffff;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.85rem;
-    }
-
-    .story-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      line-height: 1.25;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* ===========================
-       6. COMPOSER & FEED POSTS
-       =========================== */
-    .composer-row { display: flex; align-items: center; gap: 10px; }
-
-    .composer-pill-input {
-      flex: 1;
-      background: var(--fb-input);
-      border: none;
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
-      color: var(--fb-text);
-      outline: none;
-    }
-    .composer-pill-input:focus { background: #e4e6eb; }
-
-    .composer-actions-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--fb-border);
-    }
-
-    .comp-media-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 6px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--fb-secondary);
-      cursor: pointer;
-      user-select: none;
-    }
-    .comp-media-btn:hover { background: var(--fb-hover); }
-
-    .composer-publish-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-    .composer-publish-row select {
-      flex: 1;
-      background: var(--fb-input);
-      border: none;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--fb-text);
-      outline: none;
-    }
-
-    .media-preview {
-      position: relative;
-      margin-top: 10px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #000000;
-      display: none;
-    }
-
-    .media-preview img,
-    .media-preview video {
-      width: 100%;
-      max-height: 320px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .media-preview.audio-mode {
-      background: var(--fb-green-tint);
-      border: 1px solid var(--fb-green-soft);
-      padding: 12px;
-    }
-
-    .preview-remove-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 5;
-      width: 32px;
-      height: 32px;
-      border: none;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.72);
-      color: #ffffff;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .post-card {
-      background: var(--fb-card);
-      border-radius: var(--radius);
-      box-shadow: var(--fb-shadow);
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-
-    .post-top {
-      padding: 12px 16px 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .post-author-wrap { display: flex; align-items: center; gap: 10px; }
-    .post-author-name { font-weight: 700; font-size: 0.95rem; color: var(--fb-text); }
-    .post-sub { font-size: 0.78rem; color: var(--fb-secondary); }
-
-    .space-badge {
-      background: var(--fb-green-soft);
-      color: var(--fb-green-dark);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .post-text { padding: 2px 16px 12px; font-size: 0.95rem; white-space: pre-line; color: var(--fb-text); }
-    .post-media-full img { width: 100%; max-height: 480px; object-fit: cover; display: block; }
-    .post-media-full video { width: 100%; max-height: 480px; background: #000000; display: block; }
-
-    .post-audio-box {
-      margin: 0 16px 12px;
-      padding: 10px 12px;
-      background: var(--fb-green-tint);
-      border: 1px solid var(--fb-green-soft);
-      border-radius: 10px;
-    }
-    .post-audio-box audio { width: 100%; margin-top: 6px; }
-
-    .post-stats {
-      margin: 0 16px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--fb-border);
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--fb-secondary);
-    }
-
-    .post-action-bar { padding: 4px 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-
-    .fb-action-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 6px;
-      border-radius: 6px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--fb-secondary);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .fb-action-btn:hover { background: var(--fb-hover); }
-    .fb-action-btn.liked { color: var(--fb-green); font-weight: 700; }
-
-    .comments-section { padding: 8px 16px 14px; border-top: 1px solid var(--fb-border); display: none; }
-    .fb-comment-bubble {
-      background: var(--fb-input);
-      border-radius: 16px;
-      padding: 8px 12px;
-      margin-bottom: 6px;
-      font-size: 0.86rem;
-      display: inline-block;
-      max-width: 100%;
-    }
-    .fb-comment-input-row { display: flex; gap: 8px; margin-top: 8px; }
-    .fb-comment-input-row input {
-      flex: 1;
-      background: var(--fb-input);
-      border: none;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    /* ===========================
-       7. FACEBOOK PROFILE WITH PHOTO & COVER UPLOAD
-       =========================== */
-    .profile-cover-card {
-      background: var(--fb-card);
-      border-radius: var(--radius);
-      box-shadow: var(--fb-shadow);
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .profile-cover-banner {
-      position: relative;
-      height: 175px;
-      background: linear-gradient(135deg, #14532d 0%, #15803d 50%, #22c55e 100%);
-      overflow: hidden;
-    }
-
-    .profile-cover-banner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .cover-upload-btn {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--fb-text);
-      padding: 7px 13px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .cover-upload-btn:hover { background: #ffffff; }
-
-    .profile-header-body {
-      padding: 0 20px 18px;
-      position: relative;
-    }
-
-    .profile-avatar-wrap {
-      position: relative;
-      width: 108px;
-      height: 108px;
-      margin-top: -54px;
-    }
-
-    .profile-big-avatar {
-      width: 108px;
-      height: 108px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--fb-green), var(--fb-green-mid));
-      color: #ffffff;
-      border: 4px solid #ffffff;
-      font-size: 2.5rem;
-      font-weight: 900;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-      overflow: hidden;
-    }
-
-    .profile-big-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .avatar-cam-btn {
-      position: absolute;
-      bottom: 2px;
-      right: 2px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--fb-input);
-      border: 2px solid #ffffff;
-      color: var(--fb-text);
-      display: grid;
-      place-items: center;
-      font-size: 0.95rem;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    }
-
-    .avatar-cam-btn:hover { background: #e4e6eb; }
-
-    /* Buttons, Forms, Directory & Chat */
-    .btn {
-      padding: 9px 16px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
-    .btn-green { background: var(--fb-green); color: #ffffff; }
-    .btn-green:hover:not(:disabled) { background: var(--fb-green-dark); }
-    .btn-gray { background: var(--fb-input); color: var(--fb-text); }
-    .btn-gray:hover:not(:disabled) { background: #e4e6eb; }
-
-    .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--fb-secondary);
-      margin-bottom: 4px;
-    }
-
-    .fb-field {
-      width: 100%;
-      padding: 10px 12px;
-      background: var(--fb-input);
-      border: 1px solid var(--fb-divider);
-      border-radius: 8px;
-      font-size: 0.93rem;
-      color: var(--fb-text);
-      outline: none;
-    }
-    .fb-field:focus { background: #ffffff; border-color: var(--fb-green); }
-
-    .dir-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--fb-border);
-    }
-    .dir-row:last-child { border-bottom: none; }
-
-    .chat-box {
-      height: 340px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 12px;
-      background: #ffffff;
-      border: 1px solid var(--fb-border);
-      border-radius: 10px;
-    }
-
-    .msg {
-      background: var(--fb-input);
-      color: var(--fb-text);
-      padding: 9px 14px;
-      border-radius: 18px;
-      max-width: 78%;
-      font-size: 0.92rem;
-    }
-
-    .msg.mine { align-self: flex-end; background: var(--fb-green); color: #ffffff; }
-    .msg.mine .msg-sender { color: rgba(255, 255, 255, 0.85); }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      background: var(--fb-card);
-      border-radius: 12px;
-      max-width: 430px;
-      width: 100%;
-      padding: 22px;
-      box-shadow: var(--fb-shadow-lg);
-      border: 1px solid var(--fb-border);
-      position: relative;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      border: none;
-      background: var(--fb-input);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .status {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      display: none;
-      background: var(--fb-green-soft);
-      color: var(--fb-green-dark);
-    }
-    .status.err { background: #fee2e2; color: var(--fb-danger); }
   </style>
 </head>
-<body>
+<body class="antialiased selection:bg-leaf-100 selection:text-leaf-800">
 
-  <!-- BRANDED SPLASH LOADER -->
-  <div id="app-splash" aria-live="polite">
-    <div class="splash-logo">L</div>
-    <div style="font-weight: 800; font-size: 1.25rem; color: var(--fb-green);">LeafSocial</div>
-    <div class="splash-dots"><span></span><span></span><span></span></div>
-  </div>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white border-b border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4">
 
-  <!-- TOP ROUTE PROGRESS BAR -->
-  <div id="top-progress"></div>
+      <!-- Left: Brand Logo & Search -->
+      <div class="flex items-center gap-3 flex-shrink-0">
+        <a href="#top" onclick="setActiveTab('home'); return false;" class="flex items-center gap-2.5 group">
+          <div class="w-10 h-10 rounded-full bg-leaf-600 flex items-center justify-center shadow-sm group-hover:bg-leaf-700 transition">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17 3C11.5 3 6.5 6.8 5.2 12.2C4.7 14.3 5.1 16.5 6.1 18.3L4.3 20.1C3.9 20.5 3.9 21.1 4.3 21.5C4.7 21.9 5.3 21.9 5.7 21.5L7.5 19.7C9.3 20.7 11.5 21.1 13.6 20.6C19 19.3 22 14 21 7.5C20.7 5.2 19.2 3 17 3ZM15.8 9.2L10.2 14.8C9.8 15.2 9.2 15.2 8.8 14.8C8.4 14.4 8.4 13.8 8.8 13.4L14.4 7.8C14.8 7.4 15.4 7.4 15.8 7.8C16.2 8.2 16.2 8.8 15.8 9.2Z"/>
+            </svg>
+          </div>
+          <span class="text-[22px] font-extrabold tracking-tight text-leaf-600">LeafSocial</span>
+        </a>
 
-  <!-- FACEBOOK-STYLE STICKY TOP HEADER -->
-  <header>
-    <div class="fb-nav-left">
-      <div class="fb-logo" title="LeafSocial Home" onclick="switchView('feed', 'All Community')">L</div>
-      <div class="fb-search">
-        <span>🔍</span>
-        <input type="text" id="global-search" placeholder="Search LeafSocial" oninput="handleSearchFilter(this.value)" />
+        <!-- Search Input -->
+        <div class="relative hidden md:block w-60 lg:w-72 ml-1">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="globalSearch"
+            type="text"
+            oninput="handleSearch(this.value)"
+            placeholder="Search people, posts, audio..."
+            class="w-full bg-[#F1F3F2] hover:bg-[#E9ECEB] focus:bg-white focus:ring-2 focus:ring-leaf-500/30 focus:outline-none text-sm text-gray-800 placeholder-gray-500 rounded-full pl-10 pr-4 py-2 transition"
+          />
+        </div>
+      </div>
+
+      <!-- Center: Main Navigation Icons -->
+      <nav class="hidden sm:flex items-center justify-center gap-1 lg:gap-4 h-full">
+        <button onclick="setActiveTab('home')" id="nav-home" class="nav-tab relative h-full px-4 lg:px-6 flex flex-col items-center justify-center text-leaf-600 transition cursor-pointer">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3L4 9v12h5v-7h6v7h5V9l-8-6z"/>
+          </svg>
+          <span class="text-[11px] font-semibold mt-0.5">Home</span>
+          <span class="nav-indicator absolute bottom-0 left-2 right-2 h-[3px] bg-leaf-600 rounded-t-full"></span>
+        </button>
+
+        <button onclick="setActiveTab('friends')" id="nav-friends" class="nav-tab relative h-full px-4 lg:px-6 flex flex-col items-center justify-center text-gray-500 hover:text-leaf-600 hover:bg-gray-50 transition cursor-pointer">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+          </svg>
+          <span class="text-[11px] font-medium mt-0.5">Friends</span>
+          <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-[3px] bg-leaf-600 rounded-t-full"></span>
+        </button>
+
+        <button onclick="setActiveTab('watch')" id="nav-watch" class="nav-tab relative h-full px-4 lg:px-6 flex flex-col items-center justify-center text-gray-500 hover:text-leaf-600 hover:bg-gray-50 transition cursor-pointer">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zm-5-6l-7 4V7l7 4z"/>
+          </svg>
+          <span class="text-[11px] font-medium mt-0.5">Watch</span>
+          <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-[3px] bg-leaf-600 rounded-t-full"></span>
+        </button>
+
+        <button onclick="setActiveTab('marketplace')" id="nav-marketplace" class="nav-tab relative h-full px-4 lg:px-6 flex flex-col items-center justify-center text-gray-500 hover:text-leaf-600 hover:bg-gray-50 transition cursor-pointer">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/>
+          </svg>
+          <span class="text-[11px] font-medium mt-0.5">Marketplace</span>
+          <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-[3px] bg-leaf-600 rounded-t-full"></span>
+        </button>
+      </nav>
+
+      <!-- Right: Supabase Status, Notifications, Account -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+        <!-- Live DB Status Badge -->
+        <button onclick="openSqlModal()" id="dbStatusBadge" title="Click to inspect Supabase SQL Setup & Connection" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+          <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="dbStatusText">Connecting...</span>
+        </button>
+
+        <!-- Notifications Button -->
+        <div class="relative">
+          <button onclick="toggleNotifications()" class="relative flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl hover:bg-gray-100 text-gray-600 transition cursor-pointer">
+            <div class="relative">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+              </svg>
+              <span id="notifBadge" class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-leaf-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">3</span>
+            </div>
+            <span class="hidden lg:block text-[11px] font-medium mt-0.5">Notifications</span>
+          </button>
+
+          <!-- Notifications Dropdown -->
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 p-3 z-50">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-100">
+              <h3 class="font-bold text-gray-900 text-sm">Notifications</h3>
+              <button onclick="markAllRead()" class="text-xs font-semibold text-leaf-600 hover:underline">Mark all read</button>
+            </div>
+            <div id="notifList" class="space-y-1.5 max-h-72 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- User Profile / Auth Trigger -->
+        <button onclick="openAuthModal()" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full hover:bg-gray-100 border border-transparent hover:border-gray-200 transition cursor-pointer">
+          <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop&crop=face" alt="User" class="w-8 h-8 rounded-full object-cover ring-2 ring-leaf-500/30" />
+          <span id="headerUserName" class="text-sm font-semibold text-gray-800 max-w-[90px] truncate">Alex</span>
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
       </div>
     </div>
 
-    <nav class="fb-nav-center" aria-label="Primary">
-      <button type="button" class="fb-tab active" id="tab-feed" onclick="switchView('feed')">🏠 Home</button>
-      <button type="button" class="fb-tab" id="tab-spaces" onclick="switchView('spaces')">🌿 Spaces</button>
-      <button type="button" class="fb-tab" id="tab-friends" onclick="switchView('friends')">👥 Friends</button>
-      <button type="button" class="fb-tab" id="tab-chat" onclick="switchView('chat')">💬 Chat</button>
-    </nav>
-
-    <div class="fb-nav-right">
-      <button type="button" class="fb-circle-btn" title="Messenger / Chat" onclick="switchView('chat')">💬</button>
-      <button type="button" class="fb-join-btn" id="header-join-btn" onclick="openAuthModal('signup')">Sign Up</button>
-      <div class="fb-user-chip" id="header-user-pill" style="display: none;" onclick="switchView('profile')">
-        <div class="avatar sm" id="header-avatar">M</div>
-        <span id="header-user-name">Member</span>
-      </div>
+    <!-- Mobile Bottom-Style Strip inside Header for Small Screens -->
+    <div class="flex sm:hidden border-t border-gray-100 bg-white justify-around py-1.5">
+      <button onclick="setActiveTab('home')" class="text-leaf-600 font-semibold text-xs flex items-center gap-1">Home</button>
+      <button onclick="setActiveTab('friends')" class="text-gray-600 font-medium text-xs flex items-center gap-1">Friends</button>
+      <button onclick="setActiveTab('watch')" class="text-gray-600 font-medium text-xs flex items-center gap-1">Watch</button>
+      <button onclick="setActiveTab('marketplace')" class="text-gray-600 font-medium text-xs flex items-center gap-1">Market</button>
+      <button onclick="openSqlModal()" class="text-leaf-700 font-semibold text-xs flex items-center gap-1">SQL</button>
     </div>
   </header>
 
-  <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav class="mobile-bar" aria-label="Mobile">
-    <button type="button" class="mob-tab active" id="mob-feed" onclick="switchView('feed')">
-      <span class="ico">🏠</span><span>Home</span>
-    </button>
-    <button type="button" class="mob-tab" id="mob-spaces" onclick="switchView('spaces')">
-      <span class="ico">🌿</span><span>Spaces</span>
-    </button>
-    <button type="button" class="mob-tab" id="mob-friends" onclick="switchView('friends')">
-      <span class="ico">👥</span><span>Friends</span>
-    </button>
-    <button type="button" class="mob-tab" id="mob-chat" onclick="switchView('chat')">
-      <span class="ico">💬</span><span>Chat</span>
-    </button>
-    <button type="button" class="mob-tab" id="mob-profile" onclick="switchView('profile')">
-      <span class="ico">👤</span><span>Profile</span>
-    </button>
-  </nav>
+  <!-- MAIN 3-COLUMN LAYOUT -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 pt-5 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-  <!-- 3-COLUMN FACEBOOK LAYOUT -->
-  <div class="fb-shell">
-    <!-- LEFT SHORTCUTS RAIL -->
-    <aside class="fb-left">
-      <div class="fb-shortcut" id="left-profile-shortcut" onclick="switchView('profile')">
-        <div class="avatar sm" id="left-avatar">L</div>
-        <span id="left-profile-name">Guest Visitor</span>
-      </div>
-      <div class="fb-shortcut" onclick="switchView('feed', 'All Community')">
-        <div class="fb-shortcut-icon">🏠</div>
-        <span>News Feed</span>
-      </div>
-      <div class="fb-shortcut" onclick="switchView('friends')">
-        <div class="fb-shortcut-icon">👥</div>
-        <span>Friends (<span id="circle-count">0</span>)</span>
-      </div>
-      <div class="fb-shortcut" onclick="switchView('spaces')">
-        <div class="fb-shortcut-icon">🌿</div>
-        <span>LeafSpaces</span>
-      </div>
-      <div class="fb-shortcut" onclick="switchView('chat')">
-        <div class="fb-shortcut-icon">💬</div>
-        <span>Messenger Chat</span>
-      </div>
-
-      <div class="fb-divider"></div>
-      <div class="fb-section-title">Your Shortcuts</div>
-      <div id="sidebar-spaces"></div>
-
-      <div class="fb-divider"></div>
-      <div style="padding: 4px 10px; font-size: 0.76rem; color: var(--fb-secondary);">
-        <span style="cursor:pointer;" onclick="openPolicyModal('Privacy Policy')">Privacy</span> ·
-        <span style="cursor:pointer;" onclick="openPolicyModal('Terms of Service')">Terms</span> ·
-        <span style="cursor:pointer;" onclick="openPolicyModal('Contact')">Contact</span> ·
-        LeafSocial © 2026
-      </div>
-    </aside>
-
-    <!-- CENTER NEWS FEED & VIEWS -->
-    <main>
-      <!-- GUEST WELCOME BANNER -->
-      <div class="guest-banner" id="guest-hero">
-        <h2>Welcome to LeafSocial</h2>
-        <p>See photos, music &amp; voice drops, and updates from friends and topic communities.</p>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn" style="background: #ffffff; color: var(--fb-green-dark);" onclick="openAuthModal('signup')">Create New Account</button>
-          <button type="button" class="btn" style="background: rgba(255,255,255,0.18); color: #ffffff;" onclick="openAuthModal('signin')">Log In</button>
+    <!-- LEFT SIDEBAR (3 Cols on lg) -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-20 space-y-4">
+      <!-- Profile Summary Card -->
+      <div onclick="openProfileModal()" class="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-white/80 transition cursor-pointer">
+        <img id="sidebarUserAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop&crop=face" alt="Profile" class="w-11 h-11 rounded-full object-cover ring-2 ring-leaf-600/20" />
+        <div class="min-w-0">
+          <h2 id="sidebarUserName" class="font-bold text-gray-900 text-[15px] truncate">Alex Carter</h2>
+          <p class="text-xs text-gray-500">View your profile</p>
         </div>
       </div>
 
-      <!-- FACEBOOK-STYLE STORIES STRIP -->
-      <div class="stories-row" id="stories-strip"></div>
+      <!-- Sidebar Navigation Links -->
+      <nav class="space-y-1">
+        <button onclick="setActiveTab('home')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl bg-leaf-100/80 text-leaf-800 font-semibold text-sm transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-leaf-600 text-white flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L4 9v12h5v-7h6v7h5V9l-8-6z"/></svg>
+          </span>
+          Home
+        </button>
 
-      <!-- "WHAT'S ON YOUR MIND?" COMPOSER CARD -->
-      <div class="fb-card" id="composer-card" style="display: none;">
-        <div class="composer-row">
-          <div class="avatar" id="composer-avatar" style="cursor:pointer;" onclick="switchView('profile')">M</div>
-          <input type="text" id="post-content" class="composer-pill-input" placeholder="What's on your mind?" />
-        </div>
+        <button onclick="setActiveTab('friends')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl hover:bg-white text-gray-700 font-medium text-sm transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-leaf-50 text-leaf-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </span>
+          Friends
+        </button>
 
-        <div class="media-preview" id="media-preview">
-          <div id="media-preview-label" style="display: none; font-size: 0.82rem; font-weight: 700; color: var(--fb-green);"></div>
-          <div id="media-preview-content"></div>
-        </div>
+        <button onclick="filterFeedMedia('music')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl hover:bg-white text-gray-700 font-medium text-sm transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-leaf-50 text-leaf-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </span>
+          Music Studio
+        </button>
 
-        <div class="composer-actions-bar">
-          <label class="comp-media-btn">
-            <span style="color: #16a34a;">🖼️</span> Photo
-            <input type="file" accept="image/*" hidden onchange="onMediaSelected(event, 'image')" />
-          </label>
-          <label class="comp-media-btn">
-            <span style="color: #dc2626;">🎬</span> Video
-            <input type="file" accept="video/*" hidden onchange="onMediaSelected(event, 'video')" />
-          </label>
-          <label class="comp-media-btn">
-            <span style="color: #0d9488;">🎵</span> Music / Voice
-            <input type="file" accept="audio/*" hidden onchange="onMediaSelected(event, 'audio')" />
-          </label>
-        </div>
+        <button onclick="filterFeedMedia('voice')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl hover:bg-white text-gray-700 font-medium text-sm transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-leaf-50 text-leaf-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+          </span>
+          Voice Notes
+        </button>
 
-        <div class="composer-publish-row">
-          <select id="post-space" aria-label="Audience / Space">
-            <option value="All Community">Audience: All Community</option>
-          </select>
-          <button type="button" class="btn btn-green" id="publish-btn" style="min-width: 110px;" onclick="createPost()">Post</button>
-        </div>
-        <div id="post-status" class="status"></div>
-      </div>
+        <button onclick="setActiveTab('watch')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl hover:bg-white text-gray-700 font-medium text-sm transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-leaf-50 text-leaf-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zm-5-6l-7 4V7l7 4z"/></svg>
+          </span>
+          Watch
+        </button>
 
-      <!-- VIEW 1: FEED -->
-      <div id="view-feed">
-        <div id="feed-filter-bar" class="fb-card" style="display: none; padding: 10px 16px; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.9rem;">Showing posts in <strong id="feed-space-title" style="color: var(--fb-green);">All Community</strong></span>
-          <button type="button" class="btn btn-gray" style="padding: 5px 12px; font-size: 0.82rem;" onclick="switchView('feed', 'All Community')">Back to News Feed</button>
-        </div>
-        <div id="posts-list"></div>
-      </div>
+        <button onclick="filterFeedMedia('saved')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl hover:bg-white text-gray-700 font-medium text-sm transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-leaf-50 text-leaf-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+          </span>
+          Saved
+        </button>
 
-      <!-- VIEW 2: LEAFSPACES -->
-      <div id="view-spaces" style="display: none;">
-        <div class="fb-card">
-          <h3 style="margin-bottom: 10px;">Create New LeafSpace</h3>
-          <div class="form-group">
-            <label for="new-space-name">Space Name</label>
-            <input type="text" id="new-space-name" class="fb-field" placeholder="e.g. Naija Indie Creators" />
-          </div>
-          <div class="form-group">
-            <label for="new-space-cat">Category</label>
-            <input type="text" id="new-space-cat" class="fb-field" placeholder="e.g. Music, Tech, Sports" />
-          </div>
-          <div class="form-group">
-            <label for="new-space-desc">Description</label>
-            <input type="text" id="new-space-desc" class="fb-field" placeholder="What is this space about?" />
-          </div>
-          <button type="button" class="btn btn-green" id="create-space-btn" style="width: 100%;" onclick="createSpace()">Create Space</button>
-          <div id="space-status" class="status"></div>
-        </div>
+        <button onclick="setActiveTab('marketplace')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl hover:bg-white text-gray-700 font-medium text-sm transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-leaf-50 text-leaf-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>
+          </span>
+          Marketplace
+        </button>
 
-        <div class="fb-card">
-          <h3 style="margin-bottom: 8px;">Discover LeafSpaces</h3>
-          <div id="spaces-list"></div>
-        </div>
-      </div>
+        <button onclick="openSqlModal()" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl hover:bg-white text-gray-700 font-medium text-sm transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-leaf-50 text-leaf-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7.58 3 4 4.79 4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7c0-2.21-3.58-4-8-4zm0 2c3.87 0 6 1.5 6 2s-2.13 2-6 2-6-1.5-6-2 2.13-2 6-2zm0 14c-3.87 0-6-1.5-6-2v-2.23c1.61.78 3.72 1.23 6 1.23s4.39-.45 6-1.23V17c0 .5-2.13 2-6 2zm0-5c-3.87 0-6-1.5-6-2V9.77C7.61 10.55 9.72 11 12 11s4.39-.45 6-1.23V12c0 .5-2.13 2-6 2z"/></svg>
+          </span>
+          Supabase SQL Setup
+        </button>
+      </nav>
 
-      <!-- VIEW 3: FRIENDS -->
-      <div id="view-friends" style="display: none;">
-        <div class="fb-card">
-          <h3 style="margin-bottom: 4px;">People You May Know</h3>
-          <p style="font-size: 0.84rem; color: var(--fb-secondary); margin-bottom: 10px;">Add friends to grow your Inner Circle.</p>
-          <div id="friends-list"></div>
-        </div>
-      </div>
-
-      <!-- VIEW 4: CHAT -->
-      <div id="view-chat" style="display: none;">
-        <div class="fb-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-            <h3 style="margin: 0;">LeafSocial Messenger</h3>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-green" style="padding: 5px 12px; font-size: 0.82rem;" onclick="switchRoom('Circle Lounge', this)">Lounge</button>
-              <button type="button" class="btn btn-gray" style="padding: 5px 12px; font-size: 0.82rem;" onclick="switchRoom('Creators', this)">Creators</button>
-              <button type="button" class="btn btn-gray" style="padding: 5px 12px; font-size: 0.82rem;" onclick="switchRoom('Founders', this)">Founders</button>
-            </div>
-          </div>
-
-          <div class="chat-box" id="chat-messages"></div>
-
-          <div style="display: flex; gap: 8px; margin-top: 10px;">
-            <input type="text" id="chat-input" class="fb-field" style="border-radius: 999px;" placeholder="Aa" onkeydown="if(event.key==='Enter') sendChat()" />
-            <button type="button" class="btn btn-green" id="send-chat-btn" style="border-radius: 999px;" onclick="sendChat()">Send</button>
-          </div>
-          <div id="chat-status" class="status"></div>
-        </div>
-      </div>
-
-      <!-- VIEW 5: FACEBOOK-STYLE PROFILE WITH PHOTO & COVER UPLOAD -->
-      <div id="view-profile" style="display: none;">
-        <div class="profile-cover-card">
-          <div class="profile-cover-banner" id="prof-cover-banner">
-            <label class="cover-upload-btn" id="cover-upload-label" style="display: none;">
-              📷 Edit Cover Photo
-              <input type="file" accept="image/*" hidden onchange="uploadProfilePhoto(event, 'cover')" />
-            </label>
-          </div>
-          <div class="profile-header-body">
-            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px;">
-              <div>
-                <div class="profile-avatar-wrap">
-                  <div class="profile-big-avatar" id="prof-big-avatar">L</div>
-                  <label class="avatar-cam-btn" id="avatar-upload-label" title="Upload Profile Picture" style="display: none;">
-                    📷
-                    <input type="file" accept="image/*" hidden onchange="uploadProfilePhoto(event, 'avatar')" />
-                  </label>
-                </div>
-                <h2 id="prof-header-name" style="margin-top: 8px; font-size: 1.35rem;">Guest Visitor</h2>
-                <div id="prof-header-sub" style="font-size: 0.86rem; color: var(--fb-secondary);">Sign in to personalize your profile</div>
-              </div>
-              <button type="button" class="btn btn-gray" id="prof-signout-btn" style="display: none;" onclick="signOut()">Log Out</button>
-            </div>
-            <div id="photo-upload-status" class="status"></div>
-          </div>
-        </div>
-
-        <div class="fb-card" id="profile-guest-box">
-          <p style="font-size: 0.9rem; color: var(--fb-secondary); margin-bottom: 12px;">
-            Log in or create a free LeafSocial account to upload your profile picture, edit your details, and connect with friends.
-          </p>
-          <button type="button" class="btn btn-green" onclick="openAuthModal('signup')">Create Account / Log In</button>
-        </div>
-
-        <div class="fb-card" id="profile-form-card" style="display: none;">
-          <h3 style="margin-bottom: 12px;">Edit Profile Details</h3>
-          <form onsubmit="saveProfile(event)">
-            <div class="form-group">
-              <label for="prof-name">Full Name</label>
-              <input type="text" id="prof-name" class="fb-field" required />
-            </div>
-            <div class="form-group">
-              <label for="prof-location">Current City</label>
-              <input type="text" id="prof-location" class="fb-field" placeholder="Lagos, Nigeria" />
-            </div>
-            <div class="form-group">
-              <label for="prof-bio">Bio</label>
-              <input type="text" id="prof-bio" class="fb-field" placeholder="Describe yourself..." />
-            </div>
-            <div class="form-group">
-              <label for="prof-contact">Email / Phone</label>
-              <input type="text" id="prof-contact" class="fb-field" readonly style="opacity: 0.7;" />
-            </div>
-            <button type="submit" class="btn btn-green" id="save-profile-btn" style="width: 100%;">Save Changes</button>
-            <div id="profile-status" class="status"></div>
-          </form>
-        </div>
-      </div>
-    </main>
-
-    <!-- RIGHT CONTACTS & HIGHLIGHTS RAIL -->
-    <aside class="fb-right">
-      <div class="fb-card" style="background: linear-gradient(135deg, #14532d, #15803d); color: #ffffff;">
-        <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; opacity: 0.85;">LeafAudio &amp; Reels</div>
-        <h3 style="margin: 6px 0; font-size: 1rem;">Share Voices &amp; Moments</h3>
-        <p style="font-size: 0.84rem; opacity: 0.92;">Post photos, videos, and music tracks directly to your friends and topic spaces.</p>
-      </div>
-
-      <div class="fb-section-title">Contacts</div>
-      <div id="sidebar-members"></div>
-    </aside>
-  </div>
-
-  <!-- AUTH MODAL -->
-  <div class="modal-backdrop" id="auth-modal" onclick="if(event.target === this) closeAuthModal()">
-    <div class="modal-card">
-      <button type="button" class="modal-close" onclick="closeAuthModal()">✕</button>
-      <h2 id="auth-title" style="font-size: 1.4rem; margin-bottom: 4px;">Sign Up</h2>
-      <p style="font-size: 0.86rem; color: var(--fb-secondary); margin-bottom: 14px;">It’s quick and easy.</p>
-
-      <form id="auth-form" onsubmit="handleAuth(event)">
-        <div class="form-group" id="name-group">
-          <input type="text" id="name" class="fb-field" placeholder="Full Name" />
-        </div>
-        <div class="form-group" id="location-group">
-          <input type="text" id="location" class="fb-field" placeholder="City (e.g. Lagos, Nigeria)" />
-        </div>
-        <div class="form-group">
-          <input type="text" id="contact" class="fb-field" required placeholder="Mobile number or email address" />
-        </div>
-        <div class="form-group">
-          <input type="password" id="password" class="fb-field" minlength="6" required placeholder="Password (6+ characters)" />
-        </div>
-        <button type="submit" class="btn btn-green" id="auth-btn" style="width: 100%; font-size: 1rem;">Sign Up</button>
-      </form>
-
-      <div style="text-align: center; margin-top: 12px;">
-        <button type="button" id="toggle-auth-btn" style="border: none; background: transparent; color: var(--fb-green); font-weight: 700; cursor: pointer;" onclick="toggleAuthMode()">
-          Already have an account? Log In
+      <!-- Bottom Promo Card matching Reference -->
+      <div class="bg-[#E3EFE8] rounded-2xl p-5 text-center border border-leaf-200/70 shadow-xs">
+        <h3 class="font-bold text-gray-900 text-base leading-snug">A more connected tomorrow</h3>
+        <p class="text-xs text-gray-600 mt-1.5 leading-relaxed">People. Ideas. Music. Voice.<br>All in one living community.</p>
+        <button onclick="openAuthModal()" class="mt-4 w-full py-2.5 px-4 bg-leaf-600 hover:bg-leaf-700 text-white font-semibold text-sm rounded-xl shadow-xs transition cursor-pointer">
+          Stay LeafSocial
         </button>
       </div>
-      <div id="auth-status" class="status"></div>
-    </div>
-  </div>
+    </aside>
 
-  <!-- POLICY / CONTACT MODAL -->
-  <div class="modal-backdrop" id="policy-modal" onclick="if(event.target === this) closePolicyModal()">
-    <div class="modal-card">
-      <button type="button" class="modal-close" onclick="closePolicyModal()">✕</button>
-      <h2 id="policy-title" style="font-size: 1.2rem; margin-bottom: 10px;">Privacy Policy</h2>
-      <div id="policy-body" style="font-size: 0.88rem; color: var(--fb-secondary); line-height: 1.6;"></div>
-    </div>
-  </div>
+    <!-- CENTER FEED (6 Cols on lg) -->
+    <section class="col-span-1 lg:col-span-6 space-y-4">
 
-  <script>
-    const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
+      <!-- STORIES CAROUSEL -->
+      <div id="storiesSection" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Create Story Card -->
+        <div onclick="createQuickStory()" class="relative flex-shrink-0 w-28 sm:w-32 h-48 rounded-2xl bg-white border border-gray-200/80 overflow-hidden shadow-xs group cursor-pointer">
+          <img id="createStoryAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop&crop=face" alt="Create story" class="w-full h-32 object-cover group-hover:scale-105 transition duration-300" />
+          <div class="absolute top-[110px] left-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-leaf-600 border-4 border-white text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </div>
+          <div class="pt-5 pb-2 px-2 text-center">
+            <span class="text-xs font-semibold text-gray-800">Create story</span>
+          </div>
+        </div>
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        <!-- Dynamic Story Items injected by JS -->
+        <div id="storiesContainer" class="flex gap-2.5"></div>
+      </div>
 
-    let isSignUp = true;
-    let currentUser = null;
-    let currentProfile = null;
-    let currentSpace = "All Community";
-    let currentRoom = "Circle Lounge";
-    let allLoadedPosts = [];
-    let profileAvatarMap = {};
-    let myFriends = new Set();
-    let cheeredPosts = new Set();
-    let selectedFile = null;
-    let selectedMediaType = null;
-    let selectedPreviewUrl = null;
+      <!-- RICH-MEDIA POST COMPOSER -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-200/70">
+        <div class="flex items-start gap-3">
+          <img id="composerAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop&crop=face" alt="Avatar" class="w-10 h-10 rounded-full object-cover flex-shrink-0 mt-0.5" />
+          <div class="flex-1">
+            <textarea
+              id="postTextInput"
+              rows="2"
+              placeholder="What's on your mind, Alex? Share a photo, music track, video, or voice note..."
+              class="w-full bg-[#F3F5F4] hover:bg-[#ECEFED] focus:bg-white focus:ring-2 focus:ring-leaf-500/30 focus:outline-none rounded-2xl px-4 py-2.5 text-sm text-gray-800 placeholder-gray-500 resize-none transition"
+            ></textarea>
+          </div>
+        </div>
 
-    function startRouteProgress() {
-      const bar = document.getElementById("top-progress");
-      bar.classList.remove("done");
-      bar.classList.add("active");
-    }
+        <!-- Active Media Studio Panel (Photo / Video / Music / Voice) -->
+        <div id="mediaStudioPanel" class="hidden mt-3 p-3.5 rounded-xl bg-[#F6F9F7] border border-leaf-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="studioTitle" class="text-xs font-bold uppercase tracking-wider text-leaf-700 flex items-center gap-1.5">Media Attachment</span>
+            <button onclick="clearMediaAttachment()" class="text-xs text-gray-500 hover:text-red-600 font-medium cursor-pointer">Remove</button>
+          </div>
 
-    function finishRouteProgress() {
-      const bar = document.getElementById("top-progress");
-      bar.classList.remove("active");
-      bar.classList.add("done");
-      setTimeout(() => bar.classList.remove("done"), 300);
-    }
-
-    function renderAvatarContent(name, avatarUrl) {
-      if (avatarUrl) {
-        return `<img src="${escapeAttr(avatarUrl)}" alt="${escapeAttr(name || "Member")}" />`;
-      }
-      return escapeHtml((name || "M")[0].toUpperCase());
-    }
-
-    function renderFeedSkeletons(count = 3) {
-      return Array.from({ length: count }).map(() => `
-        <div class="skeleton-card">
-          <div class="sk-row">
-            <div class="skeleton sk-circle"></div>
-            <div style="flex: 1;">
-              <div class="skeleton sk-line" style="width: 36%;"></div>
-              <div class="skeleton sk-line" style="width: 22%; height: 9px;"></div>
+          <!-- PHOTO STUDIO -->
+          <div id="studio-photo" class="hidden space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-1.5 bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+                Upload Photo File
+                <input type="file" id="photoFileInput" accept="image/*" onchange="handleFileSelect(event, 'photo')" class="hidden" />
+              </label>
+              <span class="text-xs text-gray-500">or pick a scenic preset:</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <img onclick="selectPresetPhoto('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&q=80')" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=240&q=70" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:ring-2 ring-leaf-600" />
+              <img onclick="selectPresetPhoto('https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&q=80')" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=240&q=70" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:ring-2 ring-leaf-600" />
+              <img onclick="selectPresetPhoto('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&q=80')" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=240&q=70" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:ring-2 ring-leaf-600" />
+              <img onclick="selectPresetPhoto('https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=900&q=80')" src="https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=240&q=70" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:ring-2 ring-leaf-600" />
+            </div>
+            <div id="photoPreviewBox" class="hidden relative">
+              <img id="photoPreviewImg" src="" class="w-full max-h-56 object-cover rounded-xl" />
             </div>
           </div>
-          <div class="skeleton sk-line" style="width: 90%;"></div>
-          <div class="skeleton sk-line" style="width: 72%;"></div>
-          <div class="skeleton" style="width: 100%; height: 150px; margin-top: 8px;"></div>
+
+          <!-- VIDEO STUDIO -->
+          <div id="studio-video" class="hidden space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-1.5 bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+                Upload Video (MP4 / WebM)
+                <input type="file" id="videoFileInput" accept="video/*" onchange="handleFileSelect(event, 'video')" class="hidden" />
+              </label>
+              <button type="button" onclick="selectPresetVideo('Emerald Highlands Drone Loop', 'https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4')" class="px-2.5 py-1.5 bg-white border border-gray-200 hover:border-leaf-500 text-xs font-medium rounded-lg cursor-pointer">
+                Forest Stream Clip
+              </button>
+              <button type="button" onclick="selectPresetVideo('Misty Mountain Sunrise', 'https://assets.mixkit.co/videos/preview/mixkit-clouds-and-blue-sky-2408-large.mp4')" class="px-2.5 py-1.5 bg-white border border-gray-200 hover:border-leaf-500 text-xs font-medium rounded-lg cursor-pointer">
+                Sky & Clouds Clip
+              </button>
+            </div>
+            <div id="videoPreviewBox" class="hidden">
+              <video id="videoPreviewPlayer" controls class="w-full max-h-56 rounded-xl bg-black"></video>
+            </div>
+          </div>
+
+          <!-- MUSIC STUDIO -->
+          <div id="studio-music" class="hidden space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="musicTitleInput" type="text" placeholder="Track title (e.g., Canopy Breeze)" class="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-leaf-500" />
+              <input id="musicArtistInput" type="text" placeholder="Artist name (e.g., Alex Carter)" class="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-leaf-500" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-1.5 bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+                Upload Audio File (MP3/WAV)
+                <input type="file" id="musicFileInput" accept="audio/*" onchange="handleFileSelect(event, 'music')" class="hidden" />
+              </label>
+              <button type="button" onclick="selectSynthTrack('Lo-Fi Forest Rain', 'LeafBeats Studio', 'lofi')" class="px-2.5 py-1.5 bg-white border border-gray-200 hover:border-leaf-500 text-xs font-medium rounded-lg cursor-pointer">
+                + Lo-Fi Synth Track
+              </button>
+              <button type="button" onclick="selectSynthTrack('Acoustic Morning Dew', 'Maya & Alex', 'acoustic')" class="px-2.5 py-1.5 bg-white border border-gray-200 hover:border-leaf-500 text-xs font-medium rounded-lg cursor-pointer">
+                + Acoustic Chords
+              </button>
+            </div>
+            <div id="musicPreviewBadge" class="hidden flex items-center justify-between bg-white p-2.5 rounded-xl border border-leaf-200">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-leaf-600 text-white flex items-center justify-center animate-spin-slow">🎵</div>
+                <div>
+                  <p id="musicPreviewTitle" class="text-xs font-bold text-gray-900">Track Title</p>
+                  <p id="musicPreviewArtist" class="text-[11px] text-gray-500">Artist</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-semibold text-leaf-700 bg-leaf-50 px-2 py-0.5 rounded-full">Ready to Post</span>
+            </div>
+          </div>
+
+          <!-- AUDIO VOICE NOTE RECORDER -->
+          <div id="studio-voice" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200">
+              <div class="flex items-center gap-3">
+                <button type="button" id="recordVoiceBtn" onclick="toggleVoiceRecording()" class="relative w-10 h-10 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-sm transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+                </button>
+                <div>
+                  <p id="voiceStatusLabel" class="text-xs font-bold text-gray-800">Tap mic to record a voice note</p>
+                  <p id="voiceTimerLabel" class="text-[11px] text-gray-500 font-mono">00:00</p>
+                </div>
+              </div>
+              <div id="liveWaveform" class="flex items-end gap-1 h-7">
+                <span class="w-1 h-3 bg-leaf-400 rounded-full"></span>
+                <span class="w-1 h-5 bg-leaf-500 rounded-full"></span>
+                <span class="w-1 h-2 bg-leaf-400 rounded-full"></span>
+                <span class="w-1 h-6 bg-leaf-600 rounded-full"></span>
+                <span class="w-1 h-4 bg-leaf-500 rounded-full"></span>
+                <span class="w-1 h-3 bg-leaf-400 rounded-full"></span>
+              </div>
+            </div>
+            <audio id="voicePreviewAudio" controls class="hidden w-full h-9"></audio>
+          </div>
         </div>
-      `).join("");
-    }
 
-    function normalizeEmail(raw) {
-      const cleaned = raw.trim();
-      if (cleaned.includes("@")) return cleaned.toLowerCase();
-      const digits = cleaned.replace(/[^0-9]/g, "");
-      return digits.length >= 7 ? `${digits}@phone.leafsocial.app` : null;
-    }
+        <!-- Composer Action Buttons -->
+        <div class="mt-3 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1 sm:gap-2">
+            <button type="button" onclick="openMediaStudio('photo')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-leaf-50 text-gray-700 hover:text-leaf-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+              <span class="text-leaf-600 text-base">📷</span>
+              <span>Photo</span>
+            </button>
+            <button type="button" onclick="openMediaStudio('video')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-leaf-50 text-gray-700 hover:text-leaf-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+              <span class="text-leaf-600 text-base">🎥</span>
+              <span>Video</span>
+            </button>
+            <button type="button" onclick="openMediaStudio('music')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-leaf-50 text-gray-700 hover:text-leaf-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+              <span class="text-leaf-600 text-base">🎵</span>
+              <span>Music</span>
+            </button>
+            <button type="button" onclick="openMediaStudio('voice')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-leaf-50 text-gray-700 hover:text-leaf-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+              <span class="text-leaf-600 text-base">🎙️</span>
+              <span>Voice Note</span>
+            </button>
+          </div>
 
-    function setStatus(id, msg, isError = false) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = msg;
-      el.className = isError ? "status err" : "status";
-      el.style.display = "block";
-    }
+          <button id="publishPostBtn" onclick="publishPost()" class="px-5 py-2 bg-leaf-600 hover:bg-leaf-700 disabled:opacity-50 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition cursor-pointer">
+            Post
+          </button>
+        </div>
+      </div>
 
-    function clearStatus(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = "";
-      el.style.display = "none";
-    }
+      <!-- MEDIA FILTER PILLS -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="filterFeedMedia('all')" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-leaf-600 text-white shadow-xs cursor-pointer">All Feed</button>
+        <button onclick="filterFeedMedia('photo')" data-filter="photo" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-700 hover:bg-leaf-50 border border-gray-200/80 cursor-pointer">📷 Photos</button>
+        <button onclick="filterFeedMedia('music')" data-filter="music" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-700 hover:bg-leaf-50 border border-gray-200/80 cursor-pointer">🎵 Music Tracks</button>
+        <button onclick="filterFeedMedia('video')" data-filter="video" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-700 hover:bg-leaf-50 border border-gray-200/80 cursor-pointer">🎥 Videos</button>
+        <button onclick="filterFeedMedia('voice')" data-filter="voice" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-700 hover:bg-leaf-50 border border-gray-200/80 cursor-pointer">🎙️ Voice Notes</button>
+      </div>
 
-    function openAuthModal(mode = "signup") {
-      isSignUp = mode === "signup";
-      syncAuthModalUI();
-      document.getElementById("auth-modal").classList.add("open");
-    }
+      <!-- DYNAMIC VIEW CONTAINER (Home Feed / Friends / Watch / Marketplace) -->
+      <div id="mainFeedContainer" class="space-y-4"></div>
+    </section>
 
-    function closeAuthModal() {
-      document.getElementById("auth-modal").classList.remove("open");
-    }
+    <!-- RIGHT SIDEBAR (3 Cols on lg) -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-20 space-y-4">
 
-    function openPolicyModal(type) {
-      document.getElementById("policy-title").textContent = type;
-      const bodyEl = document.getElementById("policy-body");
-      if (type === "Privacy Policy") {
-        bodyEl.innerHTML = "<p>LeafSocial stores only the profile details, photos, posts, media uploads, and messages you explicitly share. You can edit your profile anytime.</p>";
-      } else if (type === "Terms of Service") {
-        bodyEl.innerHTML = "<p>Members agree to post respectful, lawful content and treat others kindly across all LeafSpaces and Messenger rooms.</p>";
-      } else {
-        bodyEl.innerHTML = "<p>Contact the LeafSocial team at <strong>support@leafsocial.app</strong>.</p>";
-      }
-      document.getElementById("policy-modal").classList.add("open");
-    }
+      <!-- Good Morning Greeting Card -->
+      <div class="bg-[#E3EFE8] rounded-2xl p-4 border border-leaf-200/70 flex items-center justify-between">
+        <div>
+          <h3 id="greetingTitle" class="font-bold text-gray-900 text-base">Good morning, Alex!</h3>
+          <p class="text-xs text-gray-600 mt-1 leading-relaxed">A brighter day starts<br>with a stronger community.</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-leaf-600/15 text-leaf-600 flex items-center justify-center flex-shrink-0">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 3C11.5 3 6.5 6.8 5.2 12.2C4.7 14.3 5.1 16.5 6.1 18.3L4.3 20.1C3.9 20.5 3.9 21.1 4.3 21.5C4.7 21.9 5.3 21.9 5.7 21.5L7.5 19.7C9.3 20.7 11.5 21.1 13.6 20.6C19 19.3 22 14 21 7.5C20.7 5.2 19.2 3 17 3Z"/>
+          </svg>
+        </div>
+      </div>
 
-    function closePolicyModal() {
-      document.getElementById("policy-modal").classList.remove("open");
-    }
+      <!-- People You May Know -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-200/70">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-gray-900 text-sm">People You May Know</h3>
+          <button onclick="setActiveTab('friends')" class="text-xs font-semibold text-leaf-600 hover:underline cursor-pointer">See all</button>
+        </div>
+        <div id="suggestionsList" class="space-y-3"></div>
+      </div>
 
-    function toggleAuthMode() {
-      isSignUp = !isSignUp;
-      syncAuthModalUI();
-    }
+      <!-- Sponsored Eco Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-200/70">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Sponsored</span>
+        <div class="mt-2 flex items-center gap-3">
+          <img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=240&h=240&fit=crop" alt="Plant" class="w-20 h-20 rounded-xl object-cover flex-shrink-0" />
+          <div>
+            <h4 class="font-bold text-gray-900 text-xs leading-snug">Create a Better Tomorrow</h4>
+            <p class="text-[11px] text-gray-500 mt-0.5 leading-snug">Sustainable choices for a brighter future.</p>
+            <button onclick="showToast('🌱 Exploring sustainable community initiatives!')" class="mt-2 px-3 py-1 bg-leaf-600 hover:bg-leaf-700 text-white text-[11px] font-semibold rounded-lg transition cursor-pointer">
+              Learn More
+            </button>
+          </div>
+        </div>
+      </div>
 
-    function syncAuthModalUI() {
-      clearStatus("auth-status");
-      document.getElementById("auth-title").textContent = isSignUp ? "Sign Up" : "Log In to LeafSocial";
-      document.getElementById("auth-btn").textContent = isSignUp ? "Sign Up" : "Log In";
-      document.getElementById("toggle-auth-btn").textContent = isSignUp
-        ? "Already have an account? Log In"
-        : "Create new account";
-      document.getElementById("name-group").style.display = isSignUp ? "block" : "none";
-      document.getElementById("location-group").style.display = isSignUp ? "block" : "none";
-    }
+      <!-- Contacts List -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-200/70">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-gray-900 text-sm">Contacts</h3>
+          <span class="text-xs text-leaf-600 font-semibold">Online</span>
+        </div>
+        <div id="contactsList" class="space-y-1.5"></div>
+      </div>
+    </aside>
+  </main>
 
-    async function init() {
-      document.getElementById("posts-list").innerHTML = renderFeedSkeletons(3);
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session?.user) {
-          currentUser = session.user;
-          await loadOrSyncProfile();
-          setupAuthedUI();
+  <!-- FLOATING MINI-CHAT WINDOW -->
+  <div id="miniChatBox" class="hidden fixed bottom-4 right-4 z-50 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+    <div class="bg-leaf-600 text-white px-4 py-2.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="relative">
+          <img id="chatPeerAvatar" src="" class="w-8 h-8 rounded-full object-cover border border-white/40" />
+          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-300 rounded-full ring-2 ring-leaf-600"></span>
+        </div>
+        <div>
+          <p id="chatPeerName" class="text-xs font-bold leading-tight">Daniel Kim</p>
+          <p class="text-[10px] text-leaf-100">Active now • Realtime</p>
+        </div>
+      </div>
+      <button onclick="closeMiniChat()" class="text-white/80 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+    </div>
+
+    <div id="chatMessagesContainer" class="h-60 overflow-y-auto p-3 space-y-2 bg-[#F8FAF9]"></div>
+
+    <form onsubmit="sendChatMessage(event)" class="p-2.5 bg-white border-t border-gray-100 flex items-center gap-1.5">
+      <button type="button" onclick="sendQuickChatVoice()" title="Send quick voice note" class="p-2 rounded-full bg-leaf-50 text-leaf-600 hover:bg-leaf-100 transition cursor-pointer">
+        🎙️
+      </button>
+      <input id="chatMessageInput" type="text" placeholder="Write a message..." class="flex-1 bg-gray-100 rounded-full px-3.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-leaf-500/30" />
+      <button type="submit" class="px-3 py-1.5 bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold rounded-full transition cursor-pointer">
+        Send
+      </button>
+    </form>
+  </div>
+
+  <!-- AUTHENTICATION MODAL (Supabase Auth + Guest Mode) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 cursor-pointer">&times;</button>
+
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-9 h-9 rounded-full bg-leaf-600 text-white flex items-center justify-center font-bold">🌿</div>
+        <div>
+          <h2 class="text-lg font-extrabold text-gray-900">LeafSocial Account</h2>
+          <p class="text-xs text-gray-500">Sync posts, audio & chats with Supabase</p>
+        </div>
+      </div>
+
+      <div id="signedInPanel" class="hidden space-y-4">
+        <div class="p-3.5 rounded-2xl bg-leaf-50 border border-leaf-200 flex items-center gap-3">
+          <img id="modalUserAvatar" src="" class="w-12 h-12 rounded-full object-cover" />
+          <div>
+            <p id="modalUserName" class="font-bold text-sm text-gray-900"></p>
+            <p id="modalUserEmail" class="text-xs text-gray-600"></p>
+          </div>
+        </div>
+        <button onclick="handleSignOut()" class="w-full py-2.5 bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-sm rounded-xl transition cursor-pointer">
+          Sign Out
+        </button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-xl">
+          <button type="button" id="tabSignIn" onclick="switchAuthMode('signin')" class="py-1.5 text-xs font-bold rounded-lg bg-white text-leaf-700 shadow-xs cursor-pointer">Sign In</button>
+          <button type="button" id="tabSignUp" onclick="switchAuthMode('signup')" class="py-1.5 text-xs font-semibold rounded-lg text-gray-600 cursor-pointer">Create Account</button>
+        </div>
+
+        <div id="fullNameField" class="hidden">
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Full Name</label>
+          <input id="authFullName" type="text" placeholder="Alex Carter" class="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-leaf-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Email Address</label>
+          <input id="authEmail" type="email" required placeholder="alex@leafsocial.app" class="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-leaf-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-leaf-600" />
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-2.5 bg-leaf-600 hover:bg-leaf-700 text-white font-semibold text-sm rounded-xl shadow-sm transition cursor-pointer">
+          Sign In to LeafSocial
+        </button>
+
+        <button type="button" onclick="closeAuthModal()" class="w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-xl transition cursor-pointer">
+          Continue as Guest (Alex Carter)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUPABASE SQL SCHEMA INSPECTOR MODAL -->
+  <div id="sqlModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 relative max-h-[90vh] flex flex-col">
+      <button onclick="closeSqlModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 cursor-pointer">&times;</button>
+
+      <div class="flex items-center justify-between pr-8 mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-gray-900">Supabase Connection & SQL Schema</h2>
+          <p class="text-xs text-gray-500">Project URL: <code class="text-leaf-700 font-mono">https://hgqcflcebwulalpatdxk.supabase.co</code></p>
+        </div>
+        <button onclick="copySqlToClipboard()" class="px-3.5 py-1.5 bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer">
+          Copy SQL
+        </button>
+      </div>
+
+      <p class="text-xs text-gray-600 mb-3">
+        Run the SQL script in your <strong>Supabase SQL Editor</strong> to create the <code class="bg-gray-100 px-1 rounded">profiles</code>, <code class="bg-gray-100 px-1 rounded">posts</code>, <code class="bg-gray-100 px-1 rounded">post_likes</code>, <code class="bg-gray-100 px-1 rounded">post_comments</code>, <code class="bg-gray-100 px-1 rounded">friendships</code>, <code class="bg-gray-100 px-1 rounded">messages</code> tables and the <code class="bg-gray-100 px-1 rounded">leafsocial-media</code> storage bucket.
+      </p>
+
+      <pre id="sqlPreviewCode" class="flex-1 overflow-auto bg-gray-900 text-emerald-300 text-[11px] p-4 rounded-2xl font-mono leading-relaxed"></pre>
+    </div>
+  </div>
+
+  <!-- STORY VIEWER MODAL -->
+  <div id="storyViewerModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-sm h-[78vh] rounded-3xl overflow-hidden bg-gray-900 shadow-2xl">
+      <div class="absolute top-3 left-3 right-3 h-1 bg-white/30 rounded-full overflow-hidden z-20">
+        <div id="storyProgressBar" class="h-full bg-leaf-500 w-0 transition-all duration-100"></div>
+      </div>
+      <div class="absolute top-6 left-4 right-4 flex items-center justify-between z-20 text-white">
+        <div class="flex items-center gap-2.5">
+          <img id="storyViewerAvatar" src="" class="w-9 h-9 rounded-full object-cover border-2 border-leaf-500" />
+          <div>
+            <p id="storyViewerAuthor" class="text-xs font-bold"></p>
+            <p id="storyViewerTime" class="text-[10px] text-white/80">2h ago</p>
+          </div>
+        </div>
+        <button onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <img id="storyViewerImg" src="" class="w-full h-full object-cover" />
+      <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5 text-white">
+        <p id="storyViewerCaption" class="text-sm font-medium"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-white/10"></div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. SUPABASE INITIALIZATION (Configured with your Project & Anon Key)
+    // =========================================================================
+    const SUPABASE_URL = 'https://hgqcflcebwulalpatdxk.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // =========================================================================
+    // 2. APPLICATION STATE & SEED DATA
+    // =========================================================================
+    const DEFAULT_USER = {
+      id: '00000000-0000-0000-0000-000000000001',
+      full_name: 'Alex Carter',
+      email: 'alex@leafsocial.app',
+      avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face',
+      isGuest: true
+    };
+
+    let state = {
+      currentUser: { ...DEFAULT_USER },
+      dbConnected: false,
+      activeTab: 'home',
+      mediaFilter: 'all',
+      searchQuery: '',
+      authMode: 'signin',
+      attachment: null, // { type: 'photo'|'video'|'music'|'voice', url, file, title, artist, duration, synthPreset }
+      savedPostIds: new Set(),
+      likedPostIds: new Set(['seed-1']),
+      stories: [
+        {
+          id: 'st-1',
+          author: 'Maya Johnson',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face',
+          image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80',
+          caption: 'Morning hike above the valley mist 🌿⛰️',
+          time: '1h ago'
+        },
+        {
+          id: 'st-2',
+          author: 'Daniel Kim',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
+          image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&q=80',
+          caption: 'Recording a new acoustic session in the studio 🎸',
+          time: '3h ago'
+        },
+        {
+          id: 'st-3',
+          author: 'Sophia Lee',
+          avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
+          image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80',
+          caption: 'Golden hour by Emerald Lake ✨',
+          time: '4h ago'
+        },
+        {
+          id: 'st-4',
+          author: 'James Park',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+          image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80',
+          caption: 'Deep forest trail walk 🌲',
+          time: '5h ago'
         }
-        await loadAllProfileAvatars();
-        await Promise.all([loadSpaces(), loadPosts(), loadSuggestedMembers()]);
-        subscribeRealtime();
-      } finally {
-        const splash = document.getElementById("app-splash");
-        if (splash) splash.classList.add("hidden");
+      ],
+      posts: [
+        {
+          id: 'seed-1',
+          author_name: 'Maya Johnson',
+          author_avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face',
+          created_at: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+          content: 'Good vibes, great company, and an amazing view! 🌿\nLife is better together. 💚',
+          media_type: 'photo',
+          media_url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1100&q=85',
+          media_meta: {},
+          likes_count: 125,
+          shares_count: 5,
+          comments: [
+            { id: 'c1', author_name: 'James Park', content: 'That ridge view is unreal! Save me a spot next weekend.' },
+            { id: 'c2', author_name: 'Sophia Lee', content: 'Pure serenity 💚✨' }
+          ]
+        },
+        {
+          id: 'seed-2',
+          author_name: 'Daniel Kim',
+          author_avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
+          created_at: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
+          content: 'Just finished mastering this chill botanical lo-fi beat for late-night coding and study sessions. Hit play below! 🎧🌱',
+          media_type: 'music',
+          media_url: '',
+          media_meta: {
+            title: 'Emerald Canopy (Lo-Fi Mix)',
+            artist: 'Daniel Kim • LeafBeats',
+            duration: '02:48',
+            synthPreset: 'lofi'
+          },
+          likes_count: 84,
+          shares_count: 11,
+          comments: [
+            { id: 'c3', author_name: 'Alex Carter', content: 'Super warm chords on this one!' }
+          ]
+        },
+        {
+          id: 'seed-3',
+          author_name: 'Sophia Lee',
+          author_avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
+          created_at: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
+          content: 'Quick 12-second voice note sharing updates on Saturday’s community rooftop garden meetup 🎙️🌻',
+          media_type: 'voice',
+          media_url: '',
+          media_meta: {
+            duration: '00:12',
+            synthPreset: 'voice'
+          },
+          likes_count: 49,
+          shares_count: 3,
+          comments: []
+        },
+        {
+          id: 'seed-4',
+          author_name: 'James Park',
+          author_avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+          created_at: new Date(Date.now() - 9 * 3600 * 1000).toISOString(),
+          content: 'Sunlight filtering through the cedar creek after morning rain 🎥🌲',
+          media_type: 'video',
+          media_url: 'https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4',
+          media_meta: {
+            title: 'Cedar Creek Sunlight Loop'
+          },
+          likes_count: 97,
+          shares_count: 8,
+          comments: []
+        }
+      ],
+      suggestions: [
+        { id: 'sug-1', name: 'Olivia Bennett', mutual: 12, avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face', added: false },
+        { id: 'sug-2', name: 'Ethan Walker', mutual: 8, avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face', added: false },
+        { id: 'sug-3', name: 'Chloe Davis', mutual: 5, avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face', added: false }
+      ],
+      contacts: [
+        { id: 'ct-1', name: 'Daniel Kim', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face', online: true },
+        { id: 'ct-2', name: 'Sophia Lee', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face', online: true },
+        { id: 'ct-3', name: 'James Park', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face', online: true },
+        { id: 'ct-4', name: 'Mia Roberts', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&h=150&fit=crop&crop=face', online: true },
+        { id: 'ct-5', name: 'Liam Carter', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&h=150&fit=crop&crop=face', online: true }
+      ],
+      notifications: [
+        { id: 'n1', text: 'Maya Johnson shared a new mountain photo', time: '2h ago', unread: true },
+        { id: 'n2', text: 'Daniel Kim uploaded "Emerald Canopy" track', time: '4h ago', unread: true },
+        { id: 'n3', text: 'Sophia Lee posted a new voice note', time: '6h ago', unread: true }
+      ],
+      activeChatPeer: null,
+      chatHistory: {
+        'Daniel Kim': [
+          { sender: 'Daniel Kim', text: 'Hey Alex! Did you listen to the new synth track?', time: '10:14 AM' },
+          { sender: 'Alex Carter', text: 'Just played it on the feed—super clean!', time: '10:16 AM' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. SUPABASE CONNECTION, AUTH & REALTIME SYNC
+    // =========================================================================
+    async function initSupabase() {
+      try {
+        // Check existing session
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          applyAuthenticatedUser(session.user);
+        }
+
+        // Listen for auth state changes
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          if (session?.user) {
+            applyAuthenticatedUser(session.user);
+          } else {
+            state.currentUser = { ...DEFAULT_USER };
+            updateUserUI();
+          }
+        });
+
+        // Probe posts table to check if schema SQL has been executed
+        const { data: dbPosts, error } = await supabaseClient
+          .from('posts')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(30);
+
+        if (!error) {
+          state.dbConnected = true;
+          updateDbStatusUI(true);
+          if (dbPosts && dbPosts.length > 0) {
+            const formatted = dbPosts.map(p => ({
+              ...p,
+              comments: p.comments || []
+            }));
+            state.posts = [...formatted, ...state.posts];
+            renderMainFeed();
+          }
+          subscribeToRealtimePosts();
+        } else {
+          state.dbConnected = false;
+          updateDbStatusUI(false);
+        }
+      } catch (err) {
+        console.warn('Supabase fallback to local demo mode:', err);
+        state.dbConnected = false;
+        updateDbStatusUI(false);
       }
     }
 
-    async function loadAllProfileAvatars() {
-      const { data } = await sb.from("profiles").select("id, avatar_url");
-      profileAvatarMap = {};
-      (data || []).forEach(p => {
-        if (p.avatar_url) profileAvatarMap[p.id] = p.avatar_url;
-      });
+    function updateDbStatusUI(isLive) {
+      const badge = document.getElementById('dbStatusBadge');
+      const dot = document.getElementById('dbStatusDot');
+      const text = document.getElementById('dbStatusText');
+      if (!badge) return;
+
+      if (isLive) {
+        badge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-leaf-50 text-leaf-700 border border-leaf-200 hover:bg-leaf-100 transition cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-leaf-600';
+        text.textContent = 'Supabase Live';
+      } else {
+        badge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = 'Run SQL Setup';
+      }
     }
 
-    function subscribeRealtime() {
-      sb.channel("leafsocial-fb-live")
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, () => loadPosts())
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, () => {
-          if (document.getElementById("view-chat").style.display !== "none") loadChat();
+    function subscribeToRealtimePosts() {
+      supabaseClient
+        .channel('leafsocial-live-feed')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, payload => {
+          const incoming = payload.new;
+          if (!state.posts.some(p => p.id === incoming.id)) {
+            state.posts.unshift({ ...incoming, comments: [] });
+            renderMainFeed();
+          }
         })
         .subscribe();
     }
 
-    async function loadOrSyncProfile() {
-      if (!currentUser) return;
-      const meta = currentUser.user_metadata || {};
-      const { data } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
-
-      if (data) {
-        currentProfile = data;
-      } else {
-        const fresh = {
-          id: currentUser.id,
-          full_name: meta.full_name || "Member",
-          contact_identifier: meta.contact_identifier || currentUser.email,
-          location: meta.location || "Lagos, Nigeria",
-          bio: "Connected on LeafSocial",
-          avatar_url: null,
-          cover_url: null
-        };
-        await sb.from("profiles").upsert(fresh);
-        currentProfile = fresh;
-      }
-
-      const { data: fRows } = await sb.from("friendships").select("friend_id").eq("user_id", currentUser.id);
-      myFriends = new Set((fRows || []).map(r => r.friend_id));
-      document.getElementById("circle-count").textContent = String(myFriends.size);
-    }
-
-    async function handleAuth(e) {
-      e.preventDefault();
-      clearStatus("auth-status");
-      const btn = document.getElementById("auth-btn");
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span>${isSignUp ? "Signing Up..." : "Logging In..."}`;
-
-      const rawContact = document.getElementById("contact").value.trim();
-      const email = normalizeEmail(rawContact);
-      if (!email) {
-        btn.disabled = false;
-        syncAuthModalUI();
-        setStatus("auth-status", "Enter a valid email address or phone number.", true);
-        return;
-      }
-
-      const pass = document.getElementById("password").value;
-      const name = document.getElementById("name").value.trim() || "Member";
-      const loc = document.getElementById("location").value.trim() || "Lagos, Nigeria";
-
-      let error = null;
-      if (isSignUp) {
-        const res = await sb.auth.signUp({
-          email,
-          password: pass,
-          options: { data: { full_name: name, location: loc, contact_identifier: rawContact } }
-        });
-        error = res.error;
-        if (!error && res.data.user) {
-          await sb.from("profiles").upsert({
-            id: res.data.user.id,
-            full_name: name,
-            contact_identifier: rawContact,
-            location: loc
-          });
-        }
-      } else {
-        const res = await sb.auth.signInWithPassword({ email, password: pass });
-        error = res.error;
-      }
-
-      btn.disabled = false;
-      syncAuthModalUI();
-
-      if (error) {
-        setStatus("auth-status", error.message, true);
-      } else {
-        location.reload();
-      }
-    }
-
-    async function signOut() {
-      await sb.auth.signOut();
-      location.reload();
-    }
-
-    function setupAuthedUI() {
-      document.getElementById("guest-hero").style.display = "none";
-      document.getElementById("header-join-btn").style.display = "none";
-      document.getElementById("header-user-pill").style.display = "flex";
-      document.getElementById("composer-card").style.display = "block";
-
-      const displayName = currentProfile?.full_name || currentUser.user_metadata?.full_name || "Member";
-      const displayLoc = currentProfile?.location || currentUser.user_metadata?.location || "Lagos, Nigeria";
-      const avatarUrl = currentProfile?.avatar_url || null;
-      const coverUrl = currentProfile?.cover_url || null;
-      const firstName = displayName.split(" ")[0];
-      const avatarMarkup = renderAvatarContent(displayName, avatarUrl);
-
-      document.getElementById("header-avatar").innerHTML = avatarMarkup;
-      document.getElementById("header-user-name").textContent = firstName;
-      document.getElementById("left-avatar").innerHTML = avatarMarkup;
-      document.getElementById("left-profile-name").textContent = displayName;
-      document.getElementById("composer-avatar").innerHTML = avatarMarkup;
-      document.getElementById("post-content").placeholder = `What's on your mind, ${firstName}?`;
-
-      // Profile Cover & Avatar Sync
-      const coverBanner = document.getElementById("prof-cover-banner");
-      const existingCoverImg = coverBanner.querySelector("img");
-      if (existingCoverImg) existingCoverImg.remove();
-      if (coverUrl) {
-        const img = document.createElement("img");
-        img.src = coverUrl;
-        img.alt = "Cover Photo";
-        coverBanner.prepend(img);
-      }
-
-      document.getElementById("cover-upload-label").style.display = "inline-flex";
-      document.getElementById("avatar-upload-label").style.display = "grid";
-      document.getElementById("prof-big-avatar").innerHTML = avatarMarkup;
-      document.getElementById("prof-header-name").textContent = displayName;
-      document.getElementById("prof-header-sub").textContent = `📍 ${displayLoc} · ${myFriends.size} Friends`;
-      document.getElementById("prof-signout-btn").style.display = "inline-block";
-      document.getElementById("profile-guest-box").style.display = "none";
-      document.getElementById("profile-form-card").style.display = "block";
-      document.getElementById("prof-name").value = displayName;
-      document.getElementById("prof-location").value = displayLoc;
-      document.getElementById("prof-bio").value = currentProfile?.bio || "";
-      document.getElementById("prof-contact").value = currentProfile?.contact_identifier || currentUser.email || "";
-    }
-
-    async function uploadProfilePhoto(event, kind) {
-      const file = event.target.files?.[0];
-      if (!file || !currentUser) return;
-      clearStatus("photo-upload-status");
-      setStatus("photo-upload-status", kind === "avatar" ? "Uploading profile picture..." : "Uploading cover photo...", false);
-
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const filePath = `${currentUser.id}/${kind}-${Date.now()}.${ext}`;
-
-      const { error: uploadErr } = await sb.storage.from("media").upload(filePath, file, {
-        cacheControl: "3600",
-        upsert: true
-      });
-
-      if (uploadErr) {
-        setStatus("photo-upload-status", `Upload failed: ${uploadErr.message}`, true);
-        return;
-      }
-
-      const { data: pub } = sb.storage.from("media").getPublicUrl(filePath);
-      const publicUrl = pub?.publicUrl;
-      if (!publicUrl) return;
-
-      const patch = kind === "avatar" ? { avatar_url: publicUrl } : { cover_url: publicUrl };
-      const { error: dbErr } = await sb.from("profiles").update(patch).eq("id", currentUser.id);
-
-      if (dbErr) {
-        setStatus("photo-upload-status", dbErr.message, true);
-        return;
-      }
-
-      currentProfile = { ...currentProfile, ...patch };
-      if (kind === "avatar") {
-        profileAvatarMap[currentUser.id] = publicUrl;
-      }
-      setupAuthedUI();
-      setStatus("photo-upload-status", kind === "avatar" ? "Profile picture updated!" : "Cover photo updated!", false);
-      renderPostsArray(allLoadedPosts);
-      loadSuggestedMembers();
-    }
-
-    async function saveProfile(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      clearStatus("profile-status");
-
-      const btn = document.getElementById("save-profile-btn");
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span>Saving...`;
-
-      const fullName = document.getElementById("prof-name").value.trim();
-      const locVal = document.getElementById("prof-location").value.trim();
-      const bioVal = document.getElementById("prof-bio").value.trim();
-
-      const { error } = await sb.from("profiles").upsert({
-        id: currentUser.id,
+    function applyAuthenticatedUser(user) {
+      const fullName = user.user_metadata?.full_name || user.email.split('@')[0];
+      state.currentUser = {
+        id: user.id,
         full_name: fullName,
-        location: locVal,
-        bio: bioVal,
-        contact_identifier: document.getElementById("prof-contact").value,
-        avatar_url: currentProfile?.avatar_url || null,
-        cover_url: currentProfile?.cover_url || null
+        email: user.email,
+        avatar_url: user.user_metadata?.avatar_url || DEFAULT_USER.avatar_url,
+        isGuest: false
+      };
+      updateUserUI();
+    }
+
+    function updateUserUI() {
+      const u = state.currentUser;
+      const firstName = u.full_name.split(' ')[0];
+      document.getElementById('headerUserName').textContent = firstName;
+      document.getElementById('headerUserAvatar').src = u.avatar_url;
+      document.getElementById('sidebarUserName').textContent = u.full_name;
+      document.getElementById('sidebarUserAvatar').src = u.avatar_url;
+      document.getElementById('composerAvatar').src = u.avatar_url;
+      document.getElementById('createStoryAvatar').src = u.avatar_url;
+      document.getElementById('greetingTitle').textContent = `Good morning, ${firstName}!`;
+      document.getElementById('postTextInput').placeholder = `What's on your mind, ${firstName}? Share a photo, music track, video, or voice note...`;
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO SYNTH ENGINE (Plays Music Presets & Voice Previews Offline)
+    // =========================================================================
+    let audioCtx = null;
+    let activeSynthInterval = null;
+    let activePlayingId = null;
+
+    function toggleAudioPlayback(postId, mediaUrl, preset = 'lofi') {
+      // Stop any currently playing audio element or synth
+      document.querySelectorAll('audio').forEach(a => {
+        if (a.id !== `audio-${postId}`) a.pause();
       });
-
-      await sb.auth.updateUser({ data: { full_name: fullName, location: locVal } });
-
-      btn.disabled = false;
-      btn.textContent = "Save Changes";
-
-      if (error) {
-        setStatus("profile-status", error.message, true);
-      } else {
-        currentProfile = { ...currentProfile, full_name: fullName, location: locVal, bio: bioVal };
-        setupAuthedUI();
-        setStatus("profile-status", "Profile saved!", false);
+      if (activeSynthInterval) {
+        clearInterval(activeSynthInterval);
+        activeSynthInterval = null;
       }
-    }
 
-    function onMediaSelected(event, mediaType) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
+      const btn = document.getElementById(`play-btn-${postId}`);
+      const disc = document.getElementById(`disc-${postId}`);
+      const eq = document.getElementById(`eq-${postId}`);
 
-      selectedFile = file;
-      selectedMediaType = mediaType;
-      selectedPreviewUrl = URL.createObjectURL(file);
-
-      const box = document.getElementById("media-preview");
-      const labelEl = document.getElementById("media-preview-label");
-      const contentEl = document.getElementById("media-preview-content");
-      box.classList.remove("audio-mode");
-
-      if (mediaType === "image") {
-        labelEl.style.display = "none";
-        contentEl.innerHTML = `<button type="button" class="preview-remove-btn" aria-label="Remove photo" onclick="clearSelectedMedia()">✕</button><img src="${selectedPreviewUrl}" alt="Preview" />`;
-      } else if (mediaType === "video") {
-        labelEl.style.display = "none";
-        contentEl.innerHTML = `<button type="button" class="preview-remove-btn" aria-label="Remove video" onclick="clearSelectedMedia()">✕</button><video controls src="${selectedPreviewUrl}"></video>`;
-      } else if (mediaType === "audio") {
-        box.classList.add("audio-mode");
-        labelEl.style.display = "block";
-        labelEl.textContent = "🎵 Music / Voice Drop Ready";
-        contentEl.innerHTML = `<button type="button" class="preview-remove-btn" aria-label="Remove audio" onclick="clearSelectedMedia()">✕</button><audio controls src="${selectedPreviewUrl}" style="width:100%; margin-top:8px;"></audio>`;
-      }
-      box.style.display = "block";
-    }
-
-    function clearSelectedMedia() {
-      if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
-      selectedFile = null;
-      selectedMediaType = null;
-      selectedPreviewUrl = null;
-      const box = document.getElementById("media-preview");
-      box.style.display = "none";
-      box.classList.remove("audio-mode");
-      document.getElementById("media-preview-label").style.display = "none";
-      document.getElementById("media-preview-content").innerHTML = "";
-    }
-
-    async function switchView(view, spaceFilter = null) {
-      startRouteProgress();
-      ["feed", "spaces", "friends", "chat", "profile"].forEach(v => {
-        document.getElementById(`view-${v}`).style.display = v === view ? "block" : "none";
-        const dTab = document.getElementById(`tab-${v}`);
-        const mTab = document.getElementById(`mob-${v}`);
-        if (dTab) dTab.classList.toggle("active", v === view);
-        if (mTab) mTab.classList.toggle("active", v === view);
-      });
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-
-      try {
-        if (view === "feed") {
-          if (spaceFilter) currentSpace = spaceFilter;
-          const filterBar = document.getElementById("feed-filter-bar");
-          if (currentSpace !== "All Community") {
-            filterBar.style.display = "flex";
-            document.getElementById("feed-space-title").textContent = currentSpace;
-          } else {
-            filterBar.style.display = "none";
-          }
-          await Promise.all([loadSpaces(), loadPosts()]);
-        } else if (view === "spaces") {
-          await loadSpacesList();
-        } else if (view === "friends") {
-          await loadFriends();
-        } else if (view === "chat") {
-          await loadChat();
-        }
-      } finally {
-        finishRouteProgress();
-      }
-    }
-
-    async function createPost() {
-      clearStatus("post-status");
-      if (!currentUser) {
-        openAuthModal("signup");
+      if (activePlayingId === postId) {
+        activePlayingId = null;
+        if (btn) btn.innerHTML = '▶';
+        if (disc) disc.classList.remove('animate-spin-slow');
+        if (eq) eq.classList.add('opacity-30');
+        const nativeAudio = document.getElementById(`audio-${postId}`);
+        if (nativeAudio) nativeAudio.pause();
         return;
       }
 
-      const content = document.getElementById("post-content").value.trim();
-      const space = document.getElementById("post-space").value || "All Community";
+      // Reset previous buttons
+      document.querySelectorAll('[id^="play-btn-"]').forEach(b => b.innerHTML = '▶');
+      document.querySelectorAll('[id^="disc-"]').forEach(d => d.classList.remove('animate-spin-slow'));
+      activePlayingId = postId;
 
-      if (!content && !selectedFile) {
-        setStatus("post-status", "Write something or attach a photo, video, or audio clip.", true);
-        return;
-      }
+      if (btn) btn.innerHTML = '⏸';
+      if (disc) disc.classList.add('animate-spin-slow');
+      if (eq) eq.classList.remove('opacity-30');
 
-      const btn = document.getElementById("publish-btn");
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span>Posting...`;
-
-      let uploadedUrl = null;
-      let uploadedType = null;
-
-      if (selectedFile) {
-        const ext = (selectedFile.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
-        const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
-        const { error: uploadErr } = await sb.storage.from("media").upload(filePath, selectedFile);
-
-        if (uploadErr) {
-          btn.disabled = false;
-          btn.textContent = "Post";
-          setStatus("post-status", `Upload error: ${uploadErr.message}`, true);
+      // If real uploaded audio URL exists, play via HTML5 Audio
+      if (mediaUrl) {
+        const nativeAudio = document.getElementById(`audio-${postId}`);
+        if (nativeAudio) {
+          nativeAudio.play();
+          nativeAudio.onended = () => {
+            activePlayingId = null;
+            if (btn) btn.innerHTML = '▶';
+            if (disc) disc.classList.remove('animate-spin-slow');
+          };
           return;
         }
-
-        const { data: pub } = sb.storage.from("media").getPublicUrl(filePath);
-        uploadedUrl = pub?.publicUrl || null;
-        uploadedType = selectedMediaType;
       }
 
-      const authorName = currentProfile?.full_name || currentUser.user_metadata?.full_name || "Member";
-      const authorLoc = currentProfile?.location || currentUser.user_metadata?.location || "Lagos, Nigeria";
+      // Otherwise play pleasant Web Audio API ambient chords
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const chords = preset === 'acoustic'
+        ? [[261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [196.00, 246.94, 293.66]]
+        : [[220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 349.23]];
 
-      const { error: insertErr } = await sb.from("posts").insert({
-        user_id: currentUser.id,
-        author_name: authorName,
-        author_location: authorLoc,
-        space_name: space,
-        content: content || "",
-        media_url: uploadedUrl,
-        media_type: uploadedType,
-        cheers_count: 0
+      let step = 0;
+      const playStep = () => {
+        const chord = chords[step % chords.length];
+        chord.forEach(freq => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = preset === 'voice' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 1.25);
+        });
+        step++;
+      };
+      playStep();
+      activeSynthInterval = setInterval(playStep, 1300);
+    }
+
+    function cyclePlaybackSpeed(postId, btnEl) {
+      const speeds = ['1x', '1.5x', '2x'];
+      const next = speeds[(speeds.indexOf(btnEl.textContent) + 1) % speeds.length];
+      btnEl.textContent = next;
+      const audio = document.getElementById(`audio-${postId}`);
+      if (audio) audio.playbackRate = parseFloat(next);
+    }
+
+    // =========================================================================
+    // 5. MEDIA STUDIO (PHOTO, VIDEO, MUSIC & VOICE NOTE RECORDING)
+    // =========================================================================
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordingInterval = null;
+    let recordingSeconds = 0;
+
+    function openMediaStudio(type) {
+      const panel = document.getElementById('mediaStudioPanel');
+      panel.classList.remove('hidden');
+
+      ['photo', 'video', 'music', 'voice'].forEach(t => {
+        document.getElementById(`studio-${t}`).classList.add('hidden');
+      });
+      document.getElementById(`studio-${type}`).classList.remove('hidden');
+
+      const titles = {
+        photo: '📷 Photo Studio',
+        video: '🎥 Video Studio',
+        music: '🎵 Music Track Studio',
+        voice: '🎙️ Audio Voice Note Studio'
+      };
+      document.getElementById('studioTitle').textContent = titles[type];
+      state.attachment = { type, url: '', file: null, title: '', artist: '', duration: '00:15', synthPreset: 'lofi' };
+    }
+
+    function clearMediaAttachment() {
+      state.attachment = null;
+      document.getElementById('mediaStudioPanel').classList.add('hidden');
+      document.getElementById('photoPreviewBox').classList.add('hidden');
+      document.getElementById('videoPreviewBox').classList.add('hidden');
+      document.getElementById('musicPreviewBadge').classList.add('hidden');
+      document.getElementById('voicePreviewAudio').classList.add('hidden');
+    }
+
+    function handleFileSelect(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const objectUrl = URL.createObjectURL(file);
+
+      if (type === 'photo') {
+        state.attachment = { type: 'photo', url: objectUrl, file };
+        document.getElementById('photoPreviewImg').src = objectUrl;
+        document.getElementById('photoPreviewBox').classList.remove('hidden');
+      } else if (type === 'video') {
+        state.attachment = { type: 'video', url: objectUrl, file, title: file.name };
+        const player = document.getElementById('videoPreviewPlayer');
+        player.src = objectUrl;
+        document.getElementById('videoPreviewBox').classList.remove('hidden');
+      } else if (type === 'music') {
+        const title = document.getElementById('musicTitleInput').value.trim() || file.name.replace(/\.[^/.]+$/, '');
+        const artist = document.getElementById('musicArtistInput').value.trim() || state.currentUser.full_name;
+        state.attachment = { type: 'music', url: objectUrl, file, title, artist, duration: '03:15' };
+        document.getElementById('musicPreviewTitle').textContent = title;
+        document.getElementById('musicPreviewArtist').textContent = artist;
+        document.getElementById('musicPreviewBadge').classList.remove('hidden');
+      }
+    }
+
+    function selectPresetPhoto(url) {
+      state.attachment = { type: 'photo', url, file: null };
+      document.getElementById('photoPreviewImg').src = url;
+      document.getElementById('photoPreviewBox').classList.remove('hidden');
+    }
+
+    function selectPresetVideo(title, url) {
+      state.attachment = { type: 'video', url, file: null, title };
+      const player = document.getElementById('videoPreviewPlayer');
+      player.src = url;
+      document.getElementById('videoPreviewBox').classList.remove('hidden');
+    }
+
+    function selectSynthTrack(title, artist, preset) {
+      document.getElementById('musicTitleInput').value = title;
+      document.getElementById('musicArtistInput').value = artist;
+      state.attachment = { type: 'music', url: '', file: null, title, artist, duration: '02:30', synthPreset: preset };
+      document.getElementById('musicPreviewTitle').textContent = title;
+      document.getElementById('musicPreviewArtist').textContent = artist;
+      document.getElementById('musicPreviewBadge').classList.remove('hidden');
+    }
+
+    async function toggleVoiceRecording() {
+      const btn = document.getElementById('recordVoiceBtn');
+      const statusLabel = document.getElementById('voiceStatusLabel');
+      const timerLabel = document.getElementById('voiceTimerLabel');
+
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        clearInterval(recordingInterval);
+        btn.classList.remove('rec-pulse');
+        statusLabel.textContent = 'Voice note captured! Ready to post';
+        return;
+      }
+
+      recordingSeconds = 0;
+      timerLabel.textContent = '00:00';
+      recordedChunks = [];
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          const audioUrl = URL.createObjectURL(blob);
+          const formattedDur = `00:${String(Math.max(1, recordingSeconds)).padStart(2, '0')}`;
+          state.attachment = { type: 'voice', url: audioUrl, file: blob, duration: formattedDur };
+          const preview = document.getElementById('voicePreviewAudio');
+          preview.src = audioUrl;
+          preview.classList.remove('hidden');
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        btn.classList.add('rec-pulse');
+        statusLabel.textContent = 'Recording voice note... Tap again to stop';
+        recordingInterval = setInterval(() => {
+          recordingSeconds++;
+          timerLabel.textContent = `00:${String(recordingSeconds).padStart(2, '0')}`;
+        }, 1000);
+      } catch (err) {
+        // Fallback if microphone permission is blocked in sandboxed iframe
+        statusLabel.textContent = 'Simulated Voice Note Ready (Mic permission restricted)';
+        timerLabel.textContent = '00:08';
+        state.attachment = { type: 'voice', url: '', file: null, duration: '00:08', synthPreset: 'voice' };
+        showToast('🎙️ Microphone blocked by browser—created playable demo voice note!');
+      }
+    }
+
+    // =========================================================================
+    // 6. PUBLISH POST (Uploads File to Supabase Storage & Inserts Row)
+    // =========================================================================
+    async function publishPost() {
+      const textInput = document.getElementById('postTextInput');
+      const content = textInput.value.trim();
+      const att = state.attachment;
+
+      if (!content && !att) {
+        showToast('Write a message or attach a photo, video, music, or voice note.');
+        return;
+      }
+
+      const btn = document.getElementById('publishPostBtn');
+      btn.disabled = true;
+      btn.textContent = 'Posting...';
+
+      let finalMediaUrl = att?.url || '';
+      const mediaType = att?.type || 'text';
+      const mediaMeta = att ? {
+        title: document.getElementById('musicTitleInput')?.value.trim() || att.title || '',
+        artist: document.getElementById('musicArtistInput')?.value.trim() || att.artist || '',
+        duration: att.duration || '00:15',
+        synthPreset: att.synthPreset || 'lofi'
+      } : {};
+
+      // Attempt upload to Supabase Storage bucket 'leafsocial-media' if file exists & DB is live
+      if (state.dbConnected && att?.file) {
+        try {
+          const ext = att.file.name ? att.file.name.split('.').pop() : 'webm';
+          const filePath = `${state.currentUser.id}/${Date.now()}.${ext}`;
+          const { data: uploadData, error: uploadErr } = await supabaseClient.storage
+            .from('leafsocial-media')
+            .upload(filePath, att.file, { upsert: true });
+
+          if (!uploadErr && uploadData) {
+            const { data: pubUrl } = supabaseClient.storage
+              .from('leafsocial-media')
+              .getPublicUrl(filePath);
+            if (pubUrl?.publicUrl) finalMediaUrl = pubUrl.publicUrl;
+          }
+        } catch (e) {
+          console.warn('Storage upload fallback to local blob URL:', e);
+        }
+      }
+
+      const newPost = {
+        id: crypto.randomUUID ? crypto.randomUUID() : `post-${Date.now()}`,
+        user_id: state.currentUser.isGuest ? null : state.currentUser.id,
+        author_name: state.currentUser.full_name,
+        author_avatar: state.currentUser.avatar_url,
+        content,
+        media_type: mediaType,
+        media_url: finalMediaUrl,
+        media_meta: mediaMeta,
+        likes_count: 1,
+        shares_count: 0,
+        created_at: new Date().toISOString(),
+        comments: []
+      };
+
+      // Insert into Supabase posts table if connected
+      if (state.dbConnected) {
+        const { data: inserted, error: insertErr } = await supabaseClient
+          .from('posts')
+          .insert([{
+            user_id: newPost.user_id,
+            author_name: newPost.author_name,
+            author_avatar: newPost.author_avatar,
+            content: newPost.content,
+            media_type: newPost.media_type,
+            media_url: newPost.media_url,
+            media_meta: newPost.media_meta
+          }])
+          .select()
+          .single();
+
+        if (!insertErr && inserted) {
+          newPost.id = inserted.id;
+        }
+      }
+
+      state.posts.unshift(newPost);
+      state.likedPostIds.add(newPost.id);
+
+      textInput.value = '';
+      clearMediaAttachment();
+      btn.disabled = false;
+      btn.textContent = 'Post';
+      renderMainFeed();
+      showToast('🌿 Published to LeafSocial!');
+    }
+
+    // =========================================================================
+    // 7. FEED RENDERING & INTERACTIONS (Likes, Comments, Shares, Tabs)
+    // =========================================================================
+    function renderStories() {
+      const container = document.getElementById('storiesContainer');
+      container.innerHTML = state.stories.map((st, idx) => `
+        <div onclick="openStoryViewer(${idx})" class="relative flex-shrink-0 w-28 sm:w-32 h-48 rounded-2xl overflow-hidden shadow-xs group cursor-pointer bg-gray-900">
+          <img src="${st.image}" alt="${st.author}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition duration-300" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20"></div>
+          <img src="${st.avatar}" alt="${st.author}" class="absolute top-3 left-3 w-9 h-9 rounded-full object-cover ring-2 ring-leaf-500" />
+          <span class="absolute bottom-2.5 left-2.5 right-2.5 text-white font-semibold text-xs leading-tight drop-shadow-xs">${st.author}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderMainFeed() {
+      const container = document.getElementById('mainFeedContainer');
+
+      // Handle specialized tabs (Friends / Watch / Marketplace)
+      if (state.activeTab === 'friends') {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-5 border border-gray-200/70 shadow-xs">
+            <h2 class="font-bold text-gray-900 text-base mb-4">Community Connections & Suggestions</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${[...state.suggestions, ...state.contacts.map(c => ({ id: c.id, name: c.name, mutual: 14, avatar: c.avatar, added: true }))].map(p => `
+                <div class="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-[#F8FAF9]">
+                  <div class="flex items-center gap-3">
+                    <img src="${p.avatar}" class="w-12 h-12 rounded-full object-cover" />
+                    <div>
+                      <p class="font-bold text-sm text-gray-900">${p.name}</p>
+                      <p class="text-xs text-gray-500">${p.mutual} mutual friends</p>
+                    </div>
+                  </div>
+                  <button onclick="openMiniChat('${p.name}', '${p.avatar}')" class="px-3 py-1.5 bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                    Message
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.activeTab === 'marketplace') {
+        const items = [
+          { title: 'Monstera Deliciosa Plant', price: '$28', loc: 'Greenwood District', img: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=500&q=80' },
+          { title: 'Acoustic Cedar Guitar', price: '$210', loc: 'Arts Quarter', img: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=500&q=80' },
+          { title: 'Solar Camping Lantern', price: '$35', loc: 'Oakridge', img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=500&q=80' },
+          { title: 'Ceramic Pour-Over Coffee Set', price: '$42', loc: 'Midtown', img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&q=80' }
+        ];
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-5 border border-gray-200/70 shadow-xs">
+            <h2 class="font-bold text-gray-900 text-base mb-4">Eco & Community Marketplace</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${items.map(item => `
+                <div class="rounded-2xl border border-gray-100 overflow-hidden bg-[#F8FAF9] group">
+                  <img src="${item.img}" class="w-full h-40 object-cover group-hover:scale-105 transition duration-300" />
+                  <div class="p-3.5">
+                    <div class="flex items-center justify-between">
+                      <h3 class="font-bold text-sm text-gray-900">${item.title}</h3>
+                      <span class="font-extrabold text-sm text-leaf-700">${item.price}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">${item.loc}</p>
+                    <button onclick="showToast('💬 Inquiry sent to seller for ${item.title}!')" class="mt-3 w-full py-1.5 bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                      Message Seller
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      // Filter posts for Home or Watch tab
+      let filtered = state.posts.filter(p => {
+        if (state.activeTab === 'watch' && p.media_type !== 'video') return false;
+        if (state.mediaFilter === 'saved' && !state.savedPostIds.has(p.id)) return false;
+        if (['photo', 'music', 'video', 'voice'].includes(state.mediaFilter) && p.media_type !== state.mediaFilter) return false;
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          const matchText = (p.content || '').toLowerCase().includes(q) || (p.author_name || '').toLowerCase().includes(q);
+          if (!matchText) return false;
+        }
+        return true;
       });
 
-      btn.disabled = false;
-      btn.textContent = "Post";
-
-      if (insertErr) {
-        setStatus("post-status", insertErr.message, true);
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-gray-200/70">
+            <p class="text-sm font-semibold text-gray-700">No posts match this filter yet.</p>
+            <button onclick="filterFeedMedia('all')" class="mt-3 px-4 py-1.5 bg-leaf-600 text-white text-xs font-semibold rounded-full cursor-pointer">Show All Posts</button>
+          </div>`;
         return;
       }
 
-      document.getElementById("post-content").value = "";
-      clearSelectedMedia();
-      currentSpace = space;
-      document.getElementById("feed-filter-bar").style.display = currentSpace !== "All Community" ? "flex" : "none";
-      document.getElementById("feed-space-title").textContent = currentSpace;
-      setStatus("post-status", "Shared to your feed!", false);
-      await Promise.all([loadSpaces(), loadPosts()]);
+      container.innerHTML = filtered.map(post => renderPostCard(post)).join('');
     }
 
-    function renderMediaBlock(post) {
-      if (!post.media_url) return "";
-      const url = escapeAttr(post.media_url);
-      if (post.media_type === "image") {
-        return `<div class="post-media-full"><img src="${url}" alt="Post photo" loading="lazy" /></div>`;
+    function renderPostCard(post) {
+      const isLiked = state.likedPostIds.has(post.id);
+      const isSaved = state.savedPostIds.has(post.id);
+      const timeAgo = formatRelativeTime(post.created_at);
+
+      let mediaHTML = '';
+      if (post.media_type === 'photo' && post.media_url) {
+        mediaHTML = `
+          <div class="mt-3 -mx-4 sm:mx-0 sm:rounded-xl overflow-hidden bg-gray-100">
+            <img src="${post.media_url}" alt="Post photo" class="w-full max-h-[460px] object-cover" />
+          </div>`;
+      } else if (post.media_type === 'video' && post.media_url) {
+        mediaHTML = `
+          <div class="mt-3 -mx-4 sm:mx-0 sm:rounded-xl overflow-hidden bg-black">
+            <video src="${post.media_url}" controls playsinline class="w-full max-h-[420px]"></video>
+          </div>`;
+      } else if (post.media_type === 'music') {
+        const title = post.media_meta?.title || 'Ambient Leaf Track';
+        const artist = post.media_meta?.artist || post.author_name;
+        const duration = post.media_meta?.duration || '02:30';
+        const preset = post.media_meta?.synthPreset || 'lofi';
+        mediaHTML = `
+          <div class="mt-3 p-4 rounded-2xl bg-gradient-to-r from-[#E6F4EC] to-[#F3F8F5] border border-leaf-200/80 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div id="disc-${post.id}" class="w-14 h-14 rounded-full bg-gray-900 text-white flex items-center justify-center flex-shrink-0 shadow-md ring-4 ring-leaf-600/20">
+                <div class="w-5 h-5 rounded-full bg-leaf-500 border-2 border-white"></div>
+              </div>
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-leaf-700 bg-white px-2 py-0.5 rounded-full mb-1">🎵 Music Track</span>
+                <h4 class="font-bold text-gray-900 text-sm truncate">${title}</h4>
+                <p class="text-xs text-gray-600 truncate">${artist} • ${duration}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <div id="eq-${post.id}" class="hidden sm:flex items-end gap-0.5 h-5 opacity-30">
+                <span class="eq-bar w-1 h-4 bg-leaf-600 rounded-full" style="animation-delay:0s"></span>
+                <span class="eq-bar w-1 h-5 bg-leaf-600 rounded-full" style="animation-delay:0.2s"></span>
+                <span class="eq-bar w-1 h-3 bg-leaf-600 rounded-full" style="animation-delay:0.4s"></span>
+              </div>
+              <button id="play-btn-${post.id}" onclick="toggleAudioPlayback('${post.id}', '${post.media_url || ''}', '${preset}')" class="w-11 h-11 rounded-full bg-leaf-600 hover:bg-leaf-700 text-white flex items-center justify-center shadow-sm transition cursor-pointer">
+                ▶
+              </button>
+            </div>
+            ${post.media_url ? `<audio id="audio-${post.id}" src="${post.media_url}" class="hidden"></audio>` : ''}
+          </div>`;
+      } else if (post.media_type === 'voice') {
+        const duration = post.media_meta?.duration || '00:12';
+        mediaHTML = `
+          <div class="mt-3 p-3.5 rounded-2xl bg-[#F2F8F4] border border-leaf-200/80 flex items-center justify-between gap-3">
+            <button id="play-btn-${post.id}" onclick="toggleAudioPlayback('${post.id}', '${post.media_url || ''}', 'voice')" class="w-10 h-10 rounded-full bg-leaf-600 hover:bg-leaf-700 text-white flex items-center justify-center flex-shrink-0 shadow-xs cursor-pointer">
+              ▶
+            </button>
+            <div class="flex-1 flex items-center gap-1 h-7 overflow-hidden">
+              ${[14,22,12,26,18,24,10,20,26,15,22,12,24,18,14,22,16,12].map(h => `<span class="flex-1 bg-leaf-500/70 rounded-full" style="height:${h}px"></span>`).join('')}
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <span class="text-xs font-mono font-semibold text-gray-600">${duration}</span>
+              <button onclick="cyclePlaybackSpeed('${post.id}', this)" class="px-2 py-0.5 bg-white border border-gray-200 rounded-md text-[11px] font-bold text-leaf-700 cursor-pointer">1x</button>
+            </div>
+            ${post.media_url ? `<audio id="audio-${post.id}" src="${post.media_url}" class="hidden"></audio>` : ''}
+          </div>`;
       }
-      if (post.media_type === "video") {
-        return `<div class="post-media-full"><video controls preload="metadata" src="${url}"></video></div>`;
-      }
-      if (post.media_type === "audio") {
-        return `<div class="post-audio-box"><span style="font-size:0.78rem; font-weight:700; color:var(--fb-green);">🎵 LeafAudio Track</span><audio controls preload="metadata" src="${url}"></audio></div>`;
-      }
-      return "";
-    }
 
-    function handleSearchFilter(term) {
-      const q = term.trim().toLowerCase();
-      if (!q) {
-        renderPostsArray(allLoadedPosts);
-        return;
-      }
-      const filtered = allLoadedPosts.filter(p =>
-        (p.content || "").toLowerCase().includes(q) ||
-        (p.author_name || "").toLowerCase().includes(q) ||
-        (p.space_name || "").toLowerCase().includes(q)
-      );
-      renderPostsArray(filtered);
-    }
+      return `
+        <article class="bg-white rounded-2xl p-4 shadow-xs border border-gray-200/70">
+          <!-- Post Header -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <img src="${post.author_avatar}" alt="${post.author_name}" class="w-10 h-10 rounded-full object-cover" />
+              <div>
+                <h3 class="font-bold text-gray-900 text-sm leading-tight">${post.author_name}</h3>
+                <p class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">${timeAgo} • 🌐</p>
+              </div>
+            </div>
+            <button onclick="toggleSavePost('${post.id}')" title="Save post" class="p-2 rounded-full hover:bg-gray-100 text-gray-500 ${isSaved ? 'text-leaf-600' : ''} cursor-pointer">
+              ${isSaved ? '🔖' : '•••'}
+            </button>
+          </div>
 
-    async function loadPosts() {
-      const list = document.getElementById("posts-list");
-      list.innerHTML = renderFeedSkeletons(2);
+          <!-- Post Copy -->
+          ${post.content ? `<p class="mt-3 text-sm text-gray-800 whitespace-pre-line leading-relaxed">${escapeHtml(post.content)}</p>` : ''}
 
-      let query = sb.from("posts").select("*").order("created_at", { ascending: false }).limit(40);
-      if (currentSpace !== "All Community") {
-        query = query.eq("space_name", currentSpace);
-      }
+          <!-- Rich Media Attachment -->
+          ${mediaHTML}
 
-      const { data, error } = await query;
+          <!-- Reaction Stats Bar -->
+          <div class="mt-3 pt-2.5 flex items-center justify-between text-xs text-gray-500 border-b border-gray-100 pb-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-flex -space-x-1">
+                <span class="w-5 h-5 rounded-full bg-leaf-600 text-white text-[10px] flex items-center justify-center ring-2 ring-white">👍</span>
+                <span class="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center ring-2 ring-white">❤️</span>
+              </span>
+              <span>${isLiked ? `You and ${Math.max(0, post.likes_count - 1)} others` : `${post.likes_count} reactions`}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span>${post.comments.length} comments</span>
+              <span>${post.shares_count} shares</span>
+            </div>
+          </div>
 
-      if (error) {
-        list.innerHTML = `<div class="fb-card"><p style="color: var(--fb-danger);">${escapeHtml(error.message)}</p></div>`;
-        return;
-      }
+          <!-- Action Buttons -->
+          <div class="mt-1.5 grid grid-cols-3 gap-1">
+            <button onclick="toggleLikePost('${post.id}')" class="py-2 rounded-xl hover:bg-gray-50 flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold ${isLiked ? 'text-leaf-600' : 'text-gray-600'} transition cursor-pointer">
+              <span>${isLiked ? '👍' : '👍🏻'}</span>
+              <span>Like</span>
+            </button>
+            <button onclick="focusCommentInput('${post.id}')" class="py-2 rounded-xl hover:bg-gray-50 flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-gray-600 transition cursor-pointer">
+              <span>💬</span>
+              <span>Comment</span>
+            </button>
+            <button onclick="sharePost('${post.id}')" class="py-2 rounded-xl hover:bg-gray-50 flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-gray-600 transition cursor-pointer">
+              <span>↗️</span>
+              <span>Share</span>
+            </button>
+          </div>
 
-      allLoadedPosts = data || [];
-      renderPostsArray(allLoadedPosts);
-    }
-
-    function renderPostsArray(posts) {
-      const list = document.getElementById("posts-list");
-      if (!posts || posts.length === 0) {
-        list.innerHTML = `<div class="fb-card"><p style="color: var(--fb-secondary);">No posts found in <strong>${escapeHtml(currentSpace)}</strong> yet.</p></div>`;
-        return;
-      }
-
-      list.innerHTML = posts.map(post => {
-        const author = post.author_name || "Member";
-        const authorAvatar = profileAvatarMap[post.user_id] || null;
-        const loc = post.author_location ? ` · 📍 ${escapeHtml(post.author_location)}` : "";
-        const spaceTag = post.space_name || "All Community";
-        const cheers = post.cheers_count || 0;
-        const isCheered = cheeredPosts.has(post.id);
-        const dateStr = post.created_at ? new Date(post.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
-
-        return `
-          <article class="post-card">
-            <div class="post-top">
-              <div class="post-author-wrap">
-                <div class="avatar">${renderAvatarContent(author, authorAvatar)}</div>
-                <div>
-                  <div class="post-author-name">${escapeHtml(author)}</div>
-                  <div class="post-sub">${escapeHtml(dateStr)}${loc}</div>
+          <!-- Comments Section -->
+          <div class="mt-2 pt-2 border-t border-gray-100 space-y-2">
+            ${post.comments.map(c => `
+              <div class="flex items-start gap-2">
+                <div class="bg-[#F3F5F4] rounded-2xl px-3 py-1.5 text-xs">
+                  <span class="font-bold text-gray-900">${escapeHtml(c.author_name)}</span>
+                  <p class="text-gray-700 mt-0.5">${escapeHtml(c.content)}</p>
                 </div>
               </div>
-              <span class="space-badge" onclick="switchView('feed', '${escapeAttr(spaceTag)}')"># ${escapeHtml(spaceTag)}</span>
-            </div>
+            `).join('')}
 
-            ${post.content ? `<div class="post-text">${escapeHtml(post.content)}</div>` : ""}
-            ${renderMediaBlock(post)}
-
-            <div class="post-stats">
-              <span id="like-stat-${post.id}">🌿 ${cheers} ${cheers === 1 ? "Cheer" : "Cheers"}</span>
-              <span style="cursor:pointer;" onclick="toggleComments('${post.id}')">Comments</span>
-            </div>
-
-            <div class="post-action-bar">
-              <button type="button" class="fb-action-btn ${isCheered ? "liked" : ""}" onclick="cheer('${post.id}', ${cheers}, this)">
-                👍 Cheer
-              </button>
-              <button type="button" class="fb-action-btn" onclick="toggleComments('${post.id}')">
-                💬 Comment
-              </button>
-              <button type="button" class="fb-action-btn" onclick="sharePost('${escapeAttr(author)}', '${escapeAttr(spaceTag)}', this)">
-                ↗ Share
-              </button>
-            </div>
-
-            <div class="comments-section" id="comments-${post.id}">
-              <div id="comment-list-${post.id}" style="font-size: 0.84rem; color: var(--fb-secondary);">Loading comments...</div>
-              <div class="fb-comment-input-row">
-                <input type="text" id="comment-input-${post.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') submitComment('${post.id}')" />
-                <button type="button" class="btn btn-green" style="border-radius: 999px; padding: 6px 14px;" onclick="submitComment('${post.id}')">Post</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    async function toggleComments(postId) {
-      const drawer = document.getElementById(`comments-${postId}`);
-      if (!drawer) return;
-      const isOpen = drawer.style.display === "block";
-      drawer.style.display = isOpen ? "none" : "block";
-      if (!isOpen) await loadCommentsForPost(postId);
-    }
-
-    async function loadCommentsForPost(postId) {
-      const box = document.getElementById(`comment-list-${postId}`);
-      const { data } = await sb.from("post_comments").select("*").eq("post_id", postId).order("created_at", { ascending: true });
-      if (!data || data.length === 0) {
-        box.innerHTML = `<div style="margin-bottom: 6px;">No comments yet.</div>`;
-        return;
-      }
-      box.innerHTML = data.map(c => `
-        <div style="margin-bottom: 6px;">
-          <div class="fb-comment-bubble">
-            <strong style="display:block; font-size:0.8rem;">${escapeHtml(c.author_name)}</strong>
-            <span>${escapeHtml(c.body)}</span>
+            <form onsubmit="submitComment(event, '${post.id}')" class="flex items-center gap-2 pt-1">
+              <img src="${state.currentUser.avatar_url}" class="w-7 h-7 rounded-full object-cover" />
+              <input id="comment-input-${post.id}" type="text" placeholder="Write a comment..." class="flex-1 bg-[#F3F5F4] rounded-full px-3.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-leaf-500/30" />
+            </form>
           </div>
-        </div>
-      `).join("");
+        </article>`;
     }
 
-    async function submitComment(postId) {
-      if (!currentUser) {
-        openAuthModal("signup");
-        return;
+    function toggleLikePost(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      if (state.likedPostIds.has(postId)) {
+        state.likedPostIds.delete(postId);
+        post.likes_count = Math.max(0, post.likes_count - 1);
+      } else {
+        state.likedPostIds.add(postId);
+        post.likes_count += 1;
       }
+      renderMainFeed();
+    }
+
+    function toggleSavePost(postId) {
+      if (state.savedPostIds.has(postId)) {
+        state.savedPostIds.delete(postId);
+        showToast('Removed from Saved items');
+      } else {
+        state.savedPostIds.add(postId);
+        showToast('🔖 Post saved to your collection!');
+      }
+      renderMainFeed();
+    }
+
+    function sharePost(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (post) {
+        post.shares_count += 1;
+        renderMainFeed();
+        showToast('↗️ Post shared to your timeline!');
+      }
+    }
+
+    function focusCommentInput(postId) {
       const input = document.getElementById(`comment-input-${postId}`);
-      const body = input.value.trim();
-      if (!body) return;
-
-      const authorName = currentProfile?.full_name || currentUser.user_metadata?.full_name || "Member";
-      input.value = "";
-      await sb.from("post_comments").insert({
-        post_id: postId,
-        user_id: currentUser.id,
-        author_name: authorName,
-        body
-      });
-      await loadCommentsForPost(postId);
+      if (input) input.focus();
     }
 
-    async function cheer(postId, currentCount, btn) {
-      const nextCount = (currentCount || 0) + 1;
-      cheeredPosts.add(postId);
-      btn.classList.add("liked");
-      const statEl = document.getElementById(`like-stat-${postId}`);
-      if (statEl) statEl.textContent = `🌿 ${nextCount} ${nextCount === 1 ? "Cheer" : "Cheers"}`;
-      await sb.from("posts").update({ cheers_count: nextCount }).eq("id", postId);
-    }
-
-    function sharePost(author, spaceTag, btn) {
-      const url = window.location.href;
-      if (navigator.share) {
-        navigator.share({ title: "LeafSocial", text: `${author} in #${spaceTag}`, url }).catch(() => {});
-      } else if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(url).catch(() => {});
-      }
-      const prev = btn.textContent;
-      btn.textContent = "✓ Link Copied";
-      setTimeout(() => { btn.textContent = prev; }, 1400);
-    }
-
-    async function loadSpaces() {
-      const { data } = await sb.from("leaf_spaces").select("*").order("created_at", { ascending: true });
-      const spaces = data || [];
-
-      const select = document.getElementById("post-space");
-      select.innerHTML = `<option value="All Community">Audience: All Community</option>` +
-        spaces.map(s => `<option value="${escapeAttr(s.name)}">Space: # ${escapeHtml(s.name)}</option>`).join("");
-
-      document.getElementById("sidebar-spaces").innerHTML = spaces.map(s => `
-        <div class="fb-shortcut" onclick="switchView('feed', '${escapeAttr(s.name)}')">
-          <div class="fb-shortcut-icon">#</div>
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s.name)}</span>
-        </div>
-      `).join("");
-
-      document.getElementById("stories-strip").innerHTML =
-        `<div class="story-tile create-tile" onclick="switchView('spaces')">
-          <div class="create-tile-top">🌿</div>
-          <div class="create-tile-bottom">
-            <div class="create-plus-badge">+</div>
-            Create Space
-          </div>
-        </div>
-        <div class="story-tile ${currentSpace === "All Community" ? "active-story" : ""}" onclick="switchView('feed', 'All Community')">
-          <div class="story-ring">🌐</div>
-          <div class="story-label">All Community News Feed</div>
-        </div>` +
-        spaces.map(s => `
-          <div class="story-tile ${currentSpace === s.name ? "active-story" : ""}" onclick="switchView('feed', '${escapeAttr(s.name)}')">
-            <div class="story-ring">#</div>
-            <div class="story-label">${escapeHtml(s.name)}</div>
-          </div>
-        `).join("");
-    }
-
-    async function loadSpacesList() {
-      const list = document.getElementById("spaces-list");
-      const { data } = await sb.from("leaf_spaces").select("*").order("created_at", { ascending: true });
-      if (!data || data.length === 0) {
-        list.innerHTML = `<p style="color: var(--fb-secondary);">No spaces yet.</p>`;
-        return;
-      }
-
-      list.innerHTML = data.map(s => `
-        <div class="dir-row">
-          <div>
-            <strong># ${escapeHtml(s.name)}</strong>
-            <div style="font-size: 0.82rem; color: var(--fb-secondary);">${escapeHtml(s.category || "Community")} · ${escapeHtml(s.description || "")}</div>
-          </div>
-          <button type="button" class="btn btn-green" style="padding: 6px 14px; font-size: 0.84rem;" onclick="switchView('feed', '${escapeAttr(s.name)}')">View</button>
-        </div>
-      `).join("");
-    }
-
-    async function createSpace() {
-      clearStatus("space-status");
-      if (!currentUser) {
-        openAuthModal("signup");
-        return;
-      }
-      const name = document.getElementById("new-space-name").value.trim();
-      const category = document.getElementById("new-space-cat").value.trim() || "Community";
-      const description = document.getElementById("new-space-desc").value.trim();
-      if (!name) {
-        setStatus("space-status", "Please enter a space name.", true);
-        return;
-      }
-
-      const btn = document.getElementById("create-space-btn");
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span>Creating...`;
-
-      const { error } = await sb.from("leaf_spaces").insert({
-        name,
-        category,
-        description,
-        created_by: currentUser.id
-      });
-
-      btn.disabled = false;
-      btn.textContent = "Create Space";
-
-      if (error) {
-        if (error.code === "23505") {
-          setStatus("space-status", `# ${name} already exists — opening it now...`, false);
-          setTimeout(() => switchView("feed", name), 600);
-        } else {
-          setStatus("space-status", error.message, true);
-        }
-      } else {
-        document.getElementById("new-space-name").value = "";
-        document.getElementById("new-space-cat").value = "";
-        document.getElementById("new-space-desc").value = "";
-        setStatus("space-status", `Created # ${name}! Opening...`, false);
-        await Promise.all([loadSpaces(), loadSpacesList()]);
-        setTimeout(() => switchView("feed", name), 600);
-      }
-    }
-
-    async function loadSuggestedMembers() {
-      const { data } = await sb.from("profiles").select("id, full_name, location, avatar_url").order("created_at", { ascending: false }).limit(8);
-      const box = document.getElementById("sidebar-members");
-      if (!box || !data) return;
-
-      box.innerHTML = data.map(m => {
-        const name = m.full_name || "Member";
-        return `
-          <div class="fb-shortcut" onclick="switchView('friends')">
-            <div class="avatar sm">${renderAvatarContent(name, m.avatar_url)}</div>
-            <div>
-              <div style="font-size: 0.88rem; font-weight: 600;">${escapeHtml(name)}</div>
-              <div style="font-size: 0.74rem; color: var(--fb-secondary);">📍 ${escapeHtml(m.location || "Nigeria")}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function loadFriends() {
-      if (currentUser) {
-        const { data: fRows } = await sb.from("friendships").select("friend_id").eq("user_id", currentUser.id);
-        myFriends = new Set((fRows || []).map(r => r.friend_id));
-        document.getElementById("circle-count").textContent = String(myFriends.size);
-      }
-
-      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(50);
-      const list = document.getElementById("friends-list");
-
-      if (!data || data.length === 0) {
-        list.innerHTML = `<p style="color: var(--fb-secondary);">No members listed yet.</p>`;
-        return;
-      }
-
-      list.innerHTML = data.map(member => {
-        const isMe = currentUser && member.id === currentUser.id;
-        const added = myFriends.has(member.id);
-        const name = member.full_name || "Member";
-        return `
-          <div class="dir-row">
-            <div class="post-author-wrap">
-              <div class="avatar">${renderAvatarContent(name, member.avatar_url)}</div>
-              <div>
-                <strong>${escapeHtml(name)}</strong> ${isMe ? `<span class="space-badge">You</span>` : ""}
-                <div style="font-size: 0.8rem; color: var(--fb-secondary);">📍 ${escapeHtml(member.location || "Nigeria")}</div>
-              </div>
-            </div>
-            ${isMe ? "" : `
-              <button type="button" class="btn ${added ? "btn-gray" : "btn-green"}" style="padding: 7px 14px; font-size: 0.84rem;" onclick="toggleFriend('${member.id}', this)">
-                ${added ? "Friends ✓" : "Add Friend"}
-              </button>
-            `}
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function toggleFriend(friendId, btn) {
-      if (!currentUser) {
-        openAuthModal("signup");
-        return;
-      }
-
-      btn.disabled = true;
-      if (myFriends.has(friendId)) {
-        await sb.from("friendships").delete().eq("user_id", currentUser.id).eq("friend_id", friendId);
-        myFriends.delete(friendId);
-        btn.className = "btn btn-green";
-        btn.textContent = "Add Friend";
-      } else {
-        await sb.from("friendships").insert({ user_id: currentUser.id, friend_id: friendId });
-        myFriends.add(friendId);
-        btn.className = "btn btn-gray";
-        btn.textContent = "Friends ✓";
-      }
-      btn.disabled = false;
-      document.getElementById("circle-count").textContent = String(myFriends.size);
-    }
-
-    function switchRoom(room, btn) {
-      currentRoom = room;
-      document.querySelectorAll("#view-chat .btn").forEach(b => {
-        if (b.id !== "send-chat-btn") b.className = "btn btn-gray";
-      });
-      btn.className = "btn btn-green";
-      loadChat();
-    }
-
-    async function loadChat() {
-      const box = document.getElementById("chat-messages");
-      const { data } = await sb
-        .from("chat_messages")
-        .select("*")
-        .eq("room_name", currentRoom)
-        .order("created_at", { ascending: true })
-        .limit(60);
-
-      if (!data || data.length === 0) {
-        box.innerHTML = `<p style="color: var(--fb-secondary); font-size: 0.9rem;">Say hello in <strong>${escapeHtml(currentRoom)}</strong>!</p>`;
-        return;
-      }
-
-      box.innerHTML = data.map(m => {
-        const isMine = currentUser && m.user_id === currentUser.id;
-        return `
-          <div class="msg ${isMine ? "mine" : ""}">
-            <div class="msg-sender" style="font-size: 0.72rem; font-weight: 700;">${escapeHtml(m.sender_name || "Member")}</div>
-            <div>${escapeHtml(m.message || "")}</div>
-          </div>
-        `;
-      }).join("");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendChat() {
-      clearStatus("chat-status");
-      if (!currentUser) {
-        openAuthModal("signup");
-        return;
-      }
-      const input = document.getElementById("chat-input");
+    async function submitComment(event, postId) {
+      event.preventDefault();
+      const input = document.getElementById(`comment-input-${postId}`);
       const text = input.value.trim();
       if (!text) return;
 
-      const btn = document.getElementById("send-chat-btn");
-      btn.disabled = true;
+      const post = state.posts.find(p => p.id === postId);
+      if (post) {
+        post.comments.push({
+          id: `c-${Date.now()}`,
+          author_name: state.currentUser.full_name,
+          content: text
+        });
+        input.value = '';
+        renderMainFeed();
 
-      const senderName = currentProfile?.full_name || currentUser.user_metadata?.full_name || "Member";
-      input.value = "";
-      const { error } = await sb.from("chat_messages").insert({
-        user_id: currentUser.id,
-        sender_name: senderName,
-        room_name: currentRoom,
-        message: text
-      });
-
-      btn.disabled = false;
-
-      if (error) {
-        setStatus("chat-status", error.message, true);
-        return;
+        if (state.dbConnected && !postId.startsWith('seed-')) {
+          await supabaseClient.from('post_comments').insert([{
+            post_id: postId,
+            author_name: state.currentUser.full_name,
+            content: text
+          }]);
+        }
       }
-      await loadChat();
+    }
+
+    // =========================================================================
+    // 8. RIGHT SIDEBAR, NOTIFICATIONS & MINI-CHAT
+    // =========================================================================
+    function renderRightSidebar() {
+      const sugContainer = document.getElementById('suggestionsList');
+      sugContainer.innerHTML = state.suggestions.map(s => `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${s.avatar}" class="w-10 h-10 rounded-full object-cover flex-shrink-0" />
+            <div class="min-w-0">
+              <p class="font-bold text-xs text-gray-900 truncate">${s.name}</p>
+              <p class="text-[11px] text-gray-500">${s.mutual} mutual friends</p>
+              <button onclick="toggleAddFriend('${s.id}')" class="mt-1 px-3 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${s.added ? 'bg-gray-100 text-gray-700' : 'bg-leaf-600 hover:bg-leaf-700 text-white'}">
+                ${s.added ? 'Request Sent ✓' : 'Add Friend'}
+              </button>
+            </div>
+          </div>
+          <button onclick="dismissSuggestion('${s.id}')" class="text-gray-400 hover:text-gray-600 text-sm px-1 cursor-pointer">&times;</button>
+        </div>
+      `).join('');
+
+      const contactsContainer = document.getElementById('contactsList');
+      contactsContainer.innerHTML = state.contacts.map(c => `
+        <button onclick="openMiniChat('${c.name}', '${c.avatar}')" class="w-full flex items-center justify-between p-1.5 rounded-xl hover:bg-gray-50 transition cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <img src="${c.avatar}" class="w-8 h-8 rounded-full object-cover" />
+            <span class="text-xs font-semibold text-gray-800">${c.name}</span>
+          </div>
+          <span class="w-2.5 h-2.5 rounded-full bg-leaf-600"></span>
+        </button>
+      `).join('');
+    }
+
+    function toggleAddFriend(id) {
+      const item = state.suggestions.find(s => s.id === id);
+      if (item) {
+        item.added = !item.added;
+        renderRightSidebar();
+        if (item.added) showToast(`🌱 Friend request sent to ${item.name}!`);
+      }
+    }
+
+    function dismissSuggestion(id) {
+      state.suggestions = state.suggestions.filter(s => s.id !== id);
+      renderRightSidebar();
+    }
+
+    function openMiniChat(peerName, peerAvatar) {
+      state.activeChatPeer = peerName;
+      document.getElementById('chatPeerName').textContent = peerName;
+      document.getElementById('chatPeerAvatar').src = peerAvatar;
+      document.getElementById('miniChatBox').classList.remove('hidden');
+      renderChatMessages();
+    }
+
+    function closeMiniChat() {
+      document.getElementById('miniChatBox').classList.add('hidden');
+    }
+
+    function renderChatMessages() {
+      const peer = state.activeChatPeer;
+      const msgs = state.chatHistory[peer] || [
+        { sender: peer, text: `Hey ${state.currentUser.full_name.split(' ')[0]}! Good to see you on LeafSocial 🌿`, time: 'Just now' }
+      ];
+      state.chatHistory[peer] = msgs;
+
+      const box = document.getElementById('chatMessagesContainer');
+      box.innerHTML = msgs.map(m => {
+        const isMe = m.sender === state.currentUser.full_name;
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="max-w-[80%] px-3 py-2 rounded-2xl text-xs ${isMe ? 'bg-leaf-600 text-white rounded-br-xs' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-xs'}">
+              ${escapeHtml(m.text)}
+            </div>
+            <span class="text-[10px] text-gray-400 mt-0.5">${m.time}</span>
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chatMessageInput');
+      const text = input.value.trim();
+      if (!text || !state.activeChatPeer) return;
+
+      state.chatHistory[state.activeChatPeer].push({
+        sender: state.currentUser.full_name,
+        text,
+        time: 'Now'
+      });
+      input.value = '';
+      renderChatMessages();
+    }
+
+    function sendQuickChatVoice() {
+      if (!state.activeChatPeer) return;
+      state.chatHistory[state.activeChatPeer].push({
+        sender: state.currentUser.full_name,
+        text: '🎙️ Sent a voice note (00:06)',
+        time: 'Now'
+      });
+      renderChatMessages();
+    }
+
+    // =========================================================================
+    // 9. NAVIGATION, MODALS & UTILITIES
+    // =========================================================================
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('text-leaf-600');
+        btn.classList.add('text-gray-500');
+        btn.querySelector('.nav-indicator')?.classList.add('hidden');
+      });
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-gray-500');
+        activeBtn.classList.add('text-leaf-600');
+        activeBtn.querySelector('.nav-indicator')?.classList.remove('hidden');
+      }
+      renderMainFeed();
+    }
+
+    function filterFeedMedia(filter) {
+      state.activeTab = 'home';
+      state.mediaFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        if (pill.dataset.filter === filter) {
+          pill.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-leaf-600 text-white shadow-xs cursor-pointer';
+        } else {
+          pill.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-700 hover:bg-leaf-50 border border-gray-200/80 cursor-pointer';
+        }
+      });
+      renderMainFeed();
+    }
+
+    function handleSearch(query) {
+      state.searchQuery = query.trim();
+      renderMainFeed();
+    }
+
+    function toggleNotifications() {
+      const dd = document.getElementById('notifDropdown');
+      dd.classList.toggle('hidden');
+      const list = document.getElementById('notifList');
+      list.innerHTML = state.notifications.map(n => `
+        <div class="p-2.5 rounded-xl ${n.unread ? 'bg-leaf-50/80' : 'hover:bg-gray-50'} text-xs">
+          <p class="font-medium text-gray-800">${n.text}</p>
+          <span class="text-[10px] text-gray-400">${n.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function markAllRead() {
+      state.notifications.forEach(n => n.unread = false);
+      document.getElementById('notifBadge').classList.add('hidden');
+      toggleNotifications();
+    }
+
+    let storyTimer = null;
+    function openStoryViewer(index) {
+      const st = state.stories[index];
+      if (!st) return;
+      document.getElementById('storyViewerAvatar').src = st.avatar;
+      document.getElementById('storyViewerAuthor').textContent = st.author;
+      document.getElementById('storyViewerTime').textContent = st.time;
+      document.getElementById('storyViewerImg').src = st.image;
+      document.getElementById('storyViewerCaption').textContent = st.caption;
+      document.getElementById('storyViewerModal').classList.remove('hidden');
+
+      const bar = document.getElementById('storyProgressBar');
+      bar.style.width = '0%';
+      clearInterval(storyTimer);
+      let pct = 0;
+      storyTimer = setInterval(() => {
+        pct += 2.5;
+        bar.style.width = `${pct}%`;
+        if (pct >= 100) closeStoryViewer();
+      }, 100);
+    }
+
+    function closeStoryViewer() {
+      clearInterval(storyTimer);
+      document.getElementById('storyViewerModal').classList.add('hidden');
+    }
+
+    function createQuickStory() {
+      state.stories.unshift({
+        id: `st-${Date.now()}`,
+        author: state.currentUser.full_name,
+        avatar: state.currentUser.avatar_url,
+        image: 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=600&q=80',
+        caption: `Fresh moment shared by ${state.currentUser.full_name} 🌿`,
+        time: 'Just now'
+      });
+      renderStories();
+      showToast('✨ Your story is now live for 24 hours!');
+    }
+
+    // Auth Modal Controls
+    function openAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      if (!state.currentUser.isGuest) {
+        document.getElementById('authForm').classList.add('hidden');
+        document.getElementById('signedInPanel').classList.remove('hidden');
+        document.getElementById('modalUserAvatar').src = state.currentUser.avatar_url;
+        document.getElementById('modalUserName').textContent = state.currentUser.full_name;
+        document.getElementById('modalUserEmail').textContent = state.currentUser.email;
+      } else {
+        document.getElementById('authForm').classList.remove('hidden');
+        document.getElementById('signedInPanel').classList.add('hidden');
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function openProfileModal() {
+      openAuthModal();
+    }
+
+    function switchAuthMode(mode) {
+      state.authMode = mode;
+      const isSignUp = mode === 'signup';
+      document.getElementById('fullNameField').classList.toggle('hidden', !isSignUp);
+      document.getElementById('tabSignIn').className = isSignUp ? 'py-1.5 text-xs font-semibold rounded-lg text-gray-600 cursor-pointer' : 'py-1.5 text-xs font-bold rounded-lg bg-white text-leaf-700 shadow-xs cursor-pointer';
+      document.getElementById('tabSignUp').className = isSignUp ? 'py-1.5 text-xs font-bold rounded-lg bg-white text-leaf-700 shadow-xs cursor-pointer' : 'py-1.5 text-xs font-semibold rounded-lg text-gray-600 cursor-pointer';
+      document.getElementById('authSubmitBtn').textContent = isSignUp ? 'Create LeafSocial Account' : 'Sign In to LeafSocial';
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const fullName = document.getElementById('authFullName').value.trim() || email.split('@')[0];
+
+      if (state.authMode === 'signup') {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName, avatar_url: DEFAULT_USER.avatar_url } }
+        });
+        if (error) {
+          showToast(`Auth notice: ${error.message}`);
+        } else {
+          showToast('🌿 Account created! Check your email or sign in.');
+          closeAuthModal();
+        }
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          showToast(`Sign in notice: ${error.message}`);
+        } else {
+          showToast(`Welcome back, ${data.user.email}!`);
+          closeAuthModal();
+        }
+      }
+    }
+
+    async function handleSignOut() {
+      await supabaseClient.auth.signOut();
+      state.currentUser = { ...DEFAULT_USER };
+      updateUserUI();
+      closeAuthModal();
+      showToast('Signed out to Guest mode');
+    }
+
+    // SQL Modal Controls
+    const EMBEDDED_SQL = `-- Run this in Supabase SQL Editor (Project: hgqcflcebwulalpatdxk)
+create extension if not exists "pgcrypto";
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null,
+  avatar_url text,
+  bio text default 'Growing together on LeafSocial 🌿',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.profiles(id) on delete set null,
+  author_name text not null,
+  author_avatar text,
+  content text,
+  media_type text default 'text' check (media_type in ('text','photo','video','music','voice')),
+  media_url text,
+  media_meta jsonb default '{}'::jsonb,
+  likes_count int default 0,
+  shares_count int default 0,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.post_comments (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid references public.posts(id) on delete cascade,
+  author_name text not null,
+  content text not null,
+  created_at timestamptz default now()
+);
+
+alter table public.profiles enable row level security;
+alter table public.posts enable row level security;
+alter table public.post_comments enable row level security;
+
+create policy "Public read posts" on public.posts for select using (true);
+create policy "Public insert posts" on public.posts for insert with check (true);
+create policy "Public read comments" on public.post_comments for select using (true);
+create policy "Public insert comments" on public.post_comments for insert with check (true);
+
+insert into storage.buckets (id, name, public)
+values ('leafsocial-media', 'leafsocial-media', true)
+on conflict (id) do nothing;
+
+create policy "Public read media" on storage.objects for select using (bucket_id = 'leafsocial-media');
+create policy "Public upload media" on storage.objects for insert with check (bucket_id = 'leafsocial-media');`;
+
+    function openSqlModal() {
+      document.getElementById('sqlPreviewCode').textContent = EMBEDDED_SQL;
+      document.getElementById('sqlModal').classList.remove('hidden');
+    }
+
+    function closeSqlModal() {
+      document.getElementById('sqlModal').classList.add('hidden');
+    }
+
+    function copySqlToClipboard() {
+      navigator.clipboard.writeText(EMBEDDED_SQL);
+      showToast('📋 Supabase SQL copied to clipboard!');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function formatRelativeTime(iso) {
+      const diffSec = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+      if (diffSec < 60) return 'Just now';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h`;
+      return `${Math.floor(diffSec / 86400)}d`;
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'").replace(/"/g, "&quot;");
-    }
-
-    init();
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStories();
+      renderMainFeed();
+      renderRightSidebar();
+      initSupabase();
+    });
   </script>
 </body>
 </html>
