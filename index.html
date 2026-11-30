@@ -1762,6 +1762,31 @@
     .footer-link-btn:hover {
       text-decoration: underline;
     }
+
+    .tip-preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tip-preset-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tip-preset-btn.active,
+    .tip-preset-btn:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+    }
   </style>
 </head>
 <body>
@@ -1933,6 +1958,43 @@
         <button type="button" class="theme-btn" id="switchLegalTabBtn">View Privacy Policy</button>
         <button type="button" class="btn-post" id="closeLegalFooterBtn">Got It</button>
       </div>
+    </div>
+  </div>
+
+  <!-- SUPPORT / TIP CREATOR MODAL -->
+  <div class="modal-backdrop" id="tipCreatorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="tipCreatorTitle">Support Creator</h2>
+          <p id="tipCreatorSubtitle">Send appreciation or sponsor a post on LeafSocial.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeTipCreatorBtn">&times;</button>
+      </div>
+
+      <form id="tipCreatorForm">
+        <label class="field-label">Select Amount (USD)</label>
+        <div class="tip-preset-row" id="tipPresetRow">
+          <button type="button" class="tip-preset-btn active" data-amount="2">$2</button>
+          <button type="button" class="tip-preset-btn" data-amount="5">$5</button>
+          <button type="button" class="tip-preset-btn" data-amount="10">$10</button>
+          <button type="button" class="tip-preset-btn" data-amount="25">$25</button>
+        </div>
+
+        <div class="input-group">
+          <label class="field-label">Custom Amount (USD)</label>
+          <input type="number" id="tipCustomAmount" min="1" step="0.5" value="2" required />
+        </div>
+
+        <div class="input-group">
+          <label class="field-label">Note for Creator (Optional)</label>
+          <input type="text" id="tipNoteInput" placeholder="Love your content on LeafSocial! 🌿" />
+        </div>
+
+        <div id="tipStatus" class="status-msg"></div>
+
+        <button type="submit" class="btn-login" id="tipSubmitBtn">Send Support</button>
+      </form>
     </div>
   </div>
 
@@ -2489,6 +2551,7 @@
     let typingUsers = {};
     let openAdjustPanels = {};
     let currentAdjustTarget = null;
+    let currentTipRecipient = "";
     let friendshipsChannel = null;
     let activeLegalTab = "terms";
 
@@ -2530,47 +2593,18 @@
       document.getElementById("legalModal").classList.add("open");
     }
 
-    const directoryProfiles = {
-      "Maya Johnson": {
-        name: "Maya Johnson",
-        email: "maya.johnson@leafsocial.app",
-        phone: "+2348011112233",
-        avatarUrl: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=250&q=80",
-        coverUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1100&q=80",
-        bio: "Trail hiker, mountain photographer, and weekend coffee enthusiast 🏔️☕",
-        location: "Abuja, Nigeria",
-        interest: "Photography & Trails"
-      },
-      "Daniel Kim": {
-        name: "Daniel Kim",
-        email: "daniel.kim@leafsocial.app",
-        phone: "+2348022223344",
-        avatarUrl: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=250&q=80",
-        coverUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1100&q=80",
-        bio: "Ambient synth producer & late-night coder 🎵🎹",
-        location: "Lagos, Nigeria",
-        interest: "Music Production"
-      },
-      "Sophia Lee": {
-        name: "Sophia Lee",
-        email: "sophia.lee@leafsocial.app",
-        phone: "+2348033334455",
-        avatarUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=250&q=80",
-        coverUrl: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1100&q=80",
-        bio: "Botanical artist & eco-community organizer 🌺",
-        location: "Port Harcourt, Nigeria",
-        interest: "Botany & Art"
-      },
-      "James Park": {
-        name: "James Park",
-        email: "james.park@leafsocial.app",
-        phone: "+2348044445566",
-        avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80",
-        coverUrl: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1100&q=80",
-        bio: "Weekend park runner and podcast voice host 🎙️🏃",
-        location: "Ibadan, Nigeria",
-        interest: "Podcasts & Outdoors"
-      }
+    function openTipCreatorModal(authorName) {
+      currentTipRecipient = authorName || currentUser.name;
+      document.getElementById("tipCreatorTitle").textContent = `Support ${currentTipRecipient}`;
+      document.getElementById("tipCreatorSubtitle").textContent = `Send a creator tip or boost to ${currentTipRecipient} on LeafSocial.`;
+      document.getElementById("tipCustomAmount").value = "2";
+      document.getElementById("tipNoteInput").value = "";
+      document.querySelectorAll("#tipPresetRow .tip-preset-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === 0);
+      });
+      clearStatus("tipStatus");
+      document.getElementById("tipCreatorModal").classList.add("open");
+    }
     };
 
     const syncedPhoneDirectory = [
@@ -3795,6 +3829,9 @@
               <button type="button" class="action-btn" onclick="showToast('Post link copied to share!')">
                 ↗️ Share
               </button>
+              <button type="button" class="action-btn" onclick="openTipCreatorModal('${escapeHtml(p.author)}')">
+                💸 Tip
+              </button>
             </div>
 
             <div class="comments-section">
@@ -4574,14 +4611,31 @@
         openLegalModal(LEGAL_CONTENT[activeLegalTab].nextTab);
       });
 
-      document.getElementById("copyTrackedFbLinkBtn").addEventListener("click", async () => {
-        const baseUrl = window.location.origin + window.location.pathname;
-        const trackedUrl = `${baseUrl}?utm_source=facebook&utm_medium=social`;
-        try {
-          await navigator.clipboard.writeText(trackedUrl);
-          showToast("Copied tracked Facebook link! Paste it on Facebook.");
-        } catch (_e) {
-          showToast(trackedUrl);
+      document.getElementById("closeTipCreatorBtn").addEventListener("click", () => {
+        document.getElementById("tipCreatorModal").classList.remove("open");
+      });
+      document.querySelectorAll("#tipPresetRow .tip-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#tipPresetRow .tip-preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tipCustomAmount").value = btn.dataset.amount;
+        });
+      });
+      document.getElementById("tipCreatorForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const amt = Number(document.getElementById("tipCustomAmount").value || 0);
+        if (!amt || amt <= 0) {
+          showStatus("tipStatus", "Please enter a valid amount.", "error");
+          return;
+        }
+        const note = document.getElementById("tipNoteInput").value.trim();
+        showStatus("tipStatus", `Recorded $${amt.toFixed(2)} support pledge for ${currentTipRecipient}!`, "success");
+        showToast(`💸 $${amt.toFixed(2)} support recorded for ${currentTipRecipient}!`);
+        setTimeout(() => {
+          document.getElementById("tipCreatorModal").classList.remove("open");
+        }, 700);
+        if (note) {
+          console.info("Creator support note:", { to: currentTipRecipient, amount: amt, note });
         }
       });
 
