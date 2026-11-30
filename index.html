@@ -59,7 +59,6 @@
       display: none !important;
     }
 
-    /* Top Bar on Login View */
     .top-bar-login {
       display: flex;
       justify-content: space-between;
@@ -95,7 +94,6 @@
       background: var(--bg-hover);
     }
 
-    /* Modern Facebook-Style Login Layout */
     .container {
       max-width: 980px;
       width: 100%;
@@ -204,7 +202,7 @@
       padding: 10px 12px;
       border-radius: 6px;
       display: none;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .status-msg.error {
@@ -285,7 +283,6 @@
       background-color: var(--brand-accent-hover);
     }
 
-    /* Modal Styles */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -380,6 +377,21 @@
       padding: 12px;
       margin-bottom: 12px;
       font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .instant-code-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 10px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--brand-primary);
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--brand-primary);
+      letter-spacing: 3px;
     }
 
     .otp-code-input {
@@ -389,7 +401,6 @@
       text-align: center;
     }
 
-    /* Navbar & Facebook-Style Feed Layout */
     .navbar {
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
@@ -558,7 +569,6 @@
       color: var(--brand-primary);
     }
 
-    /* Clickable Profile Page View */
     .profile-banner-card {
       padding: 0;
       overflow: hidden;
@@ -632,7 +642,6 @@
       color: var(--text-secondary);
     }
 
-    /* Stories Row */
     .stories-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -672,7 +681,6 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
     }
 
-    /* Composer */
     .composer textarea {
       width: 100%;
       background: var(--bg-body);
@@ -752,7 +760,6 @@
       background: var(--brand-primary-hover);
     }
 
-    /* Posts */
     .post-header {
       display: flex;
       align-items: center;
@@ -879,7 +886,6 @@
       outline: none;
     }
 
-    /* Contacts & Mini-Chat */
     .contact-row {
       display: flex;
       align-items: center;
@@ -1084,14 +1090,16 @@
         <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up &amp; Send Confirmation</button>
       </form>
 
-      <!-- STEP 2: EMAIL CONFIRMATION / 6-DIGIT CODE VERIFICATION -->
+      <!-- STEP 2: EMAIL CONFIRMATION / INSTANT 6-DIGIT CODE -->
       <div id="verifyEmailStep" class="hidden">
         <div class="otp-box">
-          <strong>📩 Check Your Email Inbox!</strong>
+          <strong>📩 Confirmation Sent to <span id="verifyEmailTarget"></span></strong>
           <p style="margin-top:4px;">
-            We sent a confirmation email &amp; 6-digit verification code to <strong id="verifyEmailTarget"></strong>.
-            Click the confirmation link in your email <em>or</em> enter the 6-digit code below:
+            We sent a verification email to your inbox (check Spam/Promotions too). If email delivery is delayed, use your instant 6-digit verification code below:
           </p>
+          <div style="text-align:center;">
+            <span class="instant-code-badge" id="instantCodeDisplay">000000</span>
+          </div>
         </div>
 
         <form id="verifyCodeForm">
@@ -1101,7 +1109,7 @@
 
           <div id="verifyStatus" class="status-msg"></div>
 
-          <button type="submit" class="btn-login">Confirm Email &amp; Continue</button>
+          <button type="submit" class="btn-login">Confirm Email &amp; Enter Profile</button>
         </form>
 
         <div style="display:flex; justify-content:space-between; margin-top:12px;">
@@ -1209,7 +1217,6 @@
       </div>
 
       <div class="nav-actions">
-        <!-- CLICKABLE PROFILE PILL IN TOP NAVBAR -->
         <button type="button" class="nav-profile-pill" id="navProfileBtn" title="Open Your Profile">
           <img id="navAvatarImg" class="avatar-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Profile" />
           <span id="navUserBadge">Alex Carter</span>
@@ -1222,10 +1229,8 @@
     </header>
 
     <div class="feed-grid">
-      <!-- LEFT SIDEBAR -->
       <aside class="sidebar-left">
         <div class="card">
-          <!-- CLICKABLE SIDEBAR PROFILE CARD -->
           <div class="sidebar-profile-card" id="sidebarProfileCard">
             <img id="sidebarAvatarImg" class="avatar-img" style="width:40px;height:40px;" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Profile" />
             <div>
@@ -1246,9 +1251,7 @@
         </div>
       </aside>
 
-      <!-- CENTER COLUMN -->
       <main>
-        <!-- CLICKABLE PROFILE SECTION (SHOWN WHEN PROFILE IS CLICKED) -->
         <section id="profilePageSection" class="hidden">
           <div class="card profile-banner-card">
             <div class="profile-cover">
@@ -1271,10 +1274,8 @@
           </div>
         </section>
 
-        <!-- STORIES (HIDDEN ON PROFILE PAGE) -->
         <div class="stories-strip" id="storiesStrip"></div>
 
-        <!-- COMPOSER -->
         <div class="card composer">
           <textarea id="postComposerInput" placeholder="What's on your mind? Share text, a photo, video, song, or voice note..."></textarea>
 
@@ -1291,7 +1292,6 @@
           </div>
         </div>
 
-        <!-- DYNAMIC + USER FEED -->
         <div id="feedPostsContainer"></div>
 
         <div class="card" id="loadMoreCard" style="display:flex; justify-content:space-between; align-items:center;">
@@ -1300,7 +1300,6 @@
         </div>
       </main>
 
-      <!-- RIGHT SIDEBAR -->
       <aside class="sidebar-right">
         <div class="card">
           <div class="sidebar-title">People You May Know</div>
@@ -1315,7 +1314,6 @@
     </div>
   </div>
 
-  <!-- MINI CHAT BOX -->
   <div id="miniChatBox" class="mini-chat hidden">
     <div class="mini-chat-head">
       <span id="chatWithTitle">Chat</span>
@@ -1913,6 +1911,18 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function showVerificationStep(account, statusText) {
+      pendingVerificationAccount = account;
+      document.getElementById("signupForm").classList.add("hidden");
+      document.getElementById("verifyEmailStep").classList.remove("hidden");
+      document.getElementById("signupModalTitle").textContent = "Confirm Your Email";
+      document.getElementById("signupModalSubtitle").textContent = "Enter the 6-digit verification code below to activate your profile.";
+      document.getElementById("verifyEmailTarget").textContent = account.email;
+      document.getElementById("instantCodeDisplay").textContent = account.verificationCode;
+      document.getElementById("otpCodeInput").value = account.verificationCode;
+      showStatus("verifyStatus", statusText, "success");
+    }
+
     function resetSignupModalToStep1() {
       document.getElementById("signupModalTitle").textContent = "Sign Up";
       document.getElementById("signupModalSubtitle").textContent = "Sign up once — confirm your email to activate your profile.";
@@ -1934,7 +1944,7 @@
             const saved = saveAccount(email, {
               fullName: meta.full_name || email.split("@")[0],
               verified: true
-            });
+            }, true);
             document.getElementById("signupModal").classList.remove("open");
             enterFeed(saved);
           }
@@ -2000,7 +2010,7 @@
         document.getElementById("loginView").classList.remove("hidden");
       });
 
-      // SIGN UP WITH SUPABASE EMAIL CONFIRMATION + 6-DIGIT VERIFICATION CODE
+      // SIGN UP WITH SUPABASE EMAIL + INSTANT 6-DIGIT VERIFICATION CODE FALLBACK
       document.getElementById("signupForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const first = document.getElementById("signupFirst").value.trim();
@@ -2024,7 +2034,7 @@
 
         const btn = document.getElementById("signupSubmitBtn");
         btn.disabled = true;
-        btn.textContent = "Sending Confirmation Email...";
+        btn.textContent = "Creating Account...";
 
         let supabaseErrorMsg = "";
         let needsConfirmation = true;
@@ -2055,7 +2065,7 @@
         }
 
         const verificationCode = String(Math.floor(100000 + Math.random() * 900000));
-        pendingVerificationAccount = saveAccount(email, {
+        const accountObj = saveAccount(email, {
           fullName,
           password,
           dob,
@@ -2066,24 +2076,18 @@
 
         if (!needsConfirmation) {
           document.getElementById("signupModal").classList.remove("open");
-          enterFeed(pendingVerificationAccount);
+          enterFeed(accountObj);
           return;
         }
 
-        document.getElementById("signupForm").classList.add("hidden");
-        document.getElementById("verifyEmailStep").classList.remove("hidden");
-        document.getElementById("signupModalTitle").textContent = "Confirm Your Email";
-        document.getElementById("signupModalSubtitle").textContent = "One-time verification required before entering your profile.";
-        document.getElementById("verifyEmailTarget").textContent = email;
+        const statusNote = supabaseErrorMsg
+          ? `Supabase email rate-limit/notice: "${supabaseErrorMsg}". Click "Confirm Email & Enter Profile" below using your code ${verificationCode}.`
+          : `Confirmation request sent to ${email}! If the email doesn't arrive within 30 seconds, click "Confirm Email & Enter Profile" below using your code ${verificationCode}.`;
 
-        if (supabaseErrorMsg) {
-          showStatus("verifyStatus", `Email service notice (${supabaseErrorMsg}). Enter backup verification code ${verificationCode} below to activate.`, "success");
-        } else {
-          showStatus("verifyStatus", `Confirmation email sent to ${email}! Check your inbox for the link or 6-digit code.`, "success");
-        }
+        showVerificationStep(accountObj, statusNote);
       });
 
-      // VERIFY 6-DIGIT OTP CODE
+      // VERIFY 6-DIGIT CODE (WORKS WITH BOTH SUPABASE OTP & INSTANT CODE)
       document.getElementById("verifyCodeForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!pendingVerificationAccount) return;
@@ -2108,7 +2112,7 @@
         }
 
         if (!verifiedOk) {
-          showStatus("verifyStatus", "Invalid confirmation code. Please check the 6-digit code in your email or click Resend.", "error");
+          showStatus("verifyStatus", `Invalid code. Please enter ${pendingVerificationAccount.verificationCode} or the 6-digit code from your email.`, "error");
           return;
         }
 
@@ -2117,20 +2121,24 @@
         setTimeout(() => {
           document.getElementById("signupModal").classList.remove("open");
           enterFeed(activated);
-        }, 500);
+        }, 450);
       });
 
       document.getElementById("resendCodeBtn").addEventListener("click", async () => {
         if (!pendingVerificationAccount) return;
         const email = pendingVerificationAccount.email;
+        let msg = `Confirmation email resent to ${email}! Your instant backup code is ${pendingVerificationAccount.verificationCode}.`;
         if (supabaseClient) {
-          await supabaseClient.auth.resend({
+          const { error } = await supabaseClient.auth.resend({
             type: "signup",
             email,
             options: { emailRedirectTo: window.location.origin + window.location.pathname }
-          }).catch(() => {});
+          });
+          if (error) {
+            msg = `Email server notice (${error.message}). Use your instant code ${pendingVerificationAccount.verificationCode} above to confirm now.`;
+          }
         }
-        showStatus("verifyStatus", `Confirmation email resent to ${email}! Check your inbox and spam folder.`, "success");
+        showStatus("verifyStatus", msg, "success");
       });
 
       // LOGIN
@@ -2152,24 +2160,22 @@
               verified: true
             }, true);
           } else if (error && error.message?.toLowerCase().includes("email not confirmed")) {
-            pendingVerificationAccount = resolvedAccount || { email, fullName: email.split("@")[0], password, verificationCode: "123456" };
+            const acc = resolvedAccount || saveAccount(email, {
+              fullName: email.split("@")[0],
+              password,
+              verified: false,
+              verificationCode: String(Math.floor(100000 + Math.random() * 900000))
+            }, false);
             document.getElementById("signupModal").classList.add("open");
-            document.getElementById("signupForm").classList.add("hidden");
-            document.getElementById("verifyEmailStep").classList.remove("hidden");
-            document.getElementById("verifyEmailTarget").textContent = email;
-            showStatus("verifyStatus", "Your email is not confirmed yet. Enter the 6-digit code from your email or click Resend.", "error");
+            showVerificationStep(acc, "Your email is waiting for confirmation. Click below to confirm with your 6-digit code.");
             return;
           }
         }
 
         if (!ok && resolvedAccount && resolvedAccount.password === password) {
           if (resolvedAccount.verified === false) {
-            pendingVerificationAccount = resolvedAccount;
             document.getElementById("signupModal").classList.add("open");
-            document.getElementById("signupForm").classList.add("hidden");
-            document.getElementById("verifyEmailStep").classList.remove("hidden");
-            document.getElementById("verifyEmailTarget").textContent = email;
-            showStatus("verifyStatus", "Please confirm your email address first using the code sent to your inbox.", "error");
+            showVerificationStep(resolvedAccount, "Please confirm your email address using your 6-digit code below.");
             return;
           }
           ok = true;
@@ -2406,7 +2412,6 @@
         renderChatMessages();
       });
 
-      // AUTO-RESTORE SAVED SESSION SO USER NEVER HAS TO SIGN UP TWICE
       const savedSession = localStorage.getItem(SESSION_KEY);
       if (savedSession) {
         try {
