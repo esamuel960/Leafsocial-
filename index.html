@@ -754,6 +754,54 @@
       margin-top: 2px;
     }
 
+    .top-sources-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+    }
+
+    .top-sources-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .source-row {
+      margin-bottom: 8px;
+    }
+
+    .source-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .source-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .source-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+
+    .source-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--brand-primary);
+      transition: width 0.25s ease;
+    }
+
     .stories-strip {
       display: flex;
       gap: 10px;
@@ -2151,6 +2199,13 @@
           <input type="text" id="editInterest" placeholder="e.g. Nature & Music" />
         </div>
 
+        <label class="legal-check-row" style="margin-top:4px;">
+          <input type="checkbox" id="editHideContacts" />
+          <span>
+            <strong>Hide contacts from public view</strong> — mask email/phone chips and hide your contacts list when others view your profile.
+          </span>
+        </label>
+
         <div id="editProfileStatus" class="status-msg"></div>
 
         <button type="submit" class="btn-login" id="editProfileSubmitBtn">Save Profile Updates</button>
@@ -2260,6 +2315,13 @@
                   <div class="traffic-stat-num" id="statDirectVisits">—</div>
                   <div class="traffic-stat-lbl">Direct / Other Visits</div>
                 </div>
+              </div>
+              <div id="topTrafficSourcesBox" class="top-sources-box">
+                <div class="top-sources-title">
+                  <span>📊 Top Traffic Sources</span>
+                  <span style="font-size:11px; color:var(--text-secondary); font-weight:600;">Breakdown</span>
+                </div>
+                <div id="topTrafficSourcesList"></div>
               </div>
               <div id="copyFbShareWrap" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; font-size:12px; color:var(--text-secondary);">
                 <span>Share tracked Facebook link to count clicks automatically</span>
@@ -2528,6 +2590,7 @@
       interest: "Nature & Music",
       dob: "14 May 1998",
       gender: "Male",
+      hideContacts: false,
       verified: true
     };
     let pendingVerificationAccount = null;
@@ -2905,6 +2968,52 @@
       totalEl.textContent = totalCount.toLocaleString();
       fbEl.textContent = fbCount.toLocaleString();
       directEl.textContent = Math.max(0, totalCount - fbCount).toLocaleString();
+
+      const sourcesListEl = document.getElementById("topTrafficSourcesList");
+      if (sourcesListEl) {
+        const sourceCounts = {};
+        localVisits.forEach((v) => {
+          const rawSrc = (v.source || v.utm_source || "direct").toLowerCase();
+          const label =
+            rawSrc.includes("facebook") || rawSrc === "fb" ? "Facebook" :
+            rawSrc === "direct" ? "Direct" :
+            rawSrc === "referral" ? "Referral" :
+            rawSrc.charAt(0).toUpperCase() + rawSrc.slice(1);
+          sourceCounts[label] = (sourceCounts[label] || 0) + 1;
+        });
+
+        if (fbCount > 0 && (!sourceCounts["Facebook"] || sourceCounts["Facebook"] < fbCount)) {
+          sourceCounts["Facebook"] = fbCount;
+        }
+        const accounted = Object.values(sourceCounts).reduce((a, b) => a + b, 0);
+        if (totalCount > accounted) {
+          sourceCounts["Direct"] = (sourceCounts["Direct"] || 0) + (totalCount - accounted);
+        }
+
+        const sortedSources = Object.entries(sourceCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5);
+
+        const grandTotal = sortedSources.reduce((sum, [, cnt]) => sum + cnt, 0);
+        if (grandTotal === 0 || sortedSources.length === 0) {
+          sourcesListEl.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">No recorded traffic yet.</div>`;
+        } else {
+          sourcesListEl.innerHTML = sortedSources.map(([name, cnt]) => {
+            const pct = Math.round((cnt / grandTotal) * 100);
+            return `
+              <div class="source-row">
+                <div class="source-row-top">
+                  <span>${escapeHtml(name)}</span>
+                  <span>${cnt.toLocaleString()} (${pct}%)</span>
+                </div>
+                <div class="source-bar-track">
+                  <div class="source-bar-fill" style="width:${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
     }
 
     function formatFileSize(bytes) {
@@ -3389,7 +3498,7 @@
             location: "Global Community",
             interest: "Outdoors & Music"
           });
-
+      const contactsHidden = Boolean(profileData.hideContacts);
       document.getElementById("profilePageSection").classList.remove("hidden");
       document.getElementById("storiesStrip").classList.add("hidden");
       document.getElementById("loadMoreCard").classList.add("hidden");
@@ -3417,12 +3526,15 @@
       if (profileData.interest) chips.push(`🌿 ${profileData.interest}`);
       if (isOwn && profileData.dob) chips.push(`🎂 ${profileData.dob}`);
       if (isOwn && profileData.gender) chips.push(`👤 ${profileData.gender}`);
-      if (isOwn && profileData.email) {
+      if (!contactsHidden && profileData.email) {
         const contactIcon = profileData.email.includes("@") ? "✉️" : "📱";
         chips.push(`${contactIcon} ${profileData.email}`);
       }
-      if (isOwn && profileData.phone && profileData.phone !== profileData.email) {
+      if (!contactsHidden && profileData.phone && profileData.phone !== profileData.email) {
         chips.push(`📱 ${profileData.phone}`);
+      }
+      if (contactsHidden) {
+        chips.push("🔒 Contacts Hidden");
       }
 
       document.getElementById("profileMetaChips").innerHTML = chips
@@ -3433,6 +3545,7 @@
       editBtn.classList.toggle("hidden", !isOwn);
 
       document.getElementById("profileTrafficStats").classList.toggle("hidden", !isOwn);
+      document.getElementById("topTrafficSourcesBox").classList.toggle("hidden", !isOwn);
       document.getElementById("copyFbShareWrap").classList.toggle("hidden", !isOwn);
       if (isOwn) refreshTrafficStats();
 
@@ -3452,6 +3565,7 @@
       document.getElementById("editPhone").value = currentUser.phone || (!String(currentUser.email || "").includes("@") ? currentUser.email : "");
       document.getElementById("editLocation").value = currentUser.location || "";
       document.getElementById("editInterest").value = currentUser.interest || "";
+      document.getElementById("editHideContacts").checked = Boolean(currentUser.hideContacts);
       const adj = currentUser.profileImgAdjust || { zoom: 100, brightness: 100, contrast: 100 };
       document.getElementById("editProfileZoom").value = adj.zoom;
       document.getElementById("editProfileBright").value = adj.brightness;
@@ -4375,6 +4489,15 @@
     function renderContacts() {
       const box = document.getElementById("contactsBox");
       if (!box) return;
+      const viewingOtherHidden = Boolean(
+        viewingProfileAuthor &&
+        viewingProfileAuthor !== currentUser.name &&
+        directoryProfiles[viewingProfileAuthor]?.hideContacts
+      );
+      if (viewingOtherHidden) {
+        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">🔒 This user hides their contacts from public view.</div>`;
+        return;
+      }
       box.innerHTML = contacts.map((name) => {
         const av = directoryProfiles[name]?.avatarUrl || DEFAULT_AVATAR;
         const unread = unreadCounts[name] || 0;
@@ -5123,6 +5246,7 @@
         const newPhone = normalizeContactIdentifier(document.getElementById("editPhone").value || "");
         const newLocation = document.getElementById("editLocation").value.trim();
         const newInterest = document.getElementById("editInterest").value.trim();
+        const hideContacts = document.getElementById("editHideContacts").checked;
         const profileImgAdjust = {
           zoom: Number(document.getElementById("editProfileZoom").value || 100),
           brightness: Number(document.getElementById("editProfileBright").value || 100),
@@ -5155,6 +5279,7 @@
           interest: newInterest,
           avatarUrl: newAvatar,
           coverUrl: newCover,
+          hideContacts,
           profileImgAdjust
         };
 
@@ -5167,6 +5292,7 @@
             interest: newInterest,
             avatarUrl: newAvatar,
             coverUrl: newCover,
+            hideContacts,
             profileImgAdjust,
             verified: true
           }, true);
