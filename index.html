@@ -3,1258 +3,1108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeafSocial — Login & Feed</title>
+  <title>[leafsocial] - Welcome to LeafSocial!</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg-body: #f0f4f2;
-      --bg-surface: #ffffff;
-      --bg-input: #ffffff;
-      --bg-hover: #e5ede8;
-      --text-primary: #1a211e;
-      --text-secondary: #5f6d66;
-      --border-color: #d8e2dc;
-      --brand-primary: #1e8e4e;
-      --brand-primary-hover: #166f3c;
-      --brand-accent: #22a058;
-      --brand-accent-hover: #1b8347;
-      --brand-soft: #e8f5ed;
-      --shadow-card: 0 2px 4px rgba(26, 33, 30, 0.08), 0 8px 16px rgba(26, 33, 30, 0.08);
-    }
-
-    body.dark {
-      --bg-body: #141917;
-      --bg-surface: #1e2522;
-      --bg-input: #2a332f;
-      --bg-hover: #2e3833;
-      --text-primary: #e8efeb;
-      --text-secondary: #a5b4ac;
-      --border-color: #34403a;
-      --brand-primary: #2bb666;
-      --brand-primary-hover: #229955;
-      --brand-accent: #2bb666;
-      --brand-accent-hover: #229955;
-      --brand-soft: rgba(43, 182, 102, 0.16);
-      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.45);
-    }
-
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background-color: var(--bg-body);
-      color: var(--text-primary);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: background-color 0.2s, color 0.2s;
+      background-color: #ffffff;
+      color: #000000;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      margin: 8px;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* Floating Theme Button on Login View */
-    .top-bar-login {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      max-width: 980px;
-      width: 100%;
+    .outer-frame {
+      width: 780px;
+      max-width: 100%;
       margin: 0 auto;
-      padding: 16px 16px 0;
+      border: 1px solid #1e8e4e;
+      background-color: #ffffff;
     }
 
-    .status-pill {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--brand-primary);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      padding: 6px 12px;
-      border-radius: 20px;
-    }
-
-    .theme-btn {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .theme-btn:hover {
-      background: var(--bg-hover);
-    }
-
-    /* Login Layout */
-    .container {
-      max-width: 980px;
-      width: 100%;
-      margin: 36px auto;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 48px;
-      flex-wrap: wrap;
-    }
-
-    .brand-section {
-      flex: 1 1 400px;
-    }
-
-    .brand-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    .logo-badge {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #22a058 0%, #166f3c 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(30, 142, 78, 0.28);
-      flex-shrink: 0;
-    }
-
-    .brand-logo {
-      color: var(--brand-primary);
-      font-size: 52px;
-      font-weight: 800;
-      letter-spacing: -1.5px;
-      line-height: 1;
-    }
-
-    .brand-tagline {
-      font-size: 22px;
-      line-height: 1.38;
-      max-width: 500px;
-      color: var(--text-primary);
-    }
-
-    .login-card {
-      background: var(--bg-surface);
-      padding: 18px;
-      border-radius: 10px;
-      box-shadow: var(--shadow-card);
-      border: 1px solid var(--border-color);
-      width: 100%;
-      max-width: 396px;
-    }
-
-    .input-group {
-      margin-bottom: 12px;
-      position: relative;
-    }
-
-    .input-group input,
-    .input-group select {
-      width: 100%;
-      padding: 13px 14px;
-      font-size: 16px;
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      outline: none;
-    }
-
-    .input-group input:focus,
-    .input-group select:focus {
-      border-color: var(--brand-primary);
-      box-shadow: 0 0 0 2px rgba(30, 142, 78, 0.2);
-    }
-
-    .password-wrap input {
-      padding-right: 64px;
-    }
-
-    .toggle-pass {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: var(--brand-primary);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .status-msg {
-      font-size: 13px;
-      margin-bottom: 12px;
-      padding: 9px 12px;
-      border-radius: 6px;
-      display: none;
-    }
-
-    .status-msg.error {
-      display: block;
-      background-color: #ffebe8;
-      border: 1px solid #dd3c10;
-      color: #1c1e21;
-    }
-
-    .status-msg.success {
-      display: block;
-      background-color: var(--brand-soft);
-      border: 1px solid var(--brand-primary);
-      color: var(--text-primary);
-    }
-
-    .btn-login {
-      width: 100%;
-      background-color: var(--brand-primary);
+    /* Classic 2004 Top Banner in LeafSocial Emerald */
+    .header-bar {
+      background-color: #1e8e4e;
       color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      font-size: 19px;
-      font-weight: 700;
-      padding: 12px 16px;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    .btn-login:hover {
-      background-color: var(--brand-primary-hover);
-    }
-
-    .auth-links-row {
+      padding: 6px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 14px 0;
-      font-size: 14px;
-    }
-
-    .forgot-link {
-      color: var(--brand-primary);
-      text-decoration: none;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .forgot-link:hover {
-      text-decoration: underline;
-    }
-
-    .divider {
-      border-top: 1px solid var(--border-color);
-      margin: 16px 0;
-    }
-
-    .create-btn-wrap {
-      text-align: center;
-      padding-top: 4px;
-    }
-
-    .btn-create {
-      background-color: var(--brand-accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: 700;
-      padding: 12px 18px;
-      cursor: pointer;
-    }
-
-    .btn-create:hover {
-      background-color: var(--brand-accent-hover);
-    }
-
-    /* Modal Styles */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--bg-surface);
-      width: 100%;
-      max-width: 432px;
-      border-radius: 10px;
-      box-shadow: var(--shadow-card);
-      border: 1px solid var(--border-color);
-      padding: 18px;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-    }
-
-    .modal-header h2 {
-      font-size: 22px;
-      margin-bottom: 2px;
-    }
-
-    .modal-header p {
-      color: var(--text-secondary);
-      font-size: 13px;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 24px;
-      line-height: 1;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .row-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .radio-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 10px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      font-size: 13px;
-      cursor: pointer;
-      background: var(--bg-input);
-    }
-
-    /* Newsfeed Layout */
-    .navbar {
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-color);
-      padding: 10px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-logo-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .nav-logo-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #22a058 0%, #166f3c 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .nav-logo {
-      color: var(--brand-primary);
-      font-size: 23px;
-      font-weight: 800;
-      letter-spacing: -0.8px;
-    }
-
-    .nav-search {
-      background: var(--bg-body);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      border-radius: 20px;
-      padding: 8px 14px;
-      font-size: 14px;
-      outline: none;
-      width: 220px;
-    }
-
-    @media (max-width: 640px) {
-      .nav-search {
-        display: none;
-      }
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .feed-grid {
-      max-width: 1140px;
-      width: 100%;
-      margin: 20px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 240px 1fr 250px;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 920px) {
-      .feed-grid {
-        grid-template-columns: 1fr;
-      }
-      .sidebar-left,
-      .sidebar-right {
-        display: none;
-      }
-    }
-
-    .card {
-      background: var(--bg-surface);
-      border-radius: 10px;
-      padding: 16px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-      margin-bottom: 16px;
-    }
-
-    .sidebar-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--text-primary);
-    }
-
-    .sidebar-list {
-      list-style: none;
-    }
-
-    .sidebar-list li {
-      padding: 10px 10px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sidebar-list li:hover,
-    .sidebar-list li.active {
-      background: var(--brand-soft);
-      color: var(--brand-primary);
-    }
-
-    /* Stories Row */
-    .stories-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .story-card {
-      position: relative;
-      height: 150px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #1a211e;
-      border: 1px solid var(--border-color);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 10px;
-      color: #ffffff;
-    }
-
-    .story-card img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.82;
-    }
-
-    .story-card span {
-      position: relative;
-      z-index: 2;
-      font-size: 12px;
-      font-weight: 700;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-    }
-
-    /* Composer */
-    .composer textarea {
-      width: 100%;
-      background: var(--bg-body);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 15px;
-      resize: vertical;
-      min-height: 76px;
-      outline: none;
-      margin-bottom: 10px;
-    }
-
-    .media-drawer {
-      background: var(--bg-body);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 10px;
-      font-size: 13px;
-    }
-
-    .media-drawer input[type="text"],
-    .media-drawer input[type="url"] {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      margin-top: 6px;
-    }
-
-    .composer-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .media-buttons {
-      display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
 
-    .media-chip {
-      background: var(--bg-body);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .media-chip:hover {
-      background: var(--brand-soft);
-      border-color: var(--brand-primary);
-    }
-
-    .btn-post {
-      background: var(--brand-primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 8px 18px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-post:hover {
-      background: var(--brand-primary-hover);
-    }
-
-    /* Posts */
-    .post-header {
+    .header-left {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .post-author-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--brand-primary);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-
-    .post-author {
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .post-time {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .post-body {
-      font-size: 15px;
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-
-    .post-media-box {
-      margin-bottom: 12px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border-color);
-      background: var(--bg-body);
-    }
-
-    .post-media-box img,
-    .post-media-box video {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .audio-card {
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--brand-soft);
-    }
-
-    .post-stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--text-secondary);
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 8px;
-    }
-
-    .post-actions {
-      display: flex;
       gap: 8px;
     }
 
-    .action-btn {
-      flex: 1;
+    .header-title {
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: -1px;
+      color: #c5e6d3;
+    }
+
+    .header-title span {
+      color: #ffffff;
+    }
+
+    .header-nav a,
+    .header-nav button {
       background: none;
       border: none;
-      color: var(--text-secondary);
-      font-weight: 600;
-      font-size: 14px;
-      padding: 8px;
-      border-radius: 6px;
+      color: #e8f5ed;
+      text-decoration: none;
+      margin-left: 8px;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .header-nav a:hover,
+    .header-nav button:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    /* Two-Column 2004 Layout */
+    .main-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .left-col {
+      width: 165px;
+      vertical-align: top;
+      padding: 6px;
+    }
+
+    .login-box,
+    .side-box {
+      border: 1px dashed #1e8e4e;
+      padding: 6px;
+      background-color: #f4faf6;
+      margin-bottom: 8px;
+    }
+
+    .login-box label {
+      display: block;
+      margin-bottom: 2px;
+      color: #1a211e;
+      font-weight: bold;
+    }
+
+    .login-box input[type="text"],
+    .login-box input[type="email"],
+    .login-box input[type="password"] {
+      width: 100%;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      border: 1px solid #1e8e4e;
+      padding: 3px 4px;
+      margin-bottom: 6px;
+      background: #ffffff;
+    }
+
+    .classic-btn {
+      background-color: #1e8e4e;
+      color: #ffffff;
+      border: 1px solid #145c32;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      padding: 3px 8px;
       cursor: pointer;
     }
 
-    .action-btn:hover {
-      background: var(--bg-hover);
+    .classic-btn:hover {
+      background-color: #166f3c;
     }
 
-    .action-btn.liked {
-      color: var(--brand-primary);
+    .classic-btn.secondary {
+      background-color: #e8f5ed;
+      color: #166f3c;
+      border: 1px solid #1e8e4e;
     }
 
-    .comments-section {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-color);
+    .classic-btn.secondary:hover {
+      background-color: #d3ecd9;
     }
 
-    .comment-item {
-      background: var(--bg-body);
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 13px;
+    .side-nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .side-nav-list li {
+      border-bottom: 1px dotted #b7dcc6;
+      padding: 4px 2px;
+    }
+
+    .side-nav-list li:last-child {
+      border-bottom: none;
+    }
+
+    .side-nav-list button {
+      background: none;
+      border: none;
+      color: #166f3c;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      padding: 1px 2px;
+    }
+
+    .side-nav-list button:hover,
+    .side-nav-list button.active {
+      font-weight: bold;
+      text-decoration: underline;
+      color: #0e4a27;
+    }
+
+    .right-col {
+      vertical-align: top;
+      padding: 6px 6px 6px 0;
+    }
+
+    .welcome-box,
+    .section-box {
+      border: 1px solid #1e8e4e;
+      margin-bottom: 8px;
+      background-color: #ffffff;
+    }
+
+    .welcome-header,
+    .section-header {
+      background-color: #1e8e4e;
+      color: #ffffff;
+      font-weight: bold;
+      padding: 3px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .welcome-content,
+    .section-content {
+      padding: 10px 14px;
+      line-height: 1.5;
+    }
+
+    .welcome-content h2 {
+      font-size: 16px;
+      margin: 0 0 10px 0;
+      text-align: center;
+      color: #166f3c;
+    }
+
+    .welcome-content ul {
+      margin: 8px 0 12px 24px;
+    }
+
+    .center-actions {
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .status-banner {
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      border: 1px solid #1e8e4e;
+      background-color: #e8f5ed;
+      color: #145c32;
+    }
+
+    .status-banner.error {
+      border-color: #cc3300;
+      background-color: #ffebe8;
+      color: #990000;
+    }
+
+    /* Classic Form Rows inside Register / Password Panes */
+    .form-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+
+    .form-table td {
+      padding: 4px;
+      vertical-align: middle;
+    }
+
+    .form-table td.lbl {
+      width: 130px;
+      font-weight: bold;
+      color: #333333;
+      text-align: right;
+      padding-right: 8px;
+    }
+
+    .form-table input[type="text"],
+    .form-table input[type="email"],
+    .form-table input[type="password"],
+    .form-table select {
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      border: 1px solid #1e8e4e;
+      padding: 3px 5px;
+      background: #ffffff;
+    }
+
+    /* Stories Strip */
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .story-tile {
+      border: 1px solid #1e8e4e;
+      background: #f4faf6;
+      padding: 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .story-tile img {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      display: block;
+      border: 1px solid #c5e6d3;
+      margin-bottom: 3px;
+    }
+
+    .story-tile span {
+      font-size: 10px;
+      font-weight: bold;
+      color: #166f3c;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Composer */
+    .composer-textarea {
+      width: 100%;
+      height: 54px;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      border: 1px solid #1e8e4e;
+      padding: 5px;
       margin-bottom: 6px;
+      resize: vertical;
+    }
+
+    .media-attach-box {
+      border: 1px dashed #1e8e4e;
+      background: #f4faf6;
+      padding: 6px;
+      margin-bottom: 6px;
+    }
+
+    .composer-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Feed Post Cards */
+    .post-box {
+      border: 1px solid #95cbb0;
+      margin-bottom: 8px;
+      background: #ffffff;
+    }
+
+    .post-top {
+      background: #e8f5ed;
+      border-bottom: 1px solid #c5e6d3;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .post-author {
+      font-weight: bold;
+      color: #166f3c;
+    }
+
+    .post-time {
+      color: #555555;
+      font-size: 10px;
+    }
+
+    .post-body {
+      padding: 8px;
+      line-height: 1.45;
+    }
+
+    .post-media {
+      padding: 0 8px 8px 8px;
+    }
+
+    .post-media img,
+    .post-media video {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border: 1px solid #1e8e4e;
+      display: block;
+    }
+
+    .audio-strip {
+      border: 1px solid #1e8e4e;
+      background: #f4faf6;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .post-footer {
+      border-top: 1px dotted #b7dcc6;
+      padding: 4px 8px;
+      background: #fafdfb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .link-action {
+      background: none;
+      border: none;
+      color: #166f3c;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0 6px 0 0;
+    }
+
+    .link-action:hover {
+      text-decoration: underline;
+    }
+
+    .link-action.liked {
+      font-weight: bold;
+      color: #0e4a27;
+    }
+
+    .comments-area {
+      border-top: 1px solid #e0efe6;
+      padding: 6px 8px;
+      background: #f7fbf8;
+    }
+
+    .comment-line {
+      margin-bottom: 4px;
+      padding: 3px 5px;
+      background: #ffffff;
+      border: 1px solid #dcebe2;
     }
 
     .comment-form {
       display: flex;
-      gap: 6px;
-      margin-top: 6px;
+      gap: 4px;
+      margin-top: 4px;
     }
 
     .comment-form input {
       flex: 1;
-      padding: 7px 12px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-body);
-      color: var(--text-primary);
-      font-size: 13px;
-      outline: none;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      border: 1px solid #1e8e4e;
+      padding: 2px 5px;
     }
 
-    /* Contacts & Mini-Chat */
-    .contact-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .contact-row:hover {
-      background: var(--bg-hover);
-    }
-
-    .online-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #22a058;
-    }
-
-    .mini-chat {
-      position: fixed;
-      bottom: 0;
-      right: 24px;
-      width: 300px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-bottom: none;
-      border-radius: 10px 10px 0 0;
-      box-shadow: var(--shadow-card);
-      z-index: 40;
-    }
-
-    .mini-chat-head {
-      background: var(--brand-primary);
-      color: #ffffff;
-      padding: 10px 12px;
-      border-radius: 9px 9px 0 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .mini-chat-body {
-      height: 200px;
-      overflow-y: auto;
+    .footer {
+      text-align: center;
+      color: #166f3c;
       padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
+      font-size: 10px;
+      border-top: 1px solid #c5e6d3;
+      background: #f4faf6;
     }
 
-    .chat-bubble {
-      padding: 7px 10px;
-      border-radius: 12px;
-      max-width: 82%;
+    .footer a {
+      color: #166f3c;
+      text-decoration: none;
+      margin: 0 6px;
     }
 
-    .chat-bubble.them {
-      background: var(--bg-body);
-      align-self: flex-start;
+    .footer a:hover {
+      text-decoration: underline;
     }
 
-    .chat-bubble.me {
-      background: var(--brand-primary);
-      color: #ffffff;
-      align-self: flex-end;
-    }
-
-    footer {
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
-      padding: 16px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .footer-inner {
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+    @media (max-width: 650px) {
+      .main-table,
+      .main-table tbody,
+      .main-table tr,
+      .left-col,
+      .right-col {
+        display: block;
+        width: 100%;
+      }
+      .right-col {
+        padding: 6px;
+      }
+      .login-box input[type="text"],
+      .login-box input[type="email"],
+      .login-box input[type="password"] {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- LOGIN VIEW -->
-  <div id="loginView">
-    <div class="top-bar-login">
-      <span class="status-pill">LeafSocial · Instant Sign-Up Ready</span>
-      <button type="button" class="theme-btn" id="themeToggleLogin">Dark Mode</button>
+  <div class="outer-frame">
+    <!-- TOP BANNER -->
+    <div class="header-bar">
+      <div class="header-left">
+        <!-- Geometric Botanical Leaf Logo -->
+        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="36" height="36" rx="7" fill="#145c32"/>
+          <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#ffffff"/>
+          <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="26.5" cy="25.5" r="3" fill="#A7F3D0"/>
+        </svg>
+        <div class="header-title">[<span>leafsocial</span>]</div>
+      </div>
+
+      <div class="header-nav" id="guestHeaderNav">
+        <button type="button" onclick="showRightView('welcomeView')">welcome</button>
+        <button type="button" onclick="showRightView('registerView')">register</button>
+        <button type="button" onclick="showRightView('passwordView')">change password</button>
+        <button type="button" onclick="enterFeedSession({ fullName: 'Alex Carter', email: '' })">browse feed</button>
+      </div>
+
+      <div class="header-nav hidden" id="memberHeaderNav">
+        <span id="topMemberName" style="color:#ffffff; font-weight:bold;">Alex Carter</span>
+        <button type="button" onclick="switchFeedFilter('all')">home</button>
+        <button type="button" onclick="showRightView('passwordView')">password</button>
+        <button type="button" onclick="logoutUser()">logout</button>
+      </div>
     </div>
 
-    <main class="container">
-      <section class="brand-section">
-        <div class="brand-header">
-          <div class="logo-badge" aria-hidden="true">
-            <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#ffffff"/>
-              <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M15.2 21.8H21.2M18.8 18.2V13.4" stroke="#166F3C" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="26.5" cy="25.5" r="3" fill="#A7F3D0"/>
-            </svg>
-          </div>
-          <h1 class="brand-logo">LeafSocial</h1>
-        </div>
-        <p class="brand-tagline">
-          Connect, share photos, videos, music tracks, and voice notes with friends and the community around you.
-        </p>
-      </section>
+    <!-- TWO-COLUMN CLASSIC LAYOUT -->
+    <table class="main-table">
+      <tr>
+        <!-- LEFT COLUMN -->
+        <td class="left-col">
+          <!-- GUEST SIDEBAR LOGIN BOX -->
+          <div id="guestSidebarBox" class="login-box">
+            <form onsubmit="handleSidebarLogin(event)">
+              <label for="sideEmail">Email:</label>
+              <input type="email" id="sideEmail" required placeholder="you@example.com" />
 
-      <section class="login-card">
-        <form id="loginForm">
-          <div class="input-group">
-            <input type="email" id="loginEmail" placeholder="Email address" required />
-          </div>
+              <label for="sidePass">Password:</label>
+              <input type="password" id="sidePass" required minlength="6" placeholder="••••••" />
 
-          <div class="input-group password-wrap">
-            <input type="password" id="loginPassword" placeholder="Password" required minlength="6" />
-            <button type="button" class="toggle-pass" id="toggleLoginPass">Show</button>
-          </div>
+              <div id="sideLoginMsg" class="status-banner error hidden"></div>
 
-          <div id="loginStatus" class="status-msg"></div>
-
-          <button type="submit" class="btn-login">Log In</button>
-        </form>
-
-        <div class="auth-links-row">
-          <button type="button" class="forgot-link" id="openPasswordModalBtn">Change / Reset password?</button>
-          <button type="button" class="forgot-link" id="guestFeedBtn">Explore Feed →</button>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="create-btn-wrap">
-          <button type="button" class="btn-create" id="openSignupModalBtn">Create new account</button>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- SIGN UP MODAL -->
-  <div class="modal-backdrop" id="signupModal">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <h2>Sign Up</h2>
-          <p>Instant account creation — no email confirmation required.</p>
-        </div>
-        <button type="button" class="close-btn" id="closeSignupModalBtn">&times;</button>
-      </div>
-
-      <form id="signupForm">
-        <div class="row-2">
-          <div class="input-group">
-            <input type="text" id="signupFirst" placeholder="First name" required />
-          </div>
-          <div class="input-group">
-            <input type="text" id="signupLast" placeholder="Surname" required />
-          </div>
-        </div>
-
-        <div class="input-group">
-          <input type="email" id="signupEmail" placeholder="Email address" required />
-        </div>
-
-        <div class="input-group password-wrap">
-          <input type="password" id="signupPassword" placeholder="New password (min. 6 characters)" required minlength="6" />
-          <button type="button" class="toggle-pass" id="toggleSignupPass">Show</button>
-        </div>
-
-        <label class="field-label">Date of birth</label>
-        <div class="row-3" style="margin-bottom: 12px;">
-          <div class="input-group" style="margin-bottom:0;">
-            <select id="dobDay" aria-label="Day"></select>
-          </div>
-          <div class="input-group" style="margin-bottom:0;">
-            <select id="dobMonth" aria-label="Month"></select>
-          </div>
-          <div class="input-group" style="margin-bottom:0;">
-            <select id="dobYear" aria-label="Year"></select>
-          </div>
-        </div>
-
-        <label class="field-label">Gender</label>
-        <div class="row-3" style="margin-bottom: 14px;">
-          <label class="radio-box"><span>Female</span><input type="radio" name="gender" value="Female" /></label>
-          <label class="radio-box"><span>Male</span><input type="radio" name="gender" value="Male" checked /></label>
-          <label class="radio-box"><span>Custom</span><input type="radio" name="gender" value="Custom" /></label>
-        </div>
-
-        <div id="signupStatus" class="status-msg"></div>
-
-        <button type="submit" class="btn-create" style="width:100%;">Sign Up</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- CHANGE / RESET PASSWORD MODAL -->
-  <div class="modal-backdrop" id="passwordModal">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <h2>Change Password</h2>
-          <p>Update your account password immediately.</p>
-        </div>
-        <button type="button" class="close-btn" id="closePasswordModalBtn">&times;</button>
-      </div>
-
-      <form id="passwordForm">
-        <div class="input-group">
-          <input type="email" id="resetEmail" placeholder="Account email address" required />
-        </div>
-        <div class="input-group password-wrap">
-          <input type="password" id="resetNewPassword" placeholder="New password (min. 6 characters)" required minlength="6" />
-          <button type="button" class="toggle-pass" id="toggleResetPass">Show</button>
-        </div>
-
-        <div id="passwordStatus" class="status-msg"></div>
-
-        <button type="submit" class="btn-login">Update Password</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- NEWSFEED VIEW -->
-  <div id="feedView" class="hidden">
-    <header class="navbar">
-      <div class="nav-left">
-        <div class="nav-logo-wrap" id="navHomeBtn">
-          <div class="nav-logo-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#ffffff"/>
-              <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="26.5" cy="25.5" r="3" fill="#A7F3D0"/>
-            </svg>
-          </div>
-          <span class="nav-logo">LeafSocial</span>
-        </div>
-        <input type="text" id="feedSearchInput" class="nav-search" placeholder="Search LeafSocial..." />
-      </div>
-
-      <div class="nav-actions">
-        <span id="navUserBadge" style="font-size:13px; font-weight:700;">Alex Carter</span>
-        <button type="button" class="theme-btn" id="openNavPasswordBtn">Password</button>
-        <button type="button" class="theme-btn" id="themeToggleFeed">Dark Mode</button>
-        <button type="button" class="theme-btn" id="logoutBtn">Log Out</button>
-      </div>
-    </header>
-
-    <div class="feed-grid">
-      <!-- LEFT SIDEBAR -->
-      <aside class="sidebar-left">
-        <div class="card">
-          <ul class="sidebar-list" id="sidebarNavList">
-            <li data-filter="all" class="active">🏠 All Feed</li>
-            <li data-filter="photo">📷 Photos</li>
-            <li data-filter="video">🎥 Videos</li>
-            <li data-filter="music">🎵 Music Tracks</li>
-            <li data-filter="voice">🎙️ Voice Notes</li>
-            <li data-filter="saved">🔖 Saved Posts</li>
-          </ul>
-        </div>
-      </aside>
-
-      <!-- CENTER COLUMN -->
-      <main>
-        <!-- STORIES -->
-        <div class="stories-strip" id="storiesStrip"></div>
-
-        <!-- COMPOSER -->
-        <div class="card composer">
-          <textarea id="postComposerInput" placeholder="What's on your mind? Share text, a photo, video, song, or voice note..."></textarea>
-
-          <div id="composerMediaDrawer" class="media-drawer hidden"></div>
-
-          <div class="composer-footer">
-            <div class="media-buttons">
-              <button type="button" class="media-chip" data-media-type="photo">📷 Photo</button>
-              <button type="button" class="media-chip" data-media-type="video">🎥 Video</button>
-              <button type="button" class="media-chip" data-media-type="music">🎵 Music</button>
-              <button type="button" class="media-chip" data-media-type="voice">🎙️ Voice Note</button>
+              <div style="text-align: center; margin-top: 4px;">
+                <button type="submit" class="classic-btn">login</button>
+                <button type="button" class="classic-btn secondary" onclick="showRightView('registerView')">register</button>
+              </div>
+            </form>
+            <div style="text-align:center; margin-top:6px;">
+              <button type="button" class="link-action" onclick="showRightView('passwordView')" style="font-size:10px;">Change / Reset Password</button>
             </div>
-            <button type="button" class="btn-post" id="publishPostBtn">Post</button>
           </div>
-        </div>
 
-        <!-- DYNAMIC + USER FEED -->
-        <div id="feedPostsContainer"></div>
+          <!-- MEMBER SIDEBAR NAVIGATION & CHAT BOX -->
+          <div id="memberSidebarBox" class="hidden">
+            <div class="side-box">
+              <div style="font-weight:bold; color:#166f3c; margin-bottom:4px;" id="sideMemberLabel">Alex Carter</div>
+              <input type="text" id="sideSearchInput" placeholder="Search posts..." oninput="handleSearchInput(this.value)" style="width:100%; font-size:11px; border:1px solid #1e8e4e; padding:2px 4px; margin-bottom:6px;" />
+              <ul class="side-nav-list">
+                <li><button type="button" class="feed-filter-btn active" data-filter="all" onclick="switchFeedFilter('all')">My News Feed</button></li>
+                <li><button type="button" class="feed-filter-btn" data-filter="photo" onclick="switchFeedFilter('photo')">My Photos</button></li>
+                <li><button type="button" class="feed-filter-btn" data-filter="video" onclick="switchFeedFilter('video')">Watch Videos</button></li>
+                <li><button type="button" class="feed-filter-btn" data-filter="music" onclick="switchFeedFilter('music')">Music Lounge</button></li>
+                <li><button type="button" class="feed-filter-btn" data-filter="voice" onclick="switchFeedFilter('voice')">Voice Notes</button></li>
+                <li><button type="button" class="feed-filter-btn" data-filter="saved" onclick="switchFeedFilter('saved')">Saved Items</button></li>
+                <li><button type="button" onclick="showRightView('passwordView')">Change Password</button></li>
+              </ul>
+            </div>
 
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-          <span id="feedCountLabel" style="font-size:13px; color:var(--text-secondary);">Showing 10 dynamic posts</span>
-          <button type="button" class="btn-post" id="loadMoreBtn">Load +10 Posts</button>
-        </div>
-      </main>
+            <div class="side-box">
+              <div style="font-weight:bold; color:#166f3c; margin-bottom:4px;">Online Friends</div>
+              <div id="sidebarFriendsList"></div>
+            </div>
+          </div>
+        </td>
 
-      <!-- RIGHT SIDEBAR -->
-      <aside class="sidebar-right">
-        <div class="card">
-          <div class="sidebar-title">People You May Know</div>
-          <div id="friendSuggestionsBox"></div>
-        </div>
+        <!-- RIGHT COLUMN -->
+        <td class="right-col">
+          <!-- 1. WELCOME VIEW (CLASSIC 2004 STYLE) -->
+          <div id="welcomeView" class="welcome-box">
+            <div class="welcome-header">Welcome to LeafSocial!</div>
+            <div class="welcome-content">
+              <h2>[ Welcome to LeafSocial ]</h2>
+              <p>
+                LeafSocial is an online social directory and community network that connects friends through photos, music, videos, and voice notes.
+              </p>
+              <p>
+                We have opened up LeafSocial for instant registration with <strong>no email confirmation required</strong>.
+              </p>
+              <p>You can use LeafSocial to:</p>
+              <ul>
+                <li>Share photos, music tracks, videos, and voice memos</li>
+                <li>Connect with friends and send instant messages</li>
+                <li>Post updates, like, comment, and save favorite stories</li>
+                <li>Update or reset your account password anytime</li>
+              </ul>
+              <p>To get started, click below to register. If you have already registered, you can log in on the left.</p>
+              <div class="center-actions">
+                <button type="button" class="classic-btn" onclick="showRightView('registerView')">Register</button>
+                <button type="button" class="classic-btn secondary" onclick="document.getElementById('sideEmail').focus()">Login</button>
+                <button type="button" class="classic-btn secondary" onclick="enterFeedSession({ fullName: 'Alex Carter', email: '' })">Enter Feed</button>
+              </div>
+            </div>
+          </div>
 
-        <div class="card">
-          <div class="sidebar-title">Contacts (Click to Chat)</div>
-          <div id="contactsBox"></div>
-        </div>
-      </aside>
+          <!-- 2. REGISTER VIEW (FULL DAY 1-31, MONTH JAN-DEC, YEAR 2026-1920) -->
+          <div id="registerView" class="welcome-box hidden">
+            <div class="welcome-header">
+              <span>[ Register for LeafSocial ]</span>
+              <button type="button" class="classic-btn secondary" onclick="showRightView('welcomeView')" style="padding:1px 6px; font-size:10px;">back</button>
+            </div>
+            <div class="welcome-content">
+              <p style="margin-bottom:8px;">Complete the form below to create your LeafSocial account immediately:</p>
+              <div id="registerBanner" class="status-banner hidden"></div>
+
+              <form onsubmit="handleRegisterSubmit(event)">
+                <table class="form-table">
+                  <tr>
+                    <td class="lbl">First Name:</td>
+                    <td><input type="text" id="regFirst" required style="width:220px;" /></td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">Last Name:</td>
+                    <td><input type="text" id="regLast" required style="width:220px;" /></td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">Email:</td>
+                    <td><input type="email" id="regEmail" required style="width:220px;" /></td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">Password:</td>
+                    <td><input type="password" id="regPass" required minlength="6" placeholder="Min. 6 characters" style="width:220px;" /></td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">Date of Birth:</td>
+                    <td>
+                      <select id="dobDay" aria-label="Day"></select>
+                      <select id="dobMonth" aria-label="Month"></select>
+                      <select id="dobYear" aria-label="Year"></select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">Gender:</td>
+                    <td>
+                      <label><input type="radio" name="regGender" value="Female" /> Female</label>
+                      <label style="margin-left:8px;"><input type="radio" name="regGender" value="Male" checked /> Male</label>
+                      <label style="margin-left:8px;"><input type="radio" name="regGender" value="Custom" /> Custom</label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td style="padding-top:8px;">
+                      <button type="submit" class="classic-btn">Register Now</button>
+                      <button type="button" class="classic-btn secondary" onclick="showRightView('welcomeView')">Cancel</button>
+                    </td>
+                  </tr>
+                </table>
+              </form>
+            </div>
+          </div>
+
+          <!-- 3. CHANGE / RESET PASSWORD VIEW -->
+          <div id="passwordView" class="welcome-box hidden">
+            <div class="welcome-header">
+              <span>[ Change / Reset Password ]</span>
+              <button type="button" class="classic-btn secondary" onclick="returnFromPasswordView()" style="padding:1px 6px; font-size:10px;">back</button>
+            </div>
+            <div class="welcome-content">
+              <p style="margin-bottom:8px;">Enter your email address and new password below:</p>
+              <div id="passwordBanner" class="status-banner hidden"></div>
+
+              <form onsubmit="handlePasswordChange(event)">
+                <table class="form-table">
+                  <tr>
+                    <td class="lbl">Account Email:</td>
+                    <td><input type="email" id="pwdEmail" required style="width:220px;" /></td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">New Password:</td>
+                    <td><input type="password" id="pwdNew" required minlength="6" placeholder="Min. 6 characters" style="width:220px;" /></td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td style="padding-top:8px;">
+                      <button type="submit" class="classic-btn">Update Password</button>
+                      <button type="button" class="classic-btn secondary" onclick="returnFromPasswordView()">Cancel</button>
+                    </td>
+                  </tr>
+                </table>
+              </form>
+            </div>
+          </div>
+
+          <!-- 4. FULL NEWSFEED & RICH MEDIA VIEW -->
+          <div id="feedMainView" class="hidden">
+            <!-- Stories Box -->
+            <div class="section-box">
+              <div class="section-header">
+                <span>[ LeafSocial Stories ]</span>
+                <button type="button" class="classic-btn secondary" onclick="addQuickStory()" style="padding:1px 6px; font-size:10px;">+ add story</button>
+              </div>
+              <div class="section-content" style="padding:8px;">
+                <div class="stories-grid" id="storiesContainer"></div>
+              </div>
+            </div>
+
+            <!-- Composer Box -->
+            <div class="section-box">
+              <div class="section-header">
+                <span>[ Update Your Status / Share Media ]</span>
+              </div>
+              <div class="section-content" style="padding:8px;">
+                <textarea id="composerInput" class="composer-textarea" placeholder="What's on your mind? Share a thought, photo, video, song, or voice note..."></textarea>
+
+                <div id="mediaAttachDrawer" class="media-attach-box hidden"></div>
+
+                <div class="composer-toolbar">
+                  <div>
+                    <button type="button" class="classic-btn secondary" onclick="openMediaAttach('photo')">+ Photo</button>
+                    <button type="button" class="classic-btn secondary" onclick="openMediaAttach('video')">+ Video</button>
+                    <button type="button" class="classic-btn secondary" onclick="openMediaAttach('music')">+ Music</button>
+                    <button type="button" class="classic-btn secondary" onclick="openMediaAttach('voice')">+ Voice Note</button>
+                  </div>
+                  <button type="button" class="classic-btn" onclick="publishPost()">Post Update</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feed Stream -->
+            <div class="section-box">
+              <div class="section-header">
+                <span id="feedStreamHeading">[ News Feed ]</span>
+                <span id="feedStreamCounter" style="font-weight:normal; font-size:10px;">Showing 10 posts</span>
+              </div>
+              <div class="section-content" style="padding:8px;">
+                <div id="postsListContainer"></div>
+                <div style="text-align:center; padding-top:4px;">
+                  <button type="button" class="classic-btn" onclick="loadMorePosts()">Load +10 More Posts</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mini-Chat Box -->
+            <div id="classicChatBox" class="section-box hidden">
+              <div class="section-header">
+                <span id="chatHeaderLabel">[ Chat ]</span>
+                <button type="button" class="classic-btn secondary" onclick="document.getElementById('classicChatBox').classList.add('hidden')" style="padding:1px 6px; font-size:10px;">close</button>
+              </div>
+              <div class="section-content" style="padding:8px;">
+                <div id="chatMessagesArea" style="max-height:130px; overflow-y:auto; border:1px solid #d8e2dc; padding:6px; background:#f9fcfa; margin-bottom:6px;"></div>
+                <form onsubmit="sendClassicChat(event)" style="display:flex; gap:4px;">
+                  <input type="text" id="chatInputBox" placeholder="Type a message..." style="flex:1; font-size:11px; border:1px solid #1e8e4e; padding:3px 5px;" />
+                  <button type="submit" class="classic-btn">Send</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <a href="#" onclick="event.preventDefault(); showRightView('welcomeView');">about</a>
+      <a href="#" onclick="event.preventDefault(); showRightView('registerView');">register</a>
+      <a href="#" onclick="event.preventDefault(); showRightView('passwordView');">password</a>
+      <a href="#" onclick="event.preventDefault(); enterFeedSession({ fullName: 'Alex Carter', email: '' });">feed</a>
+      <div style="margin-top: 4px; color: #000000;">a LeafSocial production • LeafSocial © 2026</div>
     </div>
   </div>
-
-  <!-- MINI CHAT BOX -->
-  <div id="miniChatBox" class="mini-chat hidden">
-    <div class="mini-chat-head">
-      <span id="chatWithTitle">Chat</span>
-      <button type="button" id="closeChatBtn" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">&times;</button>
-    </div>
-    <div class="mini-chat-body" id="miniChatMessages"></div>
-    <form id="miniChatForm" style="display:flex; padding:8px; border-top:1px solid var(--border-color); gap:6px;">
-      <input type="text" id="miniChatInput" placeholder="Write a message..." style="flex:1; padding:7px 10px; border-radius:16px; border:1px solid var(--border-color); background:var(--bg-body); color:var(--text-primary); font-size:13px; outline:none;" />
-      <button type="submit" class="btn-post" style="padding:6px 12px; font-size:12px;">Send</button>
-    </form>
-  </div>
-
-  <footer>
-    <div class="footer-inner">
-      <span>LeafSocial © 2026 · Community & Rich Media Platform</span>
-      <span>English (UK) · Français · Español · Português · Yorùbá · Igbo · Hausa</span>
-    </div>
-  </footer>
 
   <script>
     const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
-    const ACCOUNTS_KEY = "leafsocial_ref_accounts_v1";
-    const SESSION_KEY = "leafsocial_ref_session_v1";
+    const ACCOUNTS_KEY = "leafsocial_classic_accounts_v1";
+    const SESSION_KEY = "leafsocial_classic_session_v1";
 
     let supabaseClient = null;
     let currentUser = { name: "Alex Carter", email: "" };
-    let activeFilter = "all";
-    let searchTerm = "";
-    let virtualCount = 8;
-    let selectedMediaType = null;
-    let selectedMediaValue = "";
-    let selectedMediaTitle = "";
-    let activeChatUser = null;
+    let isLoggedIn = false;
+    let currentFilter = "all";
+    let searchQuery = "";
+    let dynamicPostsCount = 8;
+    let pendingMedia = null;
+    let activeChatFriend = null;
 
-    const storiesList = [
-      { name: "Create Story", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80", isCreate: true },
+    const stories = [
       { name: "Maya Johnson", img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=400&q=80" },
       { name: "Daniel Kim", img: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=400&q=80" },
-      { name: "Sophia Lee", img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80" }
+      { name: "Sophia Lee", img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80" },
+      { name: "James Park", img: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80" }
     ];
 
-    const initialPosts = [
+    const basePosts = [
       {
-        id: "p-1",
+        id: "p1",
         author: "Maya Johnson",
-        time: "2 hrs ago",
+        time: "2 hours ago",
         body: "Good vibes, great company, and an amazing view on the ridge trail today! 🌿☀️",
         mediaType: "photo",
         mediaUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
         mediaTitle: "Emerald Ridge Sunset",
-        likes: 42,
+        likes: 34,
         liked: false,
         saved: false,
         comments: ["James Park: Incredible view!"]
       },
       {
-        id: "p-2",
+        id: "p2",
         author: "Daniel Kim",
-        time: "4 hrs ago",
+        time: "4 hours ago",
         body: "Sharing my late-night forest synth track — chill beats for studying or relaxing 🎵🎧",
         mediaType: "music",
         mediaUrl: "",
         mediaTitle: "Late Night Forest Synth · 1:42",
-        likes: 29,
+        likes: 21,
         liked: false,
         saved: true,
         comments: []
       },
       {
-        id: "p-3",
+        id: "p3",
         author: "James Park",
-        time: "6 hrs ago",
-        body: "Quick voice update for everyone joining Saturday's botanical park walk 🎙️🌲",
+        time: "6 hours ago",
+        body: "Quick voice note for everyone joining Saturday's botanical park walk 🎙️🌲",
         mediaType: "voice",
         mediaUrl: "",
         mediaTitle: "Saturday Park Meetup Voice Note · 0:18",
-        likes: 19,
+        likes: 15,
         liked: false,
         saved: false,
         comments: []
       }
     ];
 
-    const suggestions = [
-      { name: "Olivia Bennett", mutual: "12 mutual friends", added: false },
-      { name: "Ethan Walker", mutual: "8 mutual friends", added: false },
-      { name: "Chloe Davis", mutual: "5 mutual friends", added: false }
-    ];
-
-    const contacts = ["Daniel Kim", "Sophia Lee", "James Park", "Mia Roberts", "Liam Carter"];
-    const chatLogs = {
-      "Daniel Kim": [{ from: "them", text: "Hey! Welcome to LeafSocial 🌿" }],
-      "Sophia Lee": [{ from: "them", text: "Did you see the new trail photos?" }],
-      "James Park": [{ from: "them", text: "Ready for the weekend meetup!" }],
-      "Mia Roberts": [{ from: "them", text: "Hi there!" }],
-      "Liam Carter": [{ from: "them", text: "Let's catch up soon." }]
+    const friendsList = ["Maya Johnson", "Daniel Kim", "Sophia Lee", "James Park", "Olivia Bennett"];
+    const chatMessages = {
+      "Maya Johnson": [{ from: "Maya Johnson", text: "Welcome to LeafSocial! 🌿" }],
+      "Daniel Kim": [{ from: "Daniel Kim", text: "Check out the new synth track on the feed." }],
+      "Sophia Lee": [{ from: "Sophia Lee", text: "Hey! Ready for the weekend trail?" }],
+      "James Park": [{ from: "James Park", text: "See you at the park!" }],
+      "Olivia Bennett": [{ from: "Olivia Bennett", text: "Hi there!" }]
     };
 
-    function populateDob() {
-      const daySel = document.getElementById("dobDay");
-      const monthSel = document.getElementById("dobMonth");
-      const yearSel = document.getElementById("dobYear");
+    function initDobSelectors() {
+      const dayEl = document.getElementById("dobDay");
+      const monthEl = document.getElementById("dobMonth");
+      const yearEl = document.getElementById("dobYear");
 
-      let dHtml = "";
+      let dOpts = "";
       for (let d = 1; d <= 31; d++) {
-        dHtml += `<option value="${d}" ${d === 14 ? "selected" : ""}>${d}</option>`;
+        dOpts += `<option value="${d}" ${d === 14 ? "selected" : ""}>${d}</option>`;
       }
-      daySel.innerHTML = dHtml;
+      dayEl.innerHTML = dOpts;
 
       const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      monthSel.innerHTML = months.map((m) => `<option value="${m}" ${m === "May" ? "selected" : ""}>${m}</option>`).join("");
+      monthEl.innerHTML = months.map((m) => `<option value="${m}" ${m === "May" ? "selected" : ""}>${m}</option>`).join("");
 
-      const currentYear = new Date().getFullYear();
-      let yHtml = "";
-      for (let y = currentYear; y >= 1920; y--) {
-        yHtml += `<option value="${y}" ${y === 1998 ? "selected" : ""}>${y}</option>`;
+      const maxYear = new Date().getFullYear();
+      let yOpts = "";
+      for (let y = maxYear; y >= 1920; y--) {
+        yOpts += `<option value="${y}" ${y === 1998 ? "selected" : ""}>${y}</option>`;
       }
-      yearSel.innerHTML = yHtml;
+      yearEl.innerHTML = yOpts;
     }
 
-    function toggleDarkMode() {
-      document.body.classList.toggle("dark");
-      const label = document.body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
-      document.getElementById("themeToggleLogin").textContent = label;
-      document.getElementById("themeToggleFeed").textContent = label;
-    }
-
-    function setupPasswordToggle(btnId, inputId) {
-      document.getElementById(btnId).addEventListener("click", () => {
-        const input = document.getElementById(inputId);
-        const btn = document.getElementById(btnId);
-        const isPass = input.type === "password";
-        input.type = isPass ? "text" : "password";
-        btn.textContent = isPass ? "Hide" : "Show";
-      });
-    }
-
-    function getAccounts() {
+    function getStoredAccounts() {
       try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch (_e) { return {}; }
     }
 
-    function saveAccount(email, data) {
+    function storeAccount(email, payload) {
       const norm = email.trim().toLowerCase();
-      const all = getAccounts();
-      all[norm] = { ...(all[norm] || {}), ...data, email: norm };
+      const all = getStoredAccounts();
+      all[norm] = { ...(all[norm] || {}), ...payload, email: norm };
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
       localStorage.setItem(SESSION_KEY, JSON.stringify(all[norm]));
       return all[norm];
     }
 
-    function showStatus(elId, msg, type) {
-      const el = document.getElementById(elId);
-      el.textContent = msg;
-      el.className = `status-msg ${type}`;
+    function showRightView(viewId) {
+      ["welcomeView", "registerView", "passwordView", "feedMainView"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(viewId).classList.remove("hidden");
+
+      if (viewId === "passwordView" && currentUser.email) {
+        document.getElementById("pwdEmail").value = currentUser.email;
+      }
     }
 
-    function enterFeed(user) {
+    function returnFromPasswordView() {
+      if (isLoggedIn) {
+        showRightView("feedMainView");
+      } else {
+        showRightView("welcomeView");
+      }
+    }
+
+    function enterFeedSession(user) {
+      isLoggedIn = true;
       currentUser = {
         name: user.fullName || user.name || "Alex Carter",
         email: user.email || ""
       };
-      document.getElementById("navUserBadge").textContent = currentUser.name;
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("feedView").classList.remove("hidden");
+      document.getElementById("guestHeaderNav").classList.add("hidden");
+      document.getElementById("memberHeaderNav").classList.remove("hidden");
+      document.getElementById("guestSidebarBox").classList.add("hidden");
+      document.getElementById("memberSidebarBox").classList.remove("hidden");
+
+      document.getElementById("topMemberName").textContent = currentUser.name;
+      document.getElementById("sideMemberLabel").textContent = currentUser.name;
+
+      showRightView("feedMainView");
       renderStories();
+      renderSidebarFriends();
       renderPosts();
-      renderSuggestions();
-      renderContacts();
+    }
+
+    function logoutUser() {
+      isLoggedIn = false;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("memberHeaderNav").classList.add("hidden");
+      document.getElementById("guestHeaderNav").classList.remove("hidden");
+      document.getElementById("memberSidebarBox").classList.add("hidden");
+      document.getElementById("guestSidebarBox").classList.remove("hidden");
+      showRightView("welcomeView");
+    }
+
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const first = document.getElementById("regFirst").value.trim();
+      const last = document.getElementById("regLast").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const password = document.getElementById("regPass").value;
+      const dob = `${document.getElementById("dobDay").value} ${document.getElementById("dobMonth").value} ${document.getElementById("dobYear").value}`;
+      const gender = document.querySelector('input[name="regGender"]:checked')?.value || "Male";
+      const fullName = `${first} ${last}`.trim();
+      const banner = document.getElementById("registerBanner");
+
+      if (supabaseClient) {
+        await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName, dob, gender } }
+        }).catch(() => {});
+      }
+
+      const saved = storeAccount(email, { fullName, password, dob, gender });
+      banner.textContent = "Registration complete! Opening your LeafSocial feed...";
+      banner.className = "status-banner";
+      banner.classList.remove("hidden");
+
+      setTimeout(() => {
+        banner.classList.add("hidden");
+        enterFeedSession(saved);
+      }, 350);
+    }
+
+    async function handleSidebarLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("sideEmail").value.trim().toLowerCase();
+      const password = document.getElementById("sidePass").value;
+      const msgEl = document.getElementById("sideLoginMsg");
+      msgEl.classList.add("hidden");
+
+      let authenticated = false;
+      let resolvedName = email.split("@")[0];
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (!error && data?.user) {
+          authenticated = true;
+          resolvedName = data.user.user_metadata?.full_name || resolvedName;
+          storeAccount(email, { fullName: resolvedName, password });
+        }
+      }
+
+      if (!authenticated) {
+        const acc = getStoredAccounts()[email];
+        if (acc && acc.password === password) {
+          authenticated = true;
+          resolvedName = acc.fullName || resolvedName;
+        }
+      }
+
+      if (!authenticated) {
+        msgEl.textContent = "Invalid email or password.";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      enterFeedSession({ fullName: resolvedName, email });
+    }
+
+    async function handlePasswordChange(e) {
+      e.preventDefault();
+      const email = document.getElementById("pwdEmail").value.trim().toLowerCase();
+      const newPassword = document.getElementById("pwdNew").value;
+      const banner = document.getElementById("passwordBanner");
+
+      if (supabaseClient) {
+        await supabaseClient.auth.updateUser({ password: newPassword }).catch(() => {});
+        await supabaseClient.auth.resetPasswordForEmail(email).catch(() => {});
+      }
+
+      const existing = getStoredAccounts()[email] || {};
+      storeAccount(email, {
+        fullName: existing.fullName || currentUser.name || email.split("@")[0],
+        password: newPassword
+      });
+
+      banner.textContent = "Password updated successfully!";
+      banner.className = "status-banner";
+      banner.classList.remove("hidden");
+
+      setTimeout(() => {
+        banner.classList.add("hidden");
+        returnFromPasswordView();
+      }, 600);
+    }
+
+    function renderStories() {
+      const container = document.getElementById("storiesContainer");
+      container.innerHTML = stories.slice(0, 4).map((s) => `
+        <div class="story-tile">
+          <img src="${s.img}" alt="${escapeHtml(s.name)}" />
+          <span>${escapeHtml(s.name)}</span>
+        </div>
+      `).join("");
+    }
+
+    function addQuickStory() {
+      stories.unshift({
+        name: currentUser.name,
+        img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=80"
+      });
+      renderStories();
+    }
+
+    function openMediaAttach(type) {
+      const drawer = document.getElementById("mediaAttachDrawer");
+      if (pendingMedia && pendingMedia.type === type) {
+        pendingMedia = null;
+        drawer.classList.add("hidden");
+        return;
+      }
+      drawer.classList.remove("hidden");
+      if (type === "photo") {
+        pendingMedia = {
+          type: "photo",
+          url: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=80",
+          title: "Emerald Valley Photo"
+        };
+        drawer.innerHTML = `<strong>Attach Photo:</strong> <input type="file" accept="image/*" onchange="handleFileMedia(event, 'photo')" /> <input type="url" placeholder="Or paste image URL..." oninput="if(this.value.startsWith('http')) pendingMedia.url=this.value" style="margin-top:4px; width:100%; font-size:11px; border:1px solid #1e8e4e; padding:2px 4px;" />`;
+      } else if (type === "video") {
+        pendingMedia = { type: "video", url: "", title: "HD Nature Video Clip · 0:15" };
+        drawer.innerHTML = `<strong>Attach Video:</strong> <input type="file" accept="video/*" onchange="handleFileMedia(event, 'video')" />`;
+      } else if (type === "music") {
+        pendingMedia = { type: "music", url: "", title: "LeafSocial Chill Track · 1:45" };
+        drawer.innerHTML = `<strong>Music Track Title:</strong> <input type="text" value="LeafSocial Chill Track · 1:45" oninput="pendingMedia.title=this.value" style="width:70%; font-size:11px; border:1px solid #1e8e4e; padding:2px 4px;" />`;
+      } else if (type === "voice") {
+        pendingMedia = { type: "voice", url: "", title: `${currentUser.name}'s Voice Note · 0:12` };
+        drawer.innerHTML = `<strong>Voice Note Attached:</strong> ${escapeHtml(pendingMedia.title)} <button type="button" class="classic-btn secondary" onclick="playSampleTone()" style="padding:1px 6px; font-size:10px;">Preview Tone</button>`;
+      }
+    }
+
+    function handleFileMedia(e, type) {
+      const file = e.target.files[0];
+      if (!file) return;
+      pendingMedia = {
+        type,
+        url: URL.createObjectURL(file),
+        title: file.name
+      };
+    }
+
+    async function publishPost() {
+      const input = document.getElementById("composerInput");
+      const text = input.value.trim();
+      if (!text && !pendingMedia) return;
+
+      const newPost = {
+        id: "post-" + Date.now(),
+        author: currentUser.name,
+        time: "Just now",
+        body: text || `Shared a ${pendingMedia.type} on LeafSocial 🌿`,
+        mediaType: pendingMedia ? pendingMedia.type : null,
+        mediaUrl: pendingMedia ? pendingMedia.url : "",
+        mediaTitle: pendingMedia ? pendingMedia.title : "",
+        likes: 0,
+        liked: false,
+        saved: false,
+        comments: []
+      };
+
+      basePosts.unshift(newPost);
+      if (supabaseClient) {
+        await supabaseClient.from("posts").insert({
+          author_name: newPost.author,
+          author_avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+          content: newPost.body,
+          media_type: newPost.mediaType || null,
+          media_url: newPost.mediaUrl || null
+        }).catch(() => {});
+      }
+
+      input.value = "";
+      pendingMedia = null;
+      document.getElementById("mediaAttachDrawer").classList.add("hidden");
+      renderPosts();
     }
 
     function buildVirtualPost(idx) {
-      const names = ["Maya Johnson", "Daniel Kim", "Sophia Lee", "James Park", "Amara Okafor", "Lucas Silva"];
+      const authors = ["Maya Johnson", "Daniel Kim", "Sophia Lee", "James Park", "Olivia Bennett"];
       const types = ["photo", "music", "video", "voice"];
       const t = types[idx % types.length];
-      const author = names[idx % names.length];
+      const author = authors[idx % authors.length];
       const num = (idx + 1).toLocaleString();
 
       return {
         id: `v-${idx}`,
         author,
-        time: `${(idx % 23) + 1} hrs ago`,
-        body: `[Dynamic Stream #${num}] Sharing fresh community updates, outdoor moments, and creative audio on LeafSocial 🌿`,
+        time: `${(idx % 23) + 1} hours ago`,
+        body: `[Dynamic Stream #${num}] Sharing community updates, outdoor snapshots, and audio tracks on LeafSocial 🌿`,
         mediaType: t,
         mediaUrl: t === "photo" ? "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=80" : "",
-        mediaTitle: t === "photo" ? `Trail Snapshot #${num}` : t === "music" ? `Ambient Track #${num} · 1:50` : t === "video" ? `Nature Clip #${num} · 0:20` : `Voice Memo #${num} · 0:14`,
-        likes: 12 + ((idx * 17) % 180),
+        mediaTitle: t === "photo" ? `Trail Snapshot #${num}` : t === "music" ? `Ambient Track #${num} · 1:50` : t === "video" ? `Nature Reel #${num} · 0:20` : `Voice Memo #${num} · 0:14`,
+        likes: 10 + ((idx * 13) % 140),
         liked: false,
         saved: false,
         comments: []
@@ -1263,205 +1113,183 @@
 
     function getAllPosts() {
       const virtuals = [];
-      for (let i = 0; i < virtualCount; i++) {
+      for (let i = 0; i < dynamicPostsCount; i++) {
         virtuals.push(buildVirtualPost(i));
       }
-      return [...initialPosts, ...virtuals];
+      return [...basePosts, ...virtuals];
     }
 
-    function renderStories() {
-      const strip = document.getElementById("storiesStrip");
-      strip.innerHTML = storiesList.map((s, idx) => `
-        <div class="story-card" onclick="handleStoryClick(${idx})">
-          <img src="${s.img}" alt="${escapeHtml(s.name)}" />
-          <span>${s.isCreate ? "+ " : ""}${escapeHtml(s.name)}</span>
-        </div>
-      `).join("");
+    function switchFeedFilter(filter) {
+      currentFilter = filter;
+      showRightView("feedMainView");
+      document.querySelectorAll(".feed-filter-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === filter);
+      });
+      const titles = {
+        all: "[ News Feed ]",
+        photo: "[ Photos ]",
+        video: "[ Watch Videos ]",
+        music: "[ Music Lounge ]",
+        voice: "[ Voice Notes ]",
+        saved: "[ Saved Items ]"
+      };
+      document.getElementById("feedStreamHeading").textContent = titles[filter] || "[ News Feed ]";
+      renderPosts();
     }
 
-    function handleStoryClick(idx) {
-      const s = storiesList[idx];
-      if (s && s.isCreate) {
-        const caption = prompt("Enter a caption for your new LeafSocial story:");
-        if (caption && caption.trim()) {
-          storiesList.splice(1, 0, {
-            name: currentUser.name,
-            img: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80"
-          });
-          renderStories();
-        }
-      }
+    function handleSearchInput(val) {
+      searchQuery = val;
+      renderPosts();
+    }
+
+    function loadMorePosts() {
+      dynamicPostsCount += 10;
+      renderPosts();
     }
 
     function renderPosts() {
-      const container = document.getElementById("feedPostsContainer");
-      const q = searchTerm.trim().toLowerCase();
+      const container = document.getElementById("postsListContainer");
+      const q = searchQuery.trim().toLowerCase();
       const all = getAllPosts();
 
       const filtered = all.filter((p) => {
-        if (activeFilter === "saved" && !p.saved) return false;
-        if (activeFilter !== "all" && activeFilter !== "saved" && p.mediaType !== activeFilter) return false;
+        if (currentFilter === "saved" && !p.saved) return false;
+        if (currentFilter !== "all" && currentFilter !== "saved" && p.mediaType !== currentFilter) return false;
         if (q && !p.author.toLowerCase().includes(q) && !p.body.toLowerCase().includes(q)) return false;
         return true;
       });
 
-      document.getElementById("feedCountLabel").textContent = `Showing ${filtered.length} posts (Dynamic Stream Active)`;
+      document.getElementById("feedStreamCounter").textContent = `Showing ${filtered.length} posts`;
 
       container.innerHTML = filtered.map((p) => {
         let mediaHtml = "";
         if (p.mediaType === "photo" && p.mediaUrl) {
-          mediaHtml = `<div class="post-media-box"><img src="${p.mediaUrl}" alt="${escapeHtml(p.mediaTitle || "Photo")}" /></div>`;
+          mediaHtml = `<div class="post-media"><img src="${p.mediaUrl}" alt="${escapeHtml(p.mediaTitle || "Photo")}" /></div>`;
         } else if (p.mediaType === "video") {
           mediaHtml = p.mediaUrl
-            ? `<div class="post-media-box"><video src="${p.mediaUrl}" controls></video></div>`
-            : `<div class="post-media-box audio-card"><span>🎥 <strong>${escapeHtml(p.mediaTitle || "Video Clip")}</strong></span><button type="button" class="media-chip" onclick="playTone()">▶ Play Clip</button></div>`;
+            ? `<div class="post-media"><video src="${p.mediaUrl}" controls></video></div>`
+            : `<div class="post-media"><div class="audio-strip"><span><strong>[Video]</strong> ${escapeHtml(p.mediaTitle)}</span><button type="button" class="classic-btn secondary" onclick="playSampleTone()">Play</button></div></div>`;
         } else if (p.mediaType === "music") {
-          mediaHtml = `<div class="post-media-box audio-card"><span>🎵 <strong>${escapeHtml(p.mediaTitle || "Music Track")}</strong></span><button type="button" class="media-chip" onclick="playTone()">▶ Listen</button></div>`;
+          mediaHtml = `<div class="post-media"><div class="audio-strip"><span><strong>[Music]</strong> ${escapeHtml(p.mediaTitle)}</span><button type="button" class="classic-btn secondary" onclick="playSampleTone()">Listen</button></div></div>`;
         } else if (p.mediaType === "voice") {
-          mediaHtml = `<div class="post-media-box audio-card"><span>🎙️ <strong>${escapeHtml(p.mediaTitle || "Voice Note")}</strong></span><button type="button" class="media-chip" onclick="playTone()">▶ Play Voice</button></div>`;
+          mediaHtml = `<div class="post-media"><div class="audio-strip"><span><strong>[Voice Note]</strong> ${escapeHtml(p.mediaTitle)}</span><button type="button" class="classic-btn secondary" onclick="playSampleTone()">Play Voice</button></div></div>`;
         }
 
         return `
-          <article class="card">
-            <div class="post-header">
-              <div class="post-author-wrap">
-                <div class="avatar">${escapeHtml(p.author.charAt(0).toUpperCase())}</div>
-                <div>
-                  <div class="post-author">${escapeHtml(p.author)}</div>
-                  <div class="post-time">${escapeHtml(p.time)}</div>
-                </div>
-              </div>
-              <button type="button" class="media-chip" onclick="toggleSave('${p.id}')">${p.saved ? "🔖 Saved" : "Save"}</button>
+          <div class="post-box">
+            <div class="post-top">
+              <span class="post-author">${escapeHtml(p.author)}</span>
+              <span class="post-time">${escapeHtml(p.time)}</span>
             </div>
-
             <div class="post-body">${escapeHtml(p.body)}</div>
             ${mediaHtml}
-
-            <div class="post-stats">
-              <span>👍 ${p.likes} Likes</span>
-              <span>${p.comments.length} Comments</span>
+            <div class="post-footer">
+              <div>
+                <button type="button" class="link-action ${p.liked ? "liked" : ""}" onclick="togglePostLike('${p.id}')">
+                  ${p.liked ? "Liked" : "Like"} (${p.likes})
+                </button>
+                <button type="button" class="link-action" onclick="document.getElementById('cin-${p.id}').focus()">
+                  Comment (${p.comments.length})
+                </button>
+                <button type="button" class="link-action" onclick="togglePostSave('${p.id}')">
+                  ${p.saved ? "Saved" : "Save"}
+                </button>
+              </div>
             </div>
-
-            <div class="post-actions">
-              <button type="button" class="action-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">
-                ${p.liked ? "👍 Liked" : "👍 Like"}
-              </button>
-              <button type="button" class="action-btn" onclick="document.getElementById('c-in-${p.id}').focus()">
-                💬 Comment
-              </button>
-              <button type="button" class="action-btn" onclick="alert('Post link copied to share!')">
-                ↗️ Share
-              </button>
-            </div>
-
-            <div class="comments-section">
-              ${p.comments.map((c) => `<div class="comment-item">${escapeHtml(c)}</div>`).join("")}
-              <form class="comment-form" onsubmit="submitComment(event, '${p.id}')">
-                <input type="text" id="c-in-${p.id}" placeholder="Write a comment..." />
-                <button type="submit" class="btn-post" style="padding:6px 12px; font-size:12px;">Post</button>
+            <div class="comments-area">
+              ${p.comments.map((c) => `<div class="comment-line">${escapeHtml(c)}</div>`).join("")}
+              <form class="comment-form" onsubmit="addPostComment(event, '${p.id}')">
+                <input type="text" id="cin-${p.id}" placeholder="Write a comment..." />
+                <button type="submit" class="classic-btn">Post</button>
               </form>
             </div>
-          </article>
+          </div>
         `;
       }).join("");
     }
 
-    function findOrMaterializePost(id) {
-      let post = initialPosts.find((x) => x.id === id);
+    function resolvePost(id) {
+      let post = basePosts.find((x) => x.id === id);
       if (!post && id.startsWith("v-")) {
         post = buildVirtualPost(Number(id.replace("v-", "")));
-        initialPosts.push(post);
+        basePosts.push(post);
       }
       return post;
     }
 
-    function toggleLike(id) {
-      const post = findOrMaterializePost(id);
-      if (!post) return;
-      post.liked = !post.liked;
-      post.likes += post.liked ? 1 : -1;
+    function togglePostLike(id) {
+      const p = resolvePost(id);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
       renderPosts();
     }
 
-    function toggleSave(id) {
-      const post = findOrMaterializePost(id);
-      if (!post) return;
-      post.saved = !post.saved;
+    function togglePostSave(id) {
+      const p = resolvePost(id);
+      if (!p) return;
+      p.saved = !p.saved;
       renderPosts();
     }
 
-    function submitComment(e, id) {
+    function addPostComment(e, id) {
       e.preventDefault();
-      const input = document.getElementById(`c-in-${id}`);
-      const val = input.value.trim();
+      const inp = document.getElementById(`cin-${id}`);
+      const val = inp.value.trim();
       if (!val) return;
-      const post = findOrMaterializePost(id);
-      if (!post) return;
-      post.comments.push(`${currentUser.name}: ${val}`);
-      input.value = "";
+      const p = resolvePost(id);
+      if (!p) return;
+      p.comments.push(`${currentUser.name}: ${val}`);
+      inp.value = "";
       renderPosts();
     }
 
-    function playTone() {
+    function renderSidebarFriends() {
+      const el = document.getElementById("sidebarFriendsList");
+      el.innerHTML = `<ul class="side-nav-list">${friendsList.map((name) => `<li><button type="button" onclick="openClassicChat('${escapeHtml(name)}')">• ${escapeHtml(name)}</button></li>`).join("")}</ul>`;
+    }
+
+    function openClassicChat(name) {
+      activeChatFriend = name;
+      document.getElementById("chatHeaderLabel").textContent = `[ Chat with ${name} ]`;
+      document.getElementById("classicChatBox").classList.remove("hidden");
+      renderChatArea();
+    }
+
+    function renderChatArea() {
+      if (!activeChatFriend) return;
+      const area = document.getElementById("chatMessagesArea");
+      const list = chatMessages[activeChatFriend] || [];
+      area.innerHTML = list.map((m) => `<div style="margin-bottom:4px;"><strong>${escapeHtml(m.from)}:</strong> ${escapeHtml(m.text)}</div>`).join("");
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function sendClassicChat(e) {
+      e.preventDefault();
+      if (!activeChatFriend) return;
+      const inp = document.getElementById("chatInputBox");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      chatMessages[activeChatFriend] = [...(chatMessages[activeChatFriend] || []), { from: currentUser.name, text: txt }];
+      inp.value = "";
+      renderChatArea();
+    }
+
+    function playSampleTone() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         const ctx = new AC();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(392, ctx.currentTime);
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
         gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.62);
+        osc.stop(ctx.currentTime + 0.52);
       } catch (_e) {}
-    }
-
-    function renderSuggestions() {
-      const box = document.getElementById("friendSuggestionsBox");
-      box.innerHTML = suggestions.map((s, idx) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px;">
-          <div>
-            <div style="font-weight:700;">${escapeHtml(s.name)}</div>
-            <div style="font-size:11px; color:var(--text-secondary);">${escapeHtml(s.mutual)}</div>
-          </div>
-          <button type="button" class="media-chip" onclick="toggleFriendRequest(${idx})">
-            ${s.added ? "✓ Sent" : "Add"}
-          </button>
-        </div>
-      `).join("");
-    }
-
-    function toggleFriendRequest(idx) {
-      suggestions[idx].added = !suggestions[idx].added;
-      renderSuggestions();
-    }
-
-    function renderContacts() {
-      const box = document.getElementById("contactsBox");
-      box.innerHTML = contacts.map((name) => `
-        <div class="contact-row" onclick="openChat('${escapeHtml(name)}')">
-          <span>${escapeHtml(name)}</span>
-          <span class="online-dot"></span>
-        </div>
-      `).join("");
-    }
-
-    function openChat(name) {
-      activeChatUser = name;
-      document.getElementById("chatWithTitle").textContent = name;
-      document.getElementById("miniChatBox").classList.remove("hidden");
-      renderChatMessages();
-    }
-
-    function renderChatMessages() {
-      if (!activeChatUser) return;
-      const box = document.getElementById("miniChatMessages");
-      const list = chatLogs[activeChatUser] || [];
-      box.innerHTML = list.map((m) => `<div class="chat-bubble ${m.from}">${escapeHtml(m.text)}</div>`).join("");
-      box.scrollTop = box.scrollHeight;
     }
 
     function escapeHtml(str) {
@@ -1470,251 +1298,17 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      populateDob();
+      initDobSelectors();
       if (window.supabase?.createClient) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
-
-      document.getElementById("themeToggleLogin").addEventListener("click", toggleDarkMode);
-      document.getElementById("themeToggleFeed").addEventListener("click", toggleDarkMode);
-
-      setupPasswordToggle("toggleLoginPass", "loginPassword");
-      setupPasswordToggle("toggleSignupPass", "signupPassword");
-      setupPasswordToggle("toggleResetPass", "resetNewPassword");
-
-      document.getElementById("openSignupModalBtn").addEventListener("click", () => {
-        document.getElementById("signupModal").classList.add("open");
-      });
-      document.getElementById("closeSignupModalBtn").addEventListener("click", () => {
-        document.getElementById("signupModal").classList.remove("open");
-      });
-
-      const openPwd = () => {
-        if (currentUser.email) document.getElementById("resetEmail").value = currentUser.email;
-        document.getElementById("passwordModal").classList.add("open");
-      };
-      document.getElementById("openPasswordModalBtn").addEventListener("click", openPwd);
-      document.getElementById("openNavPasswordBtn").addEventListener("click", openPwd);
-      document.getElementById("closePasswordModalBtn").addEventListener("click", () => {
-        document.getElementById("passwordModal").classList.remove("open");
-      });
-
-      document.getElementById("guestFeedBtn").addEventListener("click", () => {
-        enterFeed({ name: "Alex Carter", email: "" });
-      });
-
-      document.getElementById("logoutBtn").addEventListener("click", () => {
-        localStorage.removeItem(SESSION_KEY);
-        document.getElementById("feedView").classList.add("hidden");
-        document.getElementById("loginView").classList.remove("hidden");
-      });
-
-      document.getElementById("signupForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const first = document.getElementById("signupFirst").value.trim();
-        const last = document.getElementById("signupLast").value.trim();
-        const email = document.getElementById("signupEmail").value.trim().toLowerCase();
-        const password = document.getElementById("signupPassword").value;
-        const dob = `${document.getElementById("dobDay").value} ${document.getElementById("dobMonth").value} ${document.getElementById("dobYear").value}`;
-        const gender = document.querySelector('input[name="gender"]:checked')?.value || "Male";
-        const fullName = `${first} ${last}`.trim();
-
-        if (supabaseClient) {
-          await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: fullName, dob, gender } }
-          }).catch(() => {});
-        }
-
-        const saved = saveAccount(email, { fullName, password, dob, gender });
-        showStatus("signupStatus", "Account created! Entering feed...", "success");
-        setTimeout(() => {
-          document.getElementById("signupModal").classList.remove("open");
-          enterFeed(saved);
-        }, 400);
-      });
-
-      document.getElementById("loginForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-        const password = document.getElementById("loginPassword").value;
-        let ok = false;
-        let name = email.split("@")[0];
-
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-          if (!error && data?.user) {
-            ok = true;
-            name = data.user.user_metadata?.full_name || name;
-            saveAccount(email, { fullName: name, password });
-          }
-        }
-
-        if (!ok) {
-          const acc = getAccounts()[email];
-          if (acc && acc.password === password) {
-            ok = true;
-            name = acc.fullName || name;
-          }
-        }
-
-        if (!ok) {
-          showStatus("loginStatus", "Invalid email or password. Create an account or reset password.", "error");
-          return;
-        }
-
-        enterFeed({ fullName: name, email });
-      });
-
-      document.getElementById("passwordForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = document.getElementById("resetEmail").value.trim().toLowerCase();
-        const newPassword = document.getElementById("resetNewPassword").value;
-
-        if (supabaseClient) {
-          await supabaseClient.auth.updateUser({ password: newPassword }).catch(() => {});
-          await supabaseClient.auth.resetPasswordForEmail(email).catch(() => {});
-        }
-
-        const existing = getAccounts()[email] || {};
-        saveAccount(email, {
-          fullName: existing.fullName || currentUser.name || email.split("@")[0],
-          password: newPassword
-        });
-
-        showStatus("passwordStatus", "Password updated successfully!", "success");
-        setTimeout(() => {
-          document.getElementById("passwordModal").classList.remove("open");
-        }, 650);
-      });
-
-      document.querySelectorAll(".media-chip[data-media-type]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const type = btn.dataset.mediaType;
-          const drawer = document.getElementById("composerMediaDrawer");
-          if (selectedMediaType === type) {
-            selectedMediaType = null;
-            selectedMediaValue = "";
-            selectedMediaTitle = "";
-            drawer.classList.add("hidden");
-            return;
-          }
-          selectedMediaType = type;
-          drawer.classList.remove("hidden");
-          if (type === "photo") {
-            selectedMediaValue = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80";
-            selectedMediaTitle = "Sunlit Forest Photo";
-            drawer.innerHTML = `<strong>📷 Attach Photo:</strong><input type="file" accept="image/*" id="localMediaFile" /><input type="url" placeholder="Or paste image URL..." id="remoteMediaUrl" />`;
-            document.getElementById("localMediaFile").addEventListener("change", (ev) => {
-              const f = ev.target.files[0];
-              if (f) { selectedMediaValue = URL.createObjectURL(f); selectedMediaTitle = f.name; }
-            });
-            document.getElementById("remoteMediaUrl").addEventListener("input", (ev) => {
-              if (ev.target.value.startsWith("http")) selectedMediaValue = ev.target.value;
-            });
-          } else if (type === "video") {
-            selectedMediaValue = "";
-            selectedMediaTitle = "HD Scenic Nature Clip · 0:15";
-            drawer.innerHTML = `<strong>🎥 Attach Video:</strong><input type="file" accept="video/*" id="localVideoFile" />`;
-            document.getElementById("localVideoFile").addEventListener("change", (ev) => {
-              const f = ev.target.files[0];
-              if (f) { selectedMediaValue = URL.createObjectURL(f); selectedMediaTitle = f.name; }
-            });
-          } else if (type === "music") {
-            selectedMediaValue = "";
-            selectedMediaTitle = "LeafSocial Lo-Fi Chill Track · 1:45";
-            drawer.innerHTML = `<strong>🎵 Attach Music Track:</strong><input type="text" value="LeafSocial Lo-Fi Chill Track · 1:45" id="musicTitleInput" />`;
-            document.getElementById("musicTitleInput").addEventListener("input", (ev) => {
-              selectedMediaTitle = ev.target.value;
-            });
-          } else if (type === "voice") {
-            selectedMediaValue = "";
-            selectedMediaTitle = `${currentUser.name}'s Voice Note · 0:10`;
-            drawer.innerHTML = `<strong>🎙️ Voice Note Ready:</strong> <span id="voiceRecStatus">0:10 recorded</span> <button type="button" class="media-chip" onclick="playTone()">Test Audio</button>`;
-          }
-        });
-      });
-
-      document.getElementById("publishPostBtn").addEventListener("click", async () => {
-        const input = document.getElementById("postComposerInput");
-        const body = input.value.trim();
-        if (!body && !selectedMediaType) return;
-
-        const newPost = {
-          id: "p-" + Date.now(),
-          author: currentUser.name,
-          time: "Just now",
-          body: body || `Shared a ${selectedMediaType} on LeafSocial 🌿`,
-          mediaType: selectedMediaType,
-          mediaUrl: selectedMediaValue,
-          mediaTitle: selectedMediaTitle,
-          likes: 0,
-          liked: false,
-          saved: false,
-          comments: []
-        };
-
-        initialPosts.unshift(newPost);
-        if (supabaseClient) {
-          await supabaseClient.from("posts").insert({
-            author_name: newPost.author,
-            author_avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
-            content: newPost.body,
-            media_type: newPost.mediaType || null,
-            media_url: newPost.mediaUrl || null
-          }).catch(() => {});
-        }
-
-        input.value = "";
-        selectedMediaType = null;
-        selectedMediaValue = "";
-        selectedMediaTitle = "";
-        document.getElementById("composerMediaDrawer").classList.add("hidden");
-        renderPosts();
-      });
-
-      document.querySelectorAll("#sidebarNavList li").forEach((li) => {
-        li.addEventListener("click", () => {
-          document.querySelectorAll("#sidebarNavList li").forEach((x) => x.classList.remove("active"));
-          li.classList.add("active");
-          activeFilter = li.dataset.filter;
-          renderPosts();
-        });
-      });
-
-      document.getElementById("feedSearchInput").addEventListener("input", (e) => {
-        searchTerm = e.target.value;
-        renderPosts();
-      });
-
-      document.getElementById("loadMoreBtn").addEventListener("click", () => {
-        virtualCount += 10;
-        renderPosts();
-      });
-
-      document.getElementById("closeChatBtn").addEventListener("click", () => {
-        document.getElementById("miniChatBox").classList.add("hidden");
-        activeChatUser = null;
-      });
-
-      document.getElementById("miniChatForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!activeChatUser) return;
-        const inp = document.getElementById("miniChatInput");
-        const txt = inp.value.trim();
-        if (!txt) return;
-        chatLogs[activeChatUser] = [...(chatLogs[activeChatUser] || []), { from: "me", text: txt }];
-        inp.value = "";
-        renderChatMessages();
-      });
 
       const savedSession = localStorage.getItem(SESSION_KEY);
       if (savedSession) {
         try {
           const parsed = JSON.parse(savedSession);
           if (parsed && parsed.email) {
-            enterFeed(parsed);
+            enterFeedSession(parsed);
           }
         } catch (_e) {}
       }
