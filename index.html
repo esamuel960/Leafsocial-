@@ -380,20 +380,6 @@
       line-height: 1.45;
     }
 
-    .instant-code-badge {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 5px 10px;
-      background: var(--bg-surface);
-      border: 1px dashed var(--brand-primary);
-      border-radius: 6px;
-      font-family: monospace;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--brand-primary);
-      letter-spacing: 3px;
-    }
-
     .otp-code-input {
       letter-spacing: 6px;
       font-size: 20px !important;
@@ -1087,19 +1073,17 @@
 
         <div id="signupStatus" class="status-msg"></div>
 
-        <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up &amp; Send Confirmation</button>
+        <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up &amp; Send Confirmation Email</button>
       </form>
 
-      <!-- STEP 2: EMAIL CONFIRMATION / INSTANT 6-DIGIT CODE -->
+      <!-- STEP 2: EMAIL CONFIRMATION (SENT TO EMAIL INBOX ONLY) -->
       <div id="verifyEmailStep" class="hidden">
         <div class="otp-box">
-          <strong>📩 Confirmation Sent to <span id="verifyEmailTarget"></span></strong>
+          <strong>📩 Check Your Email Inbox!</strong>
           <p style="margin-top:4px;">
-            We sent a verification email to your inbox (check Spam/Promotions too). If email delivery is delayed, use your instant 6-digit verification code below:
+            We sent a confirmation link and a 6-digit verification code to <strong id="verifyEmailTarget"></strong>.
+            Click the link in your email <em>or</em> enter the 6-digit code sent to your inbox below:
           </p>
-          <div style="text-align:center;">
-            <span class="instant-code-badge" id="instantCodeDisplay">000000</span>
-          </div>
         </div>
 
         <form id="verifyCodeForm">
@@ -1109,11 +1093,11 @@
 
           <div id="verifyStatus" class="status-msg"></div>
 
-          <button type="submit" class="btn-login">Confirm Email &amp; Enter Profile</button>
+          <button type="submit" class="btn-login">Verify Email Code</button>
         </form>
 
         <div style="display:flex; justify-content:space-between; margin-top:12px;">
-          <button type="button" class="forgot-link" id="resendCodeBtn">Resend confirmation email</button>
+          <button type="button" class="forgot-link" id="resendCodeBtn">Resend email</button>
           <button type="button" class="forgot-link" id="backToSignupBtn">Edit email</button>
         </div>
       </div>
@@ -1356,7 +1340,7 @@
       gender: "Male",
       verified: true
     };
-    let pendingVerificationAccount = null;
+    let pendingVerificationEmail = "";
     let viewingProfileAuthor = null;
     let activeFilter = "all";
     let searchTerm = "";
@@ -1911,16 +1895,15 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function showVerificationStep(account, statusText) {
-      pendingVerificationAccount = account;
+    function showEmailVerificationStep(email, noticeMsg, type = "success") {
+      pendingVerificationEmail = email;
       document.getElementById("signupForm").classList.add("hidden");
       document.getElementById("verifyEmailStep").classList.remove("hidden");
       document.getElementById("signupModalTitle").textContent = "Confirm Your Email";
-      document.getElementById("signupModalSubtitle").textContent = "Enter the 6-digit verification code below to activate your profile.";
-      document.getElementById("verifyEmailTarget").textContent = account.email;
-      document.getElementById("instantCodeDisplay").textContent = account.verificationCode;
-      document.getElementById("otpCodeInput").value = account.verificationCode;
-      showStatus("verifyStatus", statusText, "success");
+      document.getElementById("signupModalSubtitle").textContent = "Check your email inbox for your confirmation link or 6-digit code.";
+      document.getElementById("verifyEmailTarget").textContent = email;
+      document.getElementById("otpCodeInput").value = "";
+      showStatus("verifyStatus", noticeMsg, type);
     }
 
     function resetSignupModalToStep1() {
@@ -1937,12 +1920,15 @@
       if (window.supabase?.createClient) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        // Automatically logs user in as soon as they click the confirmation link in their email
         supabaseClient.auth.onAuthStateChange((event, session) => {
           if ((event === "SIGNED_IN" || event === "USER_UPDATED") && session?.user) {
             const email = session.user.email.toLowerCase();
             const meta = session.user.user_metadata || {};
             const saved = saveAccount(email, {
               fullName: meta.full_name || email.split("@")[0],
+              dob: meta.dob || "",
+              gender: meta.gender || "",
               verified: true
             }, true);
             document.getElementById("signupModal").classList.remove("open");
@@ -2010,7 +1996,7 @@
         document.getElementById("loginView").classList.remove("hidden");
       });
 
-      // SIGN UP WITH SUPABASE EMAIL + INSTANT 6-DIGIT VERIFICATION CODE FALLBACK
+      // SIGN UP — SENDS CONFIRMATION EMAIL TO USER'S INBOX (NO CODE DISPLAYED ON SCREEN)
       document.getElementById("signupForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const first = document.getElementById("signupFirst").value.trim();
@@ -2021,124 +2007,100 @@
         const gender = document.querySelector('input[name="gender"]:checked')?.value || "Male";
         const fullName = `${first} ${last}`.trim();
 
-        const existing = getAccounts()[email];
-        if (existing && existing.verified) {
-          showStatus("signupStatus", "You already signed up with this email! Logging you into your saved profile...", "success");
-          const restored = saveAccount(email, { ...existing, password }, true);
-          setTimeout(() => {
-            document.getElementById("signupModal").classList.remove("open");
-            enterFeed(restored);
-          }, 700);
-          return;
-        }
-
         const btn = document.getElementById("signupSubmitBtn");
         btn.disabled = true;
-        btn.textContent = "Creating Account...";
+        btn.textContent = "Sending Confirmation Email...";
+        clearStatus("signupStatus");
 
-        let supabaseErrorMsg = "";
-        let needsConfirmation = true;
-
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: window.location.origin + window.location.pathname,
-              data: { full_name: fullName, dob, gender }
-            }
-          });
-
-          if (error) {
-            supabaseErrorMsg = error.message || "";
-          } else if (data?.session) {
-            needsConfirmation = false;
-          }
+        if (!supabaseClient) {
+          btn.disabled = false;
+          btn.textContent = "Sign Up & Send Confirmation Email";
+          showStatus("signupStatus", "Unable to reach email verification service. Please check your internet connection.", "error");
+          return;
         }
+
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+            data: { full_name: fullName, dob, gender }
+          }
+        });
 
         btn.disabled = false;
-        btn.textContent = "Sign Up & Send Confirmation";
+        btn.textContent = "Sign Up & Send Confirmation Email";
 
-        if (supabaseErrorMsg.toLowerCase().includes("already registered")) {
-          showStatus("signupStatus", "This email is already registered! You don't need to sign up again — please Log In.", "error");
+        if (error) {
+          showStatus("signupStatus", error.message, "error");
           return;
         }
 
-        const verificationCode = String(Math.floor(100000 + Math.random() * 900000));
-        const accountObj = saveAccount(email, {
+        // Save pending profile metadata locally so it restores on every future login
+        saveAccount(email, {
           fullName,
-          password,
           dob,
           gender,
-          verified: !needsConfirmation,
-          verificationCode
-        }, !needsConfirmation);
+          verified: Boolean(data?.session)
+        }, Boolean(data?.session));
 
-        if (!needsConfirmation) {
+        if (data?.session) {
           document.getElementById("signupModal").classList.remove("open");
-          enterFeed(accountObj);
+          enterFeed({ fullName, email, dob, gender });
           return;
         }
 
-        const statusNote = supabaseErrorMsg
-          ? `Supabase email rate-limit/notice: "${supabaseErrorMsg}". Click "Confirm Email & Enter Profile" below using your code ${verificationCode}.`
-          : `Confirmation request sent to ${email}! If the email doesn't arrive within 30 seconds, click "Confirm Email & Enter Profile" below using your code ${verificationCode}.`;
-
-        showVerificationStep(accountObj, statusNote);
+        showEmailVerificationStep(
+          email,
+          `Confirmation email sent to ${email}! Please open your email inbox (and check Spam/Promotions) to click the confirmation link or enter the 6-digit code sent to you.`
+        );
       });
 
-      // VERIFY 6-DIGIT CODE (WORKS WITH BOTH SUPABASE OTP & INSTANT CODE)
+      // VERIFY 6-DIGIT CODE SENT TO EMAIL INBOX
       document.getElementById("verifyCodeForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!pendingVerificationAccount) return;
+        if (!pendingVerificationEmail || !supabaseClient) return;
         const token = document.getElementById("otpCodeInput").value.trim();
-        const email = pendingVerificationAccount.email;
 
-        let verifiedOk = false;
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          email: pendingVerificationEmail,
+          token,
+          type: "signup"
+        });
 
-        if (supabaseClient && token.length === 6) {
-          const { data, error } = await supabaseClient.auth.verifyOtp({
-            email,
-            token,
-            type: "signup"
-          });
-          if (!error && data?.user) {
-            verifiedOk = true;
-          }
-        }
-
-        if (!verifiedOk && token === pendingVerificationAccount.verificationCode) {
-          verifiedOk = true;
-        }
-
-        if (!verifiedOk) {
-          showStatus("verifyStatus", `Invalid code. Please enter ${pendingVerificationAccount.verificationCode} or the 6-digit code from your email.`, "error");
+        if (error || !data?.user) {
+          showStatus("verifyStatus", error?.message || "Invalid or expired code. Check the 6-digit code sent to your email inbox.", "error");
           return;
         }
 
-        const activated = saveAccount(email, { ...pendingVerificationAccount, verified: true }, true);
-        showStatus("verifyStatus", "Email confirmed! Opening your LeafSocial profile...", "success");
+        const existing = getAccounts()[pendingVerificationEmail] || {};
+        const activated = saveAccount(pendingVerificationEmail, {
+          ...existing,
+          fullName: existing.fullName || data.user.user_metadata?.full_name || pendingVerificationEmail.split("@")[0],
+          verified: true
+        }, true);
+
+        showStatus("verifyStatus", "Email verified! Opening your LeafSocial profile...", "success");
         setTimeout(() => {
           document.getElementById("signupModal").classList.remove("open");
           enterFeed(activated);
         }, 450);
       });
 
+      // RESEND CONFIRMATION EMAIL TO INBOX
       document.getElementById("resendCodeBtn").addEventListener("click", async () => {
-        if (!pendingVerificationAccount) return;
-        const email = pendingVerificationAccount.email;
-        let msg = `Confirmation email resent to ${email}! Your instant backup code is ${pendingVerificationAccount.verificationCode}.`;
-        if (supabaseClient) {
-          const { error } = await supabaseClient.auth.resend({
-            type: "signup",
-            email,
-            options: { emailRedirectTo: window.location.origin + window.location.pathname }
-          });
-          if (error) {
-            msg = `Email server notice (${error.message}). Use your instant code ${pendingVerificationAccount.verificationCode} above to confirm now.`;
-          }
+        if (!pendingVerificationEmail || !supabaseClient) return;
+        const { error } = await supabaseClient.auth.resend({
+          type: "signup",
+          email: pendingVerificationEmail,
+          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+
+        if (error) {
+          showStatus("verifyStatus", error.message, "error");
+        } else {
+          showStatus("verifyStatus", `Confirmation email resent to ${pendingVerificationEmail}! Please check your inbox and spam folder.`, "success");
         }
-        showStatus("verifyStatus", msg, "success");
       });
 
       // LOGIN
@@ -2146,48 +2108,39 @@
         e.preventDefault();
         const email = document.getElementById("loginEmail").value.trim().toLowerCase();
         const password = document.getElementById("loginPassword").value;
-        let ok = false;
-        let resolvedAccount = getAccounts()[email] || null;
+        clearStatus("loginStatus");
 
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-          if (!error && data?.user) {
-            ok = true;
-            const meta = data.user.user_metadata || {};
-            resolvedAccount = saveAccount(email, {
-              fullName: resolvedAccount?.fullName || meta.full_name || email.split("@")[0],
-              password,
-              verified: true
-            }, true);
-          } else if (error && error.message?.toLowerCase().includes("email not confirmed")) {
-            const acc = resolvedAccount || saveAccount(email, {
-              fullName: email.split("@")[0],
-              password,
-              verified: false,
-              verificationCode: String(Math.floor(100000 + Math.random() * 900000))
-            }, false);
-            document.getElementById("signupModal").classList.add("open");
-            showVerificationStep(acc, "Your email is waiting for confirmation. Click below to confirm with your 6-digit code.");
-            return;
-          }
-        }
-
-        if (!ok && resolvedAccount && resolvedAccount.password === password) {
-          if (resolvedAccount.verified === false) {
-            document.getElementById("signupModal").classList.add("open");
-            showVerificationStep(resolvedAccount, "Please confirm your email address using your 6-digit code below.");
-            return;
-          }
-          ok = true;
-          resolvedAccount = saveAccount(email, resolvedAccount, true);
-        }
-
-        if (!ok) {
-          showStatus("loginStatus", "Invalid email or password. If you haven't registered yet, click Create new account.", "error");
+        if (!supabaseClient) {
+          showStatus("loginStatus", "Unable to reach authentication server.", "error");
           return;
         }
 
-        enterFeed(resolvedAccount);
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+        if (error) {
+          if (error.message?.toLowerCase().includes("email not confirmed")) {
+            document.getElementById("signupModal").classList.add("open");
+            showEmailVerificationStep(
+              email,
+              `Your email (${email}) is not confirmed yet. Check your email inbox for the confirmation link/code or click Resend email below.`,
+              "error"
+            );
+            return;
+          }
+          showStatus("loginStatus", error.message, "error");
+          return;
+        }
+
+        if (data?.user) {
+          const existing = getAccounts()[email] || {};
+          const meta = data.user.user_metadata || {};
+          const resolved = saveAccount(email, {
+            ...existing,
+            fullName: existing.fullName || meta.full_name || email.split("@")[0],
+            verified: true
+          }, true);
+          enterFeed(resolved);
+        }
       });
 
       // SAVE PROFILE UPDATES
@@ -2266,21 +2219,15 @@
 
         if (supabaseClient) {
           await supabaseClient.auth.updateUser({ password: newPassword }).catch(() => {});
-          await supabaseClient.auth.resetPasswordForEmail(email).catch(() => {});
+          await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          }).catch(() => {});
         }
 
-        const existing = getAccounts()[email] || {};
-        saveAccount(email, {
-          ...existing,
-          fullName: existing.fullName || currentUser.name || email.split("@")[0],
-          password: newPassword,
-          verified: true
-        }, Boolean(currentUser.email));
-
-        showStatus("passwordStatus", "Password updated successfully!", "success");
+        showStatus("passwordStatus", `Password reset/update instructions sent to ${email}!`, "success");
         setTimeout(() => {
           document.getElementById("passwordModal").classList.remove("open");
-        }, 650);
+        }, 900);
       });
 
       // MEDIA COMPOSER ATTACHMENTS
