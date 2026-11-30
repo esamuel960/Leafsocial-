@@ -1930,6 +1930,7 @@
           <ul class="sidebar-list" id="sidebarNavList">
             <li data-filter="all" class="active">🏠 All Feed</li>
             <li data-filter="profile">👤 My Profile</li>
+            <li data-filter="find-friends">🔍 Find &amp; Sync Friends</li>
             <li data-filter="messenger">💬 Messenger</li>
             <li data-filter="photo">📷 Photos</li>
             <li data-filter="video">🎥 Videos</li>
@@ -1986,6 +1987,18 @@
       </main>
 
       <aside class="sidebar-right">
+        <div class="card" id="findFriendsCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div class="sidebar-title" style="margin-bottom:0;">Find &amp; Sync Friends</div>
+            <button type="button" class="media-chip" id="syncContactsQuickBtn" style="padding:4px 9px; font-size:11px;" title="Sync Phone Contacts">📲 Sync</button>
+          </div>
+          <form id="quickFindFriendForm" style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="quickFindFriendInput" placeholder="Email or phone number..." style="flex:1; min-width:0; padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-body); color:var(--text-primary); font-size:12.5px; outline:none;" />
+            <button type="submit" class="btn-post" style="padding:6px 11px; font-size:12px;">Find</button>
+          </form>
+          <div id="findFriendResultBox" style="font-size:12.5px;"></div>
+        </div>
+
         <div class="card" id="friendRequestsCard">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <div class="sidebar-title" style="margin-bottom:0;">Friend Requests</div>
@@ -2093,31 +2106,31 @@
                 <option value="8px">Soft Rounded</option>
                 <option value="0px">Sharp Corners</option>
                 <option value="18px">Extra Rounded</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="row-3">
-            <div class="input-group">
-              <label class="field-label">Brightness (<span id="brightVal">100</span>%)</label>
-              <input type="range" id="adjustBrightness" min="50" max="150" value="100" />
-            </div>
-            <div class="input-group">
-              <label class="field-label">Contrast (<span id="contrastVal">100</span>%)</label>
-              <input type="range" id="adjustContrast" min="50" max="150" value="100" />
-            </div>
-            <div class="input-group">
-              <label class="field-label">Max Height (<span id="heightVal">360</span>px)</label>
-              <input type="range" id="adjustHeight" min="180" max="540" step="10" value="360" />
-            </div>
-          </div>
+  <!-- FIND & SYNC CONTACTS MODAL -->
+  <div class="modal-backdrop" id="findFriendsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Find &amp; Sync Friends</h2>
+          <p>Search by email or phone number, or synchronize your phonebook contacts.</p>
         </div>
+        <button type="button" class="close-btn" id="closeFindFriendsModalBtn">&times;</button>
+      </div>
 
-        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px;">
-          <button type="button" class="theme-btn" id="resetAdjustBtn">Reset Default</button>
-          <button type="submit" class="btn-login" style="width:auto; padding:10px 20px; font-size:15px;">Save Changes</button>
-        </div>
+      <form id="modalFindFriendForm" style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="modalFindFriendInput" placeholder="Enter email or phone (e.g. +2348012345678)" style="flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-primary); font-size:14px; outline:none;" required />
+        <button type="submit" class="btn-post" style="padding:10px 16px;">Search</button>
       </form>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:8px; background:var(--brand-soft); border:1px solid var(--brand-primary); margin-bottom:14px;">
+        <div style="font-size:12.5px;">
+          <strong>📲 Synchronize Phone Contacts</strong>
+          <div style="color:var(--text-secondary); font-size:11.5px;">Match numbers &amp; emails from your address book</div>
+        </div>
+        <button type="button" class="btn-post" id="runContactSyncBtn" style="padding:7px 12px; font-size:12px; white-space:nowrap;">Sync Now</button>
+      </div>
+
+      <div id="modalFindResultsList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </div>
 
@@ -2176,6 +2189,8 @@
     const directoryProfiles = {
       "Maya Johnson": {
         name: "Maya Johnson",
+        email: "maya.johnson@leafsocial.app",
+        phone: "+2348011112233",
         avatarUrl: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=250&q=80",
         coverUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1100&q=80",
         bio: "Trail hiker, mountain photographer, and weekend coffee enthusiast 🏔️☕",
@@ -2184,6 +2199,8 @@
       },
       "Daniel Kim": {
         name: "Daniel Kim",
+        email: "daniel.kim@leafsocial.app",
+        phone: "+2348022223344",
         avatarUrl: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=250&q=80",
         coverUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1100&q=80",
         bio: "Ambient synth producer & late-night coder 🎵🎹",
@@ -2192,6 +2209,8 @@
       },
       "Sophia Lee": {
         name: "Sophia Lee",
+        email: "sophia.lee@leafsocial.app",
+        phone: "+2348033334455",
         avatarUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=250&q=80",
         coverUrl: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1100&q=80",
         bio: "Botanical artist & eco-community organizer 🌺",
@@ -2200,6 +2219,8 @@
       },
       "James Park": {
         name: "James Park",
+        email: "james.park@leafsocial.app",
+        phone: "+2348044445566",
         avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80",
         coverUrl: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1100&q=80",
         bio: "Weekend park runner and podcast voice host 🎙️🏃",
@@ -2208,24 +2229,36 @@
       }
     };
 
-    const seedStories = [
+    const syncedPhoneDirectory = [
       {
-        name: "Maya Johnson",
-        img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80",
-        caption: "Morning walk with the crew 🌿",
-        time: "1 hr ago"
+        name: "Tunde Adeyemi",
+        phone: "+2348055556677",
+        email: "tunde.adeyemi@leafsocial.app",
+        avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80",
+        bio: "Tech founder & marathon runner in Lagos 🏃‍♂️🌿",
+        location: "Lagos, Nigeria",
+        interest: "Startups & Running",
+        added: false
       },
       {
-        name: "Daniel Kim",
-        img: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=600&q=80",
-        caption: "Heading up to the highland ridge!",
-        time: "3 hrs ago"
+        name: "Chidinma Eze",
+        phone: "+2348066667788",
+        email: "chidinma.eze@leafsocial.app",
+        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80",
+        bio: "Botanical skincare creator & jazz lover 🎶🌺",
+        location: "Enugu, Nigeria",
+        interest: "Wellness & Jazz",
+        added: false
       },
       {
-        name: "Sophia Lee",
-        img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80",
-        caption: "Golden hour over the valley ☀️",
-        time: "5 hrs ago"
+        name: "Kemi Balogun",
+        phone: "+2348077778899",
+        email: "kemi.balogun@leafsocial.app",
+        avatarUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80",
+        bio: "Wildlife photographer & eco-traveler 📸🦁",
+        location: "Abuja, Nigeria",
+        interest: "Wildlife & Travel",
+        added: false
       }
     ];
 
@@ -3286,24 +3319,160 @@
       renderSuggestions();
     }
 
-    function renderContacts() {
-      const box = document.getElementById("contactsBox");
-      box.innerHTML = contacts.map((name) => {
-        const av = directoryProfiles[name]?.avatarUrl || DEFAULT_AVATAR;
-        const unread = unreadCounts[name] || 0;
+    function searchPeopleByEmailOrPhone(rawQuery) {
+      const q = normalizeContactIdentifier(rawQuery);
+      if (!q) return [];
+      const digitsOnly = q.replace(/\D/g, "");
+      const results = [];
+      const seen = new Set();
+
+      const addCandidate = (person) => {
+        if (!person || !person.name || seen.has(person.name)) return;
+        seen.add(person.name);
+        results.push({
+          ...person,
+          isFriend: contacts.includes(person.name)
+        });
+      };
+
+      Object.values(directoryProfiles).forEach((p) => {
+        const pEmail = (p.email || "").toLowerCase();
+        const pPhone = (p.phone || "").replace(/\D/g, "");
+        if ((pEmail && pEmail.includes(q)) || (digitsOnly.length >= 4 && pPhone.includes(digitsOnly))) {
+          addCandidate(p);
+        }
+      });
+
+      syncedPhoneDirectory.forEach((p) => {
+        const pEmail = (p.email || "").toLowerCase();
+        const pPhone = (p.phone || "").replace(/\D/g, "");
+        if ((pEmail && pEmail.includes(q)) || (digitsOnly.length >= 4 && pPhone.includes(digitsOnly))) {
+          addCandidate(p);
+        }
+      });
+
+      const savedAccounts = getAccounts();
+      Object.values(savedAccounts).forEach((acc) => {
+        const idNorm = (acc.email || "").toLowerCase();
+        const idDigits = idNorm.replace(/\D/g, "");
+        if ((idNorm && idNorm.includes(q)) || (digitsOnly.length >= 4 && idDigits.includes(digitsOnly))) {
+          addCandidate({
+            name: acc.fullName || acc.name || acc.email,
+            email: acc.email.includes("@") ? acc.email : "",
+            phone: !acc.email.includes("@") ? acc.email : "",
+            avatarUrl: acc.avatarUrl || DEFAULT_AVATAR,
+            bio: acc.bio || "LeafSocial member 🌿",
+            location: acc.location || "LeafSocial Community",
+            interest: acc.interest || "Community"
+          });
+        }
+      });
+
+      if (results.length === 0 && (isValidEmail(q) || isValidPhone(q))) {
+        const labelName = q.includes("@")
+          ? q.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+          : `Member (${rawQuery.trim()})`;
+        addCandidate({
+          name: labelName,
+          email: q.includes("@") ? q : "",
+          phone: !q.includes("@") ? rawQuery.trim() : "",
+          avatarUrl: DEFAULT_AVATAR,
+          bio: "Found via contact lookup on LeafSocial 🌿",
+          location: "Verified Contact",
+          interest: "LeafSocial"
+        });
+      }
+
+      return results;
+    }
+
+    function connectFoundPerson(personEncoded) {
+      try {
+        const person = JSON.parse(decodeURIComponent(personEncoded));
+        if (!person || !person.name) return;
+        directoryProfiles[person.name] = {
+          name: person.name,
+          email: person.email || "",
+          phone: person.phone || "",
+          avatarUrl: person.avatarUrl || DEFAULT_AVATAR,
+          coverUrl: DEFAULT_COVER,
+          bio: person.bio || "LeafSocial friend 🌿",
+          location: person.location || "LeafSocial",
+          interest: person.interest || "Community"
+        };
+        if (!contacts.includes(person.name)) {
+          contacts.unshift(person.name);
+          unreadCounts[person.name] = 1;
+          chatLogs[person.name] = [
+            { from: "them", text: `Hi ${currentUser.name}! Glad we connected on LeafSocial 🌿`, time: "Just now", reaction: "" }
+          ];
+        }
+        const syncedMatch = syncedPhoneDirectory.find((x) => x.name === person.name);
+        if (syncedMatch) syncedMatch.added = true;
+        renderContacts();
+        renderMessengerInbox();
+        showToast(`Added ${person.name} to your friends & Messenger!`);
+      } catch (_e) {}
+    }
+
+    function renderFoundPeopleCards(containerEl, peopleList) {
+      if (!containerEl) return;
+      if (!peopleList || peopleList.length === 0) {
+        containerEl.innerHTML = `<div style="color:var(--text-secondary); padding:4px 0;">No matching person found. Try another email or phone number.</div>`;
+        return;
+      }
+
+      containerEl.innerHTML = peopleList.map((p) => {
+        const alreadyFriend = contacts.includes(p.name);
+        const subInfo = [p.phone, p.email].filter(Boolean).join(" · ") || p.location || "LeafSocial User";
+        const payload = encodeURIComponent(JSON.stringify(p));
         return `
-          <div class="contact-row" onclick="openChat('${escapeHtml(name)}')">
-            <div style="display:flex; align-items:center; gap:9px;">
-              <div class="avatar-status-wrap">
-                <img class="avatar-img" style="width:28px;height:28px;" src="${av}" alt="${escapeHtml(name)}" />
-                <span class="avatar-online-badge" style="width:9px;height:9px;"></span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-body); margin-bottom:6px;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; cursor:pointer;" onclick="openProfilePage('${escapeHtml(p.name)}')">
+              <img class="avatar-img" style="width:36px;height:36px;" src="${p.avatarUrl || DEFAULT_AVATAR}" alt="${escapeHtml(p.name)}" />
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+                <div style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(subInfo)}</div>
               </div>
-              <span>${escapeHtml(name)}</span>
             </div>
-            ${unread > 0
-              ? `<span style="background:var(--brand-primary); color:#fff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px;">${unread}</span>`
-              : `<span class="online-dot"></span>`
-            }
+            <button type="button" class="${alreadyFriend ? "media-chip" : "btn-confirm-req"}" style="white-space:nowrap;" onclick="connectFoundPerson('${payload}'); this.textContent='✓ Friends'; this.disabled=true;">
+              ${alreadyFriend ? "✓ Friends" : "+ Add Friend"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function synchronizeDeviceContacts() {
+      const resultsBox = document.getElementById("modalFindResultsList");
+      const quickBox = document.getElementById("findFriendResultBox");
+      let discovered = [...syncedPhoneDirectory];
+
+      if ("contacts" in navigator && "ContactsManager" in window) {
+        try {
+          const picked = await navigator.contacts.select(["name", "tel", "email"], { multiple: true });
+          if (Array.isArray(picked) && picked.length > 0) {
+            const deviceMapped = picked.map((c, idx) => ({
+              name: (c.name && c.name[0]) || `Phone Contact #${idx + 1}`,
+              phone: (c.tel && c.tel[0]) || "",
+              email: (c.email && c.email[0]) || "",
+              avatarUrl: DEFAULT_AVATAR,
+              bio: "Synced from your phone contacts 📲",
+              location: "Phonebook Sync",
+              interest: "LeafSocial"
+            }));
+            discovered = [...deviceMapped, ...discovered];
+          }
+        } catch (_err) {}
+      }
+
+      document.getElementById("findFriendsModal").classList.add("open");
+      renderFoundPeopleCards(resultsBox, discovered);
+      if (quickBox) {
+        quickBox.innerHTML = `<div style="color:var(--brand-primary); font-weight:700;">✓ Synced ${discovered.length} contacts from phonebook!</div>`;
+      }
+      showToast(`Synchronized ${discovered.length} phone contacts!`);
+    }
           </div>
         `;
       }).join("");
@@ -4369,6 +4538,9 @@
           const filter = li.dataset.filter;
           if (filter === "profile") {
             openProfilePage(currentUser.name);
+          } else if (filter === "find-friends") {
+            document.getElementById("findFriendsModal").classList.add("open");
+            renderFoundPeopleCards(document.getElementById("modalFindResultsList"), syncedPhoneDirectory);
           } else if (filter === "messenger") {
             document.getElementById("messengerDropdown").classList.toggle("hidden");
             renderMessengerInbox();
@@ -4377,6 +4549,32 @@
             openFeedView();
           }
         });
+      });
+
+      document.getElementById("quickFindFriendForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = document.getElementById("quickFindFriendInput").value.trim();
+        const matches = searchPeopleByEmailOrPhone(q);
+        renderFoundPeopleCards(document.getElementById("findFriendResultBox"), matches);
+      });
+
+      document.getElementById("syncContactsQuickBtn").addEventListener("click", () => {
+        synchronizeDeviceContacts();
+      });
+
+      document.getElementById("closeFindFriendsModalBtn").addEventListener("click", () => {
+        document.getElementById("findFriendsModal").classList.remove("open");
+      });
+
+      document.getElementById("modalFindFriendForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = document.getElementById("modalFindFriendInput").value.trim();
+        const matches = searchPeopleByEmailOrPhone(q);
+        renderFoundPeopleCards(document.getElementById("modalFindResultsList"), matches);
+      });
+
+      document.getElementById("runContactSyncBtn").addEventListener("click", () => {
+        synchronizeDeviceContacts();
       });
 
       document.getElementById("openMessengerDropdownBtn").addEventListener("click", () => {
