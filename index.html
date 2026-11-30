@@ -964,6 +964,19 @@
       50% { opacity: 0.3; }
     }
 
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand-primary);
+      background: var(--brand-soft);
+      padding: 2px 8px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 6px;
+    }
+
     .post-stats {
       display: flex;
       justify-content: space-between;
@@ -1692,6 +1705,12 @@
       "Liam Carter": [{ from: "them", text: "Let's catch up soon." }]
     };
 
+    function formatFileSize(bytes) {
+      if (!bytes) return "";
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
     function loadSavedStories() {
       try {
         const stored = JSON.parse(localStorage.getItem(STORIES_STORAGE_KEY) || "null");
@@ -1724,7 +1743,12 @@
 
     function persistPosts() {
       try {
-        localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(initialPosts));
+        const serializable = initialPosts.map((p) => ({
+          ...p,
+          uploading: false,
+          mediaUrl: p.mediaUrl && p.mediaUrl.startsWith("blob:") ? "" : p.mediaUrl
+        }));
+        localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(serializable));
       } catch (_e) {}
     }
 
@@ -1738,6 +1762,7 @@
           .from("leafsocial-media")
           .upload(path, fileOrBlob, {
             contentType: fileOrBlob.type || undefined,
+            cacheControl: "3600",
             upsert: true
           });
         if (error) return null;
@@ -2099,6 +2124,10 @@
           ? (currentUser.avatarUrl || DEFAULT_AVATAR)
           : (p.authorAvatar || directoryProfiles[p.author]?.avatarUrl || DEFAULT_AVATAR);
 
+        const syncBadge = p.uploading
+          ? `<span class="sync-badge"><span class="spinner" style="width:10px;height:10px;border-width:2px;border-top-color:var(--brand-primary);"></span> Syncing to cloud...</span>`
+          : "";
+
         let mediaHtml = "";
         if (p.mediaType === "photo" && p.mediaUrl) {
           mediaHtml = `<div class="post-media-box"><img src="${p.mediaUrl}" alt="${escapeHtml(p.mediaTitle || "Photo")}" /></div>`;
@@ -2122,7 +2151,7 @@
               <div class="post-author-wrap" onclick="openProfilePage('${escapeHtml(p.author)}')" title="Click to view ${escapeHtml(p.author)}'s profile">
                 <img class="avatar-img" style="width:38px;height:38px;" src="${avatarSrc}" alt="${escapeHtml(p.author)}" />
                 <div>
-                  <div class="post-author">${escapeHtml(p.author)}</div>
+                  <div class="post-author">${escapeHtml(p.author)}${syncBadge}</div>
                   <div class="post-time">${escapeHtml(p.time)}</div>
                 </div>
               </div>
@@ -2350,13 +2379,10 @@
         }
       });
 
-      document.getElementById("createStoryForm").addEventListener("submit", async (e) => {
+      document.getElementById("createStoryForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const caption = document.getElementById("storyCaptionInput").value.trim();
         if (!caption) return;
-
-        setButtonLoading("submitStoryBtn", true, "Sharing Story...", "Share to Story");
-        showStatus("storyStatus", "Uploading and publishing your story...", "success");
 
         const newStory = {
           name: currentUser.name,
@@ -2368,19 +2394,17 @@
         userStories.unshift(newStory);
         persistStories();
         renderStories();
+        document.getElementById("createStoryModal").classList.remove("open");
+        showToast("Story shared instantly!");
 
         if (supabaseClient) {
-          await supabaseClient.from("stories").insert({
+          supabaseClient.from("stories").insert({
             author_name: newStory.name,
             author_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
             image_url: newStory.img,
             caption: newStory.caption
           }).catch(() => {});
         }
-
-        setButtonLoading("submitStoryBtn", false, "", "Share to Story");
-        document.getElementById("createStoryModal").classList.remove("open");
-        showToast("Story shared to LeafSocial!");
       });
 
       const closeStoryViewer = () => document.getElementById("viewStoryModal").classList.remove("open");
@@ -2662,7 +2686,7 @@
         }
 
         if (supabaseClient) {
-          await supabaseClient.auth.updateUser({
+          supabaseClient.auth.updateUser({
             data: { full_name: newName, avatar_url: newAvatar, bio: newBio }
           }).catch(() => {});
         }
@@ -2681,7 +2705,7 @@
         setTimeout(() => {
           document.getElementById("editProfileModal").classList.remove("open");
           openProfilePage(currentUser.name);
-        }, 450);
+        }, 350);
       });
 
       document.getElementById("passwordForm").addEventListener("submit", async (e) => {
@@ -2708,7 +2732,7 @@
         showStatus("passwordStatus", "Password updated successfully!", "success");
         setTimeout(() => {
           document.getElementById("passwordModal").classList.remove("open");
-        }, 650);
+        }, 500);
       });
 
       document.querySelectorAll(".media-chip[data-media-type]").forEach((btn) => {
@@ -2752,6 +2776,7 @@
             drawer.innerHTML = `
               <strong>🎥 Attach Video (MP4 / WebM / MOV):</strong>
               <input type="file" accept="video/*" id="localVideoFile" />
+              <div id="videoSizeHint" style="font-size:11px; color:var(--text-secondary); margin-top:4px;"></div>
               <input type="url" placeholder="Or paste direct .mp4 video URL..." id="remoteVideoUrl" />
               <div id="videoPreviewWrap" style="margin-top:8px;"></div>
             `;
@@ -2761,7 +2786,8 @@
                 selectedMediaFile = f;
                 selectedMediaValue = URL.createObjectURL(f);
                 selectedMediaTitle = f.name;
-                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline style="width:100%;max-height:200px;border-radius:6px;"></video>`;
+                document.getElementById("videoSizeHint").textContent = `Selected: ${f.name} (${formatFileSize(f.size)}) — posts instantly while uploading in background.`;
+                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline preload="metadata" style="width:100%;max-height:200px;border-radius:6px;"></video>`;
               }
             });
             document.getElementById("remoteVideoUrl").addEventListener("input", (ev) => {
@@ -2769,7 +2795,7 @@
               if (val.startsWith("http")) {
                 selectedMediaFile = null;
                 selectedMediaValue = val;
-                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline style="width:100%;max-height:200px;border-radius:6px;"></video>`;
+                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline preload="metadata" style="width:100%;max-height:200px;border-radius:6px;"></video>`;
               }
             });
           } else if (type === "music") {
@@ -2779,6 +2805,7 @@
               <strong>🎵 Attach Music Track (MP3 / WAV / M4A):</strong>
               <input type="text" value="LeafSocial Lo-Fi Chill Track · 1:45" id="musicTitleInput" placeholder="Track title..." />
               <input type="file" accept="audio/*" id="localMusicFile" style="margin-top:6px;" />
+              <div id="musicSizeHint" style="font-size:11px; color:var(--text-secondary); margin-top:4px;"></div>
               <input type="url" placeholder="Or paste direct .mp3 audio URL..." id="remoteMusicUrl" />
               <div id="musicPreviewWrap" style="margin-top:8px;"></div>
             `;
@@ -2792,7 +2819,8 @@
                 selectedMediaValue = URL.createObjectURL(f);
                 selectedMediaTitle = f.name;
                 document.getElementById("musicTitleInput").value = f.name;
-                document.getElementById("musicPreviewWrap").innerHTML = `<audio src="${selectedMediaValue}" controls style="width:100%;"></audio>`;
+                document.getElementById("musicSizeHint").textContent = `Ready: ${f.name} (${formatFileSize(f.size)})`;
+                document.getElementById("musicPreviewWrap").innerHTML = `<audio src="${selectedMediaValue}" controls preload="metadata" style="width:100%;"></audio>`;
               }
             });
             document.getElementById("remoteMusicUrl").addEventListener("input", (ev) => {
@@ -2800,7 +2828,7 @@
               if (val.startsWith("http")) {
                 selectedMediaFile = null;
                 selectedMediaValue = val;
-                document.getElementById("musicPreviewWrap").innerHTML = `<audio src="${selectedMediaValue}" controls style="width:100%;"></audio>`;
+                document.getElementById("musicPreviewWrap").innerHTML = `<audio src="${selectedMediaValue}" controls preload="metadata" style="width:100%;"></audio>`;
               }
             });
           } else if (type === "voice") {
@@ -2828,9 +2856,15 @@
                 return;
               }
               try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const stream = await navigator.mediaDevices.getUserMedia({
+                  audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 }
+                });
                 recordedChunks = [];
-                mediaRecorderInstance = new MediaRecorder(stream);
+                try {
+                  mediaRecorderInstance = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+                } catch (_e) {
+                  mediaRecorderInstance = new MediaRecorder(stream);
+                }
                 let seconds = 0;
 
                 mediaRecorderInstance.ondataavailable = (ev) => {
@@ -2843,7 +2877,7 @@
                   selectedMediaFile = blob;
                   selectedMediaValue = URL.createObjectURL(blob);
                   selectedMediaTitle = `${currentUser.name}'s Voice Note · 0:${String(seconds).padStart(2, "0")}`;
-                  statusLbl.innerHTML = `✅ Recorded (0:${String(seconds).padStart(2, "0")})`;
+                  statusLbl.innerHTML = `✅ Recorded (0:${String(seconds).padStart(2, "0")} · ${formatFileSize(blob.size)})`;
                   previewWrap.innerHTML = `<audio src="${selectedMediaValue}" controls style="width:100%;"></audio>`;
                 };
 
@@ -2874,40 +2908,37 @@
                 selectedMediaFile = f;
                 selectedMediaValue = URL.createObjectURL(f);
                 selectedMediaTitle = `${currentUser.name}'s Voice Note (${f.name})`;
-                previewWrap.innerHTML = `<audio src="${selectedMediaValue}" controls style="width:100%;"></audio>`;
+                previewWrap.innerHTML = `<audio src="${selectedMediaValue}" controls preload="metadata" style="width:100%;"></audio>`;
               }
             });
           }
         });
       });
 
-      document.getElementById("publishPostBtn").addEventListener("click", async () => {
+      // Instant optimistic post publishing with background cloud sync
+      document.getElementById("publishPostBtn").addEventListener("click", () => {
         const input = document.getElementById("postComposerInput");
         const body = input.value.trim();
         if (!body && !selectedMediaType) return;
 
         stopActiveRecording();
-        setButtonLoading("publishPostBtn", true, "Uploading & Posting...", "Post");
 
-        let finalMediaUrl = selectedMediaValue;
-        if (selectedMediaFile && supabaseClient) {
-          const folder = selectedMediaType || "media";
-          const ext = selectedMediaType === "video" ? "mp4" : (selectedMediaType === "music" || selectedMediaType === "voice") ? "webm" : "jpg";
-          const uploadedUrl = await uploadMediaToStorage(selectedMediaFile, folder, ext);
-          if (uploadedUrl) {
-            finalMediaUrl = uploadedUrl;
-          }
-        }
+        const postId = "p-" + Date.now();
+        const mediaTypeToUpload = selectedMediaType;
+        const fileToUpload = selectedMediaFile;
+        const localMediaUrl = selectedMediaValue;
+        const mediaTitle = selectedMediaTitle;
 
         const newPost = {
-          id: "p-" + Date.now(),
+          id: postId,
           author: currentUser.name,
           authorAvatar: currentUser.avatarUrl || DEFAULT_AVATAR,
           time: "Just now",
-          body: body || `Shared a ${selectedMediaType} on LeafSocial 🌿`,
-          mediaType: selectedMediaType,
-          mediaUrl: finalMediaUrl,
-          mediaTitle: selectedMediaTitle,
+          body: body || `Shared a ${mediaTypeToUpload} on LeafSocial 🌿`,
+          mediaType: mediaTypeToUpload,
+          mediaUrl: localMediaUrl,
+          mediaTitle,
+          uploading: Boolean(fileToUpload && supabaseClient),
           likes: 0,
           liked: false,
           saved: false,
@@ -2916,18 +2947,6 @@
 
         initialPosts.unshift(newPost);
         persistPosts();
-
-        if (supabaseClient) {
-          await supabaseClient.from("posts").insert({
-            author_name: newPost.author,
-            author_avatar: newPost.authorAvatar,
-            content: newPost.body,
-            media_type: newPost.mediaType || null,
-            media_url: newPost.mediaUrl || null
-          }).catch(() => {});
-        }
-
-        setButtonLoading("publishPostBtn", false, "", "Post");
         input.value = "";
         selectedMediaType = null;
         selectedMediaValue = "";
@@ -2935,7 +2954,41 @@
         selectedMediaFile = null;
         document.getElementById("composerMediaDrawer").classList.add("hidden");
         renderPosts();
-        showToast("Post published!");
+        showToast(newPost.uploading ? "Posted! Syncing media in background..." : "Post published!");
+
+        if (supabaseClient) {
+          (async () => {
+            let finalMediaUrl = localMediaUrl;
+            if (fileToUpload) {
+              const folder = mediaTypeToUpload || "media";
+              const ext = mediaTypeToUpload === "video" ? "mp4" : (mediaTypeToUpload === "music" || mediaTypeToUpload === "voice") ? "webm" : "jpg";
+              const uploadedUrl = await uploadMediaToStorage(fileToUpload, folder, ext);
+              if (uploadedUrl) {
+                finalMediaUrl = uploadedUrl;
+              }
+            }
+
+            const targetPost = initialPosts.find((p) => p.id === postId);
+            if (targetPost) {
+              targetPost.mediaUrl = finalMediaUrl;
+              targetPost.uploading = false;
+              persistPosts();
+              renderPosts();
+            }
+
+            await supabaseClient.from("posts").insert({
+              author_name: newPost.author,
+              author_avatar: newPost.authorAvatar,
+              content: newPost.body,
+              media_type: newPost.mediaType || null,
+              media_url: finalMediaUrl && !finalMediaUrl.startsWith("blob:") ? finalMediaUrl : null
+            }).catch(() => {});
+
+            if (fileToUpload) {
+              showToast("Cloud sync complete!");
+            }
+          })();
+        }
       });
 
       document.querySelectorAll("#sidebarNavList li").forEach((li) => {
