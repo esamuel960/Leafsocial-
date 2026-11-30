@@ -431,6 +431,43 @@
       background: var(--bg-input);
     }
 
+    .legal-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .legal-check-row input {
+      margin-top: 2px;
+      accent-color: var(--brand-primary);
+      cursor: pointer;
+    }
+
+    .legal-doc-box {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .legal-doc-box h3 {
+      font-size: 15px;
+      margin: 12px 0 6px;
+      color: var(--brand-primary);
+    }
+
+    .legal-doc-box h3:first-child {
+      margin-top: 0;
+    }
+
+    .legal-doc-box p {
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
     .otp-box {
       background: var(--brand-soft);
       border: 1px solid var(--brand-primary);
@@ -1704,6 +1741,26 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .footer-link-btn {
+      background: none;
+      border: none;
+      color: var(--brand-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer-link-btn:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -1817,6 +1874,16 @@
           <label class="radio-box"><span>Custom</span><input type="radio" name="gender" value="Custom" /></label>
         </div>
 
+        <label class="legal-check-row">
+          <input type="checkbox" id="acceptLegalCheckbox" required />
+          <span>
+            I agree to LeafSocial's
+            <button type="button" class="forgot-link" style="font-size:12.5px;" onclick="openLegalModal('terms')">Terms of Use</button>
+            and
+            <button type="button" class="forgot-link" style="font-size:12.5px;" onclick="openLegalModal('privacy')">Privacy Policy</button>.
+          </span>
+        </label>
+
         <div id="signupStatus" class="status-msg"></div>
 
         <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up</button>
@@ -1845,6 +1912,26 @@
           <button type="button" class="forgot-link" id="resendCodeBtn">Resend confirmation email</button>
           <button type="button" class="forgot-link" id="backToSignupBtn">Edit email</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMS OF USE & PRIVACY POLICY MODAL -->
+  <div class="modal-backdrop" id="legalModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="legalModalTitle">Terms of Use &amp; Privacy Policy</h2>
+          <p>Last updated: November 2026 · LeafSocial Platform</p>
+        </div>
+        <button type="button" class="close-btn" id="closeLegalModalBtn">&times;</button>
+      </div>
+
+      <div class="legal-doc-box" id="legalModalBody"></div>
+
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
+        <button type="button" class="theme-btn" id="switchLegalTabBtn">View Privacy Policy</button>
+        <button type="button" class="btn-post" id="closeLegalFooterBtn">Got It</button>
       </div>
     </div>
   </div>
@@ -2346,7 +2433,10 @@
   <footer>
     <div class="footer-inner">
       <span>LeafSocial © 2026 · Community &amp; Rich Media Platform</span>
-      <span>English (UK) · Français · Español · Português · Yorùbá · Igbo · Hausa</span>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" onclick="openLegalModal('terms')">Terms of Use</button>
+        <button type="button" class="footer-link-btn" onclick="openLegalModal('privacy')">Privacy Policy</button>
+      </div>
     </div>
   </footer>
 
@@ -2400,6 +2490,45 @@
     let openAdjustPanels = {};
     let currentAdjustTarget = null;
     let friendshipsChannel = null;
+    let activeLegalTab = "terms";
+
+    const LEGAL_CONTENT = {
+      terms: {
+        title: "Terms of Use",
+        nextLabel: "View Privacy Policy",
+        nextTab: "privacy",
+        html: `
+          <h3>1. Using LeafSocial</h3>
+          <p>By creating an account or using LeafSocial, you agree to use the platform respectfully and provide accurate profile details.</p>
+          <h3>2. Your Content &amp; Media</h3>
+          <p>You retain ownership of the photos, videos, music tracks, voice notes, stories, and messages you share. Please only post content you have the right to share.</p>
+          <h3>3. Community Conduct</h3>
+          <p>Do not post unlawful, abusive, infringing, or spam content. We may remove content or suspend accounts that violate these terms.</p>
+        `
+      },
+      privacy: {
+        title: "Privacy Policy",
+        nextLabel: "View Terms of Use",
+        nextTab: "terms",
+        html: `
+          <h3>1. Information We Collect</h3>
+          <p>We store your account details (such as name, email or phone number, birth date, location, gender, and profile bio/photos) along with posts, friend connections, and messages you create.</p>
+          <h3>2. How Information Is Used</h3>
+          <p>Your profile and contact key help friends find you, send or accept friend requests, exchange messages, and display your shared media across LeafSocial.</p>
+          <h3>3. Your Controls</h3>
+          <p>You can edit your profile, update your password, delete posts or media, and manage friend requests directly inside your account.</p>
+        `
+      }
+    };
+
+    function openLegalModal(tab = "terms") {
+      activeLegalTab = tab === "privacy" ? "privacy" : "terms";
+      const doc = LEGAL_CONTENT[activeLegalTab];
+      document.getElementById("legalModalTitle").textContent = doc.title;
+      document.getElementById("legalModalBody").innerHTML = doc.html;
+      document.getElementById("switchLegalTabBtn").textContent = doc.nextLabel;
+      document.getElementById("legalModal").classList.add("open");
+    }
 
     const directoryProfiles = {
       "Maya Johnson": {
@@ -3027,13 +3156,11 @@
       const myName = (currentUser.name || "").trim();
       const allRows = [];
 
-      // 1. Load any local requests stored on this device/browser
       try {
         const localReqs = JSON.parse(localStorage.getItem(LOCAL_REQUESTS_KEY) || "[]");
         if (Array.isArray(localReqs)) allRows.push(...localReqs);
       } catch (_e) {}
 
-      // 2. Load cross-device requests from Supabase
       if (supabaseClient) {
         try {
           const { data, error } = await supabaseClient
@@ -4440,6 +4567,13 @@
 
       recordPageVisit();
 
+      const closeLegal = () => document.getElementById("legalModal").classList.remove("open");
+      document.getElementById("closeLegalModalBtn").addEventListener("click", closeLegal);
+      document.getElementById("closeLegalFooterBtn").addEventListener("click", closeLegal);
+      document.getElementById("switchLegalTabBtn").addEventListener("click", () => {
+        openLegalModal(LEGAL_CONTENT[activeLegalTab].nextTab);
+      });
+
       document.getElementById("copyTrackedFbLinkBtn").addEventListener("click", async () => {
         const baseUrl = window.location.origin + window.location.pathname;
         const trackedUrl = `${baseUrl}?utm_source=facebook&utm_medium=social`;
@@ -4653,6 +4787,10 @@
 
       document.getElementById("signupForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!document.getElementById("acceptLegalCheckbox").checked) {
+          showStatus("signupStatus", "Please accept the Terms of Use and Privacy Policy to continue.", "error");
+          return;
+        }
         const first = document.getElementById("signupFirst").value.trim();
         const last = document.getElementById("signupLast").value.trim();
         const rawContact = document.getElementById("signupEmail").value.trim();
