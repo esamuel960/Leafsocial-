@@ -1835,6 +1835,28 @@
       border-color: var(--brand-primary);
       color: var(--brand-primary);
     }
+
+    .tip-link-summary {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .tip-link-summary strong {
+      color: var(--text-primary);
+    }
+
+    .tip-config-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -2021,7 +2043,25 @@
       </div>
 
       <form id="tipCreatorForm">
-        <label class="field-label">Select Amount (USD)</label>
+        <div class="tip-link-summary" id="tipPaymentLinkSummary">
+          <div><strong>Payment Link:</strong> <span id="tipActiveLinkDisplay">Not configured yet</span></div>
+          <div style="margin-top:2px;">Opens your checkout page in a new tab with amount &amp; note parameters attached.</div>
+        </div>
+
+        <div class="tip-config-toggle-row">
+          <label class="field-label" style="margin-bottom:0;">Select Amount (USD)</label>
+          <button type="button" class="forgot-link" style="font-size:12px;" id="toggleTipLinkEditorBtn">Configure Payment Link</button>
+        </div>
+
+        <div id="tipLinkEditorBox" class="hidden" style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:12px;">
+          <label class="field-label">Checkout / Payment Page URL (HTTPS)</label>
+          <input type="url" id="tipPaymentUrlInput" placeholder="https://paystack.shop/your-handle or https://flutterwave.com/pay/your-handle" style="width:100%; padding:9px 11px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-primary); font-size:13px; margin-bottom:8px;" />
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:11px; color:var(--text-secondary);">Saved locally &amp; reused automatically for tips.</span>
+            <button type="button" class="btn-post" id="saveTipPaymentUrlBtn" style="padding:5px 11px; font-size:12px;">Save Link</button>
+          </div>
+        </div>
+
         <div class="tip-preset-row" id="tipPresetRow">
           <button type="button" class="tip-preset-btn active" data-amount="2">$2</button>
           <button type="button" class="tip-preset-btn" data-amount="5">$5</button>
@@ -2041,7 +2081,7 @@
 
         <div id="tipStatus" class="status-msg"></div>
 
-        <button type="submit" class="btn-login" id="tipSubmitBtn">Send Support</button>
+        <button type="submit" class="btn-login" id="tipSubmitBtn">Continue to Payment Link →</button>
       </form>
     </div>
   </div>
@@ -2574,6 +2614,11 @@
     const VISITOR_ID_KEY = "leafsocial_visitor_id_v1";
     const VISITS_LOG_KEY = "leafsocial_local_visits_v1";
     const LOCAL_REQUESTS_KEY = "leafsocial_local_friend_requests_v1";
+    const TIP_PAYMENT_LINK_KEY = "leafsocial_tip_payment_link_v1";
+
+    // Optional: set a default HTTPS payment link here (e.g. "https://paystack.shop/your-handle")
+    // or configure it directly inside the Support Creator modal.
+    const DEFAULT_TIP_PAYMENT_LINK = "";
 
     const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80";
     const DEFAULT_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
@@ -2656,15 +2701,60 @@
       document.getElementById("legalModal").classList.add("open");
     }
 
+    function getSavedTipPaymentLink() {
+      try {
+        const stored = (localStorage.getItem(TIP_PAYMENT_LINK_KEY) || "").trim();
+        return stored || DEFAULT_TIP_PAYMENT_LINK;
+      } catch (_e) {
+        return DEFAULT_TIP_PAYMENT_LINK;
+      }
+    }
+
+    function isValidHttpUrl(raw) {
+      try {
+        const parsed = new URL(String(raw || "").trim());
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function buildCheckoutUrl(baseUrl, recipient, amount, note) {
+      const url = new URL(String(baseUrl).trim());
+      if (recipient) url.searchParams.set("creator", recipient);
+      if (amount) url.searchParams.set("amount", String(amount));
+      if (note) url.searchParams.set("note", note);
+      url.searchParams.set("source", "leafsocial_tip_modal");
+      return url.toString();
+    }
+
+    function refreshTipLinkUI() {
+      const link = getSavedTipPaymentLink();
+      const displayEl = document.getElementById("tipActiveLinkDisplay");
+      const inputEl = document.getElementById("tipPaymentUrlInput");
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = link;
+      }
+      if (displayEl) {
+        if (link) {
+          displayEl.innerHTML = `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-primary); font-weight:700; word-break:break-all;">${escapeHtml(link)}</a>`;
+        } else {
+          displayEl.textContent = "Not configured yet — click Configure Payment Link below";
+        }
+      }
+    }
+
     function openTipCreatorModal(authorName) {
       currentTipRecipient = authorName || currentUser.name;
       document.getElementById("tipCreatorTitle").textContent = `Support ${currentTipRecipient}`;
-      document.getElementById("tipCreatorSubtitle").textContent = `Send a creator tip or boost to ${currentTipRecipient} on LeafSocial.`;
+      document.getElementById("tipCreatorSubtitle").textContent = `Send appreciation or sponsor a post by ${currentTipRecipient} on LeafSocial.`;
       document.getElementById("tipCustomAmount").value = "2";
       document.getElementById("tipNoteInput").value = "";
       document.querySelectorAll("#tipPresetRow .tip-preset-btn").forEach((b, i) => {
         b.classList.toggle("active", i === 0);
       });
+      refreshTipLinkUI();
+      document.getElementById("tipLinkEditorBox").classList.toggle("hidden", Boolean(getSavedTipPaymentLink()));
       clearStatus("tipStatus");
       document.getElementById("tipCreatorModal").classList.add("open");
     }
@@ -4754,6 +4844,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       populateDob();
+      refreshTipLinkUI();
       if (window.supabase?.createClient) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -4789,6 +4880,31 @@
       document.getElementById("closeTipCreatorBtn").addEventListener("click", () => {
         document.getElementById("tipCreatorModal").classList.remove("open");
       });
+      document.getElementById("toggleTipLinkEditorBtn").addEventListener("click", () => {
+        const box = document.getElementById("tipLinkEditorBox");
+        box.classList.toggle("hidden");
+        if (!box.classList.contains("hidden")) {
+          document.getElementById("tipPaymentUrlInput").focus();
+        }
+      });
+      document.getElementById("saveTipPaymentUrlBtn").addEventListener("click", () => {
+        const candidate = document.getElementById("tipPaymentUrlInput").value.trim();
+        if (!candidate) {
+          localStorage.removeItem(TIP_PAYMENT_LINK_KEY);
+          refreshTipLinkUI();
+          showStatus("tipStatus", "Cleared saved payment link.", "success");
+          return;
+        }
+        if (!isValidHttpUrl(candidate)) {
+          showStatus("tipStatus", "Please enter a valid http:// or https:// payment link.", "error");
+          return;
+        }
+        localStorage.setItem(TIP_PAYMENT_LINK_KEY, candidate);
+        refreshTipLinkUI();
+        document.getElementById("tipLinkEditorBox").classList.add("hidden");
+        showStatus("tipStatus", "Payment link saved! Ready to open checkout.", "success");
+        showToast("Payment link connected to Tip modal!");
+      });
       document.querySelectorAll("#tipPresetRow .tip-preset-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("#tipPresetRow .tip-preset-btn").forEach((b) => b.classList.remove("active"));
@@ -4804,14 +4920,21 @@
           return;
         }
         const note = document.getElementById("tipNoteInput").value.trim();
-        showStatus("tipStatus", `Recorded $${amt.toFixed(2)} support pledge for ${currentTipRecipient}!`, "success");
-        showToast(`💸 $${amt.toFixed(2)} support recorded for ${currentTipRecipient}!`);
+        const paymentLink = getSavedTipPaymentLink();
+
+        if (!isValidHttpUrl(paymentLink)) {
+          document.getElementById("tipLinkEditorBox").classList.remove("hidden");
+          showStatus("tipStatus", "Add your payment link above first so supporters can complete checkout.", "error");
+          return;
+        }
+
+        const checkoutUrl = buildCheckoutUrl(paymentLink, currentTipRecipient, amt.toFixed(2), note);
+        window.open(checkoutUrl, "_blank", "noopener,noreferrer");
+        showStatus("tipStatus", `Opening checkout ($${amt.toFixed(2)}) for ${currentTipRecipient}...`, "success");
+        showToast(`💸 Opening checkout for ${currentTipRecipient} ($${amt.toFixed(2)})`);
         setTimeout(() => {
           document.getElementById("tipCreatorModal").classList.remove("open");
-        }, 700);
-        if (note) {
-          console.info("Creator support note:", { to: currentTipRecipient, amount: amt, note });
-        }
+        }, 650);
       });
 
       document.getElementById("themeToggleLogin").addEventListener("click", toggleDarkMode);
