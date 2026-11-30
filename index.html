@@ -920,6 +920,13 @@
       overflow: hidden;
       border: 1px solid var(--border-color);
       background: var(--bg-body);
+      position: relative;
+    }
+
+    .media-stage-wrap {
+      overflow: hidden;
+      background: #0d1210;
+      position: relative;
     }
 
     .post-media-box img,
@@ -928,6 +935,73 @@
       max-height: 360px;
       object-fit: cover;
       display: block;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .floating-adjust-img-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      background: rgba(20, 25, 23, 0.78);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .floating-adjust-img-btn:hover {
+      background: var(--brand-primary);
+      border-color: #ffffff;
+    }
+
+    .image-adjust-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+
+    .image-adjust-bar .adj-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .image-adjust-bar label {
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .image-adjust-bar input[type="range"] {
+      width: 78px;
+      accent-color: var(--brand-primary);
+    }
+
+    .image-adjust-bar select {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11.5px;
     }
 
     .media-caption-bar {
@@ -1852,6 +1926,27 @@
           <input type="url" id="editCoverUrl" placeholder="https://..." />
         </div>
 
+        <div style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:12.5px;">🎛️ Profile &amp; Cover Image Adjustments</strong>
+            <button type="button" class="media-chip" id="resetProfileImgAdjustBtn" style="padding:3px 8px; font-size:11px;">Reset</button>
+          </div>
+          <div class="row-3">
+            <div>
+              <label class="field-label">Zoom (<span id="profZoomVal">100</span>%)</label>
+              <input type="range" id="editProfileZoom" min="80" max="160" value="100" style="width:100%; accent-color:var(--brand-primary);" />
+            </div>
+            <div>
+              <label class="field-label">Brightness (<span id="profBrightVal">100</span>%)</label>
+              <input type="range" id="editProfileBright" min="60" max="150" value="100" style="width:100%; accent-color:var(--brand-primary);" />
+            </div>
+            <div>
+              <label class="field-label">Contrast (<span id="profContrastVal">100</span>%)</label>
+              <input type="range" id="editProfileContrast" min="60" max="150" value="100" style="width:100%; accent-color:var(--brand-primary);" />
+            </div>
+          </div>
+        </div>
+
         <div class="row-2">
           <div class="input-group">
             <label class="field-label">City / Location</label>
@@ -2069,13 +2164,13 @@
 
   <div id="toastBanner" class="toast-banner hidden"></div>
 
-  <!-- EDIT & APPEARANCE ADJUSTMENT MODAL -->
+  <!-- EDIT & IMAGE ADJUSTMENT MODAL -->
   <div class="modal-backdrop" id="mediaAdjustModal">
     <div class="modal">
       <div class="modal-header">
         <div>
-          <h2 id="adjustModalTitle">Edit &amp; Adjust Media</h2>
-          <p id="adjustModalSubtitle">Rename, update caption, or adjust visual appearance.</p>
+          <h2 id="adjustModalTitle">Adjust Image &amp; Media</h2>
+          <p id="adjustModalSubtitle">Fine-tune zoom, rotation, framing, brightness, contrast, saturation, or name.</p>
         </div>
         <button type="button" class="close-btn" id="closeAdjustModalBtn">&times;</button>
       </div>
@@ -2092,7 +2187,7 @@
         </div>
 
         <div id="visualAdjustFields" class="hidden">
-          <div class="row-2">
+          <div class="row-3">
             <div class="input-group">
               <label class="field-label">Fit / Framing</label>
               <select id="adjustFitSelect">
@@ -2106,6 +2201,54 @@
                 <option value="8px">Soft Rounded</option>
                 <option value="0px">Sharp Corners</option>
                 <option value="18px">Extra Rounded</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label class="field-label">Rotation</label>
+              <select id="adjustRotateSelect">
+                <option value="0">0° Normal</option>
+                <option value="90">90° Right</option>
+                <option value="180">180° Flip</option>
+                <option value="270">270° Left</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="input-group">
+              <label class="field-label">Zoom / Scale (<span id="zoomVal">100</span>%)</label>
+              <input type="range" id="adjustZoom" min="70" max="170" value="100" />
+            </div>
+            <div class="input-group">
+              <label class="field-label">Max Height (<span id="heightVal">360</span>px)</label>
+              <input type="range" id="adjustHeight" min="180" max="540" step="10" value="360" />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="input-group">
+              <label class="field-label">Brightness (<span id="brightVal">100</span>%)</label>
+              <input type="range" id="adjustBrightness" min="50" max="150" value="100" />
+            </div>
+            <div class="input-group">
+              <label class="field-label">Contrast (<span id="contrastVal">100</span>%)</label>
+              <input type="range" id="adjustContrast" min="50" max="150" value="100" />
+            </div>
+            <div class="input-group">
+              <label class="field-label">Saturation (<span id="saturateVal">100</span>%)</label>
+              <input type="range" id="adjustSaturate" min="0" max="200" value="100" />
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px;">
+          <button type="button" class="theme-btn" id="resetAdjustBtn">Reset Defaults</button>
+          <button type="submit" class="btn-post">Apply Adjustments</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- FIND & SYNC CONTACTS MODAL -->
   <div class="modal-backdrop" id="findFriendsModal">
     <div class="modal">
@@ -2175,6 +2318,7 @@
     let selectedMediaValue = "";
     let selectedMediaTitle = "";
     let selectedMediaFile = null;
+    let selectedMediaAppearance = null;
     let mediaRecorderInstance = null;
     let recordedChunks = [];
     let recordingTimerInterval = null;
@@ -2259,6 +2403,27 @@
         location: "Abuja, Nigeria",
         interest: "Wildlife & Travel",
         added: false
+      }
+    ];
+
+    const seedStories = [
+      {
+        name: "Maya Johnson",
+        img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80",
+        caption: "Morning ridge hike 🏔️",
+        time: "1 hr ago"
+      },
+      {
+        name: "Daniel Kim",
+        img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80",
+        caption: "New forest synth session 🎹",
+        time: "3 hrs ago"
+      },
+      {
+        name: "Sophia Lee",
+        img: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=600&q=80",
+        caption: "Greenhouse bloom 🌿",
+        time: "5 hrs ago"
       }
     ];
 
@@ -2704,8 +2869,21 @@
       document.getElementById("storiesStrip").classList.add("hidden");
       document.getElementById("loadMoreCard").classList.add("hidden");
 
-      document.getElementById("profileCoverImg").src = profileData.coverUrl || DEFAULT_COVER;
-      document.getElementById("profileMainAvatarImg").src = profileData.avatarUrl || DEFAULT_AVATAR;
+      const coverEl = document.getElementById("profileCoverImg");
+      const mainAvEl = document.getElementById("profileMainAvatarImg");
+      coverEl.src = profileData.coverUrl || DEFAULT_COVER;
+      mainAvEl.src = profileData.avatarUrl || DEFAULT_AVATAR;
+
+      if (isOwn && currentUser.profileImgAdjust) {
+        const adj = currentUser.profileImgAdjust;
+        const styleStr = `transform:scale(${(adj.zoom || 100) / 100});filter:brightness(${adj.brightness || 100}%) contrast(${adj.contrast || 100}%);`;
+        coverEl.style.cssText = styleStr;
+        mainAvEl.style.cssText = styleStr;
+      } else {
+        coverEl.style.cssText = "";
+        mainAvEl.style.cssText = "";
+      }
+
       document.getElementById("profileDisplayName").textContent = profileData.name;
       document.getElementById("profileDisplayBio").textContent = profileData.bio || "LeafSocial creator 🌿";
 
@@ -2741,6 +2919,13 @@
       document.getElementById("editCoverUrl").value = currentUser.coverUrl || "";
       document.getElementById("editLocation").value = currentUser.location || "";
       document.getElementById("editInterest").value = currentUser.interest || "";
+      const adj = currentUser.profileImgAdjust || { zoom: 100, brightness: 100, contrast: 100 };
+      document.getElementById("editProfileZoom").value = adj.zoom;
+      document.getElementById("editProfileBright").value = adj.brightness;
+      document.getElementById("editProfileContrast").value = adj.contrast;
+      document.getElementById("profZoomVal").textContent = adj.zoom;
+      document.getElementById("profBrightVal").textContent = adj.brightness;
+      document.getElementById("profContrastVal").textContent = adj.contrast;
       clearStatus("editProfileStatus");
       document.getElementById("editProfileModal").classList.add("open");
     }
@@ -2766,7 +2951,7 @@
         mediaTitle: t === "photo"
           ? `Trail Snapshot ${num}`
           : (t === "music" ? `Ambient Track ${num}` : (t === "video" ? `Nature Clip ${num}` : `Voice Memo ${num}`)),
-        appearance: { fit: "cover", radius: "8px", brightness: 100, contrast: 100, maxHeight: 360 },
+        appearance: { fit: "cover", radius: "8px", brightness: 100, contrast: 100, saturate: 100, zoom: 100, rotate: 0, maxHeight: 360 },
         likes: 12 + ((idx * 17) % 180),
         liked: false,
         saved: false,
@@ -2781,12 +2966,19 @@
         radius: a.radius || "8px",
         brightness: Number(a.brightness ?? 100),
         contrast: Number(a.contrast ?? 100),
+        saturate: Number(a.saturate ?? 100),
+        zoom: Number(a.zoom ?? 100),
+        rotate: Number(a.rotate ?? 0),
         maxHeight: Number(a.maxHeight ?? 360)
       };
     }
 
     function buildMediaStyleAttr(app) {
-      return `object-fit:${app.fit};filter:brightness(${app.brightness}%) contrast(${app.contrast}%);max-height:${app.maxHeight}px;`;
+      const scaleVal = (app.zoom / 100).toFixed(2);
+      const transformCss = (app.zoom !== 100 || app.rotate !== 0)
+        ? `transform:scale(${scaleVal}) rotate(${app.rotate}deg);`
+        : "";
+      return `object-fit:${app.fit};filter:brightness(${app.brightness}%) contrast(${app.contrast}%) saturate(${app.saturate}%);max-height:${app.maxHeight}px;${transformCss}`;
     }
 
     function openPostAdjustModal(postId, visualOnly = false) {
@@ -2796,17 +2988,17 @@
       currentAdjustTarget = { kind: "post", postId: post.id, visualOnly };
 
       document.getElementById("adjustModalTitle").textContent = visualOnly
-        ? `Adjust ${post.mediaType || "Media"} Appearance`
-        : "Edit Post & Media";
+        ? `Adjust ${post.mediaType === "photo" ? "Image" : (post.mediaType || "Media")}`
+        : "Edit Post & Adjust Media";
       document.getElementById("adjustModalSubtitle").textContent =
-        "Customize name, text, framing, brightness, contrast, or size.";
+        "Fine-tune zoom, rotation, framing, brightness, contrast, saturation, or name.";
 
       const isVisualMedia = post.mediaType === "photo" || post.mediaType === "video";
       document.getElementById("adjustNameGroup").classList.toggle("hidden", !post.mediaType);
       document.getElementById("adjustNameLabel").textContent =
         post.mediaType === "video" ? "Video Name" :
         post.mediaType === "music" ? "Music Track Name" :
-        post.mediaType === "voice" ? "Voice Note Name" : "Photo Name";
+        post.mediaType === "voice" ? "Voice Note Name" : "Image Name";
       document.getElementById("adjustNameInput").value = post.mediaTitle || "";
 
       document.getElementById("adjustBodyGroup").classList.toggle("hidden", visualOnly);
@@ -2815,11 +3007,16 @@
       document.getElementById("visualAdjustFields").classList.toggle("hidden", !isVisualMedia);
       document.getElementById("adjustFitSelect").value = app.fit;
       document.getElementById("adjustRadiusSelect").value = app.radius;
+      document.getElementById("adjustRotateSelect").value = String(app.rotate);
+      document.getElementById("adjustZoom").value = app.zoom;
       document.getElementById("adjustBrightness").value = app.brightness;
       document.getElementById("adjustContrast").value = app.contrast;
+      document.getElementById("adjustSaturate").value = app.saturate;
       document.getElementById("adjustHeight").value = app.maxHeight;
+      document.getElementById("zoomVal").textContent = app.zoom;
       document.getElementById("brightVal").textContent = app.brightness;
       document.getElementById("contrastVal").textContent = app.contrast;
+      document.getElementById("saturateVal").textContent = app.saturate;
       document.getElementById("heightVal").textContent = app.maxHeight;
 
       document.getElementById("mediaAdjustModal").classList.add("open");
@@ -2858,7 +3055,7 @@
       const post = findOrMaterializePost(postId);
       if (!post) return;
       const app = getMediaAppearance(post);
-      if (key === "brightness" || key === "contrast" || key === "maxHeight") {
+      if (["brightness", "contrast", "saturate", "zoom", "rotate", "maxHeight"].includes(key)) {
         app[key] = Number(rawVal);
       } else {
         app[key] = rawVal;
@@ -2866,6 +3063,24 @@
       post.appearance = app;
       persistPosts();
       renderPosts();
+    }
+
+    function resetPostAppearance(postId) {
+      const post = findOrMaterializePost(postId);
+      if (!post) return;
+      post.appearance = {
+        fit: "cover",
+        radius: "8px",
+        brightness: 100,
+        contrast: 100,
+        saturate: 100,
+        zoom: 100,
+        rotate: 0,
+        maxHeight: 360
+      };
+      persistPosts();
+      renderPosts();
+      showToast("Image reset to defaults");
     }
 
     function getAllPosts() {
@@ -2994,6 +3209,19 @@
                 </select>
               </div>
               <div class="adjust-control">
+                <label>Rotate</label>
+                <select onchange="updateQuickAppearance('${p.id}', 'rotate', this.value)">
+                  <option value="0" ${app.rotate === 0 ? "selected" : ""}>0°</option>
+                  <option value="90" ${app.rotate === 90 ? "selected" : ""}>90°</option>
+                  <option value="180" ${app.rotate === 180 ? "selected" : ""}>180°</option>
+                  <option value="270" ${app.rotate === 270 ? "selected" : ""}>270°</option>
+                </select>
+              </div>
+              <div class="adjust-control">
+                <label>Zoom (${app.zoom}%)</label>
+                <input type="range" min="70" max="170" value="${app.zoom}" onchange="updateQuickAppearance('${p.id}', 'zoom', this.value)" />
+              </div>
+              <div class="adjust-control">
                 <label>Brightness (${app.brightness}%)</label>
                 <input type="range" min="50" max="150" value="${app.brightness}" onchange="updateQuickAppearance('${p.id}', 'brightness', this.value)" />
               </div>
@@ -3002,8 +3230,15 @@
                 <input type="range" min="50" max="150" value="${app.contrast}" onchange="updateQuickAppearance('${p.id}', 'contrast', this.value)" />
               </div>
               <div class="adjust-control">
+                <label>Saturation (${app.saturate}%)</label>
+                <input type="range" min="0" max="200" value="${app.saturate}" onchange="updateQuickAppearance('${p.id}', 'saturate', this.value)" />
+              </div>
+              <div class="adjust-control">
                 <label>Height (${app.maxHeight}px)</label>
                 <input type="range" min="180" max="540" step="10" value="${app.maxHeight}" onchange="updateQuickAppearance('${p.id}', 'maxHeight', this.value)" />
+              </div>
+              <div class="adjust-control" style="justify-content:flex-end;">
+                <button type="button" class="media-action-btn" onclick="resetPostAppearance('${escapeHtml(p.id)}')">↺ Reset Image</button>
               </div>
             ` : `
               <div class="adjust-control">
@@ -3021,7 +3256,8 @@
         const mediaToolbar = p.mediaType ? `
           <div class="media-card-toolbar">
             <button type="button" class="media-action-btn" onclick="openPostAdjustModal('${escapeHtml(p.id)}', false)">✏️ Edit</button>
-            <button type="button" class="media-action-btn" onclick="toggleInlineAdjust('${escapeHtml(p.id)}')">🎛️ Appearance</button>
+            <button type="button" class="media-action-btn" onclick="toggleInlineAdjust('${escapeHtml(p.id)}')">${p.mediaType === "photo" ? "🎛️ Adjust Image" : "🎛️ Appearance"}</button>
+            ${isVisual ? `<button type="button" class="media-action-btn" onclick="updateQuickAppearance('${escapeHtml(p.id)}', 'rotate', ${(app.rotate + 90) % 360})">↻ Rotate</button>` : ""}
             <button type="button" class="media-action-btn danger" onclick="deletePostById('${escapeHtml(p.id)}')">🗑️ Delete</button>
           </div>
           ${quickAdjustDrawer}
@@ -3031,7 +3267,10 @@
         if (p.mediaType === "photo" && p.mediaUrl) {
           mediaHtml = `
             <div class="post-media-box" style="${boxRadiusStyle}">
-              <img src="${p.mediaUrl}" alt="${escapeHtml(cleanMediaName)}" style="${mediaStyle}" />
+              <div class="media-stage-wrap">
+                <button type="button" class="floating-adjust-img-btn" onclick="toggleInlineAdjust('${escapeHtml(p.id)}')" title="Adjust image zoom, rotation, brightness & framing">🎛️ Adjust Image</button>
+                <img src="${p.mediaUrl}" alt="${escapeHtml(cleanMediaName)}" style="${mediaStyle}" />
+              </div>
               <div class="media-caption-bar"><span>${escapeHtml(cleanMediaName)}</span></div>
               ${mediaToolbar}
             </div>`;
@@ -3039,7 +3278,7 @@
           mediaHtml = `
             <div class="post-media-box" style="${boxRadiusStyle}">
               ${p.mediaUrl
-                ? `<video src="${p.mediaUrl}" controls playsinline preload="metadata" style="background:#000;${mediaStyle}"></video>`
+                ? `<div class="media-stage-wrap"><video src="${p.mediaUrl}" controls playsinline preload="metadata" style="background:#000;${mediaStyle}"></video></div>`
                 : `<div class="audio-card"><div class="audio-card-top"><span>${escapeHtml(cleanMediaName)}</span><button type="button" class="media-chip" onclick="playDemoMelody('video')">▶ Play Sound</button></div></div>`
               }
               <div class="media-caption-bar"><span>${escapeHtml(cleanMediaName)}</span></div>
@@ -3473,6 +3712,26 @@
       }
       showToast(`Synchronized ${discovered.length} phone contacts!`);
     }
+
+    function renderContacts() {
+      const box = document.getElementById("contactsBox");
+      if (!box) return;
+      box.innerHTML = contacts.map((name) => {
+        const av = directoryProfiles[name]?.avatarUrl || DEFAULT_AVATAR;
+        const unread = unreadCounts[name] || 0;
+        return `
+          <div class="contact-row" onclick="openChat('${escapeHtml(name)}')">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <div class="avatar-status-wrap">
+                <img class="avatar-img" style="width:30px;height:30px;" src="${av}" alt="${escapeHtml(name)}" />
+                <span class="avatar-online-badge"></span>
+              </div>
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(name)}</span>
+            </div>
+            ${unread > 0
+              ? `<span style="background:var(--brand-primary); color:#fff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px;">${unread}</span>`
+              : `<span class="online-dot"></span>`
+            }
           </div>
         `;
       }).join("");
@@ -3829,16 +4088,40 @@
         document.getElementById("editProfileModal").classList.remove("open");
       });
 
+      document.getElementById("editProfileZoom").addEventListener("input", (e) => {
+        document.getElementById("profZoomVal").textContent = e.target.value;
+      });
+      document.getElementById("editProfileBright").addEventListener("input", (e) => {
+        document.getElementById("profBrightVal").textContent = e.target.value;
+      });
+      document.getElementById("editProfileContrast").addEventListener("input", (e) => {
+        document.getElementById("profContrastVal").textContent = e.target.value;
+      });
+      document.getElementById("resetProfileImgAdjustBtn").addEventListener("click", () => {
+        document.getElementById("editProfileZoom").value = 100;
+        document.getElementById("editProfileBright").value = 100;
+        document.getElementById("editProfileContrast").value = 100;
+        document.getElementById("profZoomVal").textContent = "100";
+        document.getElementById("profBrightVal").textContent = "100";
+        document.getElementById("profContrastVal").textContent = "100";
+      });
+
       const closeAdjustModal = () => {
         document.getElementById("mediaAdjustModal").classList.remove("open");
         currentAdjustTarget = null;
       };
       document.getElementById("closeAdjustModalBtn").addEventListener("click", closeAdjustModal);
+      document.getElementById("adjustZoom").addEventListener("input", (e) => {
+        document.getElementById("zoomVal").textContent = e.target.value;
+      });
       document.getElementById("adjustBrightness").addEventListener("input", (e) => {
         document.getElementById("brightVal").textContent = e.target.value;
       });
       document.getElementById("adjustContrast").addEventListener("input", (e) => {
         document.getElementById("contrastVal").textContent = e.target.value;
+      });
+      document.getElementById("adjustSaturate").addEventListener("input", (e) => {
+        document.getElementById("saturateVal").textContent = e.target.value;
       });
       document.getElementById("adjustHeight").addEventListener("input", (e) => {
         document.getElementById("heightVal").textContent = e.target.value;
@@ -3846,11 +4129,16 @@
       document.getElementById("resetAdjustBtn").addEventListener("click", () => {
         document.getElementById("adjustFitSelect").value = "cover";
         document.getElementById("adjustRadiusSelect").value = "8px";
+        document.getElementById("adjustRotateSelect").value = "0";
+        document.getElementById("adjustZoom").value = 100;
         document.getElementById("adjustBrightness").value = 100;
         document.getElementById("adjustContrast").value = 100;
+        document.getElementById("adjustSaturate").value = 100;
         document.getElementById("adjustHeight").value = 360;
+        document.getElementById("zoomVal").textContent = "100";
         document.getElementById("brightVal").textContent = "100";
         document.getElementById("contrastVal").textContent = "100";
+        document.getElementById("saturateVal").textContent = "100";
         document.getElementById("heightVal").textContent = "360";
       });
       document.getElementById("mediaAdjustForm").addEventListener("submit", (e) => {
@@ -3869,13 +4157,16 @@
           post.appearance = {
             fit: document.getElementById("adjustFitSelect").value,
             radius: document.getElementById("adjustRadiusSelect").value,
+            rotate: Number(document.getElementById("adjustRotateSelect").value),
+            zoom: Number(document.getElementById("adjustZoom").value),
             brightness: Number(document.getElementById("adjustBrightness").value),
             contrast: Number(document.getElementById("adjustContrast").value),
+            saturate: Number(document.getElementById("adjustSaturate").value),
             maxHeight: Number(document.getElementById("adjustHeight").value)
           };
           persistPosts();
           renderPosts();
-          showToast("Updated successfully");
+          showToast("Image adjustments applied!");
         }
         closeAdjustModal();
       });
@@ -4129,6 +4420,11 @@
         const newBio = document.getElementById("editBio").value.trim();
         const newLocation = document.getElementById("editLocation").value.trim();
         const newInterest = document.getElementById("editInterest").value.trim();
+        const profileImgAdjust = {
+          zoom: Number(document.getElementById("editProfileZoom").value || 100),
+          brightness: Number(document.getElementById("editProfileBright").value || 100),
+          contrast: Number(document.getElementById("editProfileContrast").value || 100)
+        };
 
         let newAvatar = document.getElementById("editAvatarUrl").value.trim() || currentUser.avatarUrl;
         let newCover = document.getElementById("editCoverUrl").value.trim() || currentUser.coverUrl;
@@ -4154,7 +4450,8 @@
           location: newLocation,
           interest: newInterest,
           avatarUrl: newAvatar,
-          coverUrl: newCover
+          coverUrl: newCover,
+          profileImgAdjust
         };
 
         if (currentUser.email) {
@@ -4165,6 +4462,7 @@
             interest: newInterest,
             avatarUrl: newAvatar,
             coverUrl: newCover,
+            profileImgAdjust,
             verified: true
           }, true);
         } else {
@@ -4255,29 +4553,102 @@
             selectedMediaValue = "";
             selectedMediaTitle = "";
             selectedMediaFile = null;
+            selectedMediaAppearance = null;
             drawer.classList.add("hidden");
             return;
           }
           selectedMediaType = type;
           selectedMediaFile = null;
+          selectedMediaAppearance = null;
           drawer.classList.remove("hidden");
 
           if (type === "photo") {
             selectedMediaValue = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80";
             selectedMediaTitle = "Sunlit Forest Photo";
-            drawer.innerHTML = `<strong>📷 Attach Photo:</strong><input type="file" accept="image/*" id="localMediaFile" /><input type="url" placeholder="Or paste image URL..." id="remoteMediaUrl" />`;
+            selectedMediaAppearance = {
+              fit: "cover",
+              radius: "8px",
+              brightness: 100,
+              contrast: 100,
+              saturate: 100,
+              zoom: 100,
+              rotate: 0,
+              maxHeight: 360
+            };
+
+            const updateComposerPhotoPreview = () => {
+              const prevWrap = document.getElementById("photoPreviewWrap");
+              if (!prevWrap) return;
+              const styleStr = buildMediaStyleAttr(selectedMediaAppearance);
+              prevWrap.innerHTML = `<div style="overflow:hidden;border-radius:${selectedMediaAppearance.radius};background:#0d1210;"><img src="${selectedMediaValue}" alt="Preview" style="width:100%;display:block;${styleStr}" /></div>`;
+            };
+
+            drawer.innerHTML = `
+              <strong>📷 Attach &amp; Adjust Photo:</strong>
+              <input type="file" accept="image/*" id="localMediaFile" />
+              <input type="url" placeholder="Or paste image URL..." id="remoteMediaUrl" />
+              <div id="photoPreviewWrap" style="margin-top:8px;"></div>
+              <div class="image-adjust-bar" style="margin-top:8px; border-radius:8px; border:1px solid var(--border-color);">
+                <div class="adj-pill">
+                  <label>Fit</label>
+                  <select id="compPhotoFit">
+                    <option value="cover">Cover</option>
+                    <option value="contain">Contain</option>
+                  </select>
+                </div>
+                <div class="adj-pill">
+                  <label>Zoom</label>
+                  <input type="range" id="compPhotoZoom" min="70" max="160" value="100" />
+                </div>
+                <div class="adj-pill">
+                  <label>Bright</label>
+                  <input type="range" id="compPhotoBright" min="50" max="150" value="100" />
+                </div>
+                <div class="adj-pill">
+                  <label>Contrast</label>
+                  <input type="range" id="compPhotoContrast" min="50" max="150" value="100" />
+                </div>
+                <button type="button" class="media-chip" id="compPhotoRotateBtn" style="padding:4px 8px;">↻ Rotate 90°</button>
+              </div>
+            `;
+
+            updateComposerPhotoPreview();
+
+            document.getElementById("compPhotoFit").addEventListener("change", (ev) => {
+              selectedMediaAppearance.fit = ev.target.value;
+              updateComposerPhotoPreview();
+            });
+            document.getElementById("compPhotoZoom").addEventListener("input", (ev) => {
+              selectedMediaAppearance.zoom = Number(ev.target.value);
+              updateComposerPhotoPreview();
+            });
+            document.getElementById("compPhotoBright").addEventListener("input", (ev) => {
+              selectedMediaAppearance.brightness = Number(ev.target.value);
+              updateComposerPhotoPreview();
+            });
+            document.getElementById("compPhotoContrast").addEventListener("input", (ev) => {
+              selectedMediaAppearance.contrast = Number(ev.target.value);
+              updateComposerPhotoPreview();
+            });
+            document.getElementById("compPhotoRotateBtn").addEventListener("click", () => {
+              selectedMediaAppearance.rotate = (selectedMediaAppearance.rotate + 90) % 360;
+              updateComposerPhotoPreview();
+            });
+
             document.getElementById("localMediaFile").addEventListener("change", async (ev) => {
               const f = ev.target.files[0];
               if (f) {
                 selectedMediaFile = f;
                 selectedMediaValue = await compressImageFile(f, 950, 0.8);
                 selectedMediaTitle = f.name;
+                updateComposerPhotoPreview();
               }
             });
             document.getElementById("remoteMediaUrl").addEventListener("input", (ev) => {
               if (ev.target.value.startsWith("http")) {
                 selectedMediaFile = null;
                 selectedMediaValue = ev.target.value.trim();
+                updateComposerPhotoPreview();
               }
             });
           } else if (type === "video") {
@@ -4445,6 +4816,7 @@
         const fileToUpload = selectedMediaFile;
         const localMediaUrl = selectedMediaValue;
         const mediaTitle = selectedMediaTitle;
+        const initialAppearance = selectedMediaAppearance ? { ...selectedMediaAppearance } : undefined;
 
         const isCloudUploadable = Boolean(
           fileToUpload &&
@@ -4461,6 +4833,7 @@
           mediaType: mediaTypeToUpload,
           mediaUrl: localMediaUrl,
           mediaTitle,
+          appearance: initialAppearance,
           uploading: isCloudUploadable,
           likes: 0,
           liked: false,
@@ -4475,6 +4848,7 @@
         selectedMediaValue = "";
         selectedMediaTitle = "";
         selectedMediaFile = null;
+        selectedMediaAppearance = null;
         document.getElementById("composerMediaDrawer").classList.add("hidden");
         renderPosts();
         showToast(isCloudUploadable ? "Posted! Syncing media in background..." : "Post published!");
