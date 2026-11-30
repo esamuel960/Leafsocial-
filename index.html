@@ -1988,13 +1988,18 @@
 
         <div class="row-2">
           <div class="input-group">
+            <label class="field-label">Phone Number (for Friend Lookup)</label>
+            <input type="text" id="editPhone" placeholder="e.g. +2348012345678" />
+          </div>
+          <div class="input-group">
             <label class="field-label">City / Location</label>
             <input type="text" id="editLocation" placeholder="e.g. Lagos, Nigeria" />
           </div>
-          <div class="input-group">
-            <label class="field-label">Favorite Interest</label>
-            <input type="text" id="editInterest" placeholder="e.g. Nature & Music" />
-          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="field-label">Favorite Interest</label>
+          <input type="text" id="editInterest" placeholder="e.g. Nature & Music" />
         </div>
 
         <div id="editProfileStatus" class="status-msg"></div>
@@ -2155,7 +2160,10 @@
         <div class="card" id="friendRequestsCard">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <div class="sidebar-title" style="margin-bottom:0;">Friend Requests</div>
-            <span id="friendReqCountBadge" style="background:#e41e3f; color:#fff; font-size:11px; font-weight:800; padding:1px 7px; border-radius:10px;">3</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="media-chip" id="refreshFriendRequestsBtn" style="padding:2px 7px; font-size:11px;" title="Check for new friend requests">↻</button>
+              <span id="friendReqCountBadge" style="background:#e41e3f; color:#fff; font-size:11px; font-weight:800; padding:1px 7px; border-radius:10px;">3</span>
+            </div>
           </div>
           <div id="friendRequestsBox"></div>
         </div>
@@ -2351,6 +2359,7 @@
     const STORIES_STORAGE_KEY = "leafsocial_stories_v2";
     const VISITOR_ID_KEY = "leafsocial_visitor_id_v1";
     const VISITS_LOG_KEY = "leafsocial_local_visits_v1";
+    const LOCAL_REQUESTS_KEY = "leafsocial_local_friend_requests_v1";
 
     const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80";
     const DEFAULT_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
@@ -2359,6 +2368,7 @@
     let currentUser = {
       name: "Alex Carter",
       email: "",
+      phone: "",
       avatarUrl: DEFAULT_AVATAR,
       coverUrl: DEFAULT_COVER,
       bio: "Outdoor explorer & LeafSocial creator 🌿",
@@ -2959,9 +2969,36 @@
       document.getElementById("sidebarAvatarImg").src = avatar;
     }
 
+    function phoneTail10(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length < 7) return "";
+      return digits.length > 10 ? digits.slice(-10) : digits;
+    }
+
+    function contactsMatch(a, b) {
+      const normA = normalizeContactIdentifier(a || "");
+      const normB = normalizeContactIdentifier(b || "");
+      if (!normA || !normB) return false;
+      if (normA === normB) return true;
+      if (!normA.includes("@") && !normB.includes("@")) {
+        const tailA = phoneTail10(normA);
+        const tailB = phoneTail10(normB);
+        if (tailA && tailB && tailA === tailB) return true;
+      }
+      return false;
+    }
+
     function getMyUserKey() {
       const raw = currentUser.email || currentUser.phone || currentUser.name || "guest";
       return normalizeContactIdentifier(raw);
+    }
+
+    function getMyContactIdentifiers() {
+      const ids = [];
+      if (currentUser.email) ids.push(normalizeContactIdentifier(currentUser.email));
+      if (currentUser.phone) ids.push(normalizeContactIdentifier(currentUser.phone));
+      if (currentUser.name) ids.push(currentUser.name.trim().toLowerCase());
+      return [...new Set(ids.filter(Boolean))];
     }
 
     async function syncMemberDirectoryProfile(userObj) {
@@ -2986,79 +3023,93 @@
     }
 
     async function loadCloudFriendships() {
-      if (!supabaseClient) return;
-      const myKey = getMyUserKey();
-      const myName = currentUser.name;
-      if (!myKey && !myName) return;
+      const myIds = getMyContactIdentifiers();
+      const myName = (currentUser.name || "").trim();
+      const allRows = [];
 
+      // 1. Load any local requests stored on this device/browser
       try {
-        const { data, error } = await supabaseClient
-          .from("friendships")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(100);
+        const localReqs = JSON.parse(localStorage.getItem(LOCAL_REQUESTS_KEY) || "[]");
+        if (Array.isArray(localReqs)) allRows.push(...localReqs);
+      } catch (_e) {}
 
-        if (error || !Array.isArray(data)) return;
-
-        let addedAnyFriend = false;
-        data.forEach((row) => {
-          const isIncoming =
-            (myKey && row.target_key && normalizeContactIdentifier(row.target_key) === myKey) ||
-            (myName && row.target_name && row.target_name.toLowerCase() === myName.toLowerCase());
-
-          const isOutgoing =
-            (myKey && row.requester_key && normalizeContactIdentifier(row.requester_key) === myKey);
-
-          if (isIncoming) {
-            const senderName = row.requester_name || row.requester_key || "LeafSocial Member";
-            if (row.status === "accepted") {
-              if (!contacts.includes(senderName)) {
-                contacts.unshift(senderName);
-                directoryProfiles[senderName] = directoryProfiles[senderName] || {
-                  name: senderName,
-                  avatarUrl: row.requester_avatar || DEFAULT_AVATAR,
-                  coverUrl: DEFAULT_COVER,
-                  bio: "Connected via LeafSocial 🌿",
-                  location: "LeafSocial",
-                  interest: "Community"
-                };
-                addedAnyFriend = true;
-              }
-            } else if (row.status === "pending") {
-              const alreadyListed = incomingFriendRequests.some(
-                (r) => r.cloudId === row.id || r.name.toLowerCase() === senderName.toLowerCase()
-              );
-              if (!alreadyListed) {
-                incomingFriendRequests.unshift({
-                  cloudId: row.id,
-                  requesterKey: row.requester_key,
-                  name: senderName,
-                  mutual: "Sent you a friend request",
-                  time: row.created_at ? new Date(row.created_at).toLocaleDateString() : "New",
-                  avatarUrl: row.requester_avatar || DEFAULT_AVATAR,
-                  bio: "LeafSocial member 🌿",
-                  location: "LeafSocial",
-                  interest: "Community",
-                  status: "pending"
-                });
-              }
-            }
+      // 2. Load cross-device requests from Supabase
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from("friendships")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(100);
+          if (!error && Array.isArray(data)) {
+            allRows.push(...data);
           }
+        } catch (_e) {}
+      }
 
-          if (isOutgoing && row.status === "accepted" && row.target_name) {
-            if (!contacts.includes(row.target_name)) {
-              contacts.unshift(row.target_name);
+      if (allRows.length === 0) return;
+
+      let addedAnyFriend = false;
+      allRows.forEach((row) => {
+        const isIncoming =
+          myIds.some((id) => contactsMatch(id, row.target_key)) ||
+          (myName && row.target_name && row.target_name.toLowerCase() === myName.toLowerCase());
+
+        const isOutgoing =
+          myIds.some((id) => contactsMatch(id, row.requester_key));
+
+        if (isIncoming) {
+          const senderName = row.requester_name || row.requester_key || "LeafSocial Member";
+          if (row.status === "accepted") {
+            if (!contacts.includes(senderName)) {
+              contacts.unshift(senderName);
+              directoryProfiles[senderName] = directoryProfiles[senderName] || {
+                name: senderName,
+                avatarUrl: row.requester_avatar || DEFAULT_AVATAR,
+                coverUrl: DEFAULT_COVER,
+                bio: "Connected via LeafSocial 🌿",
+                location: "LeafSocial",
+                interest: "Community"
+              };
               addedAnyFriend = true;
             }
+          } else if (row.status === "pending") {
+            const alreadyListed = incomingFriendRequests.some(
+              (r) =>
+                (row.id && r.cloudId === row.id) ||
+                (r.requesterKey && row.requester_key && contactsMatch(r.requesterKey, row.requester_key) && r.name.toLowerCase() === senderName.toLowerCase())
+            );
+            if (!alreadyListed) {
+              incomingFriendRequests.unshift({
+                cloudId: row.id || null,
+                localId: row.local_id || null,
+                requesterKey: row.requester_key,
+                name: senderName,
+                mutual: `Request from ${row.requester_key || "LeafSocial"}`,
+                time: row.created_at ? new Date(row.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Just now",
+                avatarUrl: row.requester_avatar || DEFAULT_AVATAR,
+                bio: "LeafSocial member 🌿",
+                location: "LeafSocial",
+                interest: "Community",
+                status: "pending"
+              });
+            }
           }
-        });
-
-        renderFriendRequests();
-        if (addedAnyFriend) {
-          renderContacts();
-          renderMessengerInbox();
         }
-      } catch (_e) {}
+
+        if (isOutgoing && row.status === "accepted" && row.target_name) {
+          if (!contacts.includes(row.target_name)) {
+            contacts.unshift(row.target_name);
+            addedAnyFriend = true;
+          }
+        }
+      });
+
+      renderFriendRequests();
+      if (addedAnyFriend) {
+        renderContacts();
+        renderMessengerInbox();
+      }
     }
 
     function subscribeRealtimeFriendships() {
@@ -3080,6 +3131,7 @@
       currentUser = {
         name: mergedUser.fullName || mergedUser.name || "Alex Carter",
         email: mergedUser.email || "",
+        phone: mergedUser.phone || (!String(mergedUser.email || "").includes("@") ? mergedUser.email : ""),
         avatarUrl: mergedUser.avatarUrl || DEFAULT_AVATAR,
         coverUrl: mergedUser.coverUrl || DEFAULT_COVER,
         bio: mergedUser.bio || "Outdoor explorer & LeafSocial creator 🌿",
@@ -3156,6 +3208,9 @@
         const contactIcon = profileData.email.includes("@") ? "✉️" : "📱";
         chips.push(`${contactIcon} ${profileData.email}`);
       }
+      if (isOwn && profileData.phone && profileData.phone !== profileData.email) {
+        chips.push(`📱 ${profileData.phone}`);
+      }
 
       document.getElementById("profileMetaChips").innerHTML = chips
         .map((c) => `<span class="meta-tag">${escapeHtml(c)}</span>`)
@@ -3181,6 +3236,7 @@
       document.getElementById("editBio").value = currentUser.bio || "";
       document.getElementById("editAvatarUrl").value = currentUser.avatarUrl || "";
       document.getElementById("editCoverUrl").value = currentUser.coverUrl || "";
+      document.getElementById("editPhone").value = currentUser.phone || (!String(currentUser.email || "").includes("@") ? currentUser.email : "");
       document.getElementById("editLocation").value = currentUser.location || "";
       document.getElementById("editInterest").value = currentUser.interest || "";
       const adj = currentUser.profileImgAdjust || { zoom: 100, brightness: 100, contrast: 100 };
@@ -3784,6 +3840,14 @@
           .catch(() => {});
       }
 
+      if (req.localId) {
+        try {
+          const localReqs = JSON.parse(localStorage.getItem(LOCAL_REQUESTS_KEY) || "[]");
+          const updated = localReqs.map((r) => (r.local_id === req.localId ? { ...r, status: action } : r));
+          localStorage.setItem(LOCAL_REQUESTS_KEY, JSON.stringify(updated));
+        } catch (_e) {}
+      }
+
       if (action === "accepted") {
         directoryProfiles[req.name] = {
           name: req.name,
@@ -3833,27 +3897,27 @@
     async function searchPeopleByEmailOrPhone(rawQuery) {
       const q = normalizeContactIdentifier(rawQuery);
       if (!q) return [];
-      const digitsOnly = q.replace(/\D/g, "");
+      const tail10 = phoneTail10(q);
       const results = [];
       const seen = new Set();
 
       const addCandidate = (person) => {
         if (!person || !person.name) return;
-        const dedupeKey = `${person.name.toLowerCase()}|${person.phone || person.email || ""}`;
+        const dedupeKey = `${person.name.toLowerCase()}|${phoneTail10(person.phone) || person.email || ""}`;
         if (seen.has(dedupeKey)) return;
         seen.add(dedupeKey);
         results.push({
           ...person,
-          isFriend: contacts.includes(person.name)
+          isFriend: contacts.includes(person.name) && person.name !== currentUser.name
         });
       };
 
       if (supabaseClient) {
         try {
           const filters = [`email.ilike.%${q}%`];
-          if (digitsOnly.length >= 4) {
-            filters.push(`phone.ilike.%${digitsOnly}%`);
-            filters.push(`contact_key.ilike.%${digitsOnly}%`);
+          if (tail10.length >= 6) {
+            filters.push(`phone.ilike.%${tail10}%`);
+            filters.push(`contact_key.ilike.%${tail10}%`);
           }
           const { data: cloudMatches } = await supabaseClient
             .from("member_directory")
@@ -3880,31 +3944,40 @@
       }
 
       Object.values(directoryProfiles).forEach((p) => {
-        const pEmail = (p.email || "").toLowerCase();
-        const pPhone = (p.phone || "").replace(/\D/g, "");
-        if ((pEmail && pEmail.includes(q)) || (digitsOnly.length >= 4 && pPhone.includes(digitsOnly))) {
-          addCandidate({ ...p, isRegisteredMember: true });
+        if (contactsMatch(p.email, q) || contactsMatch(p.phone, q) || (p.email && p.email.includes(q)) || (tail10.length >= 6 && phoneTail10(p.phone).includes(tail10))) {
+          addCandidate({
+            contactKey: p.phone || p.email || p.name,
+            ...p,
+            isRegisteredMember: true
+          });
         }
       });
 
       syncedPhoneDirectory.forEach((p) => {
-        const pEmail = (p.email || "").toLowerCase();
-        const pPhone = (p.phone || "").replace(/\D/g, "");
-        if ((pEmail && pEmail.includes(q)) || (digitsOnly.length >= 4 && pPhone.includes(digitsOnly))) {
-          addCandidate({ ...p, isRegisteredMember: true });
+        if (contactsMatch(p.email, q) || contactsMatch(p.phone, q) || (p.email && p.email.includes(q)) || (tail10.length >= 6 && phoneTail10(p.phone).includes(tail10))) {
+          addCandidate({
+            contactKey: p.phone || p.email || p.name,
+            ...p,
+            isRegisteredMember: true
+          });
         }
       });
 
       const savedAccounts = getAccounts();
       Object.values(savedAccounts).forEach((acc) => {
-        const idNorm = (acc.email || "").toLowerCase();
-        const idDigits = idNorm.replace(/\D/g, "");
-        if ((idNorm && idNorm.includes(q)) || (digitsOnly.length >= 4 && idDigits.includes(digitsOnly))) {
+        const idNorm = normalizeContactIdentifier(acc.email || "");
+        const phoneNorm = normalizeContactIdentifier(acc.phone || "");
+        if (
+          contactsMatch(idNorm, q) ||
+          contactsMatch(phoneNorm, q) ||
+          (idNorm && idNorm.includes(q)) ||
+          (tail10.length >= 6 && (phoneTail10(idNorm).includes(tail10) || phoneTail10(phoneNorm).includes(tail10)))
+        ) {
           addCandidate({
-            contactKey: acc.email,
+            contactKey: acc.phone || acc.email,
             name: acc.fullName || acc.name || acc.email,
-            email: acc.email.includes("@") ? acc.email : "",
-            phone: !acc.email.includes("@") ? acc.email : "",
+            email: acc.email && acc.email.includes("@") ? acc.email : "",
+            phone: acc.phone || (!String(acc.email || "").includes("@") ? acc.email : ""),
             avatarUrl: acc.avatarUrl || DEFAULT_AVATAR,
             bio: acc.bio || "LeafSocial member 🌿",
             location: acc.location || "LeafSocial Community",
@@ -3941,16 +4014,42 @@
 
         const targetKey = normalizeContactIdentifier(person.contactKey || person.phone || person.email || person.name);
         const requesterKey = getMyUserKey();
+        const isSelfTest =
+          getMyContactIdentifiers().some((id) => contactsMatch(id, targetKey)) ||
+          person.name.trim().toLowerCase() === currentUser.name.trim().toLowerCase();
+
+        const reqPayload = {
+          local_id: "req-" + Date.now(),
+          requester_key: requesterKey,
+          requester_name: currentUser.name,
+          requester_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+          target_key: targetKey,
+          target_name: person.name,
+          status: "pending",
+          created_at: new Date().toISOString()
+        };
+
+        try {
+          const existingLocal = JSON.parse(localStorage.getItem(LOCAL_REQUESTS_KEY) || "[]");
+          existingLocal.unshift(reqPayload);
+          localStorage.setItem(LOCAL_REQUESTS_KEY, JSON.stringify(existingLocal.slice(0, 50)));
+        } catch (_e) {}
 
         if (supabaseClient && requesterKey) {
           await supabaseClient.from("friendships").upsert({
-            requester_key: requesterKey,
-            requester_name: currentUser.name,
-            requester_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
-            target_key: targetKey,
-            target_name: person.name,
+            requester_key: reqPayload.requester_key,
+            requester_name: reqPayload.requester_name,
+            requester_avatar: reqPayload.requester_avatar,
+            target_key: reqPayload.target_key,
+            target_name: reqPayload.target_name,
             status: "pending"
           }, { onConflict: "requester_key,target_name" }).catch(() => {});
+        }
+
+        if (isSelfTest) {
+          await loadCloudFriendships();
+          showToast("Friend request delivered to your Friend Requests card!");
+          return;
         }
 
         if (person.isRegisteredMember) {
@@ -3998,7 +4097,7 @@
       }
 
       containerEl.innerHTML = peopleList.map((p) => {
-        const alreadyFriend = contacts.includes(p.name);
+        const alreadyFriend = contacts.includes(p.name) && p.name !== currentUser.name;
         const subInfo = [p.phone, p.email].filter(Boolean).join(" · ") || p.location || "LeafSocial User";
         const statusTag = p.isRegisteredMember
           ? `<span style="color:var(--brand-primary); font-weight:700;">● On LeafSocial</span>`
@@ -4591,6 +4690,7 @@
         if (phoneMode) {
           const phoneAccount = saveAccount(contactId, {
             fullName,
+            phone: contactId,
             password,
             dob,
             gender,
@@ -4776,6 +4876,7 @@
         const oldName = currentUser.name;
         const newName = document.getElementById("editFullName").value.trim() || currentUser.name;
         const newBio = document.getElementById("editBio").value.trim();
+        const newPhone = normalizeContactIdentifier(document.getElementById("editPhone").value || "");
         const newLocation = document.getElementById("editLocation").value.trim();
         const newInterest = document.getElementById("editInterest").value.trim();
         const profileImgAdjust = {
@@ -4804,6 +4905,7 @@
         currentUser = {
           ...currentUser,
           name: newName,
+          phone: newPhone || currentUser.phone,
           bio: newBio,
           location: newLocation,
           interest: newInterest,
@@ -4812,9 +4914,10 @@
           profileImgAdjust
         };
 
-        if (currentUser.email) {
-          saveAccount(currentUser.email, {
+        if (currentUser.email || newPhone) {
+          saveAccount(currentUser.email || newPhone, {
             fullName: newName,
+            phone: newPhone || currentUser.phone,
             bio: newBio,
             location: newLocation,
             interest: newInterest,
@@ -4828,6 +4931,7 @@
         }
 
         await syncMemberDirectoryProfile(currentUser);
+        await loadCloudFriendships();
 
         if (supabaseClient) {
           supabaseClient.auth.updateUser({
@@ -5296,6 +5400,11 @@
 
       document.getElementById("syncContactsQuickBtn").addEventListener("click", () => {
         synchronizeDeviceContacts();
+      });
+
+      document.getElementById("refreshFriendRequestsBtn").addEventListener("click", async () => {
+        showToast("Checking for new friend requests...");
+        await loadCloudFriendships();
       });
 
       document.getElementById("closeFindFriendsModalBtn").addEventListener("click", () => {
