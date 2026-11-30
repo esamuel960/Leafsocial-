@@ -932,10 +932,36 @@
     .audio-card {
       padding: 12px;
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--brand-soft);
+    }
+
+    .audio-card-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--brand-soft);
+      width: 100%;
+    }
+
+    .audio-card audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #dc2626;
+      display: inline-block;
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
     }
 
     .post-stats {
@@ -1539,6 +1565,10 @@
     let selectedMediaType = null;
     let selectedMediaValue = "";
     let selectedMediaTitle = "";
+    let selectedMediaFile = null;
+    let mediaRecorderInstance = null;
+    let recordedChunks = [];
+    let recordingTimerInterval = null;
     let draftStoryImage = "";
     let activeChatUser = null;
 
@@ -1696,6 +1726,28 @@
       try {
         localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(initialPosts));
       } catch (_e) {}
+    }
+
+    async function uploadMediaToStorage(fileOrBlob, folder, fallbackExt = "bin") {
+      if (!supabaseClient || !fileOrBlob) return null;
+      try {
+        const rawName = fileOrBlob.name || `${folder}-${Date.now()}.${fallbackExt}`;
+        const safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `${folder}/${Date.now()}_${safeName}`;
+        const { error } = await supabaseClient.storage
+          .from("leafsocial-media")
+          .upload(path, fileOrBlob, {
+            contentType: fileOrBlob.type || undefined,
+            upsert: true
+          });
+        if (error) return null;
+        const { data } = supabaseClient.storage
+          .from("leafsocial-media")
+          .getPublicUrl(path);
+        return data?.publicUrl || null;
+      } catch (_e) {
+        return null;
+      }
     }
 
     function compressImageFile(file, maxDim = 900, quality = 0.78) {
@@ -2052,12 +2104,16 @@
           mediaHtml = `<div class="post-media-box"><img src="${p.mediaUrl}" alt="${escapeHtml(p.mediaTitle || "Photo")}" /></div>`;
         } else if (p.mediaType === "video") {
           mediaHtml = p.mediaUrl
-            ? `<div class="post-media-box"><video src="${p.mediaUrl}" controls></video></div>`
-            : `<div class="post-media-box audio-card"><span>🎥 <strong>${escapeHtml(p.mediaTitle || "Video Clip")}</strong></span><button type="button" class="media-chip" onclick="playTone()">▶ Play Clip</button></div>`;
+            ? `<div class="post-media-box"><video src="${p.mediaUrl}" controls playsinline preload="metadata"></video></div>`
+            : `<div class="post-media-box audio-card"><div class="audio-card-top"><span>🎥 <strong>${escapeHtml(p.mediaTitle || "Video Clip")}</strong></span><button type="button" class="media-chip" onclick="playDemoMelody('video')">▶ Preview Audio</button></div></div>`;
         } else if (p.mediaType === "music") {
-          mediaHtml = `<div class="post-media-box audio-card"><span>🎵 <strong>${escapeHtml(p.mediaTitle || "Music Track")}</strong></span><button type="button" class="media-chip" onclick="playTone()">▶ Listen</button></div>`;
+          mediaHtml = p.mediaUrl
+            ? `<div class="post-media-box audio-card"><div class="audio-card-top"><span>🎵 <strong>${escapeHtml(p.mediaTitle || "Music Track")}</strong></span></div><audio src="${p.mediaUrl}" controls preload="metadata"></audio></div>`
+            : `<div class="post-media-box audio-card"><div class="audio-card-top"><span>🎵 <strong>${escapeHtml(p.mediaTitle || "Music Track")}</strong></span><button type="button" class="media-chip" onclick="playDemoMelody('music')">▶ Listen</button></div></div>`;
         } else if (p.mediaType === "voice") {
-          mediaHtml = `<div class="post-media-box audio-card"><span>🎙️ <strong>${escapeHtml(p.mediaTitle || "Voice Note")}</strong></span><button type="button" class="media-chip" onclick="playTone()">▶ Play Voice</button></div>`;
+          mediaHtml = p.mediaUrl
+            ? `<div class="post-media-box audio-card"><div class="audio-card-top"><span>🎙️ <strong>${escapeHtml(p.mediaTitle || "Voice Note")}</strong></span></div><audio src="${p.mediaUrl}" controls preload="metadata"></audio></div>`
+            : `<div class="post-media-box audio-card"><div class="audio-card-top"><span>🎙️ <strong>${escapeHtml(p.mediaTitle || "Voice Note")}</strong></span><button type="button" class="media-chip" onclick="playDemoMelody('voice')">▶ Play Voice</button></div></div>`;
         }
 
         return `
@@ -2144,21 +2200,37 @@
       renderPosts();
     }
 
-    function playTone() {
+    function playDemoMelody(kind = "music") {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         const ctx = new AC();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(392, ctx.currentTime);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.62);
+        const notes = kind === "voice"
+          ? [330, 392, 440, 392, 349]
+          : [261.63, 329.63, 392.0, 493.88, 523.25];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = kind === "voice" ? "triangle" : "sine";
+          const start = ctx.currentTime + i * 0.24;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.06, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.23);
+        });
       } catch (_e) {}
+    }
+
+    function stopActiveRecording() {
+      if (recordingTimerInterval) {
+        clearInterval(recordingTimerInterval);
+        recordingTimerInterval = null;
+      }
+      if (mediaRecorderInstance && mediaRecorderInstance.state !== "inactive") {
+        try { mediaRecorderInstance.stop(); } catch (_e) {}
+      }
     }
 
     function renderSuggestions() {
@@ -2643,45 +2715,168 @@
         btn.addEventListener("click", () => {
           const type = btn.dataset.mediaType;
           const drawer = document.getElementById("composerMediaDrawer");
+          stopActiveRecording();
           if (selectedMediaType === type) {
             selectedMediaType = null;
             selectedMediaValue = "";
             selectedMediaTitle = "";
+            selectedMediaFile = null;
             drawer.classList.add("hidden");
             return;
           }
           selectedMediaType = type;
+          selectedMediaFile = null;
           drawer.classList.remove("hidden");
+
           if (type === "photo") {
             selectedMediaValue = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80";
             selectedMediaTitle = "Sunlit Forest Photo";
             drawer.innerHTML = `<strong>📷 Attach Photo:</strong><input type="file" accept="image/*" id="localMediaFile" /><input type="url" placeholder="Or paste image URL..." id="remoteMediaUrl" />`;
             document.getElementById("localMediaFile").addEventListener("change", async (ev) => {
               const f = ev.target.files[0];
-              if (f) { selectedMediaValue = await compressImageFile(f, 950, 0.8); selectedMediaTitle = f.name; }
+              if (f) {
+                selectedMediaFile = f;
+                selectedMediaValue = await compressImageFile(f, 950, 0.8);
+                selectedMediaTitle = f.name;
+              }
             });
             document.getElementById("remoteMediaUrl").addEventListener("input", (ev) => {
-              if (ev.target.value.startsWith("http")) selectedMediaValue = ev.target.value;
+              if (ev.target.value.startsWith("http")) {
+                selectedMediaFile = null;
+                selectedMediaValue = ev.target.value.trim();
+              }
             });
           } else if (type === "video") {
             selectedMediaValue = "";
-            selectedMediaTitle = "HD Scenic Nature Clip · 0:15";
-            drawer.innerHTML = `<strong>🎥 Attach Video:</strong><input type="file" accept="video/*" id="localVideoFile" />`;
+            selectedMediaTitle = "Video Clip";
+            drawer.innerHTML = `
+              <strong>🎥 Attach Video (MP4 / WebM / MOV):</strong>
+              <input type="file" accept="video/*" id="localVideoFile" />
+              <input type="url" placeholder="Or paste direct .mp4 video URL..." id="remoteVideoUrl" />
+              <div id="videoPreviewWrap" style="margin-top:8px;"></div>
+            `;
             document.getElementById("localVideoFile").addEventListener("change", (ev) => {
               const f = ev.target.files[0];
-              if (f) { selectedMediaValue = URL.createObjectURL(f); selectedMediaTitle = f.name; }
+              if (f) {
+                selectedMediaFile = f;
+                selectedMediaValue = URL.createObjectURL(f);
+                selectedMediaTitle = f.name;
+                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline style="width:100%;max-height:200px;border-radius:6px;"></video>`;
+              }
+            });
+            document.getElementById("remoteVideoUrl").addEventListener("input", (ev) => {
+              const val = ev.target.value.trim();
+              if (val.startsWith("http")) {
+                selectedMediaFile = null;
+                selectedMediaValue = val;
+                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline style="width:100%;max-height:200px;border-radius:6px;"></video>`;
+              }
             });
           } else if (type === "music") {
             selectedMediaValue = "";
             selectedMediaTitle = "LeafSocial Lo-Fi Chill Track · 1:45";
-            drawer.innerHTML = `<strong>🎵 Attach Music Track:</strong><input type="text" value="LeafSocial Lo-Fi Chill Track · 1:45" id="musicTitleInput" />`;
+            drawer.innerHTML = `
+              <strong>🎵 Attach Music Track (MP3 / WAV / M4A):</strong>
+              <input type="text" value="LeafSocial Lo-Fi Chill Track · 1:45" id="musicTitleInput" placeholder="Track title..." />
+              <input type="file" accept="audio/*" id="localMusicFile" style="margin-top:6px;" />
+              <input type="url" placeholder="Or paste direct .mp3 audio URL..." id="remoteMusicUrl" />
+              <div id="musicPreviewWrap" style="margin-top:8px;"></div>
+            `;
             document.getElementById("musicTitleInput").addEventListener("input", (ev) => {
               selectedMediaTitle = ev.target.value;
             });
+            document.getElementById("localMusicFile").addEventListener("change", (ev) => {
+              const f = ev.target.files[0];
+              if (f) {
+                selectedMediaFile = f;
+                selectedMediaValue = URL.createObjectURL(f);
+                selectedMediaTitle = f.name;
+                document.getElementById("musicTitleInput").value = f.name;
+                document.getElementById("musicPreviewWrap").innerHTML = `<audio src="${selectedMediaValue}" controls style="width:100%;"></audio>`;
+              }
+            });
+            document.getElementById("remoteMusicUrl").addEventListener("input", (ev) => {
+              const val = ev.target.value.trim();
+              if (val.startsWith("http")) {
+                selectedMediaFile = null;
+                selectedMediaValue = val;
+                document.getElementById("musicPreviewWrap").innerHTML = `<audio src="${selectedMediaValue}" controls style="width:100%;"></audio>`;
+              }
+            });
           } else if (type === "voice") {
             selectedMediaValue = "";
-            selectedMediaTitle = `${currentUser.name}'s Voice Note · 0:10`;
-            drawer.innerHTML = `<strong>🎙️ Voice Note Ready:</strong> <span>0:10 recorded</span> <button type="button" class="media-chip" onclick="playTone()">Test Audio</button>`;
+            selectedMediaTitle = `${currentUser.name}'s Voice Note`;
+            drawer.innerHTML = `
+              <strong>🎙️ Record or Upload Voice Note:</strong>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" class="btn-post" id="startRecBtn" style="padding:6px 12px; font-size:12px;">● Start Recording</button>
+                <button type="button" class="media-chip hidden" id="stopRecBtn">■ Stop</button>
+                <span id="recStatusLabel" style="font-size:12px; color:var(--text-secondary);">Tap Start Recording or choose an audio file below</span>
+              </div>
+              <input type="file" accept="audio/*" id="localVoiceFile" style="margin-top:8px;" />
+              <div id="voicePreviewWrap" style="margin-top:8px;"></div>
+            `;
+
+            const startBtn = document.getElementById("startRecBtn");
+            const stopBtn = document.getElementById("stopRecBtn");
+            const statusLbl = document.getElementById("recStatusLabel");
+            const previewWrap = document.getElementById("voicePreviewWrap");
+
+            startBtn.addEventListener("click", async () => {
+              if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusLbl.textContent = "Microphone not supported in this browser — upload an audio file below.";
+                return;
+              }
+              try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedChunks = [];
+                mediaRecorderInstance = new MediaRecorder(stream);
+                let seconds = 0;
+
+                mediaRecorderInstance.ondataavailable = (ev) => {
+                  if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+                };
+
+                mediaRecorderInstance.onstop = () => {
+                  stream.getTracks().forEach((t) => t.stop());
+                  const blob = new Blob(recordedChunks, { type: mediaRecorderInstance.mimeType || "audio/webm" });
+                  selectedMediaFile = blob;
+                  selectedMediaValue = URL.createObjectURL(blob);
+                  selectedMediaTitle = `${currentUser.name}'s Voice Note · 0:${String(seconds).padStart(2, "0")}`;
+                  statusLbl.innerHTML = `✅ Recorded (0:${String(seconds).padStart(2, "0")})`;
+                  previewWrap.innerHTML = `<audio src="${selectedMediaValue}" controls style="width:100%;"></audio>`;
+                };
+
+                mediaRecorderInstance.start();
+                startBtn.classList.add("hidden");
+                stopBtn.classList.remove("hidden");
+                statusLbl.innerHTML = `<span class="rec-dot"></span> Recording... 0:00`;
+
+                recordingTimerInterval = setInterval(() => {
+                  seconds += 1;
+                  statusLbl.innerHTML = `<span class="rec-dot"></span> Recording... 0:${String(seconds).padStart(2, "0")}`;
+                }, 1000);
+              } catch (_err) {
+                statusLbl.textContent = "Microphone permission denied. Please allow mic access or select an audio file below.";
+              }
+            });
+
+            stopBtn.addEventListener("click", () => {
+              stopActiveRecording();
+              stopBtn.classList.add("hidden");
+              startBtn.classList.remove("hidden");
+              startBtn.textContent = "● Record Again";
+            });
+
+            document.getElementById("localVoiceFile").addEventListener("change", (ev) => {
+              const f = ev.target.files[0];
+              if (f) {
+                selectedMediaFile = f;
+                selectedMediaValue = URL.createObjectURL(f);
+                selectedMediaTitle = `${currentUser.name}'s Voice Note (${f.name})`;
+                previewWrap.innerHTML = `<audio src="${selectedMediaValue}" controls style="width:100%;"></audio>`;
+              }
+            });
           }
         });
       });
@@ -2691,7 +2886,18 @@
         const body = input.value.trim();
         if (!body && !selectedMediaType) return;
 
-        setButtonLoading("publishPostBtn", true, "Posting...", "Post");
+        stopActiveRecording();
+        setButtonLoading("publishPostBtn", true, "Uploading & Posting...", "Post");
+
+        let finalMediaUrl = selectedMediaValue;
+        if (selectedMediaFile && supabaseClient) {
+          const folder = selectedMediaType || "media";
+          const ext = selectedMediaType === "video" ? "mp4" : (selectedMediaType === "music" || selectedMediaType === "voice") ? "webm" : "jpg";
+          const uploadedUrl = await uploadMediaToStorage(selectedMediaFile, folder, ext);
+          if (uploadedUrl) {
+            finalMediaUrl = uploadedUrl;
+          }
+        }
 
         const newPost = {
           id: "p-" + Date.now(),
@@ -2700,7 +2906,7 @@
           time: "Just now",
           body: body || `Shared a ${selectedMediaType} on LeafSocial 🌿`,
           mediaType: selectedMediaType,
-          mediaUrl: selectedMediaValue,
+          mediaUrl: finalMediaUrl,
           mediaTitle: selectedMediaTitle,
           likes: 0,
           liked: false,
@@ -2726,6 +2932,7 @@
         selectedMediaType = null;
         selectedMediaValue = "";
         selectedMediaTitle = "";
+        selectedMediaFile = null;
         document.getElementById("composerMediaDrawer").classList.add("hidden");
         renderPosts();
         showToast("Post published!");
