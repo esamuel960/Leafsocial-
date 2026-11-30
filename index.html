@@ -1409,6 +1409,98 @@
     .post-actions {
       display: flex;
       gap: 8px;
+      position: relative;
+    }
+
+    .like-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+    }
+
+    .reaction-picker {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 28px;
+      padding: 5px 8px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+      z-index: 25;
+    }
+
+    .like-wrapper:hover .reaction-picker,
+    .reaction-picker.open {
+      display: flex;
+    }
+
+    .reaction-opt {
+      background: none;
+      border: none;
+      font-size: 21px;
+      cursor: pointer;
+      padding: 3px 5px;
+      border-radius: 50%;
+      transition: transform 0.14s;
+      line-height: 1;
+    }
+
+    .reaction-opt:hover {
+      transform: scale(1.28) translateY(-3px);
+      background: var(--bg-hover);
+    }
+
+    .friend-req-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .friend-req-card:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .friend-req-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .btn-confirm-req {
+      background: var(--brand-primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm-req:hover {
+      background: var(--brand-primary-hover);
+    }
+
+    .btn-decline-req {
+      background: var(--bg-body);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-decline-req:hover {
+      background: var(--bg-hover);
     }
 
     .action-btn {
@@ -1894,6 +1986,13 @@
       </main>
 
       <aside class="sidebar-right">
+        <div class="card" id="friendRequestsCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div class="sidebar-title" style="margin-bottom:0;">Friend Requests</div>
+            <span id="friendReqCountBadge" style="background:#e41e3f; color:#fff; font-size:11px; font-weight:800; padding:1px 7px; border-radius:10px;">3</span>
+          </div>
+          <div id="friendRequestsBox"></div>
+        </div>
         <div class="card">
           <div class="sidebar-title">People You May Know</div>
           <div id="friendSuggestionsBox"></div>
@@ -2178,6 +2277,48 @@
     ];
 
     let initialPosts = loadSavedPosts();
+
+    const incomingFriendRequests = [
+      {
+        name: "Amara Okafor",
+        mutual: "9 mutual friends",
+        time: "2h",
+        avatarUrl: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=250&q=80",
+        bio: "Nature lover & culinary explorer in Lagos 🌿🍲",
+        location: "Lagos, Nigeria",
+        interest: "Food & Travel",
+        status: "pending"
+      },
+      {
+        name: "David Mensah",
+        mutual: "4 mutual friends",
+        time: "5h",
+        avatarUrl: "https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?auto=format&fit=crop&w=250&q=80",
+        bio: "Afrobeat guitarist & weekend hiker 🎸🏔️",
+        location: "Accra, Ghana",
+        interest: "Music & Outdoors",
+        status: "pending"
+      },
+      {
+        name: "Zainab Bello",
+        mutual: "14 mutual friends",
+        time: "1d",
+        avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=250&q=80",
+        bio: "Architect & botanical garden sketcher ✏️🌺",
+        location: "Abuja, Nigeria",
+        interest: "Design & Botany",
+        status: "pending"
+      }
+    ];
+
+    const POST_REACTIONS = [
+      { emoji: "👍", label: "Like", color: "#1e8e4e" },
+      { emoji: "❤️", label: "Love", color: "#e41e3f" },
+      { emoji: "😂", label: "Haha", color: "#d97706" },
+      { emoji: "😮", label: "Wow", color: "#d97706" },
+      { emoji: "😢", label: "Sad", color: "#2563eb" },
+      { emoji: "😡", label: "Angry", color: "#dc2626" }
+    ];
 
     const suggestions = [
       { name: "Olivia Bennett", mutual: "12 mutual friends", added: false },
@@ -2506,6 +2647,7 @@
       document.getElementById("loadMoreCard").classList.remove("hidden");
       renderStories();
       renderPosts();
+      renderFriendRequests();
       renderSuggestions();
       renderContacts();
       renderMessengerInbox();
@@ -2913,14 +3055,21 @@
             ${mediaHtml}
 
             <div class="post-stats">
-              <span>👍 ${p.likes} Likes</span>
+              <span>${escapeHtml(p.reactionEmoji || "👍")} ${p.likes} ${p.reactionLabel ? `(${escapeHtml(p.reactionLabel)})` : "Reactions"}</span>
               <span>${p.comments.length} Comments</span>
             </div>
 
             <div class="post-actions">
-              <button type="button" class="action-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">
-                ${p.liked ? "👍 Liked" : "👍 Like"}
-              </button>
+              <div class="like-wrapper" id="like-wrap-${p.id}">
+                <div class="reaction-picker" id="react-picker-${p.id}">
+                  ${POST_REACTIONS.map((r) => `
+                    <button type="button" class="reaction-opt" title="${r.label}" onclick="setPostReaction('${p.id}', '${r.emoji}', '${r.label}')">${r.emoji}</button>
+                  `).join("")}
+                </div>
+                <button type="button" class="action-btn ${p.liked ? "liked" : ""}" style="${p.liked && p.reactionColor ? `color:${p.reactionColor};` : ""}" onclick="toggleLike('${p.id}')" oncontextmenu="event.preventDefault(); document.getElementById('react-picker-${p.id}').classList.toggle('open');">
+                  ${p.liked ? `${escapeHtml(p.reactionEmoji || "👍")} ${escapeHtml(p.reactionLabel || "Liked")}` : "👍 Like"}
+                </button>
+              </div>
               <button type="button" class="action-btn" onclick="document.getElementById('c-in-${p.id}').focus()">
                 💬 Comment
               </button>
@@ -2953,8 +3102,34 @@
     function toggleLike(id) {
       const post = findOrMaterializePost(id);
       if (!post) return;
-      post.liked = !post.liked;
-      post.likes += post.liked ? 1 : -1;
+      if (post.liked) {
+        post.liked = false;
+        post.likes = Math.max(0, post.likes - 1);
+        post.reactionEmoji = "";
+        post.reactionLabel = "";
+        post.reactionColor = "";
+      } else {
+        post.liked = true;
+        post.likes += 1;
+        post.reactionEmoji = "👍";
+        post.reactionLabel = "Like";
+        post.reactionColor = "#1e8e4e";
+      }
+      persistPosts();
+      renderPosts();
+    }
+
+    function setPostReaction(id, emoji, label) {
+      const post = findOrMaterializePost(id);
+      if (!post) return;
+      const meta = POST_REACTIONS.find((r) => r.emoji === emoji) || POST_REACTIONS[0];
+      if (!post.liked) {
+        post.liked = true;
+        post.likes += 1;
+      }
+      post.reactionEmoji = meta.emoji;
+      post.reactionLabel = meta.label;
+      post.reactionColor = meta.color;
       persistPosts();
       renderPosts();
     }
@@ -3011,6 +3186,84 @@
       if (mediaRecorderInstance && mediaRecorderInstance.state !== "inactive") {
         try { mediaRecorderInstance.stop(); } catch (_e) {}
       }
+    }
+
+    function renderFriendRequests() {
+      const box = document.getElementById("friendRequestsBox");
+      const badge = document.getElementById("friendReqCountBadge");
+      if (!box) return;
+
+      const pendingCount = incomingFriendRequests.filter((r) => r.status === "pending").length;
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle("hidden", pendingCount === 0);
+      }
+
+      if (incomingFriendRequests.length === 0) {
+        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">No new friend requests.</div>`;
+        return;
+      }
+
+      box.innerHTML = incomingFriendRequests.map((req, idx) => {
+        let actionArea = "";
+        if (req.status === "pending") {
+          actionArea = `
+            <div class="friend-req-actions">
+              <button type="button" class="btn-confirm-req" onclick="respondFriendRequest(${idx}, 'accepted')">Confirm</button>
+              <button type="button" class="btn-decline-req" onclick="respondFriendRequest(${idx}, 'declined')">Delete</button>
+            </div>
+          `;
+        } else if (req.status === "accepted") {
+          actionArea = `<div style="font-size:12px; font-weight:700; color:var(--brand-primary); margin-top:4px;">✓ Request accepted · Now friends</div>`;
+        } else {
+          actionArea = `<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Request removed</div>`;
+        }
+
+        return `
+          <div class="friend-req-card">
+            <img class="avatar-img" style="width:44px;height:44px;cursor:pointer;" src="${req.avatarUrl}" alt="${escapeHtml(req.name)}" onclick="openProfilePage('${escapeHtml(req.name)}')" />
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:700; font-size:13.5px; cursor:pointer;" onclick="openProfilePage('${escapeHtml(req.name)}')">${escapeHtml(req.name)}</span>
+                <span style="font-size:11px; color:var(--text-secondary);">${escapeHtml(req.time)}</span>
+              </div>
+              <div style="font-size:11.5px; color:var(--text-secondary);">${escapeHtml(req.mutual)}</div>
+              ${actionArea}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function respondFriendRequest(idx, action) {
+      const req = incomingFriendRequests[idx];
+      if (!req) return;
+      req.status = action;
+
+      if (action === "accepted") {
+        directoryProfiles[req.name] = {
+          name: req.name,
+          avatarUrl: req.avatarUrl,
+          coverUrl: DEFAULT_COVER,
+          bio: req.bio || "LeafSocial friend 🌿",
+          location: req.location || "Lagos, Nigeria",
+          interest: req.interest || "Community"
+        };
+        if (!contacts.includes(req.name)) {
+          contacts.unshift(req.name);
+          unreadCounts[req.name] = 1;
+          chatLogs[req.name] = [
+            { from: "them", text: `Thanks for accepting my friend request, ${currentUser.name}! 👋🌿`, time: "Just now", reaction: "" }
+          ];
+        }
+        renderContacts();
+        renderMessengerInbox();
+        showToast(`You and ${req.name} are now friends!`);
+      } else {
+        showToast(`Removed friend request from ${req.name}`);
+      }
+
+      renderFriendRequests();
     }
 
     function renderSuggestions() {
