@@ -1164,7 +1164,7 @@
       <section class="login-card">
         <form id="loginForm">
           <div class="input-group">
-            <input type="email" id="loginEmail" placeholder="Email address" required />
+            <input type="text" id="loginEmail" placeholder="Email address or phone number" required />
           </div>
 
           <div class="input-group password-wrap">
@@ -1197,7 +1197,7 @@
       <div class="modal-header">
         <div>
           <h2 id="signupModalTitle">Sign Up</h2>
-          <p id="signupModalSubtitle">Sign up once — confirm your email to activate your profile.</p>
+          <p id="signupModalSubtitle">Sign up with your email or phone number, birth date, location &amp; gender.</p>
         </div>
         <button type="button" class="close-btn" id="closeSignupModalBtn">&times;</button>
       </div>
@@ -1213,7 +1213,11 @@
         </div>
 
         <div class="input-group">
-          <input type="email" id="signupEmail" placeholder="Email address (for verification)" required />
+          <input type="text" id="signupEmail" placeholder="Email address or phone number" required />
+        </div>
+
+        <div class="input-group">
+          <input type="text" id="signupLocation" placeholder="Location (City, Country — e.g. Lagos, Nigeria)" required />
         </div>
 
         <div class="input-group password-wrap">
@@ -1243,7 +1247,7 @@
 
         <div id="signupStatus" class="status-msg"></div>
 
-        <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up & Send Confirmation</button>
+        <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up</button>
       </form>
 
       <div id="verifyEmailStep" class="hidden">
@@ -1976,7 +1980,11 @@
       if (profileData.location) chips.push(`📍 ${profileData.location}`);
       if (profileData.interest) chips.push(`🌿 ${profileData.interest}`);
       if (isOwn && profileData.dob) chips.push(`🎂 ${profileData.dob}`);
-      if (isOwn && profileData.email) chips.push(`✉️ ${profileData.email} (Verified)`);
+      if (isOwn && profileData.gender) chips.push(`👤 ${profileData.gender}`);
+      if (isOwn && profileData.email) {
+        const contactIcon = profileData.email.includes("@") ? "✉️" : "📱";
+        chips.push(`${contactIcon} ${profileData.email}`);
+      }
 
       document.getElementById("profileMetaChips").innerHTML = chips
         .map((c) => `<span class="meta-tag">${escapeHtml(c)}</span>`)
@@ -2132,9 +2140,10 @@
         if (p.mediaType === "photo" && p.mediaUrl) {
           mediaHtml = `<div class="post-media-box"><img src="${p.mediaUrl}" alt="${escapeHtml(p.mediaTitle || "Photo")}" /></div>`;
         } else if (p.mediaType === "video") {
+          const isUploadPending = p.uploading && !p.mediaUrl;
           mediaHtml = p.mediaUrl
-            ? `<div class="post-media-box"><video src="${p.mediaUrl}" controls playsinline preload="metadata"></video></div>`
-            : `<div class="post-media-box audio-card"><div class="audio-card-top"><span>🎥 <strong>${escapeHtml(p.mediaTitle || "Video Clip")}</strong></span><button type="button" class="media-chip" onclick="playDemoMelody('video')">▶ Preview Audio</button></div></div>`;
+            ? `<div class="post-media-box"><video src="${p.mediaUrl}" controls playsinline preload="auto" style="background:#000;max-height:420px;object-fit:contain;"></video></div>`
+            : `<div class="post-media-box audio-card"><div class="audio-card-top"><span>🎥 <strong>${escapeHtml(p.mediaTitle || "Video Clip")}</strong></span>${isUploadPending ? `<span style="font-size:12px;color:var(--brand-primary);font-weight:600;">Uploading video...</span>` : `<button type="button" class="media-chip" onclick="playDemoMelody('video')">▶ Preview Audio</button>`}</div></div>`;
         } else if (p.mediaType === "music") {
           mediaHtml = p.mediaUrl
             ? `<div class="post-media-box audio-card"><div class="audio-card-top"><span>🎵 <strong>${escapeHtml(p.mediaTitle || "Music Track")}</strong></span></div><audio src="${p.mediaUrl}" controls preload="metadata"></audio></div>`
@@ -2314,11 +2323,26 @@
 
     function resetSignupModalToStep1() {
       document.getElementById("signupModalTitle").textContent = "Sign Up";
-      document.getElementById("signupModalSubtitle").textContent = "Sign up once — confirm your email to activate your profile.";
+      document.getElementById("signupModalSubtitle").textContent = "Sign up with your email or phone number, birth date, location & gender.";
       document.getElementById("signupForm").classList.remove("hidden");
       document.getElementById("verifyEmailStep").classList.add("hidden");
       clearStatus("signupStatus");
       clearStatus("verifyStatus");
+    }
+
+    function normalizeContactIdentifier(raw) {
+      const val = raw.trim();
+      if (val.includes("@")) return val.toLowerCase();
+      return val.replace(/[\s()-]/g, "");
+    }
+
+    function isValidEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    }
+
+    function isValidPhone(val) {
+      const digits = val.replace(/\D/g, "");
+      return digits.length >= 7 && digits.length <= 15;
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -2462,38 +2486,67 @@
         e.preventDefault();
         const first = document.getElementById("signupFirst").value.trim();
         const last = document.getElementById("signupLast").value.trim();
-        const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+        const rawContact = document.getElementById("signupEmail").value.trim();
+        const contactId = normalizeContactIdentifier(rawContact);
+        const location = document.getElementById("signupLocation").value.trim() || "Lagos, Nigeria";
         const password = document.getElementById("signupPassword").value;
         const dob = `${document.getElementById("dobDay").value} ${document.getElementById("dobMonth").value} ${document.getElementById("dobYear").value}`;
         const gender = document.querySelector('input[name="gender"]:checked')?.value || "Male";
         const fullName = `${first} ${last}`.trim();
 
-        const existing = getAccounts()[email];
+        const emailMode = isValidEmail(contactId);
+        const phoneMode = !emailMode && isValidPhone(contactId);
+
+        if (!emailMode && !phoneMode) {
+          showStatus("signupStatus", "Please enter a valid email address or mobile phone number.", "error");
+          return;
+        }
+
+        const existing = getAccounts()[contactId];
         if (existing && existing.verified) {
-          showStatus("signupStatus", "You already signed up with this email! Logging you into your saved profile...", "success");
-          const restored = saveAccount(email, { ...existing, password }, true);
+          showStatus("signupStatus", "You already signed up with this account! Logging you into your saved profile...", "success");
+          const restored = saveAccount(contactId, { ...existing, password, location, dob, gender }, true);
           setTimeout(() => {
             document.getElementById("signupModal").classList.remove("open");
             enterFeed(restored);
-          }, 700);
+          }, 600);
           return;
         }
 
         const btn = document.getElementById("signupSubmitBtn");
         btn.disabled = true;
-        setButtonLoading("signupSubmitBtn", true, "Sending Confirmation Email...", "Sign Up & Send Confirmation");
+        setButtonLoading("signupSubmitBtn", true, emailMode ? "Creating Account..." : "Activating Account...", "Sign Up");
         clearStatus("signupStatus");
+
+        // Phone number sign-up activates immediately with all profile details saved
+        if (phoneMode) {
+          const phoneAccount = saveAccount(contactId, {
+            fullName,
+            password,
+            dob,
+            gender,
+            location,
+            verified: true
+          }, true);
+          setButtonLoading("signupSubmitBtn", false, "", "Sign Up");
+          showStatus("signupStatus", "Account created! Opening your LeafSocial profile...", "success");
+          setTimeout(() => {
+            document.getElementById("signupModal").classList.remove("open");
+            enterFeed(phoneAccount);
+          }, 450);
+          return;
+        }
 
         let supabaseErrorMsg = "";
         let needsConfirmation = true;
 
         if (supabaseClient) {
           const { data, error } = await supabaseClient.auth.signUp({
-            email,
+            email: contactId,
             password,
             options: {
               emailRedirectTo: window.location.origin + window.location.pathname,
-              data: { full_name: fullName, dob, gender }
+              data: { full_name: fullName, dob, gender, location }
             }
           });
 
@@ -2504,18 +2557,19 @@
           }
         }
 
-        setButtonLoading("signupSubmitBtn", false, "", "Sign Up & Send Confirmation");
+        setButtonLoading("signupSubmitBtn", false, "", "Sign Up");
 
         if (supabaseErrorMsg.toLowerCase().includes("already registered")) {
           showStatus("signupStatus", "This email is already registered! Please Log In.", "error");
           return;
         }
 
-        pendingVerificationAccount = saveAccount(email, {
+        pendingVerificationAccount = saveAccount(contactId, {
           fullName,
           password,
           dob,
           gender,
+          location,
           verified: !needsConfirmation
         }, !needsConfirmation);
 
@@ -2529,12 +2583,12 @@
         document.getElementById("verifyEmailStep").classList.remove("hidden");
         document.getElementById("signupModalTitle").textContent = "Confirm Your Email";
         document.getElementById("signupModalSubtitle").textContent = "Enter the 6-digit code sent to your email inbox.";
-        document.getElementById("verifyEmailTarget").textContent = email;
+        document.getElementById("verifyEmailTarget").textContent = contactId;
 
         if (supabaseErrorMsg) {
           showStatus("verifyStatus", `Email notice: ${supabaseErrorMsg}`, "error");
         } else {
-          showStatus("verifyStatus", `Confirmation email sent to ${email}! Check your inbox for the link or 6-digit code.`, "success");
+          showStatus("verifyStatus", `Confirmation email sent to ${contactId}! Check your inbox for the link or 6-digit code.`, "success");
         }
       });
 
@@ -2594,7 +2648,7 @@
 
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        const email = normalizeContactIdentifier(document.getElementById("loginEmail").value);
         const password = document.getElementById("loginPassword").value;
         let ok = false;
         let resolvedAccount = getAccounts()[email] || null;
@@ -2602,13 +2656,16 @@
         setButtonLoading("loginSubmitBtn", true, "Logging In...", "Log In");
         clearStatus("loginStatus");
 
-        if (supabaseClient) {
+        if (supabaseClient && isValidEmail(email)) {
           const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (!error && data?.user) {
             ok = true;
             const meta = data.user.user_metadata || {};
             resolvedAccount = saveAccount(email, {
               fullName: resolvedAccount?.fullName || meta.full_name || email.split("@")[0],
+              location: resolvedAccount?.location || meta.location || "Lagos, Nigeria",
+              dob: resolvedAccount?.dob || meta.dob || "",
+              gender: resolvedAccount?.gender || meta.gender || "",
               password,
               verified: true
             }, true);
@@ -2632,7 +2689,7 @@
         setButtonLoading("loginSubmitBtn", false, "", "Log In");
 
         if (!ok) {
-          showStatus("loginStatus", "Invalid email or password. If you haven't registered yet, click Create new account.", "error");
+          showStatus("loginStatus", "Invalid email/phone or password. If you haven't registered yet, click Create new account.", "error");
           return;
         }
 
@@ -2775,7 +2832,7 @@
             selectedMediaTitle = "Video Clip";
             drawer.innerHTML = `
               <strong>🎥 Attach Video (MP4 / WebM / MOV):</strong>
-              <input type="file" accept="video/*" id="localVideoFile" />
+              <input type="file" accept="video/*,video/mp4,video/webm,video/quicktime" id="localVideoFile" />
               <div id="videoSizeHint" style="font-size:11px; color:var(--text-secondary); margin-top:4px;"></div>
               <input type="url" placeholder="Or paste direct .mp4 video URL..." id="remoteVideoUrl" />
               <div id="videoPreviewWrap" style="margin-top:8px;"></div>
@@ -2786,8 +2843,11 @@
                 selectedMediaFile = f;
                 selectedMediaValue = URL.createObjectURL(f);
                 selectedMediaTitle = f.name;
-                document.getElementById("videoSizeHint").textContent = `Selected: ${f.name} (${formatFileSize(f.size)}) — posts instantly while uploading in background.`;
-                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline preload="metadata" style="width:100%;max-height:200px;border-radius:6px;"></video>`;
+                const sizeWarning = f.size > 45 * 1024 * 1024
+                  ? `⚠️ Large video (${formatFileSize(f.size)}) — plays immediately locally; files under 45 MB sync to cloud storage.`
+                  : `Selected: ${f.name} (${formatFileSize(f.size)}) — ready for instant playback!`;
+                document.getElementById("videoSizeHint").textContent = sizeWarning;
+                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline preload="auto" style="width:100%;max-height:220px;border-radius:6px;background:#000;"></video>`;
               }
             });
             document.getElementById("remoteVideoUrl").addEventListener("input", (ev) => {
@@ -2795,7 +2855,7 @@
               if (val.startsWith("http")) {
                 selectedMediaFile = null;
                 selectedMediaValue = val;
-                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline preload="metadata" style="width:100%;max-height:200px;border-radius:6px;"></video>`;
+                document.getElementById("videoPreviewWrap").innerHTML = `<video src="${selectedMediaValue}" controls playsinline preload="auto" style="width:100%;max-height:220px;border-radius:6px;background:#000;"></video>`;
               }
             });
           } else if (type === "music") {
@@ -2921,6 +2981,11 @@
         const body = input.value.trim();
         if (!body && !selectedMediaType) return;
 
+        if (selectedMediaType && !selectedMediaValue && !selectedMediaFile) {
+          showToast(`Please select or paste a ${selectedMediaType} file first!`);
+          return;
+        }
+
         stopActiveRecording();
 
         const postId = "p-" + Date.now();
@@ -2928,6 +2993,12 @@
         const fileToUpload = selectedMediaFile;
         const localMediaUrl = selectedMediaValue;
         const mediaTitle = selectedMediaTitle;
+
+        const isCloudUploadable = Boolean(
+          fileToUpload &&
+          supabaseClient &&
+          fileToUpload.size <= 48 * 1024 * 1024
+        );
 
         const newPost = {
           id: postId,
@@ -2938,7 +3009,7 @@
           mediaType: mediaTypeToUpload,
           mediaUrl: localMediaUrl,
           mediaTitle,
-          uploading: Boolean(fileToUpload && supabaseClient),
+          uploading: isCloudUploadable,
           likes: 0,
           liked: false,
           saved: false,
@@ -2954,14 +3025,17 @@
         selectedMediaFile = null;
         document.getElementById("composerMediaDrawer").classList.add("hidden");
         renderPosts();
-        showToast(newPost.uploading ? "Posted! Syncing media in background..." : "Post published!");
+        showToast(isCloudUploadable ? "Posted! Syncing media in background..." : "Post published!");
 
         if (supabaseClient) {
           (async () => {
             let finalMediaUrl = localMediaUrl;
-            if (fileToUpload) {
+            if (isCloudUploadable) {
               const folder = mediaTypeToUpload || "media";
-              const ext = mediaTypeToUpload === "video" ? "mp4" : (mediaTypeToUpload === "music" || mediaTypeToUpload === "voice") ? "webm" : "jpg";
+              const nameExt = fileToUpload.name && fileToUpload.name.includes(".")
+                ? fileToUpload.name.split(".").pop().toLowerCase()
+                : "";
+              const ext = nameExt || (mediaTypeToUpload === "video" ? "mp4" : (mediaTypeToUpload === "music" || mediaTypeToUpload === "voice") ? "webm" : "jpg");
               const uploadedUrl = await uploadMediaToStorage(fileToUpload, folder, ext);
               if (uploadedUrl) {
                 finalMediaUrl = uploadedUrl;
@@ -2970,9 +3044,22 @@
 
             const targetPost = initialPosts.find((p) => p.id === postId);
             if (targetPost) {
-              targetPost.mediaUrl = finalMediaUrl;
+              const wasPlayingBlob = targetPost.mediaUrl && targetPost.mediaUrl.startsWith("blob:");
               targetPost.uploading = false;
+              if (!wasPlayingBlob && finalMediaUrl) {
+                targetPost.mediaUrl = finalMediaUrl;
+              }
               persistPosts();
+              if (wasPlayingBlob && finalMediaUrl && !finalMediaUrl.startsWith("blob:")) {
+                try {
+                  const savedList = JSON.parse(localStorage.getItem(POSTS_STORAGE_KEY) || "[]");
+                  const idx = savedList.findIndex((item) => item.id === postId);
+                  if (idx !== -1) {
+                    savedList[idx].mediaUrl = finalMediaUrl;
+                    localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(savedList));
+                  }
+                } catch (_e) {}
+              }
               renderPosts();
             }
 
@@ -2984,7 +3071,7 @@
               media_url: finalMediaUrl && !finalMediaUrl.startsWith("blob:") ? finalMediaUrl : null
             }).catch(() => {});
 
-            if (fileToUpload) {
+            if (isCloudUploadable) {
               showToast("Cloud sync complete!");
             }
           })();
