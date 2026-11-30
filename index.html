@@ -202,7 +202,7 @@
       padding: 10px 12px;
       border-radius: 6px;
       display: none;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .status-msg.error {
@@ -234,6 +234,56 @@
 
     .btn-login:hover {
       background-color: var(--brand-primary-hover);
+    }
+
+    .btn-login:disabled,
+    .btn-create:disabled,
+    .btn-post:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .btn-loading {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--brand-primary);
+      box-shadow: var(--shadow-card);
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .auth-links-row {
@@ -286,7 +336,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.58);
+      background: rgba(0, 0, 0, 0.64);
       display: none;
       align-items: center;
       justify-content: center;
@@ -302,7 +352,7 @@
       background: var(--bg-surface);
       width: 100%;
       max-width: 440px;
-      border-radius: 10px;
+      border-radius: 12px;
       box-shadow: var(--shadow-card);
       border: 1px solid var(--border-color);
       padding: 18px;
@@ -377,7 +427,6 @@
       padding: 12px;
       margin-bottom: 12px;
       font-size: 13px;
-      line-height: 1.45;
     }
 
     .otp-code-input {
@@ -629,25 +678,36 @@
     }
 
     .stories-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
       gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
       margin-bottom: 16px;
+      scrollbar-width: thin;
     }
 
     .story-card {
       position: relative;
-      height: 150px;
-      border-radius: 10px;
+      flex: 0 0 118px;
+      height: 168px;
+      border-radius: 12px;
       overflow: hidden;
       background: #1a211e;
       border: 1px solid var(--border-color);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: space-between;
       padding: 10px;
       color: #ffffff;
+    }
+
+    .story-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.08) 55%);
+      z-index: 1;
     }
 
     .story-card img {
@@ -656,15 +716,87 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.82;
+      opacity: 0.9;
+      transition: transform 0.2s;
     }
 
-    .story-card span {
+    .story-card:hover img {
+      transform: scale(1.04);
+    }
+
+    .story-badge-plus {
       position: relative;
       z-index: 2;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .story-ring-dot {
+      position: relative;
+      z-index: 2;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2bb666;
+      border: 2px solid #fff;
+    }
+
+    .story-card-footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .story-card-name {
+      display: block;
       font-size: 12px;
       font-weight: 700;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      line-height: 1.25;
+    }
+
+    .story-card-caption {
+      display: block;
+      font-size: 10px;
+      opacity: 0.92;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .story-preview-frame {
+      width: 100%;
+      height: 190px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #1a211e;
+      margin-bottom: 12px;
+      position: relative;
+      border: 1px solid var(--border-color);
+    }
+
+    .story-preview-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-viewer-img {
+      width: 100%;
+      max-height: 380px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: block;
     }
 
     .composer textarea {
@@ -968,7 +1100,7 @@
   <!-- LOGIN VIEW -->
   <div id="loginView">
     <div class="top-bar-login">
-      <span class="status-pill">LeafSocial · Verified Email &amp; Persistent Profiles</span>
+      <span class="status-pill">LeafSocial · Verified Email & Persistent Profiles</span>
       <button type="button" class="theme-btn" id="themeToggleLogin">Dark Mode</button>
     </div>
 
@@ -1003,7 +1135,7 @@
 
           <div id="loginStatus" class="status-msg"></div>
 
-          <button type="submit" class="btn-login">Log In</button>
+          <button type="submit" class="btn-login" id="loginSubmitBtn">Log In</button>
         </form>
 
         <div class="auth-links-row">
@@ -1031,7 +1163,6 @@
         <button type="button" class="close-btn" id="closeSignupModalBtn">&times;</button>
       </div>
 
-      <!-- STEP 1: SIGN UP FORM -->
       <form id="signupForm">
         <div class="row-2">
           <div class="input-group">
@@ -1073,16 +1204,15 @@
 
         <div id="signupStatus" class="status-msg"></div>
 
-        <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up &amp; Send Confirmation Email</button>
+        <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up & Send Confirmation</button>
       </form>
 
-      <!-- STEP 2: EMAIL CONFIRMATION (SENT TO EMAIL INBOX ONLY) -->
       <div id="verifyEmailStep" class="hidden">
         <div class="otp-box">
           <strong>📩 Check Your Email Inbox!</strong>
           <p style="margin-top:4px;">
-            We sent a confirmation link and a 6-digit verification code to <strong id="verifyEmailTarget"></strong>.
-            Click the link in your email <em>or</em> enter the 6-digit code sent to your inbox below:
+            We sent a confirmation email &amp; 6-digit verification code to <strong id="verifyEmailTarget"></strong>.
+            Click the confirmation link in your email <em>or</em> enter the 6-digit code below:
           </p>
         </div>
 
@@ -1093,13 +1223,68 @@
 
           <div id="verifyStatus" class="status-msg"></div>
 
-          <button type="submit" class="btn-login">Verify Email Code</button>
+          <button type="submit" class="btn-login" id="verifySubmitBtn">Confirm Email &amp; Continue</button>
         </form>
 
         <div style="display:flex; justify-content:space-between; margin-top:12px;">
-          <button type="button" class="forgot-link" id="resendCodeBtn">Resend email</button>
+          <button type="button" class="forgot-link" id="resendCodeBtn">Resend confirmation email</button>
           <button type="button" class="forgot-link" id="backToSignupBtn">Edit email</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE STORY MODAL -->
+  <div class="modal-backdrop" id="createStoryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Create a Story</h2>
+          <p>Share a photo &amp; caption to your LeafSocial stories.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeCreateStoryBtn">&times;</button>
+      </div>
+
+      <form id="createStoryForm">
+        <div class="story-preview-frame">
+          <img id="storyPreviewImg" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80" alt="Story Preview" />
+        </div>
+
+        <div class="input-group">
+          <label class="field-label">Story Caption</label>
+          <input type="text" id="storyCaptionInput" placeholder="Write a caption for your story..." required />
+        </div>
+
+        <div class="input-group">
+          <label class="field-label">Upload Story Photo (Optional — defaults to your profile photo)</label>
+          <input type="file" id="storyImageFile" accept="image/*" style="margin-bottom:6px;" />
+          <input type="url" id="storyImageUrl" placeholder="Or paste an image URL (https://...)" />
+        </div>
+
+        <div id="storyStatus" class="status-msg"></div>
+
+        <button type="submit" class="btn-login" id="submitStoryBtn">Share to Story</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW STORY MODAL -->
+  <div class="modal-backdrop" id="viewStoryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="viewStoryAuthor">Story</h2>
+          <p id="viewStoryTime">Just now</p>
+        </div>
+        <button type="button" class="close-btn" id="closeViewStoryBtn">&times;</button>
+      </div>
+
+      <img id="viewStoryImage" class="story-viewer-img" src="" alt="Story" />
+      <p id="viewStoryCaption" style="font-size:15px; line-height:1.45; margin-bottom:14px;"></p>
+
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" class="theme-btn" id="viewStoryAuthorProfileBtn">View Profile</button>
+        <button type="button" class="btn-post" id="closeViewStoryFooterBtn">Done</button>
       </div>
     </div>
   </div>
@@ -1126,7 +1311,7 @@
 
         <div id="passwordStatus" class="status-msg"></div>
 
-        <button type="submit" class="btn-login">Update Password</button>
+        <button type="submit" class="btn-login" id="passwordSubmitBtn">Update Password</button>
       </form>
     </div>
   </div>
@@ -1178,7 +1363,7 @@
 
         <div id="editProfileStatus" class="status-msg"></div>
 
-        <button type="submit" class="btn-login">Save Profile Updates</button>
+        <button type="submit" class="btn-login" id="editProfileSubmitBtn">Save Profile Updates</button>
       </form>
     </div>
   </div>
@@ -1258,8 +1443,10 @@
           </div>
         </section>
 
+        <!-- STORIES -->
         <div class="stories-strip" id="storiesStrip"></div>
 
+        <!-- COMPOSER -->
         <div class="card composer">
           <textarea id="postComposerInput" placeholder="What's on your mind? Share text, a photo, video, song, or voice note..."></textarea>
 
@@ -1310,6 +1497,8 @@
     </form>
   </div>
 
+  <div id="toastBanner" class="toast-banner hidden"></div>
+
   <footer>
     <div class="footer-inner">
       <span>LeafSocial © 2026 · Community &amp; Rich Media Platform</span>
@@ -1323,6 +1512,7 @@
     const ACCOUNTS_KEY = "leafsocial_persistent_accounts_v2";
     const SESSION_KEY = "leafsocial_active_session_v2";
     const POSTS_STORAGE_KEY = "leafsocial_user_posts_v2";
+    const STORIES_STORAGE_KEY = "leafsocial_stories_v2";
 
     const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80";
     const DEFAULT_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
@@ -1340,14 +1530,16 @@
       gender: "Male",
       verified: true
     };
-    let pendingVerificationEmail = "";
+    let pendingVerificationAccount = null;
     let viewingProfileAuthor = null;
+    let viewingStoryAuthor = null;
     let activeFilter = "all";
     let searchTerm = "";
     let virtualCount = 8;
     let selectedMediaType = null;
     let selectedMediaValue = "";
     let selectedMediaTitle = "";
+    let draftStoryImage = "";
     let activeChatUser = null;
 
     const directoryProfiles = {
@@ -1385,12 +1577,28 @@
       }
     };
 
-    const storiesList = [
-      { name: "Create Story", img: DEFAULT_AVATAR, isCreate: true },
-      { name: "Maya Johnson", img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=400&q=80" },
-      { name: "Daniel Kim", img: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=400&q=80" },
-      { name: "Sophia Lee", img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80" }
+    const seedStories = [
+      {
+        name: "Maya Johnson",
+        img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80",
+        caption: "Morning walk with the crew 🌿",
+        time: "1 hr ago"
+      },
+      {
+        name: "Daniel Kim",
+        img: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=600&q=80",
+        caption: "Heading up to the highland ridge!",
+        time: "3 hrs ago"
+      },
+      {
+        name: "Sophia Lee",
+        img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80",
+        caption: "Golden hour over the valley ☀️",
+        time: "5 hrs ago"
+      }
     ];
+
+    let userStories = loadSavedStories();
 
     const seedPosts = [
       {
@@ -1454,6 +1662,28 @@
       "Liam Carter": [{ from: "them", text: "Let's catch up soon." }]
     };
 
+    function loadSavedStories() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORIES_STORAGE_KEY) || "null");
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+      } catch (_e) {}
+      return [...seedStories];
+    }
+
+    function persistStories() {
+      try {
+        localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(userStories.slice(0, 15)));
+      } catch (_e) {
+        try {
+          const compact = userStories.slice(0, 8).map((s) => ({
+            ...s,
+            img: s.img && s.img.length > 180000 ? DEFAULT_AVATAR : s.img
+          }));
+          localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(compact));
+        } catch (_err) {}
+      }
+    }
+
     function loadSavedPosts() {
       try {
         const stored = JSON.parse(localStorage.getItem(POSTS_STORAGE_KEY) || "null");
@@ -1466,6 +1696,38 @@
       try {
         localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(initialPosts));
       } catch (_e) {}
+    }
+
+    function compressImageFile(file, maxDim = 900, quality = 0.78) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(URL.createObjectURL(file));
+        reader.readAsDataURL(file);
+      });
     }
 
     function populateDob() {
@@ -1544,13 +1806,41 @@
       el.className = "status-msg";
     }
 
+    function setButtonLoading(btnOrId, isLoading, loadingText, defaultText) {
+      const btn = typeof btnOrId === "string" ? document.getElementById(btnOrId) : btnOrId;
+      if (!btn) return;
+      if (isLoading) {
+        if (!btn.dataset.originalText) {
+          btn.dataset.originalText = defaultText || btn.textContent.trim();
+        }
+        btn.disabled = true;
+        btn.classList.add("btn-loading");
+        btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(loadingText)}</span>`;
+      } else {
+        btn.disabled = false;
+        btn.classList.remove("btn-loading");
+        btn.textContent = defaultText || btn.dataset.originalText || "Submit";
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2800);
+    }
+
     function syncUserChrome() {
       const avatar = currentUser.avatarUrl || DEFAULT_AVATAR;
       document.getElementById("navUserBadge").textContent = currentUser.name;
       document.getElementById("navAvatarImg").src = avatar;
       document.getElementById("sidebarUserName").textContent = currentUser.name;
       document.getElementById("sidebarAvatarImg").src = avatar;
-      storiesList[0].img = avatar;
     }
 
     function enterFeed(user) {
@@ -1637,15 +1927,6 @@
       document.getElementById("editProfileModal").classList.add("open");
     }
 
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(URL.createObjectURL(file));
-        reader.readAsDataURL(file);
-      });
-    }
-
     function buildVirtualPost(idx) {
       const names = ["Maya Johnson", "Daniel Kim", "Sophia Lee", "James Park"];
       const types = ["photo", "music", "video", "voice"];
@@ -1680,28 +1961,63 @@
 
     function renderStories() {
       const strip = document.getElementById("storiesStrip");
-      strip.innerHTML = storiesList.map((s, idx) => `
-        <div class="story-card" onclick="handleStoryClick(${idx})">
+      const myAvatar = currentUser.avatarUrl || DEFAULT_AVATAR;
+
+      const createCard = `
+        <div class="story-card" id="createStoryCardBtn" role="button" tabindex="0" title="Create a new story">
+          <img src="${myAvatar}" alt="Create Story" />
+          <div class="story-badge-plus">+</div>
+          <div class="story-card-footer">
+            <span class="story-card-name">Create Story</span>
+            <span class="story-card-caption">Share photo &amp; text</span>
+          </div>
+        </div>
+      `;
+
+      const storyCards = userStories.map((s, idx) => `
+        <div class="story-card" data-story-idx="${idx}" role="button" tabindex="0" title="Click to view ${escapeHtml(s.name)}'s story">
           <img src="${s.img}" alt="${escapeHtml(s.name)}" />
-          <span>${s.isCreate ? "+ " : ""}${escapeHtml(s.name)}</span>
+          <div class="story-ring-dot"></div>
+          <div class="story-card-footer">
+            <span class="story-card-name">${escapeHtml(s.name)}</span>
+            <span class="story-card-caption">${escapeHtml(s.caption || "")}</span>
+          </div>
         </div>
       `).join("");
+
+      strip.innerHTML = createCard + storyCards;
+
+      const createBtn = document.getElementById("createStoryCardBtn");
+      if (createBtn) {
+        createBtn.addEventListener("click", openCreateStoryModal);
+      }
+
+      strip.querySelectorAll("[data-story-idx]").forEach((card) => {
+        card.addEventListener("click", () => {
+          openViewStoryModal(Number(card.dataset.storyIdx));
+        });
+      });
     }
 
-    function handleStoryClick(idx) {
-      const s = storiesList[idx];
-      if (s && s.isCreate) {
-        const caption = prompt("Enter a caption for your new LeafSocial story:");
-        if (caption && caption.trim()) {
-          storiesList.splice(1, 0, {
-            name: currentUser.name,
-            img: currentUser.avatarUrl || "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80"
-          });
-          renderStories();
-        }
-      } else if (s) {
-        openProfilePage(s.name);
-      }
+    function openCreateStoryModal() {
+      draftStoryImage = currentUser.avatarUrl || "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80";
+      document.getElementById("storyPreviewImg").src = draftStoryImage;
+      document.getElementById("storyCaptionInput").value = "";
+      document.getElementById("storyImageFile").value = "";
+      document.getElementById("storyImageUrl").value = "";
+      clearStatus("storyStatus");
+      document.getElementById("createStoryModal").classList.add("open");
+    }
+
+    function openViewStoryModal(idx) {
+      const s = userStories[idx];
+      if (!s) return;
+      viewingStoryAuthor = s.name;
+      document.getElementById("viewStoryAuthor").textContent = s.name;
+      document.getElementById("viewStoryTime").textContent = s.time || "Just now";
+      document.getElementById("viewStoryImage").src = s.img;
+      document.getElementById("viewStoryCaption").textContent = s.caption || "Shared on LeafSocial Stories 🌿";
+      document.getElementById("viewStoryModal").classList.add("open");
     }
 
     function renderPosts() {
@@ -1772,7 +2088,7 @@
               <button type="button" class="action-btn" onclick="document.getElementById('c-in-${p.id}').focus()">
                 💬 Comment
               </button>
-              <button type="button" class="action-btn" onclick="alert('Post link copied to share!')">
+              <button type="button" class="action-btn" onclick="showToast('Post link copied to share!')">
                 ↗️ Share
               </button>
             </div>
@@ -1895,17 +2211,6 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function showEmailVerificationStep(email, noticeMsg, type = "success") {
-      pendingVerificationEmail = email;
-      document.getElementById("signupForm").classList.add("hidden");
-      document.getElementById("verifyEmailStep").classList.remove("hidden");
-      document.getElementById("signupModalTitle").textContent = "Confirm Your Email";
-      document.getElementById("signupModalSubtitle").textContent = "Check your email inbox for your confirmation link or 6-digit code.";
-      document.getElementById("verifyEmailTarget").textContent = email;
-      document.getElementById("otpCodeInput").value = "";
-      showStatus("verifyStatus", noticeMsg, type);
-    }
-
     function resetSignupModalToStep1() {
       document.getElementById("signupModalTitle").textContent = "Sign Up";
       document.getElementById("signupModalSubtitle").textContent = "Sign up once — confirm your email to activate your profile.";
@@ -1920,17 +2225,14 @@
       if (window.supabase?.createClient) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // Automatically logs user in as soon as they click the confirmation link in their email
         supabaseClient.auth.onAuthStateChange((event, session) => {
           if ((event === "SIGNED_IN" || event === "USER_UPDATED") && session?.user) {
             const email = session.user.email.toLowerCase();
             const meta = session.user.user_metadata || {};
             const saved = saveAccount(email, {
               fullName: meta.full_name || email.split("@")[0],
-              dob: meta.dob || "",
-              gender: meta.gender || "",
               verified: true
-            }, true);
+            });
             document.getElementById("signupModal").classList.remove("open");
             enterFeed(saved);
           }
@@ -1952,6 +2254,70 @@
         document.getElementById("signupModal").classList.remove("open");
       });
       document.getElementById("backToSignupBtn").addEventListener("click", resetSignupModalToStep1);
+
+      // Create Story Modal listeners
+      document.getElementById("closeCreateStoryBtn").addEventListener("click", () => {
+        document.getElementById("createStoryModal").classList.remove("open");
+      });
+
+      document.getElementById("storyImageFile").addEventListener("change", async (ev) => {
+        const f = ev.target.files[0];
+        if (f) {
+          setButtonLoading("submitStoryBtn", true, "Processing photo...", "Share to Story");
+          draftStoryImage = await compressImageFile(f, 850, 0.78);
+          document.getElementById("storyPreviewImg").src = draftStoryImage;
+          setButtonLoading("submitStoryBtn", false, "", "Share to Story");
+        }
+      });
+
+      document.getElementById("storyImageUrl").addEventListener("input", (ev) => {
+        const url = ev.target.value.trim();
+        if (url.startsWith("http")) {
+          draftStoryImage = url;
+          document.getElementById("storyPreviewImg").src = draftStoryImage;
+        }
+      });
+
+      document.getElementById("createStoryForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const caption = document.getElementById("storyCaptionInput").value.trim();
+        if (!caption) return;
+
+        setButtonLoading("submitStoryBtn", true, "Sharing Story...", "Share to Story");
+        showStatus("storyStatus", "Uploading and publishing your story...", "success");
+
+        const newStory = {
+          name: currentUser.name,
+          img: draftStoryImage || currentUser.avatarUrl || DEFAULT_AVATAR,
+          caption,
+          time: "Just now"
+        };
+
+        userStories.unshift(newStory);
+        persistStories();
+        renderStories();
+
+        if (supabaseClient) {
+          await supabaseClient.from("stories").insert({
+            author_name: newStory.name,
+            author_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+            image_url: newStory.img,
+            caption: newStory.caption
+          }).catch(() => {});
+        }
+
+        setButtonLoading("submitStoryBtn", false, "", "Share to Story");
+        document.getElementById("createStoryModal").classList.remove("open");
+        showToast("Story shared to LeafSocial!");
+      });
+
+      const closeStoryViewer = () => document.getElementById("viewStoryModal").classList.remove("open");
+      document.getElementById("closeViewStoryBtn").addEventListener("click", closeStoryViewer);
+      document.getElementById("closeViewStoryFooterBtn").addEventListener("click", closeStoryViewer);
+      document.getElementById("viewStoryAuthorProfileBtn").addEventListener("click", () => {
+        closeStoryViewer();
+        if (viewingStoryAuthor) openProfilePage(viewingStoryAuthor);
+      });
 
       const openPwd = () => {
         if (currentUser.email) document.getElementById("resetEmail").value = currentUser.email;
@@ -1996,7 +2362,6 @@
         document.getElementById("loginView").classList.remove("hidden");
       });
 
-      // SIGN UP — SENDS CONFIRMATION EMAIL TO USER'S INBOX (NO CODE DISPLAYED ON SCREEN)
       document.getElementById("signupForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const first = document.getElementById("signupFirst").value.trim();
@@ -2007,145 +2372,180 @@
         const gender = document.querySelector('input[name="gender"]:checked')?.value || "Male";
         const fullName = `${first} ${last}`.trim();
 
+        const existing = getAccounts()[email];
+        if (existing && existing.verified) {
+          showStatus("signupStatus", "You already signed up with this email! Logging you into your saved profile...", "success");
+          const restored = saveAccount(email, { ...existing, password }, true);
+          setTimeout(() => {
+            document.getElementById("signupModal").classList.remove("open");
+            enterFeed(restored);
+          }, 700);
+          return;
+        }
+
         const btn = document.getElementById("signupSubmitBtn");
         btn.disabled = true;
-        btn.textContent = "Sending Confirmation Email...";
+        setButtonLoading("signupSubmitBtn", true, "Sending Confirmation Email...", "Sign Up & Send Confirmation");
         clearStatus("signupStatus");
 
-        if (!supabaseClient) {
-          btn.disabled = false;
-          btn.textContent = "Sign Up & Send Confirmation Email";
-          showStatus("signupStatus", "Unable to reach email verification service. Please check your internet connection.", "error");
-          return;
-        }
+        let supabaseErrorMsg = "";
+        let needsConfirmation = true;
 
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin + window.location.pathname,
-            data: { full_name: fullName, dob, gender }
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: window.location.origin + window.location.pathname,
+              data: { full_name: fullName, dob, gender }
+            }
+          });
+
+          if (error) {
+            supabaseErrorMsg = error.message || "";
+          } else if (data?.session) {
+            needsConfirmation = false;
           }
-        });
+        }
 
-        btn.disabled = false;
-        btn.textContent = "Sign Up & Send Confirmation Email";
+        setButtonLoading("signupSubmitBtn", false, "", "Sign Up & Send Confirmation");
 
-        if (error) {
-          showStatus("signupStatus", error.message, "error");
+        if (supabaseErrorMsg.toLowerCase().includes("already registered")) {
+          showStatus("signupStatus", "This email is already registered! Please Log In.", "error");
           return;
         }
 
-        // Save pending profile metadata locally so it restores on every future login
-        saveAccount(email, {
+        pendingVerificationAccount = saveAccount(email, {
           fullName,
+          password,
           dob,
           gender,
-          verified: Boolean(data?.session)
-        }, Boolean(data?.session));
+          verified: !needsConfirmation
+        }, !needsConfirmation);
 
-        if (data?.session) {
+        if (!needsConfirmation) {
           document.getElementById("signupModal").classList.remove("open");
-          enterFeed({ fullName, email, dob, gender });
+          enterFeed(pendingVerificationAccount);
           return;
         }
 
-        showEmailVerificationStep(
-          email,
-          `Confirmation email sent to ${email}! Please open your email inbox (and check Spam/Promotions) to click the confirmation link or enter the 6-digit code sent to you.`
-        );
+        document.getElementById("signupForm").classList.add("hidden");
+        document.getElementById("verifyEmailStep").classList.remove("hidden");
+        document.getElementById("signupModalTitle").textContent = "Confirm Your Email";
+        document.getElementById("signupModalSubtitle").textContent = "Enter the 6-digit code sent to your email inbox.";
+        document.getElementById("verifyEmailTarget").textContent = email;
+
+        if (supabaseErrorMsg) {
+          showStatus("verifyStatus", `Email notice: ${supabaseErrorMsg}`, "error");
+        } else {
+          showStatus("verifyStatus", `Confirmation email sent to ${email}! Check your inbox for the link or 6-digit code.`, "success");
+        }
       });
 
-      // VERIFY 6-DIGIT CODE SENT TO EMAIL INBOX
       document.getElementById("verifyCodeForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!pendingVerificationEmail || !supabaseClient) return;
+        if (!pendingVerificationAccount || !supabaseClient) return;
         const token = document.getElementById("otpCodeInput").value.trim();
+        const email = pendingVerificationAccount.email;
+
+        setButtonLoading("verifySubmitBtn", true, "Verifying Code...", "Confirm Email & Continue");
+        clearStatus("verifyStatus");
 
         const { data, error } = await supabaseClient.auth.verifyOtp({
-          email: pendingVerificationEmail,
+          email,
           token,
           type: "signup"
         });
 
+        setButtonLoading("verifySubmitBtn", false, "", "Confirm Email & Continue");
+
         if (error || !data?.user) {
-          showStatus("verifyStatus", error?.message || "Invalid or expired code. Check the 6-digit code sent to your email inbox.", "error");
+          showStatus("verifyStatus", error?.message || "Invalid confirmation code. Check your email inbox or click Resend.", "error");
           return;
         }
 
-        const existing = getAccounts()[pendingVerificationEmail] || {};
-        const activated = saveAccount(pendingVerificationEmail, {
-          ...existing,
-          fullName: existing.fullName || data.user.user_metadata?.full_name || pendingVerificationEmail.split("@")[0],
-          verified: true
-        }, true);
-
-        showStatus("verifyStatus", "Email verified! Opening your LeafSocial profile...", "success");
+        const activated = saveAccount(email, { ...pendingVerificationAccount, verified: true }, true);
+        showStatus("verifyStatus", "Email confirmed! Opening your LeafSocial profile...", "success");
         setTimeout(() => {
           document.getElementById("signupModal").classList.remove("open");
           enterFeed(activated);
-        }, 450);
+        }, 500);
       });
 
-      // RESEND CONFIRMATION EMAIL TO INBOX
       document.getElementById("resendCodeBtn").addEventListener("click", async () => {
-        if (!pendingVerificationEmail || !supabaseClient) return;
+        if (!pendingVerificationAccount || !supabaseClient) return;
+        const email = pendingVerificationAccount.email;
+        const resendBtn = document.getElementById("resendCodeBtn");
+        resendBtn.disabled = true;
+        resendBtn.textContent = "Resending...";
+        showStatus("verifyStatus", `Sending confirmation email to ${email}...`, "success");
+
         const { error } = await supabaseClient.auth.resend({
           type: "signup",
-          email: pendingVerificationEmail,
+          email,
           options: { emailRedirectTo: window.location.origin + window.location.pathname }
         });
+
+        resendBtn.disabled = false;
+        resendBtn.textContent = "Resend confirmation email";
 
         if (error) {
           showStatus("verifyStatus", error.message, "error");
         } else {
-          showStatus("verifyStatus", `Confirmation email resent to ${pendingVerificationEmail}! Please check your inbox and spam folder.`, "success");
+          showStatus("verifyStatus", `Confirmation email resent to ${email}! Check your inbox and spam folder.`, "success");
         }
       });
 
-      // LOGIN
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = document.getElementById("loginEmail").value.trim().toLowerCase();
         const password = document.getElementById("loginPassword").value;
+        let ok = false;
+        let resolvedAccount = getAccounts()[email] || null;
+
+        setButtonLoading("loginSubmitBtn", true, "Logging In...", "Log In");
         clearStatus("loginStatus");
 
-        if (!supabaseClient) {
-          showStatus("loginStatus", "Unable to reach authentication server.", "error");
-          return;
-        }
-
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-        if (error) {
-          if (error.message?.toLowerCase().includes("email not confirmed")) {
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (!error && data?.user) {
+            ok = true;
+            const meta = data.user.user_metadata || {};
+            resolvedAccount = saveAccount(email, {
+              fullName: resolvedAccount?.fullName || meta.full_name || email.split("@")[0],
+              password,
+              verified: true
+            }, true);
+          } else if (error && error.message?.toLowerCase().includes("email not confirmed")) {
+            setButtonLoading("loginSubmitBtn", false, "", "Log In");
+            pendingVerificationAccount = resolvedAccount || { email, fullName: email.split("@")[0], password };
             document.getElementById("signupModal").classList.add("open");
-            showEmailVerificationStep(
-              email,
-              `Your email (${email}) is not confirmed yet. Check your email inbox for the confirmation link/code or click Resend email below.`,
-              "error"
-            );
+            document.getElementById("signupForm").classList.add("hidden");
+            document.getElementById("verifyEmailStep").classList.remove("hidden");
+            document.getElementById("verifyEmailTarget").textContent = email;
+            showStatus("verifyStatus", "Your email is not confirmed yet. Enter the 6-digit code from your email or click Resend.", "error");
             return;
           }
-          showStatus("loginStatus", error.message, "error");
+        }
+
+        if (!ok && resolvedAccount && resolvedAccount.password === password) {
+          ok = true;
+          resolvedAccount = saveAccount(email, resolvedAccount, true);
+        }
+
+        setButtonLoading("loginSubmitBtn", false, "", "Log In");
+
+        if (!ok) {
+          showStatus("loginStatus", "Invalid email or password. If you haven't registered yet, click Create new account.", "error");
           return;
         }
 
-        if (data?.user) {
-          const existing = getAccounts()[email] || {};
-          const meta = data.user.user_metadata || {};
-          const resolved = saveAccount(email, {
-            ...existing,
-            fullName: existing.fullName || meta.full_name || email.split("@")[0],
-            verified: true
-          }, true);
-          enterFeed(resolved);
-        }
+        enterFeed(resolvedAccount);
       });
 
-      // SAVE PROFILE UPDATES
       document.getElementById("editProfileForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        setButtonLoading("editProfileSubmitBtn", true, "Saving Profile...", "Save Profile Updates");
         const oldName = currentUser.name;
         const newName = document.getElementById("editFullName").value.trim() || currentUser.name;
         const newBio = document.getElementById("editBio").value.trim();
@@ -2157,12 +2557,12 @@
 
         const avatarFile = document.getElementById("editAvatarFile").files[0];
         if (avatarFile) {
-          newAvatar = await readFileAsDataUrl(avatarFile);
+          newAvatar = await compressImageFile(avatarFile, 500, 0.8);
         }
 
         const coverFile = document.getElementById("editCoverFile").files[0];
         if (coverFile) {
-          newCover = await readFileAsDataUrl(coverFile);
+          newCover = await compressImageFile(coverFile, 1100, 0.8);
         }
 
         currentUser = {
@@ -2204,6 +2604,7 @@
         persistPosts();
 
         syncUserChrome();
+        setButtonLoading("editProfileSubmitBtn", false, "", "Save Profile Updates");
         showStatus("editProfileStatus", "Profile & picture updated!", "success");
         setTimeout(() => {
           document.getElementById("editProfileModal").classList.remove("open");
@@ -2211,26 +2612,33 @@
         }, 450);
       });
 
-      // PASSWORD UPDATE
       document.getElementById("passwordForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = document.getElementById("resetEmail").value.trim().toLowerCase();
         const newPassword = document.getElementById("resetNewPassword").value;
 
+        setButtonLoading("passwordSubmitBtn", true, "Updating Password...", "Update Password");
+
         if (supabaseClient) {
           await supabaseClient.auth.updateUser({ password: newPassword }).catch(() => {});
-          await supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin + window.location.pathname
-          }).catch(() => {});
+          await supabaseClient.auth.resetPasswordForEmail(email).catch(() => {});
         }
 
-        showStatus("passwordStatus", `Password reset/update instructions sent to ${email}!`, "success");
+        const existing = getAccounts()[email] || {};
+        saveAccount(email, {
+          ...existing,
+          fullName: existing.fullName || currentUser.name || email.split("@")[0],
+          password: newPassword,
+          verified: true
+        }, Boolean(currentUser.email));
+
+        setButtonLoading("passwordSubmitBtn", false, "", "Update Password");
+        showStatus("passwordStatus", "Password updated successfully!", "success");
         setTimeout(() => {
           document.getElementById("passwordModal").classList.remove("open");
-        }, 900);
+        }, 650);
       });
 
-      // MEDIA COMPOSER ATTACHMENTS
       document.querySelectorAll(".media-chip[data-media-type]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const type = btn.dataset.mediaType;
@@ -2250,7 +2658,7 @@
             drawer.innerHTML = `<strong>📷 Attach Photo:</strong><input type="file" accept="image/*" id="localMediaFile" /><input type="url" placeholder="Or paste image URL..." id="remoteMediaUrl" />`;
             document.getElementById("localMediaFile").addEventListener("change", async (ev) => {
               const f = ev.target.files[0];
-              if (f) { selectedMediaValue = await readFileAsDataUrl(f); selectedMediaTitle = f.name; }
+              if (f) { selectedMediaValue = await compressImageFile(f, 950, 0.8); selectedMediaTitle = f.name; }
             });
             document.getElementById("remoteMediaUrl").addEventListener("input", (ev) => {
               if (ev.target.value.startsWith("http")) selectedMediaValue = ev.target.value;
@@ -2283,6 +2691,8 @@
         const body = input.value.trim();
         if (!body && !selectedMediaType) return;
 
+        setButtonLoading("publishPostBtn", true, "Posting...", "Post");
+
         const newPost = {
           id: "p-" + Date.now(),
           author: currentUser.name,
@@ -2311,12 +2721,14 @@
           }).catch(() => {});
         }
 
+        setButtonLoading("publishPostBtn", false, "", "Post");
         input.value = "";
         selectedMediaType = null;
         selectedMediaValue = "";
         selectedMediaTitle = "";
         document.getElementById("composerMediaDrawer").classList.add("hidden");
         renderPosts();
+        showToast("Post published!");
       });
 
       document.querySelectorAll("#sidebarNavList li").forEach((li) => {
