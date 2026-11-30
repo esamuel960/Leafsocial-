@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeafSocial — Dynamic Rendering Social Platform</title>
+  <title>LeafSocial — Connect, Share & Discover</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -38,15 +38,43 @@
       }
     };
   </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5CE; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A4B5AA; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar { transform-origin: bottom; animation: eqPulse 0.75s ease-in-out infinite; }
+    .eq-paused { animation-play-state: paused !important; transform: scaleY(0.35); }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-vinyl { animation: spinSlow 7s linear infinite; }
+    .spin-paused { animation-play-state: paused; }
+  </style>
 </head>
-<body class="bg-sagebg text-slateink font-sans antialiased selection:bg-leaf-100 selection:text-leaf-700 min-h-screen">
+<body class="bg-sagebg text-slateink font-sans antialiased selection:bg-leaf-100 selection:text-leaf-700 pb-16 md:pb-0">
 
   <!-- FRONT LANDING & LOGIN SCREEN -->
   <div id="landingAuthScreen" class="min-h-screen bg-gradient-to-br from-[#EDF4F0] via-[#F3F6F4] to-[#E4EFE9] flex flex-col justify-between">
     <div class="w-full max-w-[1080px] mx-auto px-4 sm:px-8 pt-4 flex items-center justify-between text-xs">
       <div class="flex items-center gap-2 text-[#526059]">
         <span class="inline-block w-2 h-2 rounded-full bg-leaf-600"></span>
-        <span class="font-medium">LeafSocial Dynamic Engine</span>
+        <span class="font-medium">LeafSocial Global Community</span>
       </div>
       <span id="dbBadgeFront" class="px-3 py-1 rounded-full bg-white text-leaf-700 font-semibold border border-[#DCE6E0]">
         Ready
@@ -55,16 +83,22 @@
 
     <div class="flex-1 max-w-[1080px] w-full mx-auto px-4 sm:px-8 py-8 lg:py-14 flex flex-col lg:flex-row items-center justify-between gap-10">
       <div class="w-full lg:w-[55%] text-center lg:text-left space-y-4">
-        <div class="inline-flex items-center gap-3 justify-center lg:justify-start">
-          <div class="w-12 h-12 rounded-2xl bg-leaf-600 text-white flex items-center justify-center font-display font-extrabold text-2xl shadow-md">
-            🌿
+        <div class="inline-flex items-center gap-3.5 justify-center lg:justify-start">
+          <!-- NEW MODERN BOTANICAL LEAF LOGO MARK -->
+          <div class="w-13 h-13 p-2.5 rounded-2xl bg-gradient-to-br from-leaf-500 via-leaf-600 to-leaf-800 text-white flex items-center justify-center shadow-lg ring-4 ring-leaf-100">
+            <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="white" fill-opacity="0.95"/>
+              <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M15.2 21.8H21.2M18.8 18.2V13.4" stroke="#166F3C" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="26.5" cy="25.5" r="3" fill="#A7F3D0"/>
+            </svg>
           </div>
           <h1 class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-leaf-600">
             LeafSocial
           </h1>
         </div>
         <p class="text-lg sm:text-xl text-slateink leading-relaxed max-w-lg mx-auto lg:mx-0">
-          Connect, share photos, music, videos, and voice notes with dynamic virtual feed rendering and instant account management.
+          Connect, share photos, music, videos, and voice notes with friends, groups, live chat, and dynamic feed rendering.
         </p>
       </div>
 
@@ -116,17 +150,17 @@
     </div>
 
     <footer class="bg-white border-t border-[#E5EAE7] py-3 px-4 text-center text-xs text-[#637069]">
-      LeafSocial © 2026 · Dynamic Feed & Account System
+      LeafSocial © 2026 · Instant Sign-Up & Full Social Platform
     </footer>
   </div>
 
-  <!-- SIGN UP MODAL WITH FULL DAY (1-31), MONTH (Jan-Dec), YEAR (2026-1920) SELECTORS -->
+  <!-- SIGN UP MODAL (NO EMAIL CONFIRMATION REQUIRED) -->
   <div id="signUpModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-[430px] w-full shadow-2xl border border-[#E5EAE7] overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-[430px] w-full shadow-2xl border border-[#E5EAE7] overflow-hidden animate-pop">
       <div class="px-5 py-4 border-b border-[#E5EAE7] flex items-center justify-between">
         <div>
           <h2 class="font-display font-extrabold text-xl text-slateink">Sign Up</h2>
-          <p class="text-xs text-[#637069]">Quick and easy account creation.</p>
+          <p class="text-xs text-[#637069]">Instant access — no email confirmation required.</p>
         </div>
         <button type="button" onclick="closeSignUpModal()" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-500 flex items-center justify-center">✕</button>
       </div>
@@ -175,7 +209,7 @@
 
   <!-- CHANGE / RESET PASSWORD MODAL -->
   <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-[390px] w-full shadow-2xl border border-[#E5EAE7] overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-[390px] w-full shadow-2xl border border-[#E5EAE7] overflow-hidden animate-pop">
       <div class="px-5 py-4 border-b border-[#E5EAE7] flex items-center justify-between">
         <h2 class="font-display font-bold text-lg text-slateink">Change Password</h2>
         <button type="button" onclick="closePasswordModal()" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-500 flex items-center justify-center">✕</button>
@@ -191,103 +225,765 @@
     </div>
   </div>
 
-  <!-- MAIN DYNAMIC FEED APP -->
-  <div id="mainFeedScreen" class="hidden">
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5EAE7] px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-full bg-leaf-600 text-white flex items-center justify-center font-bold">🌿</div>
-        <span class="font-display font-extrabold text-xl text-leaf-600">LeafSocial</span>
-      </div>
+  <!-- ==================== FULL MAIN SOCIAL APP ==================== -->
+  <div id="mainAppWrapper" class="hidden">
 
-      <div class="flex items-center gap-2">
-        <span id="activeUserLabel" class="text-xs font-semibold text-slateink bg-leaf-50 border border-leaf-200 px-3 py-1.5 rounded-full">
-          Alex Carter
-        </span>
-        <button type="button" onclick="openPasswordModal()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-slateink">
-          Password
-        </button>
-        <button type="button" onclick="logoutToFront()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700">
-          Log Out
-        </button>
+    <!-- STICKY TOP BAR -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5EAE7] shadow-2xs">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+
+        <div class="flex items-center gap-2.5 flex-1 max-w-md">
+          <button onclick="toggleMobileDrawer()" class="lg:hidden p-2 rounded-xl hover:bg-gray-100 text-slateink focus:outline-none" aria-label="Open menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <button onclick="switchTab('home')" class="flex items-center gap-2.5 shrink-0 group focus:outline-none">
+            <!-- NEW MODERN BOTANICAL LEAF LOGO MARK -->
+            <div class="w-9 h-9 sm:w-10 sm:h-10 p-2 rounded-xl bg-gradient-to-br from-leaf-500 via-leaf-600 to-leaf-800 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+              <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="white" fill-opacity="0.95"/>
+                <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M15.2 21.8H21.2M18.8 18.2V13.4" stroke="#166F3C" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="26.5" cy="25.5" r="3" fill="#A7F3D0"/>
+              </svg>
+            </div>
+            <span class="font-display font-extrabold text-[20px] sm:text-[22px] tracking-tight text-leaf-600 group-hover:text-leaf-700 transition-colors">
+              LeafSocial
+            </span>
+          </button>
+
+          <div class="relative flex-1 hidden sm:block">
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="Search posts, music, videos, voice..."
+              oninput="handleSearch(this.value)"
+              class="w-full bg-[#F1F3F2] hover:bg-[#EAECEB] focus:bg-white text-sm text-slateink placeholder-[#637069] px-4 pr-8 py-2 rounded-full border border-transparent focus:border-leaf-600 focus:ring-2 focus:ring-leaf-100 focus:outline-none transition-all"
+            />
+            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-2.5 items-center text-gray-400 hover:text-gray-600" title="Clear search">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex items-center justify-center gap-2 lg:gap-5 h-full" aria-label="Main navigation">
+          <button onclick="switchTab('home')" data-tab="home" class="nav-tab relative h-full px-4 flex flex-col items-center justify-center gap-0.5 text-leaf-600 font-semibold transition-colors">
+            <span class="text-sm">🏠</span>
+            <span class="text-xs">Home</span>
+            <span class="tab-indicator absolute bottom-0 inset-x-2 h-[3px] bg-leaf-600 rounded-t-full"></span>
+          </button>
+          <button onclick="switchTab('friends')" data-tab="friends" class="nav-tab relative h-full px-4 flex flex-col items-center justify-center gap-0.5 text-[#637069] hover:text-slateink font-medium transition-colors">
+            <span class="text-sm">👥</span>
+            <span class="text-xs">Friends</span>
+            <span class="tab-indicator hidden absolute bottom-0 inset-x-2 h-[3px] bg-leaf-600 rounded-t-full"></span>
+          </button>
+          <button onclick="switchTab('watch')" data-tab="watch" class="nav-tab relative h-full px-4 flex flex-col items-center justify-center gap-0.5 text-[#637069] hover:text-slateink font-medium transition-colors">
+            <span class="text-sm">🎥</span>
+            <span class="text-xs">Watch</span>
+            <span class="tab-indicator hidden absolute bottom-0 inset-x-2 h-[3px] bg-leaf-600 rounded-t-full"></span>
+          </button>
+          <button onclick="switchTab('marketplace')" data-tab="marketplace" class="nav-tab relative h-full px-4 flex flex-col items-center justify-center gap-0.5 text-[#637069] hover:text-slateink font-medium transition-colors">
+            <span class="text-sm">🛍️</span>
+            <span class="text-xs">Marketplace</span>
+            <span class="tab-indicator hidden absolute bottom-0 inset-x-2 h-[3px] bg-leaf-600 rounded-t-full"></span>
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Notifications -->
+          <div class="relative" id="notificationsContainer">
+            <button onclick="toggleNotifications()" class="relative p-2 rounded-xl hover:bg-gray-100 flex items-center justify-center text-slateink transition-colors" aria-label="Notifications">
+              <span class="text-base">🔔</span>
+              <span id="notifBadge" class="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-leaf-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">3</span>
+            </button>
+            <div id="notificationsDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-float border border-[#E5EAE7] overflow-hidden z-50 animate-pop">
+              <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-slateink">Notifications</h3>
+                <button onclick="markAllNotificationsRead()" class="text-xs font-semibold text-leaf-600 hover:text-leaf-700">Mark all read</button>
+              </div>
+              <div id="notificationsList" class="max-h-80 overflow-y-auto divide-y divide-gray-50"></div>
+            </div>
+          </div>
+
+          <!-- Profile Menu -->
+          <div class="relative" id="profileMenuContainer">
+            <button onclick="toggleProfileMenu()" class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-gray-100 transition-colors focus:outline-none">
+              <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="User" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-leaf-100" />
+              <span id="headerUserName" class="font-semibold text-sm text-slateink hidden sm:inline">Alex</span>
+            </button>
+
+            <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-float border border-[#E5EAE7] py-2 z-50 animate-pop">
+              <div onclick="openProfileModal(); toggleProfileMenu();" class="px-4 py-2.5 hover:bg-leaf-50 cursor-pointer flex items-center gap-3 border-b border-gray-100">
+                <img id="dropdownUserAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="User" class="w-10 h-10 rounded-full object-cover" />
+                <div class="min-w-0">
+                  <p id="dropdownUserName" class="font-semibold text-sm text-slateink truncate">Alex Carter</p>
+                  <p class="text-xs text-leaf-600 font-medium truncate">View profile & stats</p>
+                </div>
+              </div>
+              <button onclick="openPasswordModal(); toggleProfileMenu();" class="w-full text-left px-4 py-2.5 text-sm text-slateink hover:bg-gray-50 flex items-center gap-2.5">
+                <span>🔑</span><span>Change Password</span>
+              </button>
+              <button onclick="switchTab('saved'); toggleProfileMenu();" class="w-full text-left px-4 py-2.5 text-sm text-slateink hover:bg-gray-50 flex items-center gap-2.5">
+                <span>🔖</span><span>Saved Posts (<span id="savedCountMenu">0</span>)</span>
+              </button>
+              <button onclick="logoutToFront(); toggleProfileMenu();" class="w-full text-left px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 border-t border-gray-100 mt-1">
+                <span>🚪</span><span>Log Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
-    <main class="max-w-2xl mx-auto px-4 py-6 space-y-5">
-      <section class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4 space-y-3">
-        <textarea
-          id="dynamicPostText"
-          rows="2"
-          placeholder="Share an update with the dynamic feed..."
-          class="w-full bg-[#F1F3F2] focus:bg-white text-sm px-4 py-2.5 rounded-xl border border-transparent focus:border-leaf-600 focus:outline-none resize-none"
-        ></textarea>
-        <div class="flex items-center justify-between">
-          <span id="streamStatsLabel" class="text-xs text-[#637069]">1,000,000 dynamic stream items ready</span>
-          <button type="button" onclick="addUserPost()" class="px-4 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold">
-            Post Update
-          </button>
+    <!-- MOBILE SLIDE-OUT DRAWER -->
+    <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer()" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs lg:hidden"></div>
+    <aside id="mobileDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 bg-white shadow-2xl transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col justify-between p-4 overflow-y-auto">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 p-1.5 rounded-xl bg-gradient-to-br from-leaf-500 to-leaf-800 text-white flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="white" fill-opacity="0.95"/>
+                <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="26.5" cy="25.5" r="3" fill="#A7F3D0"/>
+              </svg>
+            </span>
+            <span class="font-display font-extrabold text-lg text-leaf-600">LeafSocial</span>
+          </div>
+          <button onclick="toggleMobileDrawer()" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500">✕</button>
         </div>
-      </section>
 
-      <section id="dynamicFeedList" class="space-y-4"></section>
+        <div onclick="openProfileModal(); toggleMobileDrawer();" class="flex items-center gap-3 p-2.5 rounded-xl bg-leaf-50/70 cursor-pointer">
+          <img id="drawerUserAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="User" class="w-10 h-10 rounded-full object-cover" />
+          <div>
+            <p id="drawerUserName" class="font-bold text-sm text-slateink">Alex Carter</p>
+            <p class="text-xs text-leaf-600">View profile</p>
+          </div>
+        </div>
 
-      <div class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4 flex items-center justify-between">
-        <span id="renderedCountLabel" class="text-xs text-[#637069]">Rendering 15 dynamic posts</span>
-        <button type="button" onclick="renderMoreDynamicPosts(15)" class="px-4 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold">
-          Load +15 Posts
+        <nav class="space-y-1">
+          <button onclick="switchTab('home'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-leaf-100 text-leaf-700 font-semibold text-sm">🏠 Home Feed</button>
+          <button onclick="switchTab('friends'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-slateink font-medium text-sm">👥 Friends</button>
+          <button onclick="switchTab('groups'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-slateink font-medium text-sm">🌲 Groups</button>
+          <button onclick="switchTab('watch'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-slateink font-medium text-sm">🎥 Watch Videos</button>
+          <button onclick="switchTab('marketplace'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-slateink font-medium text-sm">🛍️ Marketplace</button>
+          <button onclick="switchTab('saved'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-slateink font-medium text-sm">🔖 Saved Posts</button>
+          <button onclick="openPasswordModal(); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-slateink font-medium text-sm">🔑 Change Password</button>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-gray-100">
+        <button onclick="logoutToFront(); toggleMobileDrawer();" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">
+          Log Out
         </button>
       </div>
-    </main>
+    </aside>
+
+    <!-- THREE-COLUMN WORKSPACE -->
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-5 pb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="hidden lg:flex lg:col-span-3 flex-col justify-between sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar space-y-4">
+          <div class="space-y-2">
+            <button onclick="openProfileModal()" class="w-full flex items-center gap-3.5 p-2.5 rounded-2xl hover:bg-white/85 transition-all text-left group">
+              <img id="sidebarUserAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="User" class="w-11 h-11 rounded-full object-cover ring-2 ring-white shadow-2xs" />
+              <div class="min-w-0">
+                <h2 id="sidebarUserName" class="font-bold text-[15px] text-slateink group-hover:text-leaf-700 transition-colors truncate">Alex Carter</h2>
+                <p class="text-xs text-[#637069] truncate">View your profile</p>
+              </div>
+            </button>
+
+            <nav class="space-y-1 pt-1">
+              <button onclick="switchTab('home')" data-side="home" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl bg-leaf-100 text-leaf-700 font-semibold text-sm">🏠 <span>Home</span></button>
+              <button onclick="switchTab('friends')" data-side="friends" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">👥 <span>Friends</span></button>
+              <button onclick="switchTab('groups')" data-side="groups" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">🌲 <span>Groups</span></button>
+              <button onclick="switchTab('marketplace')" data-side="marketplace" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">🛍️ <span>Marketplace</span></button>
+              <button onclick="switchTab('watch')" data-side="watch" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">🎥 <span>Watch</span></button>
+              <button onclick="switchTab('memories')" data-side="memories" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">🕒 <span>Memories</span></button>
+              <button onclick="switchTab('saved')" data-side="saved" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">🔖 <span>Saved</span></button>
+              <button onclick="switchTab('pages')" data-side="pages" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">🚩 <span>Pages</span></button>
+              <button onclick="switchTab('events')" data-side="events" class="side-link w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">📅 <span>Events</span></button>
+
+              <div id="extraSidebarLinks" class="hidden space-y-1">
+                <button onclick="filterFeedByMedia('music')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">🎵 <span>Music Lounge</span></button>
+                <button onclick="filterFeedByMedia('voice')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slateink hover:bg-white/80 font-medium text-sm">🎙️ <span>Voice Notes</span></button>
+              </div>
+
+              <button onclick="toggleExtraSidebar()" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[#637069] hover:bg-white/80 font-medium text-sm">
+                <span id="seeMoreChevron" class="transition-transform duration-200">▾</span>
+                <span id="seeMoreLabel">See more</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-[#E8F5ED] via-[#F2F9F5] to-[#DCEEE3] border border-leaf-200/70 p-5 text-center shadow-card">
+            <h3 class="font-display font-bold text-[17px] leading-snug text-slateink">A more connected tomorrow</h3>
+            <p class="text-xs text-[#637069] mt-1.5 leading-relaxed">People. Ideas. Opportunities.<br/>All in one place.</p>
+            <button onclick="openProfileModal()" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white font-semibold text-xs">
+              My Profile
+            </button>
+          </div>
+        </aside>
+
+        <!-- CENTER MAIN FEED -->
+        <main class="col-span-1 lg:col-span-6 space-y-5 min-w-0">
+          <div id="homeView" class="space-y-5">
+            <!-- Stories Row -->
+            <section aria-label="Stories">
+              <div id="storiesRow" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+            </section>
+
+            <!-- Rich-Media Post Composer -->
+            <section class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4">
+              <div class="flex items-start gap-3">
+                <img id="composerUserAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="User" class="w-10 h-10 rounded-full object-cover shrink-0 mt-0.5" />
+                <div class="flex-1 min-w-0">
+                  <textarea
+                    id="postInput"
+                    rows="1"
+                    oninput="autoResizeTextarea(this)"
+                    placeholder="What's on your mind? Share a photo, song, video, or voice note..."
+                    class="w-full bg-[#F1F3F2] hover:bg-[#EAECEB] focus:bg-white text-sm text-slateink placeholder-[#637069] px-4 py-2.5 rounded-2xl border border-transparent focus:border-leaf-600 focus:ring-2 focus:ring-leaf-100 focus:outline-none resize-none transition-all"
+                  ></textarea>
+
+                  <div id="composerMetaTags" class="hidden flex-wrap items-center gap-2 mt-2"></div>
+                  <div id="composerMediaPreview" class="hidden mt-3"></div>
+
+                  <!-- Photo Picker -->
+                  <div id="photoPickerPanel" class="hidden mt-3 p-3.5 rounded-xl bg-leaf-50/75 border border-leaf-200/80 space-y-3 animate-pop">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-leaf-800">📷 Photo Studio</span>
+                      <button type="button" onclick="closeAllMediaPanels()" class="text-xs text-[#637069]">Close</button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                      <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold">
+                        <span>⬆️ Upload Photo File</span>
+                        <input type="file" accept="image/*" onchange="handleLocalPhotoUpload(event)" class="hidden" />
+                      </label>
+                      <input type="url" placeholder="Or paste image URL..." oninput="if(this.value.startsWith('http')) attachPhotoMedia(this.value, 'Web Photo')" class="flex-1 bg-white text-xs px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-leaf-600" />
+                    </div>
+                    <div class="grid grid-cols-4 gap-2">
+                      <button type="button" onclick="attachPhotoMedia('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80', 'Sunlit Redwood Forest')" class="relative h-14 rounded-lg overflow-hidden border-2 border-transparent hover:border-leaf-600">
+                        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=300&q=70" class="w-full h-full object-cover" />
+                        <span class="absolute bottom-0 inset-x-0 bg-black/55 text-[10px] text-white py-0.5 text-center">Forest</span>
+                      </button>
+                      <button type="button" onclick="attachPhotoMedia('https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80', 'Emerald Valley Overlook')" class="relative h-14 rounded-lg overflow-hidden border-2 border-transparent hover:border-leaf-600">
+                        <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=70" class="w-full h-full object-cover" />
+                        <span class="absolute bottom-0 inset-x-0 bg-black/55 text-[10px] text-white py-0.5 text-center">Valley</span>
+                      </button>
+                      <button type="button" onclick="attachPhotoMedia('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80', 'Morning Pour-Over')" class="relative h-14 rounded-lg overflow-hidden border-2 border-transparent hover:border-leaf-600">
+                        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=300&q=70" class="w-full h-full object-cover" />
+                        <span class="absolute bottom-0 inset-x-0 bg-black/55 text-[10px] text-white py-0.5 text-center">Coffee</span>
+                      </button>
+                      <button type="button" onclick="attachPhotoMedia('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1000&q=80', 'Botanical Sprout')" class="relative h-14 rounded-lg overflow-hidden border-2 border-transparent hover:border-leaf-600">
+                        <img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=300&q=70" class="w-full h-full object-cover" />
+                        <span class="absolute bottom-0 inset-x-0 bg-black/55 text-[10px] text-white py-0.5 text-center">Garden</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Video Picker -->
+                  <div id="videoPickerPanel" class="hidden mt-3 p-3.5 rounded-xl bg-leaf-50/75 border border-leaf-200/80 space-y-3 animate-pop">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-leaf-800">🎥 Video Studio</span>
+                      <button type="button" onclick="closeAllMediaPanels()" class="text-xs text-[#637069]">Close</button>
+                    </div>
+                    <label class="w-full cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold">
+                      <span>⬆️ Upload Video File (MP4 / WebM)</span>
+                      <input type="file" accept="video/*" onchange="handleLocalVideoUpload(event)" class="hidden" />
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button type="button" onclick="attachSynthVideo('aurora', 'Emerald Ridge Sunrise Timelapse', '0:15', 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-white border border-gray-200 hover:border-leaf-600 text-left">
+                        <div class="text-xs font-bold text-slateink truncate">🌄 Ridge Sunrise</div>
+                        <div class="text-[10px] text-[#637069]">0:15 · HD Scenic Loop</div>
+                      </button>
+                      <button type="button" onclick="attachSynthVideo('stream', 'Crystal Forest Waterfall Flow', '0:20', 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-white border border-gray-200 hover:border-leaf-600 text-left">
+                        <div class="text-xs font-bold text-slateink truncate">💧 Forest Waterfall</div>
+                        <div class="text-[10px] text-[#637069]">0:20 · HD Nature Reel</div>
+                      </button>
+                      <button type="button" onclick="attachSynthVideo('fireflies', 'Twilight Canopy Fireflies', '0:18', 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-white border border-gray-200 hover:border-leaf-600 text-left">
+                        <div class="text-xs font-bold text-slateink truncate">✨ Canopy Fireflies</div>
+                        <div class="text-[10px] text-[#637069]">0:18 · Ambient Night</div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Music Picker -->
+                  <div id="musicPickerPanel" class="hidden mt-3 p-3.5 rounded-xl bg-leaf-50/75 border border-leaf-200/80 space-y-3 animate-pop">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-leaf-800">🎵 Music Studio</span>
+                      <button type="button" onclick="closeAllMediaPanels()" class="text-xs text-[#637069]">Close</button>
+                    </div>
+                    <label class="w-full cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold">
+                      <span>⬆️ Upload Audio Track (MP3 / WAV / OGG)</span>
+                      <input type="file" accept="audio/*" onchange="handleLocalMusicUpload(event)" class="hidden" />
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button type="button" onclick="attachSynthMusic('lofi', 'Late Night Forest Synth', 'Lo-Fi Chill', '1:42', 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=300&q=80')" class="p-2.5 rounded-lg bg-white border border-gray-200 hover:border-leaf-600 text-left">
+                        <div class="text-xs font-bold text-slateink truncate">🎹 Forest Synth</div>
+                        <div class="text-[10px] text-leaf-600 font-medium">Lo-Fi Chill · 1:42</div>
+                      </button>
+                      <button type="button" onclick="attachSynthMusic('acoustic', 'Morning Dew Acoustic', 'Acoustic Folk', '2:05', 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=300&q=80')" class="p-2.5 rounded-lg bg-white border border-gray-200 hover:border-leaf-600 text-left">
+                        <div class="text-xs font-bold text-slateink truncate">🎸 Morning Dew</div>
+                        <div class="text-[10px] text-leaf-600 font-medium">Acoustic Folk · 2:05</div>
+                      </button>
+                      <button type="button" onclick="attachSynthMusic('ambient', 'Emerald Rain Meditation', 'Ambient Pad', '2:30', 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=300&q=80')" class="p-2.5 rounded-lg bg-white border border-gray-200 hover:border-leaf-600 text-left">
+                        <div class="text-xs font-bold text-slateink truncate">🌧️ Emerald Rain</div>
+                        <div class="text-[10px] text-leaf-600 font-medium">Ambient Pad · 2:30</div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Voice Note Recorder -->
+                  <div id="voiceRecorderPanel" class="hidden mt-3 p-3.5 rounded-xl bg-leaf-50/85 border border-leaf-200 space-y-3 animate-pop">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-leaf-800">🎙️ Audio Voice Note Recorder</span>
+                      <button type="button" onclick="stopVoiceRecordingIfActive(); closeAllMediaPanels();" class="text-xs text-[#637069]">Close</button>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-leaf-200/70 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-2">
+                        <span id="recIndicatorDot" class="w-3 h-3 rounded-full bg-gray-300"></span>
+                        <span id="recTimerDisplay" class="font-mono font-bold text-sm text-slateink">0:00</span>
+                      </div>
+                      <div id="recLiveWaveform" class="flex-1 flex items-center justify-center gap-1 h-8"></div>
+                      <div class="flex items-center gap-1.5">
+                        <button id="startRecBtn" type="button" onclick="startVoiceRecording()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1">
+                          <span>●</span> Record
+                        </button>
+                        <button id="stopRecBtn" type="button" onclick="stopVoiceRecording()" class="hidden px-3 py-1.5 rounded-lg bg-slateink hover:bg-black text-white text-xs font-semibold flex items-center gap-1">
+                          <span>■</span> Stop & Attach
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tag & Feeling Pickers -->
+                  <div id="tagPickerPanel" class="hidden mt-3 p-3 rounded-xl bg-gray-50 border border-gray-200">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-semibold text-gray-700">Tag friends</span>
+                      <button type="button" onclick="closeAllMediaPanels()" class="text-xs text-gray-500">Done</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="toggleTagFriend('Maya Johnson')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-leaf-600">+ Maya Johnson</button>
+                      <button type="button" onclick="toggleTagFriend('Daniel Kim')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-leaf-600">+ Daniel Kim</button>
+                      <button type="button" onclick="toggleTagFriend('Sophia Lee')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-leaf-600">+ Sophia Lee</button>
+                      <button type="button" onclick="toggleTagFriend('James Park')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-leaf-600">+ James Park</button>
+                    </div>
+                  </div>
+
+                  <div id="feelingPickerPanel" class="hidden mt-3 p-3 rounded-xl bg-gray-50 border border-gray-200">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-semibold text-gray-700">How are you feeling?</span>
+                      <button type="button" onclick="closeAllMediaPanels()" class="text-xs text-gray-500">Close</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="selectFeeling('🌿 Inspired')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-leaf-600">🌿 Inspired</button>
+                      <button type="button" onclick="selectFeeling('🎵 Vibing')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-leaf-600">🎵 Vibing</button>
+                      <button type="button" onclick="selectFeeling('🎥 Filming')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-leaf-600">🎥 Filming</button>
+                      <button type="button" onclick="selectFeeling('🎙️ Podcasting')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-leaf-600">🎙️ Podcasting</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-gray-100 my-3"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1 flex-1">
+                  <button type="button" onclick="openMediaPanel('photoPickerPanel')" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl hover:bg-leaf-50 text-slateink hover:text-leaf-700 text-xs font-semibold">
+                    <span>📷</span><span>Photo</span>
+                  </button>
+                  <button type="button" onclick="openMediaPanel('videoPickerPanel')" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl hover:bg-leaf-50 text-slateink hover:text-leaf-700 text-xs font-semibold">
+                    <span>🎥</span><span>Video</span>
+                  </button>
+                  <button type="button" onclick="openMediaPanel('musicPickerPanel')" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl hover:bg-leaf-50 text-slateink hover:text-leaf-700 text-xs font-semibold">
+                    <span>🎵</span><span>Music</span>
+                  </button>
+                  <button type="button" onclick="openMediaPanel('voiceRecorderPanel')" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-leaf-50/80 hover:bg-leaf-100 text-leaf-700 text-xs font-semibold border border-leaf-200/60">
+                    <span>🎙️</span><span>Voice</span>
+                  </button>
+                  <button type="button" onclick="openMediaPanel('tagPickerPanel')" class="flex items-center gap-1 px-2 py-2 rounded-xl hover:bg-gray-100 text-[#637069] text-xs font-medium">
+                    <span>👥</span><span>Tag</span>
+                  </button>
+                  <button type="button" onclick="openMediaPanel('feelingPickerPanel')" class="flex items-center gap-1 px-2 py-2 rounded-xl hover:bg-gray-100 text-[#637069] text-xs font-medium">
+                    <span>😊</span><span>Feeling</span>
+                  </button>
+                </div>
+
+                <button type="button" onclick="publishNewPost()" class="px-4 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white font-semibold text-xs shadow-2xs shrink-0">
+                  Post
+                </button>
+              </div>
+            </section>
+
+            <!-- Media Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="filterFeedByMedia('all')" data-mfilter="all" class="mfilter-btn px-3.5 py-1.5 rounded-full bg-leaf-600 text-white text-xs font-semibold shadow-2xs shrink-0">All Feed</button>
+              <button onclick="filterFeedByMedia('photo')" data-mfilter="photo" class="mfilter-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-leaf-50 text-slateink border border-[#E5EAE7] text-xs font-medium shrink-0">📷 Photos</button>
+              <button onclick="filterFeedByMedia('music')" data-mfilter="music" class="mfilter-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-leaf-50 text-slateink border border-[#E5EAE7] text-xs font-medium shrink-0">🎵 Music Tracks</button>
+              <button onclick="filterFeedByMedia('video')" data-mfilter="video" class="mfilter-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-leaf-50 text-slateink border border-[#E5EAE7] text-xs font-medium shrink-0">🎥 Videos</button>
+              <button onclick="filterFeedByMedia('voice')" data-mfilter="voice" class="mfilter-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-leaf-50 text-slateink border border-[#E5EAE7] text-xs font-medium shrink-0">🎙️ Voice Notes</button>
+            </div>
+
+            <!-- Search Banner -->
+            <div id="searchStatusBanner" class="hidden bg-leaf-100/80 border border-leaf-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs text-leaf-800">
+              <span>Showing posts matching <strong id="searchQueryLabel"></strong></span>
+              <button onclick="clearSearch()" class="font-semibold underline hover:text-leaf-900">Reset filter</button>
+            </div>
+
+            <!-- Dynamic + Rich Media Feed -->
+            <section id="feedContainer" class="space-y-5" aria-label="News Feed"></section>
+
+            <!-- Dynamic Feed Batch Footer -->
+            <div class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4 flex items-center justify-between gap-3">
+              <span id="dynamicStreamStatus" class="text-xs text-[#637069]">Dynamic stream active · 1,000,000 virtual items</span>
+              <button type="button" onclick="loadMoreDynamicItems(10)" class="px-4 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold shrink-0">
+                Load +10 Posts
+              </button>
+            </div>
+          </div>
+
+          <!-- Secondary Tabs View -->
+          <div id="secondaryTabView" class="hidden space-y-5"></div>
+        </main>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="hidden lg:block lg:col-span-3 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar space-y-4">
+          <div class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 id="greetingTitle" class="font-display font-bold text-[15px] text-slateink">Good morning, Alex!</h3>
+              <p class="text-xs text-[#637069] mt-1 leading-relaxed">A brighter day starts with a stronger community.</p>
+            </div>
+            <span class="w-10 h-10 p-2 rounded-2xl bg-leaf-100 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#1E8E4E"/>
+                <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#E8F5ED" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="26.5" cy="25.5" r="3" fill="#22A058"/>
+              </svg>
+            </span>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4">
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="font-display font-bold text-[15px] text-slateink">People You May Know</h3>
+              <button onclick="switchTab('friends')" class="text-xs font-semibold text-leaf-600 hover:text-leaf-700">See all</button>
+            </div>
+            <div id="suggestionsList" class="space-y-4"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="font-display font-bold text-sm text-slateink">Sponsored</span>
+              <span class="text-[11px] text-[#637069]">Eco Partner</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=240&q=80" alt="Create a Better Tomorrow" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+              <div class="min-w-0 flex-1">
+                <h4 class="font-bold text-xs text-slateink leading-snug">Create a Better Tomorrow</h4>
+                <p class="text-[11px] text-[#637069] mt-0.5 leading-snug">Sustainable choices for a brighter future.</p>
+                <button onclick="showToast('Opening GreenEarth Hub 🌱')" class="mt-2 w-full py-1.5 px-3 rounded-lg bg-leaf-600 hover:bg-leaf-700 text-white font-semibold text-xs">
+                  Learn More
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display font-bold text-[15px] text-slateink">Contacts</h3>
+              <button onclick="toggleContactFilter()" class="p-1.5 rounded-full hover:bg-gray-100 text-[#637069] text-xs">🔍</button>
+            </div>
+            <div id="contactSearchBox" class="hidden mb-2.5">
+              <input type="text" placeholder="Search contacts..." oninput="filterContacts(this.value)" class="w-full bg-[#F1F3F2] text-xs px-3 py-1.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-leaf-600" />
+            </div>
+            <div id="contactsList" class="space-y-1"></div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+    <!-- MOBILE BOTTOM BAR -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5EAE7] flex md:hidden items-center justify-around h-14 px-2">
+      <button onclick="switchTab('home')" data-tab-mobile="home" class="flex flex-col items-center justify-center flex-1 py-1 text-leaf-600 font-semibold">
+        <span class="text-base">🏠</span><span class="text-[10px]">Home</span>
+      </button>
+      <button onclick="switchTab('friends')" data-tab-mobile="friends" class="flex flex-col items-center justify-center flex-1 py-1 text-[#637069]">
+        <span class="text-base">👥</span><span class="text-[10px]">Friends</span>
+      </button>
+      <button onclick="switchTab('watch')" data-tab-mobile="watch" class="flex flex-col items-center justify-center flex-1 py-1 text-[#637069]">
+        <span class="text-base">🎥</span><span class="text-[10px]">Watch</span>
+      </button>
+      <button onclick="switchTab('marketplace')" data-tab-mobile="marketplace" class="flex flex-col items-center justify-center flex-1 py-1 text-[#637069]">
+        <span class="text-base">🛍️</span><span class="text-[10px]">Market</span>
+      </button>
+      <button onclick="openProfileModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-[#637069]">
+        <span class="text-base">👤</span><span class="text-[10px]">Profile</span>
+      </button>
+    </nav>
+
+    <!-- STORY VIEWER MODAL -->
+    <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="relative w-full max-w-sm h-[80vh] max-h-[660px] rounded-3xl overflow-hidden bg-gray-900 shadow-2xl flex flex-col justify-between">
+        <div class="absolute top-0 inset-x-0 z-20 p-3 bg-gradient-to-b from-black/70 to-transparent">
+          <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden mb-3">
+            <div id="storyProgressBar" class="h-full bg-leaf-500 w-0"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <img id="storyModalAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover ring-2 ring-leaf-500" />
+              <div>
+                <p id="storyModalName" class="text-white font-semibold text-sm leading-tight"></p>
+                <p id="storyModalTime" class="text-white/75 text-[11px]"></p>
+              </div>
+            </div>
+            <button onclick="closeStoryModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">✕</button>
+          </div>
+        </div>
+        <img id="storyModalImage" src="" alt="Story" class="w-full h-full object-cover" />
+        <div class="absolute bottom-0 inset-x-0 z-20 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent space-y-3">
+          <p id="storyModalCaption" class="text-white text-sm font-medium"></p>
+          <form onsubmit="sendStoryReply(event)" class="flex items-center gap-2">
+            <input id="storyReplyInput" type="text" placeholder="Send a reply..." class="flex-1 bg-white/15 text-white placeholder-white/70 text-xs px-3.5 py-2.5 rounded-full border border-white/25 focus:outline-none focus:border-leaf-400" />
+            <button type="submit" class="px-3.5 py-2 rounded-full bg-leaf-600 hover:bg-leaf-500 text-white text-xs font-semibold">Send</button>
+          </form>
+        </div>
+        <button onclick="prevStory()" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/35 text-white flex items-center justify-center">‹</button>
+        <button onclick="nextStory()" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/35 text-white flex items-center justify-center">›</button>
+      </div>
+    </div>
+
+    <!-- CREATE STORY MODAL -->
+    <div id="createStoryModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl animate-pop">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+          <h3 class="font-display font-bold text-lg text-slateink">Create a Story</h3>
+          <button onclick="closeCreateStoryModal()" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-500 flex items-center justify-center">✕</button>
+        </div>
+        <form onsubmit="submitNewStory(event)" class="mt-4 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Story Caption</label>
+            <input id="newStoryCaption" type="text" required placeholder="Morning trail walk with a fresh brew ☕🌿" class="w-full bg-[#F1F3F2] text-sm px-3.5 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-leaf-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Upload Photo or Pick Scene</label>
+            <input id="newStoryFile" type="file" accept="image/*" class="w-full text-xs text-gray-600 mb-2" />
+            <select id="newStoryBg" class="w-full bg-[#F1F3F2] text-sm px-3.5 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-leaf-600">
+              <option value="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80">Misty Green Mountains</option>
+              <option value="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80">Golden Coastline</option>
+              <option value="https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=800&q=80">Botanical Greenhouse</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeCreateStoryModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-sm font-semibold">Share Story</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-pop">
+        <div class="h-24 bg-gradient-to-r from-leaf-700 via-leaf-600 to-leaf-500 relative">
+          <button onclick="closeProfileModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center">✕</button>
+        </div>
+        <div class="px-6 pb-6">
+          <div class="flex items-end justify-between -mt-10 mb-3">
+            <img id="modalUserAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" alt="User" class="w-20 h-20 rounded-full object-cover ring-4 ring-white shadow-md" />
+            <button type="button" onclick="closeProfileModal(); openPasswordModal();" class="px-3 py-1 rounded-full bg-leaf-100 text-leaf-700 text-xs font-semibold">
+              🔑 Change Password
+            </button>
+          </div>
+          <h3 id="modalUserName" class="font-display font-bold text-xl text-slateink">Alex Carter</h3>
+          <p id="modalUserBio" class="text-sm text-[#637069] mt-1">Outdoor explorer, ambient synth producer, and weekend trail photographer.</p>
+          <form onsubmit="saveProfileBio(event)" class="mt-4 space-y-3">
+            <label class="block text-xs font-semibold text-gray-700">Update Bio</label>
+            <input id="bioInput" type="text" class="w-full bg-[#F1F3F2] text-sm px-3.5 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-leaf-600" />
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100">Close</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINI-CHAT WINDOW -->
+    <div id="miniChatWindow" class="hidden fixed bottom-14 md:bottom-0 right-3 sm:right-8 z-40 w-80 bg-white rounded-t-2xl shadow-float border border-[#E5EAE7] overflow-hidden animate-pop">
+      <div class="bg-leaf-600 text-white px-3.5 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="chatContactAvatar" src="" alt="" class="w-8 h-8 rounded-full object-cover ring-2 ring-white/40" />
+          <div>
+            <p id="chatContactName" class="font-semibold text-xs leading-tight"></p>
+            <p class="text-[10px] text-leaf-100">Online</p>
+          </div>
+        </div>
+        <button onclick="closeMiniChat()" class="w-7 h-7 rounded-full hover:bg-leaf-700 flex items-center justify-center text-white text-sm">✕</button>
+      </div>
+      <div id="chatMessagesContainer" class="h-60 overflow-y-auto p-3 space-y-2.5 bg-[#F8FAF9] text-xs"></div>
+      <form onsubmit="sendChatMessage(event)" class="p-2.5 bg-white border-t border-gray-100 flex items-center gap-1.5">
+        <button type="button" onclick="sendQuickChatVoiceNote()" class="w-8 h-8 rounded-full bg-leaf-100 hover:bg-leaf-200 text-leaf-700 flex items-center justify-center shrink-0" title="Send voice note">🎙️</button>
+        <input id="chatMessageInput" type="text" placeholder="Write a message..." class="flex-1 bg-[#F1F3F2] text-xs px-3 py-2 rounded-full focus:outline-none focus:ring-1 focus:ring-leaf-600" />
+        <button type="submit" class="w-8 h-8 rounded-full bg-leaf-600 hover:bg-leaf-700 text-white flex items-center justify-center shrink-0">➤</button>
+      </form>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastBanner" class="hidden fixed bottom-16 md:bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slateink text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 animate-pop">
+      <span class="w-2 h-2 rounded-full bg-leaf-500"></span>
+      <span id="toastText"></span>
+    </div>
+
   </div>
 
   <script>
     const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
-    const ACCOUNTS_KEY = "leafsocial_dynamic_accounts_v1";
-    const SESSION_KEY = "leafsocial_dynamic_session_v1";
+    const ACCOUNTS_KEY = "leafsocial_accounts_v2";
+    const SESSION_KEY = "leafsocial_session_v2";
 
     let supabaseClient = null;
-    let currentUser = { name: "Alex Carter", email: "" };
-    let customPosts = [];
-    let renderedDynamicCount = 15;
-    const TOTAL_DYNAMIC_POSTS = 1000000;
-    const postLikesState = new Map();
+    let currentUser = {
+      name: "Alex Carter",
+      firstName: "Alex",
+      email: "",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+      bio: "Outdoor explorer, ambient synth producer, and weekend trail photographer."
+    };
+
+    let storiesData = [
+      { id: "s1", name: "Maya Johnson", avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80", image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=80", time: "2h ago", caption: "Golden hour on the ridge trail! 🌿☀️" },
+      { id: "s2", name: "Daniel Kim", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80", image: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=700&q=80", time: "4h ago", caption: "Overlooking the misty valley before sunrise 🏔️" },
+      { id: "s3", name: "Sophia Lee", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=80", time: "5h ago", caption: "Fresh air and weekend vibes in the botanical park 🌱" },
+      { id: "s4", name: "James Park", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80", image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80", time: "7h ago", caption: "Mirror lake reflection at Emerald Basin 🌲" }
+    ];
+
+    let postsData = [
+      {
+        id: "p1",
+        author: "Maya Johnson",
+        avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
+        time: "2h",
+        content: "Good vibes, great company, and an amazing view! 🌿\nLife is better together. 💚",
+        media: { type: "photo", url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1100&q=80", title: "Emerald Ridge Sunset" },
+        liked: true, likesCount: 126, likeLabelOthers: "James Park and 124 others", shares: 5, saved: false,
+        comments: [{ id: "c1", author: "James Park", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80", text: "What a breathtaking view! 🙌" }]
+      },
+      {
+        id: "p2",
+        author: "Daniel Kim",
+        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+        time: "3h",
+        feeling: "🎵 Vibing",
+        content: "Late Night Forest Synth — Lo-Fi Chill Mix 🎧🌱",
+        media: { type: "music", sourceType: "synth", preset: "lofi", title: "Late Night Forest Synth", artist: "Daniel Kim · Lo-Fi Chill", duration: "1:42", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=300&q=80" },
+        liked: false, likesCount: 94, likeLabelOthers: "Maya Johnson and 93 others", shares: 14, saved: true, comments: []
+      },
+      {
+        id: "p3",
+        author: "Sophia Lee",
+        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
+        time: "5h",
+        feeling: "🎥 Filming",
+        content: "Morning mist rolling over Emerald Ridge 🎥✨",
+        media: { type: "video", sourceType: "synth", scene: "aurora", title: "Morning Mist over Emerald Ridge (HD)", duration: "0:15", poster: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80" },
+        liked: false, likesCount: 152, likeLabelOthers: "Olivia Bennett and 151 others", shares: 19, saved: false, comments: []
+      },
+      {
+        id: "p4",
+        author: "James Park",
+        avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
+        time: "7h",
+        feeling: "🎙️ Podcasting",
+        content: "Quick voice update on Saturday's trail meetup! 🎙️🌲",
+        media: { type: "voice", sourceType: "synth", title: "Saturday Trail Meetup Voice Memo", duration: "0:18", bars: [32, 65, 88, 54, 92, 76, 45, 84, 95, 62, 48, 79, 90, 68, 52, 86, 74, 40, 66, 82, 58, 72, 44, 60] },
+        liked: true, likesCount: 48, likeLabelOthers: "Daniel Kim and 46 others", shares: 3, saved: false, comments: []
+      }
+    ];
+
+    let dynamicVirtualCount = 10;
+    const TOTAL_VIRTUAL_ITEMS = 1000000;
+
+    let suggestionsData = [
+      { id: "u1", name: "Olivia Bennett", mutual: 12, avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80", requested: false },
+      { id: "u2", name: "Ethan Walker", mutual: 8, avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80", requested: false },
+      { id: "u3", name: "Chloe Davis", mutual: 5, avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80", requested: false }
+    ];
+
+    const contactsData = [
+      { id: "ct1", name: "Daniel Kim", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80" },
+      { id: "ct2", name: "Sophia Lee", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80" },
+      { id: "ct3", name: "James Park", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80" },
+      { id: "ct4", name: "Mia Roberts", avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=150&q=80" },
+      { id: "ct5", name: "Liam Carter", avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80" }
+    ];
+
+    let notificationsData = [
+      { id: "n1", text: "<strong>Maya Johnson</strong> mentioned you in a hiking photo.", time: "18m ago", unread: true, avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" },
+      { id: "n2", text: "<strong>Daniel Kim</strong> shared a new Lo-Fi synth track.", time: "2h ago", unread: true, avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80" },
+      { id: "n3", text: "<strong>James Park</strong> posted a new audio voice note.", time: "5h ago", unread: true, avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80" }
+    ];
+
+    let pendingMedia = null;
+    let selectedFeeling = "";
+    let taggedFriends = [];
+    let currentSearchQuery = "";
+    let currentMediaFilter = "all";
+    let activeTab = "home";
+    let activeStoryIndex = 0;
+    let storyTimer = null;
+
+    let audioCtx = null;
+    let activePlayingPostId = null;
+    let activeAudioElement = null;
+    let synthLoopInterval = null;
+    let synthProgressInterval = null;
+    let synthProgressPercent = 0;
+    let voicePlaybackRates = {};
+    const activeVideoAnimators = {};
+
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordingInterval = null;
+    let recordingSeconds = 0;
+    let isRecordingVoice = false;
+
+    let activeChatContact = null;
+    const chatHistory = {
+      ct1: [{ sender: "them", type: "text", text: "Hey! Did you hear the new Forest Synth track? 🎹🌿" }],
+      ct2: [{ sender: "them", type: "text", text: "Just uploaded the sunrise timelapse video!" }],
+      ct3: [{ sender: "them", type: "voice", duration: "0:12" }],
+      ct4: [{ sender: "them", type: "text", text: "Welcome to LeafSocial!" }],
+      ct5: [{ sender: "them", type: "text", text: "Coffee at GreenLeaf tomorrow?" }]
+    };
 
     function initDobDropdowns() {
       const dayEl = document.getElementById("dobDay");
       const monthEl = document.getElementById("dobMonth");
       const yearEl = document.getElementById("dobYear");
-
       if (dayEl) {
         let days = "";
-        for (let d = 1; d <= 31; d++) {
-          days += `<option value="${d}" ${d === 14 ? "selected" : ""}>${d}</option>`;
-        }
+        for (let d = 1; d <= 31; d++) days += `<option value="${d}" ${d === 14 ? "selected" : ""}>${d}</option>`;
         dayEl.innerHTML = days;
       }
-
       if (monthEl) {
         const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        monthEl.innerHTML = months
-          .map((m) => `<option value="${m}" ${m === "May" ? "selected" : ""}>${m}</option>`)
-          .join("");
+        monthEl.innerHTML = months.map((m) => `<option value="${m}" ${m === "May" ? "selected" : ""}>${m}</option>`).join("");
       }
-
       if (yearEl) {
         const nowYear = new Date().getFullYear();
         let years = "";
-        for (let y = nowYear; y >= 1920; y--) {
-          years += `<option value="${y}" ${y === 1998 ? "selected" : ""}>${y}</option>`;
-        }
+        for (let y = nowYear; y >= 1920; y--) years += `<option value="${y}" ${y === 1998 ? "selected" : ""}>${y}</option>`;
         yearEl.innerHTML = years;
       }
     }
 
     function getStoredAccounts() {
-      try {
-        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
-      } catch (_e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch (_e) { return {}; }
     }
 
     function persistAccount(email, record) {
@@ -310,9 +1006,7 @@
 
     function openPasswordModal() {
       document.getElementById("passwordFeedback").classList.add("hidden");
-      if (currentUser.email) {
-        document.getElementById("resetEmailInput").value = currentUser.email;
-      }
+      if (currentUser.email) document.getElementById("resetEmailInput").value = currentUser.email;
       document.getElementById("passwordModal").classList.remove("hidden");
     }
 
@@ -320,24 +1014,28 @@
       document.getElementById("passwordModal").classList.add("hidden");
     }
 
-    function enterFeedWithUser(userObj) {
+    function enterMainApp(userRecord) {
+      const fullName = userRecord.fullName || userRecord.name || "Alex Carter";
       currentUser = {
-        name: userObj.fullName || userObj.name || "Alex Carter",
-        email: userObj.email || ""
+        ...currentUser,
+        name: fullName,
+        firstName: fullName.split(" ")[0],
+        email: userRecord.email || ""
       };
-      document.getElementById("activeUserLabel").textContent = currentUser.name;
+      syncUserUI();
       document.getElementById("landingAuthScreen").classList.add("hidden");
-      document.getElementById("mainFeedScreen").classList.remove("hidden");
-      renderDynamicFeed();
+      document.getElementById("mainAppWrapper").classList.remove("hidden");
+      renderFeed();
     }
 
     function enterGuestFeed() {
-      enterFeedWithUser({ name: "Alex Carter", email: "" });
+      enterMainApp({ name: "Alex Carter", email: "" });
+      showToast("Welcome to LeafSocial! 🌿");
     }
 
     function logoutToFront() {
       localStorage.removeItem(SESSION_KEY);
-      document.getElementById("mainFeedScreen").classList.add("hidden");
+      document.getElementById("mainAppWrapper").classList.add("hidden");
       document.getElementById("landingAuthScreen").classList.remove("hidden");
     }
 
@@ -361,14 +1059,15 @@
       }
 
       const saved = persistAccount(email, { fullName, password, dob, gender });
-      feedback.textContent = "Account created! Entering feed...";
+      feedback.textContent = "Account created! Entering LeafSocial...";
       feedback.className = "text-xs font-medium px-3 py-2 rounded-xl bg-leaf-100 text-leaf-800";
       feedback.classList.remove("hidden");
 
       setTimeout(() => {
         closeSignUpModal();
-        enterFeedWithUser(saved);
-      }, 450);
+        enterMainApp(saved);
+        showToast(`Welcome to LeafSocial, ${first}! 🌿`);
+      }, 400);
     }
 
     async function handleFrontLogin(event) {
@@ -378,34 +1077,35 @@
       const feedback = document.getElementById("loginFeedback");
       feedback.classList.add("hidden");
 
-      let authenticated = false;
-      let resolvedName = email.split("@")[0];
+      let ok = false;
+      let name = email.split("@")[0];
 
       if (supabaseClient) {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (!error && data?.user) {
-          authenticated = true;
-          resolvedName = data.user.user_metadata?.full_name || resolvedName;
-          persistAccount(email, { fullName: resolvedName, password });
+          ok = true;
+          name = data.user.user_metadata?.full_name || name;
+          persistAccount(email, { fullName: name, password });
         }
       }
 
-      if (!authenticated) {
+      if (!ok) {
         const localAcc = getStoredAccounts()[email];
         if (localAcc && localAcc.password === password) {
-          authenticated = true;
-          resolvedName = localAcc.fullName || resolvedName;
+          ok = true;
+          name = localAcc.fullName || name;
         }
       }
 
-      if (!authenticated) {
-        feedback.textContent = "Invalid email or password. Create a new account or reset password.";
+      if (!ok) {
+        feedback.textContent = "Invalid email or password. Create a new account or update password.";
         feedback.className = "text-xs font-medium px-3 py-2 rounded-xl bg-rose-50 text-rose-700";
         feedback.classList.remove("hidden");
         return;
       }
 
-      enterFeedWithUser({ fullName: resolvedName, email });
+      enterMainApp({ fullName: name, email });
+      showToast(`Signed in as ${name} 🌿`);
     }
 
     async function handlePasswordUpdate(event) {
@@ -425,131 +1125,697 @@
         password: newPassword
       });
 
-      feedback.textContent = "Password updated successfully!";
+      feedback.textContent = "Password updated!";
       feedback.className = "text-xs font-medium px-3 py-2 rounded-xl bg-leaf-100 text-leaf-800";
       feedback.classList.remove("hidden");
 
-      setTimeout(() => {
-        closePasswordModal();
-      }, 700);
+      setTimeout(() => closePasswordModal(), 650);
     }
 
-    function addUserPost() {
-      const textarea = document.getElementById("dynamicPostText");
-      const text = textarea.value.trim();
-      if (!text) return;
-
-      customPosts.unshift({
-        id: "custom-" + Date.now(),
-        author: currentUser.name,
-        text,
-        time: "Just now",
-        likes: 1
+    function syncUserUI() {
+      ["headerUserName", "dropdownUserName", "sidebarUserName", "drawerUserName", "modalUserName"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = id === "headerUserName" ? currentUser.firstName : currentUser.name;
       });
-      textarea.value = "";
-      renderDynamicFeed();
+      ["headerUserAvatar", "dropdownUserAvatar", "sidebarUserAvatar", "drawerUserAvatar", "composerUserAvatar", "modalUserAvatar"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.src = currentUser.avatar;
+      });
+      document.getElementById("modalUserBio").textContent = currentUser.bio;
+      document.getElementById("bioInput").value = currentUser.bio;
+      document.getElementById("greetingTitle").textContent = `Good morning, ${currentUser.firstName}!`;
+      renderStories();
     }
 
-    function buildVirtualPostItem(index) {
-      const names = ["Maya Johnson", "Daniel Kim", "Sophia Lee", "James Park", "Amara Okafor", "Lucas Silva"];
-      const topics = [
-        "Exploring sunlit trails and sharing fresh community notes.",
-        "Warm ambient synth session and morning coffee vibes.",
-        "Building greener neighborhoods and connecting creators.",
-        "Weekend photography walk & outdoor soundscapes."
-      ];
-      const author = names[index % names.length];
-      const topic = topics[index % topics.length];
+    function buildVirtualPost(index) {
+      const authors = ["Maya Johnson", "Daniel Kim", "Sophia Lee", "James Park", "Amara Okafor", "Lucas Silva"];
+      const types = ["photo", "music", "video", "voice"];
+      const type = types[index % types.length];
+      const author = authors[index % authors.length];
+      const num = (index + 1).toLocaleString();
+
+      if (type === "photo") {
+        return {
+          id: `v-${index}`,
+          author,
+          avatar: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=150&q=80",
+          time: `${(index % 23) + 1}h`,
+          content: `[Dynamic Feed #${num}] Fresh outdoor snapshot from the community trail 🌿`,
+          media: { type: "photo", url: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80", title: `Trail Snap #${num}` },
+          liked: false, likesCount: 24 + ((index * 13) % 250), likeLabelOthers: "LeafSocial members", shares: 2, saved: false, comments: []
+        };
+      }
+      if (type === "music") {
+        return {
+          id: `v-${index}`,
+          author,
+          avatar: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=150&q=80",
+          time: `${(index % 23) + 1}h`,
+          content: `[Dynamic Feed #${num}] Late evening synth session & chill beats 🎵`,
+          media: { type: "music", sourceType: "synth", preset: "lofi", title: `Forest Groove #${num}`, artist: `${author} · Chill`, duration: "1:35", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=300&q=80" },
+          liked: false, likesCount: 38 + ((index * 11) % 190), likeLabelOthers: "LeafSocial members", shares: 4, saved: false, comments: []
+        };
+      }
+      if (type === "video") {
+        return {
+          id: `v-${index}`,
+          author,
+          avatar: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=150&q=80",
+          time: `${(index % 23) + 1}h`,
+          content: `[Dynamic Feed #${num}] Scenic nature reel clip 🎥`,
+          media: { type: "video", sourceType: "synth", scene: "aurora", title: `Nature Reel #${num}`, duration: "0:15", poster: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80" },
+          liked: false, likesCount: 52 + ((index * 17) % 310), likeLabelOthers: "LeafSocial members", shares: 6, saved: false, comments: []
+        };
+      }
       return {
-        id: `vpost-${index}`,
+        id: `v-${index}`,
         author,
-        text: `[Stream #${(index + 1).toLocaleString()}] ${topic}`,
-        time: `${(index % 24) + 1}h`,
-        likes: 15 + ((index * 19) % 500)
+        avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
+        time: `${(index % 23) + 1}h`,
+        content: `[Dynamic Feed #${num}] Quick voice note for the group 🎙️`,
+        media: { type: "voice", sourceType: "synth", title: `Voice Memo #${num}`, duration: "0:12", bars: [35, 70, 85, 50, 90, 60, 80, 45, 75, 92, 55, 68, 84, 42, 78, 64, 52, 88, 60, 74, 48, 82, 56, 66] },
+        liked: false, likesCount: 19 + ((index * 7) % 120), likeLabelOthers: "LeafSocial members", shares: 1, saved: false, comments: []
       };
     }
 
-    function togglePostLike(postId, baseLikes) {
-      const current = postLikesState.get(postId) ?? { liked: false, count: baseLikes };
-      const nextLiked = !current.liked;
-      postLikesState.set(postId, {
-        liked: nextLiked,
-        count: current.count + (nextLiked ? 1 : -1)
+    function getCombinedPosts() {
+      const virtuals = [];
+      for (let i = 0; i < dynamicVirtualCount; i++) virtuals.push(buildVirtualPost(i));
+      return [...postsData, ...virtuals];
+    }
+
+    function loadMoreDynamicItems(step) {
+      dynamicVirtualCount = Math.min(TOTAL_VIRTUAL_ITEMS, dynamicVirtualCount + step);
+      renderFeed();
+      showToast(`Loaded +${step} dynamic posts`);
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    }
+
+    function closeAllMediaPanels() {
+      ["photoPickerPanel", "videoPickerPanel", "musicPickerPanel", "voiceRecorderPanel", "tagPickerPanel", "feelingPickerPanel"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
       });
-      renderDynamicFeed();
     }
 
-    function renderMoreDynamicPosts(step) {
-      renderedDynamicCount = Math.min(TOTAL_DYNAMIC_POSTS, renderedDynamicCount + step);
-      renderDynamicFeed();
+    function openMediaPanel(panelId) {
+      const target = document.getElementById(panelId);
+      const wasHidden = target.classList.contains("hidden");
+      closeAllMediaPanels();
+      if (wasHidden) target.classList.remove("hidden");
     }
 
-    function renderDynamicFeed() {
-      const listEl = document.getElementById("dynamicFeedList");
-      const countEl = document.getElementById("renderedCountLabel");
-      if (!listEl) return;
+    function renderPendingMediaPreview() {
+      const box = document.getElementById("composerMediaPreview");
+      if (!pendingMedia) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.classList.remove("hidden");
+      if (pendingMedia.type === "photo") {
+        box.innerHTML = `<div class="rounded-xl overflow-hidden border border-leaf-200"><img src="${pendingMedia.url}" class="w-full max-h-52 object-cover" /><div class="px-3 py-2 bg-white flex justify-between text-xs"><span class="font-semibold text-leaf-700">📷 ${escapeHtml(pendingMedia.title)}</span><button type="button" onclick="pendingMedia=null; renderPendingMediaPreview();" class="text-rose-600 font-semibold">Remove</button></div></div>`;
+      } else if (pendingMedia.type === "video") {
+        box.innerHTML = `<div class="p-3 rounded-xl border border-leaf-200 bg-leaf-50 flex justify-between items-center text-xs"><span class="font-bold text-leaf-800">🎥 ${escapeHtml(pendingMedia.title)}</span><button type="button" onclick="pendingMedia=null; renderPendingMediaPreview();" class="text-rose-600 font-semibold">Remove</button></div>`;
+      } else if (pendingMedia.type === "music") {
+        box.innerHTML = `<div class="p-3 rounded-xl border border-leaf-200 bg-leaf-50 flex justify-between items-center text-xs"><span class="font-bold text-leaf-800">🎵 ${escapeHtml(pendingMedia.title)}</span><button type="button" onclick="pendingMedia=null; renderPendingMediaPreview();" class="text-rose-600 font-semibold">Remove</button></div>`;
+      } else if (pendingMedia.type === "voice") {
+        box.innerHTML = `<div class="p-3 rounded-xl border border-leaf-200 bg-leaf-50 flex justify-between items-center text-xs"><span class="font-bold text-leaf-800">🎙️ Voice Note (${pendingMedia.duration})</span><button type="button" onclick="pendingMedia=null; renderPendingMediaPreview();" class="text-rose-600 font-semibold">Remove</button></div>`;
+      }
+    }
 
-      const virtualSlice = [];
-      for (let i = 0; i < renderedDynamicCount; i++) {
-        virtualSlice.push(buildVirtualPostItem(i));
+    function handleLocalPhotoUpload(e) { const f = e.target.files[0]; if (f) attachPhotoMedia(URL.createObjectURL(f), f.name); }
+    function attachPhotoMedia(url, title) { pendingMedia = { type: "photo", url, title }; closeAllMediaPanels(); renderPendingMediaPreview(); }
+    function handleLocalVideoUpload(e) { const f = e.target.files[0]; if (f) { pendingMedia = { type: "video", sourceType: "blob", url: URL.createObjectURL(f), title: f.name, duration: "HD" }; closeAllMediaPanels(); renderPendingMediaPreview(); } }
+    function attachSynthVideo(scene, title, duration, poster) { pendingMedia = { type: "video", sourceType: "synth", scene, title, duration, poster }; closeAllMediaPanels(); renderPendingMediaPreview(); }
+    function handleLocalMusicUpload(e) { const f = e.target.files[0]; if (f) { pendingMedia = { type: "music", sourceType: "blob", url: URL.createObjectURL(f), title: f.name, artist: currentUser.name, duration: "Audio", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=300&q=80" }; closeAllMediaPanels(); renderPendingMediaPreview(); } }
+    function attachSynthMusic(preset, title, artist, duration, cover) { pendingMedia = { type: "music", sourceType: "synth", preset, title, artist: `${currentUser.name} · ${artist}`, duration, cover }; closeAllMediaPanels(); renderPendingMediaPreview(); }
+
+    function initLiveWaveformBars() {
+      const c = document.getElementById("recLiveWaveform");
+      if (!c) return;
+      c.innerHTML = Array.from({ length: 24 }, (_, i) => `<span class="rec-bar w-1 rounded-full bg-leaf-500/40" style="height:${25 + ((i * 19) % 65)}%"></span>`).join("");
+    }
+
+    async function startVoiceRecording() {
+      if (isRecordingVoice) return;
+      isRecordingVoice = true;
+      recordingSeconds = 0;
+      recordedChunks = [];
+      document.getElementById("startRecBtn").classList.add("hidden");
+      document.getElementById("stopRecBtn").classList.remove("hidden");
+      document.getElementById("recIndicatorDot").className = "w-3 h-3 rounded-full bg-rose-600 animate-ping";
+      try {
+        if (navigator.mediaDevices?.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (ev) => { if (ev.data.size > 0) recordedChunks.push(ev.data); };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(recordedChunks, { type: "audio/webm" });
+            finalizeVoice("blob", URL.createObjectURL(blob));
+          };
+          mediaRecorder.start();
+        }
+      } catch (_e) { mediaRecorder = null; }
+      recordingInterval = setInterval(() => {
+        recordingSeconds++;
+        const m = Math.floor(recordingSeconds / 60);
+        const s = String(recordingSeconds % 60).padStart(2, "0");
+        document.getElementById("recTimerDisplay").textContent = `${m}:${s}`;
+        document.querySelectorAll(".rec-bar").forEach((b) => { b.style.height = `${18 + Math.floor(Math.random() * 82)}%`; b.classList.add("bg-leaf-600"); });
+      }, 350);
+    }
+
+    function stopVoiceRecording() {
+      if (!isRecordingVoice) return;
+      isRecordingVoice = false;
+      clearInterval(recordingInterval);
+      document.getElementById("startRecBtn").classList.remove("hidden");
+      document.getElementById("stopRecBtn").classList.add("hidden");
+      document.getElementById("recIndicatorDot").className = "w-3 h-3 rounded-full bg-gray-300";
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      else finalizeVoice("synth", null);
+    }
+
+    function stopVoiceRecordingIfActive() {
+      if (isRecordingVoice) { isRecordingVoice = false; clearInterval(recordingInterval); }
+    }
+
+    function finalizeVoice(sourceType, url) {
+      const secs = Math.max(3, Math.round(recordingSeconds * 0.35));
+      pendingMedia = {
+        type: "voice", sourceType, url,
+        title: `${currentUser.firstName}'s Voice Note`,
+        duration: `0:${String(secs).padStart(2, "0")}`,
+        bars: Array.from({ length: 24 }, () => 25 + Math.floor(Math.random() * 72))
+      };
+      closeAllMediaPanels();
+      renderPendingMediaPreview();
+    }
+
+    function toggleTagFriend(name) {
+      taggedFriends = taggedFriends.includes(name) ? taggedFriends.filter((x) => x !== name) : [...taggedFriends, name];
+      renderComposerMeta();
+    }
+
+    function selectFeeling(f) { selectedFeeling = f; closeAllMediaPanels(); renderComposerMeta(); }
+
+    function renderComposerMeta() {
+      const box = document.getElementById("composerMetaTags");
+      const chips = [];
+      if (selectedFeeling) chips.push(`<span class="px-2.5 py-1 rounded-full bg-leaf-100 text-leaf-800 text-xs font-medium">Feeling ${selectedFeeling}</span>`);
+      if (taggedFriends.length) chips.push(`<span class="px-2.5 py-1 rounded-full bg-gray-100 text-slateink text-xs font-medium">With ${taggedFriends.join(", ")}</span>`);
+      box.innerHTML = chips.join("");
+      box.classList.toggle("hidden", chips.length === 0);
+      box.classList.toggle("flex", chips.length > 0);
+    }
+
+    async function publishNewPost() {
+      const textarea = document.getElementById("postInput");
+      const text = textarea.value.trim();
+      if (!text && !pendingMedia) { showToast("Write something or attach media first!"); return; }
+
+      const postObj = {
+        id: "post-" + Date.now(),
+        author: currentUser.name,
+        avatar: currentUser.avatar,
+        time: "Just now",
+        feeling: selectedFeeling,
+        tagged: [...taggedFriends],
+        content: text || (pendingMedia ? `Shared a ${pendingMedia.type} on LeafSocial 🌿` : "Hello!"),
+        media: pendingMedia ? { ...pendingMedia } : null,
+        liked: false, likesCount: 0, likeLabelOthers: "LeafSocial members", shares: 0, saved: false, comments: []
+      };
+
+      postsData.unshift(postObj);
+      if (supabaseClient) {
+        await supabaseClient.from("posts").insert({
+          author_name: postObj.author,
+          author_avatar: postObj.avatar,
+          content: postObj.content,
+          feeling: postObj.feeling || null,
+          tagged_friends: postObj.tagged || [],
+          media_type: postObj.media ? postObj.media.type : null,
+          media_url: postObj.media ? (postObj.media.url || postObj.media.poster || null) : null
+        }).catch(() => {});
       }
 
-      const items = [...customPosts, ...virtualSlice];
-      listEl.innerHTML = items
-        .map((item) => {
-          const likeInfo = postLikesState.get(item.id) ?? { liked: false, count: item.likes };
-          return `
-            <article class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-4 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-9 h-9 rounded-full bg-leaf-100 text-leaf-700 font-bold text-xs flex items-center justify-center">
-                    ${item.author.charAt(0)}
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-sm text-slateink">${item.author}</h3>
-                    <p class="text-[11px] text-[#637069]">${item.time}</p>
-                  </div>
+      textarea.value = "";
+      textarea.style.height = "auto";
+      pendingMedia = null;
+      selectedFeeling = "";
+      taggedFriends = [];
+      closeAllMediaPanels();
+      renderPendingMediaPreview();
+      renderComposerMeta();
+      renderFeed();
+      showToast("Posted to LeafSocial! 🌿");
+    }
+
+    function stopAllAudioPlayback() {
+      if (activeAudioElement) { activeAudioElement.pause(); activeAudioElement = null; }
+      if (synthLoopInterval) { clearInterval(synthLoopInterval); synthLoopInterval = null; }
+      if (synthProgressInterval) { clearInterval(synthProgressInterval); synthProgressInterval = null; }
+      activePlayingPostId = null;
+      synthProgressPercent = 0;
+    }
+
+    function toggleAudioPostPlayback(postId) {
+      const post = getCombinedPosts().find((p) => p.id === postId);
+      if (!post || !post.media) return;
+      if (activePlayingPostId === postId) { stopAllAudioPlayback(); renderFeed(); return; }
+      stopAllAudioPlayback();
+      activePlayingPostId = postId;
+      synthProgressPercent = 0;
+      renderFeed();
+
+      if (post.media.url) {
+        const audio = new Audio(post.media.url);
+        audio.playbackRate = voicePlaybackRates[postId] || 1;
+        activeAudioElement = audio;
+        audio.play().catch(() => startSynthLoop(postId, post.media.preset || "lofi"));
+        audio.ontimeupdate = () => {
+          if (audio.duration) {
+            synthProgressPercent = Math.min(100, (audio.currentTime / audio.duration) * 100);
+            const bar = document.getElementById(`audio-progress-${postId}`);
+            if (bar) bar.style.width = `${synthProgressPercent}%`;
+          }
+        };
+        audio.onended = () => { stopAllAudioPlayback(); renderFeed(); };
+      } else {
+        startSynthLoop(postId, post.media.type === "voice" ? "voice" : (post.media.preset || "lofi"));
+      }
+    }
+
+    function startSynthLoop(postId, preset) {
+      let step = 0;
+      playSynthNote(preset, step);
+      synthLoopInterval = setInterval(() => { step++; playSynthNote(preset, step); }, 900);
+      synthProgressInterval = setInterval(() => {
+        synthProgressPercent += 2.5 * (voicePlaybackRates[postId] || 1);
+        if (synthProgressPercent >= 100) { stopAllAudioPlayback(); renderFeed(); return; }
+        const bar = document.getElementById(`audio-progress-${postId}`);
+        if (bar) bar.style.width = `${synthProgressPercent}%`;
+      }, 200);
+    }
+
+    function playSynthNote(preset, step) {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = [261.63, 329.63, 392.0, 493.88];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(notes[step % notes.length], now);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.8);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.82);
+      } catch (_e) {}
+    }
+
+    function cycleVoiceSpeed(postId) {
+      const cur = voicePlaybackRates[postId] || 1;
+      voicePlaybackRates[postId] = cur === 1 ? 1.5 : cur === 1.5 ? 2 : 1;
+      renderFeed();
+    }
+
+    function toggleSynthVideoPlay(postId) {
+      const st = activeVideoAnimators[postId] || { playing: false, progress: 0, rafId: null };
+      st.playing = !st.playing;
+      activeVideoAnimators[postId] = st;
+      const btn = document.getElementById(`vid-btn-${postId}`);
+      if (btn) btn.textContent = st.playing ? "❚❚" : "▶";
+      if (st.playing) runVideoFrame(postId);
+      else if (st.rafId) cancelAnimationFrame(st.rafId);
+    }
+
+    function runVideoFrame(postId) {
+      const st = activeVideoAnimators[postId];
+      if (!st || !st.playing) return;
+      const canvas = document.getElementById(`vid-canvas-${postId}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      st.progress = (st.progress + 0.4) % 100;
+      const t = Date.now() * 0.0015;
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#0E3B23");
+      grad.addColorStop(0.5, "#1E8E4E");
+      grad.addColorStop(1, "#0B2919");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(232, 245, 237, 0.7)";
+      ctx.beginPath();
+      ctx.arc(canvas.width * 0.7, canvas.height * 0.35 + Math.sin(t) * 12, 34, 0, Math.PI * 2);
+      ctx.fill();
+      const bar = document.getElementById(`vid-prog-${postId}`);
+      if (bar) bar.style.width = `${st.progress}%`;
+      st.rafId = requestAnimationFrame(() => runVideoFrame(postId));
+    }
+
+    function renderMediaBlock(post) {
+      if (!post.media) return "";
+      const m = post.media;
+      const isPlaying = activePlayingPostId === post.id;
+      if (m.type === "photo") {
+        return `<div class="px-4 pb-3"><div class="rounded-xl overflow-hidden bg-gray-100 border border-[#E5EAE7]"><img src="${m.url}" alt="${escapeHtml(m.title || 'Photo')}" class="w-full max-h-[400px] object-cover" /></div></div>`;
+      }
+      if (m.type === "music") {
+        const eq = [45, 85, 60, 95, 70, 50, 90, 65, 80, 55, 88, 72]
+          .map((h, i) => `<span class="eq-bar ${isPlaying ? "" : "eq-paused"} w-1 rounded-full bg-leaf-500" style="height:${h}%; animation-delay:${i * 0.08}s"></span>`).join("");
+        return `<div class="px-4 pb-3"><div class="rounded-2xl bg-gradient-to-br from-[#163022] via-[#1C3D2B] to-[#112419] text-white p-4"><div class="flex items-center gap-3.5"><img src="${m.cover}" class="w-14 h-14 rounded-full object-cover spin-vinyl ${isPlaying ? "" : "spin-paused"}" /><div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="text-[10px] font-bold uppercase text-leaf-200">🎵 Music</span><div class="flex items-end gap-0.5 h-3">${eq}</div></div><h4 class="font-bold text-sm truncate">${escapeHtml(m.title)}</h4><p class="text-xs text-leaf-200/80 truncate">${escapeHtml(m.artist)}</p></div><button type="button" onclick="toggleAudioPostPlayback('${post.id}')" class="w-10 h-10 rounded-full bg-leaf-500 hover:bg-leaf-600 text-white flex items-center justify-center shrink-0">${isPlaying ? "❚❚" : "▶"}</button></div><div class="mt-3 h-1.5 bg-white/15 rounded-full overflow-hidden"><div id="audio-progress-${post.id}" class="h-full bg-leaf-500" style="width:${isPlaying ? synthProgressPercent : 0}%"></div></div></div></div>`;
+      }
+      if (m.type === "video") {
+        if (m.url && m.sourceType === "blob") {
+          return `<div class="px-4 pb-3"><div class="rounded-xl overflow-hidden bg-black"><video src="${m.url}" controls playsinline class="w-full max-h-[400px]"></video></div></div>`;
+        }
+        return `<div class="px-4 pb-3"><div class="relative rounded-xl overflow-hidden bg-gray-900 border border-[#E5EAE7]"><canvas id="vid-canvas-${post.id}" width="640" height="320" class="w-full h-60 object-cover block"></canvas><img src="${m.poster}" onload="const c=document.getElementById('vid-canvas-${post.id}'); if(c){c.getContext('2d').drawImage(this,0,0,c.width,c.height);}" class="hidden" /><button type="button" onclick="toggleSynthVideoPlay('${post.id}')" class="absolute inset-0 flex items-center justify-center bg-black/20"><div class="w-12 h-12 rounded-full bg-leaf-600 text-white flex items-center justify-center"><span id="vid-btn-${post.id}">▶</span></div></button><div class="absolute bottom-0 inset-x-0 p-2.5 bg-black/60 text-white text-xs flex justify-between"><span>🎥 ${escapeHtml(m.title)}</span><span>${m.duration}</span></div><div class="h-1 bg-white/20"><div id="vid-prog-${post.id}" class="h-full bg-leaf-500 w-0"></div></div></div></div>`;
+      }
+      if (m.type === "voice") {
+        const speed = voicePlaybackRates[post.id] || 1;
+        const bars = (m.bars || [40, 70, 90, 50, 80, 65, 95, 55, 75, 45, 85, 60]).map((h) => `<span class="flex-1 rounded-full bg-leaf-600/50" style="height:${h}%"></span>`).join("");
+        return `<div class="px-4 pb-3"><div class="rounded-2xl bg-leaf-50 border border-leaf-200 p-3.5 flex items-center gap-3"><button type="button" onclick="toggleAudioPostPlayback('${post.id}')" class="w-10 h-10 rounded-full bg-leaf-600 text-white flex items-center justify-center shrink-0">${isPlaying ? "❚❚" : "▶"}</button><div class="flex-1 min-w-0"><div class="flex justify-between text-[11px] mb-1"><span class="font-bold text-leaf-800 truncate">🎙️ ${escapeHtml(m.title)}</span><span class="font-mono text-leaf-700">${m.duration}</span></div><div class="h-6 flex items-center gap-1">${bars}</div><div class="h-1 bg-leaf-200 rounded-full overflow-hidden mt-1"><div id="audio-progress-${post.id}" class="h-full bg-leaf-600" style="width:${isPlaying ? synthProgressPercent : 0}%"></div></div></div><button type="button" onclick="cycleVoiceSpeed('${post.id}')" class="px-2 py-1 rounded-full bg-white border border-leaf-200 text-[11px] font-bold text-leaf-700">${speed}x</button></div></div>`;
+      }
+      return "";
+    }
+
+    function renderFeed() {
+      const container = document.getElementById("feedContainer");
+      const q = currentSearchQuery.trim().toLowerCase();
+      const allPosts = getCombinedPosts();
+      const filtered = allPosts.filter((p) => {
+        const matchMedia = currentMediaFilter === "all" || p.media?.type === currentMediaFilter;
+        if (!matchMedia) return false;
+        if (!q) return true;
+        return p.author.toLowerCase().includes(q) || p.content.toLowerCase().includes(q) || (p.media?.title || "").toLowerCase().includes(q);
+      });
+
+      document.getElementById("dynamicStreamStatus").textContent = `Showing ${filtered.length.toLocaleString()} of ${allPosts.length.toLocaleString()} loaded posts`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-8 text-center"><p class="text-sm font-semibold text-slateink">No posts match your filter.</p><button onclick="clearSearch(); filterFeedByMedia('all');" class="mt-3 px-4 py-2 rounded-xl bg-leaf-600 text-white text-xs font-semibold">Reset</button></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((post) => {
+        const likeText = post.liked ? `You, ${post.likeLabelOthers}` : `${post.likesCount.toLocaleString()} people`;
+        return `
+          <article class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] overflow-hidden">
+            <div class="p-4 pb-2.5 flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <img src="${post.avatar}" alt="${post.author}" class="w-10 h-10 rounded-full object-cover" />
+                <div>
+                  <h3 class="font-bold text-[15px] text-slateink">${escapeHtml(post.author)} ${post.feeling ? `<span class="text-xs font-normal text-[#637069]">is ${escapeHtml(post.feeling)}</span>` : ""}</h3>
+                  <p class="text-xs text-[#637069]">${post.time}</p>
                 </div>
               </div>
-              <p class="text-sm text-slateink leading-relaxed">${item.text}</p>
-              <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
-                <button
-                  type="button"
-                  onclick="togglePostLike('${item.id}', ${item.likes})"
-                  class="px-3 py-1.5 rounded-lg font-semibold transition-colors ${likeInfo.liked ? "bg-leaf-100 text-leaf-700" : "hover:bg-gray-100 text-[#637069]"}"
-                >
-                  ${likeInfo.liked ? "💚 Liked" : "👍 Like"} (${likeInfo.count.toLocaleString()})
-                </button>
-                <span class="text-[#637069]">Dynamic Item</span>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+              <button onclick="toggleSavePost('${post.id}')" class="p-2 rounded-full hover:bg-gray-100 text-xs">${post.saved ? "🔖" : "•••"}</button>
+            </div>
+            <div class="px-4 pb-3 text-[14.5px] leading-relaxed text-slateink">${escapeHtml(post.content).replace(/\n/g, "<br/>")}</div>
+            ${renderMediaBlock(post)}
+            <div class="px-4 py-2 flex items-center justify-between text-xs text-[#637069]">
+              <span>👍❤️ ${likeText}</span>
+              <span>${post.comments.length} comments · ${post.shares} shares</span>
+            </div>
+            <div class="mx-4 border-t border-gray-100"></div>
+            <div class="px-2 py-1 grid grid-cols-3 gap-1">
+              <button onclick="toggleLikePost('${post.id}')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold ${post.liked ? "text-leaf-600 bg-leaf-50" : "text-[#637069] hover:bg-gray-100"}">${post.liked ? "💚 Liked" : "👍 Like"}</button>
+              <button onclick="focusCommentInput('${post.id}')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#637069] hover:bg-gray-100">💬 Comment</button>
+              <button onclick="sharePost('${post.id}')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#637069] hover:bg-gray-100">↗️ Share</button>
+            </div>
+            <div class="px-4 pb-4 pt-2 bg-[#FAFBFB] border-t border-gray-100 space-y-2">
+              ${post.comments.map((c) => `<div class="bg-[#F0F2F1] rounded-xl px-3 py-2 text-xs"><strong class="text-slateink">${escapeHtml(c.author)}:</strong> <span class="text-gray-700">${escapeHtml(c.text)}</span></div>`).join("")}
+              <form onsubmit="addComment(event, '${post.id}')" class="flex items-center gap-2">
+                <input id="comment-input-${post.id}" type="text" placeholder="Write a comment..." class="flex-1 bg-[#F0F2F1] focus:bg-white text-xs px-3.5 py-2 rounded-full focus:outline-none focus:ring-1 focus:ring-leaf-600" />
+                <button type="submit" class="text-xs font-semibold text-leaf-600 px-2">Post</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
 
-      if (countEl) {
-        countEl.textContent = `Rendering ${items.length.toLocaleString()} dynamic posts`;
+    function toggleLikePost(postId) {
+      let post = postsData.find((p) => p.id === postId);
+      if (!post) {
+        const idx = Number(postId.replace("v-", ""));
+        post = buildVirtualPost(idx);
+        postsData.push(post);
       }
+      post.liked = !post.liked;
+      post.likesCount += post.liked ? 1 : -1;
+      renderFeed();
+    }
+
+    function focusCommentInput(postId) { document.getElementById(`comment-input-${postId}`)?.focus(); }
+
+    function addComment(e, postId) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      let post = postsData.find((p) => p.id === postId);
+      if (!post && postId.startsWith("v-")) {
+        post = buildVirtualPost(Number(postId.replace("v-", "")));
+        postsData.push(post);
+      }
+      if (!post) return;
+      post.comments.push({ id: "c-" + Date.now(), author: currentUser.name, avatar: currentUser.avatar, text });
+      input.value = "";
+      renderFeed();
+    }
+
+    function sharePost(postId) {
+      let post = postsData.find((p) => p.id === postId);
+      if (!post && postId.startsWith("v-")) {
+        post = buildVirtualPost(Number(postId.replace("v-", "")));
+        postsData.push(post);
+      }
+      if (post) { post.shares += 1; renderFeed(); }
+      showToast("Post shared 🌿");
+    }
+
+    function toggleSavePost(postId) {
+      let post = postsData.find((p) => p.id === postId);
+      if (!post && postId.startsWith("v-")) {
+        post = buildVirtualPost(Number(postId.replace("v-", "")));
+        postsData.push(post);
+      }
+      if (post) { post.saved = !post.saved; updateSavedCount(); renderFeed(); showToast(post.saved ? "Saved 🔖" : "Removed from saved"); }
+    }
+
+    function updateSavedCount() {
+      const el = document.getElementById("savedCountMenu");
+      if (el) el.textContent = postsData.filter((p) => p.saved).length;
+    }
+
+    function filterFeedByMedia(type) {
+      currentMediaFilter = type;
+      if (activeTab !== "home") switchTab("home");
+      document.querySelectorAll(".mfilter-btn").forEach((b) => {
+        const active = b.dataset.mfilter === type;
+        b.classList.toggle("bg-leaf-600", active);
+        b.classList.toggle("text-white", active);
+        b.classList.toggle("bg-white", !active);
+        b.classList.toggle("text-slateink", !active);
+      });
+      renderFeed();
+    }
+
+    function renderStories() {
+      const el = document.getElementById("storiesRow");
+      if (!el) return;
+      let html = `<div onclick="openCreateStoryModal()" class="group relative h-44 sm:h-48 rounded-2xl overflow-hidden bg-white shadow-card border border-[#E5EAE7] cursor-pointer flex flex-col"><div class="h-[72%] overflow-hidden"><img src="${currentUser.avatar}" class="w-full h-full object-cover" /></div><div class="relative flex-1 bg-white flex flex-col items-center justify-end pb-2.5 px-1"><div class="absolute -top-4 w-8 h-8 rounded-full bg-leaf-600 text-white flex items-center justify-center ring-4 ring-white font-bold">+</div><span class="text-[11px] font-semibold text-slateink">Create story</span></div></div>`;
+      storiesData.slice(0, 4).forEach((s, idx) => {
+        html += `<div onclick="openStoryModal(${idx})" class="group relative h-44 sm:h-48 rounded-2xl overflow-hidden bg-gray-900 shadow-card cursor-pointer"><img src="${s.image}" class="w-full h-full object-cover" /><div class="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent"></div><img src="${s.avatar}" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full object-cover ring-2 ring-leaf-500" /><span class="absolute bottom-2.5 left-2.5 right-2 text-white font-semibold text-[11px] truncate">${escapeHtml(s.name)}</span></div>`;
+      });
+      html += `<div onclick="openStoryModal(0)" class="hidden sm:flex relative h-44 sm:h-48 rounded-2xl overflow-hidden bg-gray-900 shadow-card cursor-pointer items-center justify-center text-white text-xs font-semibold">Explore ›</div>`;
+      el.innerHTML = html;
+    }
+
+    function openStoryModal(i) { activeStoryIndex = i; document.getElementById("storyModal").classList.remove("hidden"); showStory(); }
+    function showStory() {
+      const s = storiesData[activeStoryIndex];
+      if (!s) return closeStoryModal();
+      document.getElementById("storyModalAvatar").src = s.avatar;
+      document.getElementById("storyModalName").textContent = s.name;
+      document.getElementById("storyModalTime").textContent = s.time;
+      document.getElementById("storyModalImage").src = s.image;
+      document.getElementById("storyModalCaption").textContent = s.caption;
+      const bar = document.getElementById("storyProgressBar");
+      bar.style.transition = "none"; bar.style.width = "0%";
+      clearTimeout(storyTimer);
+      setTimeout(() => { bar.style.transition = "width 4.5s linear"; bar.style.width = "100%"; }, 30);
+      storyTimer = setTimeout(() => nextStory(), 4600);
+    }
+    function nextStory() { if (activeStoryIndex < storiesData.length - 1) { activeStoryIndex++; showStory(); } else closeStoryModal(); }
+    function prevStory() { if (activeStoryIndex > 0) { activeStoryIndex--; showStory(); } }
+    function closeStoryModal() { clearTimeout(storyTimer); document.getElementById("storyModal").classList.add("hidden"); }
+    function sendStoryReply(e) { e.preventDefault(); const inp = document.getElementById("storyReplyInput"); if (!inp.value.trim()) return; inp.value = ""; showToast("Story reply sent!"); }
+    function openCreateStoryModal() { document.getElementById("createStoryModal").classList.remove("hidden"); }
+    function closeCreateStoryModal() { document.getElementById("createStoryModal").classList.add("hidden"); }
+    function submitNewStory(e) {
+      e.preventDefault();
+      const caption = document.getElementById("newStoryCaption").value.trim();
+      const file = document.getElementById("newStoryFile").files[0];
+      const img = file ? URL.createObjectURL(file) : document.getElementById("newStoryBg").value;
+      storiesData.unshift({ id: "st-" + Date.now(), name: currentUser.name, avatar: currentUser.avatar, image: img, time: "Just now", caption });
+      document.getElementById("newStoryCaption").value = "";
+      closeCreateStoryModal();
+      renderStories();
+      showToast("Story shared! 🌿");
+    }
+
+    function renderSuggestions() {
+      const c = document.getElementById("suggestionsList");
+      c.innerHTML = suggestionsData.map((u) => `<div class="flex items-start gap-3"><img src="${u.avatar}" class="w-10 h-10 rounded-full object-cover shrink-0" /><div class="flex-1 min-w-0"><h4 class="font-bold text-xs text-slateink truncate">${escapeHtml(u.name)}</h4><p class="text-[11px] text-[#637069]">${u.mutual} mutual friends</p><button onclick="toggleFriend('${u.id}')" class="mt-1.5 w-full py-1.5 rounded-lg text-xs font-semibold ${u.requested ? "bg-leaf-100 text-leaf-700" : "bg-leaf-600 text-white"}">${u.requested ? "✓ Sent" : "Add Friend"}</button></div></div>`).join("");
+    }
+    function toggleFriend(id) { const u = suggestionsData.find((x) => x.id === id); if (u) { u.requested = !u.requested; renderSuggestions(); showToast(u.requested ? `Request sent to ${u.name}` : "Cancelled"); } }
+
+    function renderContacts(filter = "") {
+      const c = document.getElementById("contactsList");
+      c.innerHTML = contactsData.filter((x) => x.name.toLowerCase().includes(filter.toLowerCase())).map((ct) => `<button onclick="openMiniChat('${ct.id}')" class="w-full flex items-center justify-between px-2 py-2 rounded-xl hover:bg-leaf-50 text-left"><div class="flex items-center gap-2.5 min-w-0"><img src="${ct.avatar}" class="w-8 h-8 rounded-full object-cover" /><span class="text-xs font-medium text-slateink truncate">${escapeHtml(ct.name)}</span></div><span class="w-2 h-2 rounded-full bg-leaf-500"></span></button>`).join("");
+    }
+    function toggleContactFilter() { const b = document.getElementById("contactSearchBox"); b.classList.toggle("hidden"); if (!b.classList.contains("hidden")) b.querySelector("input").focus(); }
+    function filterContacts(v) { renderContacts(v); }
+
+    function openMiniChat(id) {
+      const ct = contactsData.find((x) => x.id === id);
+      if (!ct) return;
+      activeChatContact = ct;
+      document.getElementById("chatContactAvatar").src = ct.avatar;
+      document.getElementById("chatContactName").textContent = ct.name;
+      document.getElementById("miniChatWindow").classList.remove("hidden");
+      renderChatMessages();
+    }
+    function closeMiniChat() { document.getElementById("miniChatWindow").classList.add("hidden"); activeChatContact = null; }
+    function renderChatMessages() {
+      if (!activeChatContact) return;
+      const box = document.getElementById("chatMessagesContainer");
+      const msgs = chatHistory[activeChatContact.id] || [];
+      box.innerHTML = msgs.map((m) => m.sender === "me"
+        ? `<div class="flex justify-end"><div class="bg-leaf-600 text-white px-3 py-2 rounded-2xl max-w-[80%]">${m.type === "voice" ? `🎙️ Voice (${m.duration})` : escapeHtml(m.text)}</div></div>`
+        : `<div class="flex justify-start"><div class="bg-white border border-gray-200 text-slateink px-3 py-2 rounded-2xl max-w-[80%]">${m.type === "voice" ? `🎙️ Voice (${m.duration})` : escapeHtml(m.text)}</div></div>`
+      ).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+    function sendChatMessage(e) {
+      e.preventDefault();
+      if (!activeChatContact) return;
+      const inp = document.getElementById("chatMessageInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const cid = activeChatContact.id;
+      chatHistory[cid] = [...(chatHistory[cid] || []), { sender: "me", type: "text", text: txt }];
+      inp.value = "";
+      renderChatMessages();
+      setTimeout(() => {
+        if (activeChatContact?.id === cid) {
+          chatHistory[cid].push({ sender: "them", type: "text", text: "Got it! 🌿" });
+          renderChatMessages();
+        }
+      }, 700);
+    }
+    function sendQuickChatVoiceNote() {
+      if (!activeChatContact) return;
+      const cid = activeChatContact.id;
+      chatHistory[cid] = [...(chatHistory[cid] || []), { sender: "me", type: "voice", duration: "0:05" }];
+      renderChatMessages();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const homeView = document.getElementById("homeView");
+      const secView = document.getElementById("secondaryTabView");
+      if (tab === "home") { homeView.classList.remove("hidden"); secView.classList.add("hidden"); return; }
+      homeView.classList.add("hidden"); secView.classList.remove("hidden");
+      secView.innerHTML = `<div class="bg-white rounded-2xl shadow-card border border-[#E5EAE7] p-5 space-y-3"><div class="flex items-center justify-between"><h2 class="font-display font-bold text-lg text-slateink capitalize">${escapeHtml(tab)}</h2><button onclick="switchTab('home')" class="text-xs font-semibold text-leaf-600 hover:underline">← Back to Feed</button></div><p class="text-xs text-[#637069]">LeafSocial ${escapeHtml(tab)} hub is ready.</p></div>`;
+    }
+
+    function toggleMobileDrawer() {
+      const d = document.getElementById("mobileDrawer");
+      const b = document.getElementById("mobileDrawerBackdrop");
+      const closed = d.classList.contains("-translate-x-full");
+      d.classList.toggle("-translate-x-full", !closed);
+      b.classList.toggle("hidden", !closed);
+    }
+
+    function toggleExtraSidebar() {
+      const ex = document.getElementById("extraSidebarLinks");
+      const lbl = document.getElementById("seeMoreLabel");
+      const hidden = ex.classList.contains("hidden");
+      ex.classList.toggle("hidden", !hidden);
+      lbl.textContent = hidden ? "See less" : "See more";
+    }
+
+    function handleSearch(v) {
+      currentSearchQuery = v;
+      document.getElementById("clearSearchBtn")?.classList.toggle("hidden", !v.trim());
+      document.getElementById("searchStatusBanner")?.classList.toggle("hidden", !v.trim());
+      if (document.getElementById("searchQueryLabel")) document.getElementById("searchQueryLabel").textContent = `"${v.trim()}"`;
+      renderFeed();
+    }
+    function clearSearch() { const inp = document.getElementById("globalSearchInput"); if (inp) inp.value = ""; handleSearch(""); }
+
+    function toggleNotifications() { document.getElementById("profileDropdown").classList.add("hidden"); document.getElementById("notificationsDropdown").classList.toggle("hidden"); }
+    function renderNotifications() {
+      const list = document.getElementById("notificationsList");
+      const badge = document.getElementById("notifBadge");
+      const unread = notificationsData.filter((n) => n.unread).length;
+      badge.textContent = unread; badge.classList.toggle("hidden", unread === 0);
+      list.innerHTML = notificationsData.map((n) => `<div onclick="n.unread=false; renderNotifications();" class="px-4 py-3 hover:bg-leaf-50 cursor-pointer flex items-start gap-3"><img src="${n.avatar}" class="w-8 h-8 rounded-full object-cover" /><div class="text-xs"><p>${n.text}</p><span class="text-[10px] text-leaf-600">${n.time}</span></div></div>`).join("");
+    }
+    function markAllNotificationsRead() { notificationsData.forEach((n) => (n.unread = false)); renderNotifications(); }
+
+    function toggleProfileMenu() { document.getElementById("notificationsDropdown").classList.add("hidden"); document.getElementById("profileDropdown").classList.toggle("hidden"); }
+    function openProfileModal() { document.getElementById("profileModal").classList.remove("hidden"); }
+    function closeProfileModal() { document.getElementById("profileModal").classList.add("hidden"); }
+    function saveProfileBio(e) { e.preventDefault(); currentUser.bio = document.getElementById("bioInput").value.trim() || currentUser.bio; document.getElementById("modalUserBio").textContent = currentUser.bio; closeProfileModal(); showToast("Bio saved!"); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const b = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = msg;
+      b.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => b.classList.add("hidden"), 2600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       initDobDropdowns();
-      if (window.supabase && window.supabase.createClient) {
+      initLiveWaveformBars();
+      renderStories();
+      renderSuggestions();
+      renderContacts();
+      renderNotifications();
+      updateSavedCount();
+
+      if (window.supabase?.createClient) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
+
       const savedSession = localStorage.getItem(SESSION_KEY);
       if (savedSession) {
         try {
           const parsed = JSON.parse(savedSession);
-          if (parsed && parsed.email) {
-            enterFeedWithUser(parsed);
-            return;
-          }
+          if (parsed?.email) { enterMainApp(parsed); return; }
         } catch (_e) {}
       }
-      renderDynamicFeed();
+      renderFeed();
     });
   </script>
 </body>
 </html>
-
