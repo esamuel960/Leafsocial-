@@ -105,6 +105,14 @@
         </button>
         <button
           type="button"
+          id="downloadOgCardBtn"
+          class="py-2.5 px-3.5 rounded-xl bg-emerald-900/90 hover:bg-emerald-800 text-emerald-100 border border-emerald-500/50 font-bold text-xs transition cursor-pointer"
+          title="Download 1200x630 Link Preview Banner (save as leafsocial-preview.png in GitHub)"
+        >
+          🖼️ Link Banner
+        </button>
+        <button
+          type="button"
           id="copyInviteBtn"
           class="py-2.5 px-3.5 rounded-xl bg-[#1f2e27] hover:bg-[#293d34] text-emerald-100 border border-emerald-700/60 font-bold text-sm transition cursor-pointer"
           title="Copy invitation caption & link"
@@ -316,6 +324,75 @@
           showMsg("🎉 Poster downloaded as LeafSocial-Launch-Poster.png!");
         } catch (_err) {
           showMsg("⚠️ Could not auto-download in this preview — take a screenshot or open in browser to save PNG.");
+        } finally {
+          btn.textContent = origText;
+          btn.disabled = false;
+        }
+      });
+
+      // Export 1200x630 Open Graph Social Link Preview Image (leafsocial-preview.png)
+      document.getElementById("downloadOgCardBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("downloadOgCardBtn");
+        const origText = btn.textContent;
+        btn.textContent = "⏳ Building...";
+        btn.disabled = true;
+
+        try {
+          const ogCanvas = document.createElement("canvas");
+          ogCanvas.width = 1200;
+          ogCanvas.height = 630;
+          const ctx = ogCanvas.getContext("2d");
+
+          const grad = ctx.createLinearGradient(0, 0, 1200, 630);
+          grad.addColorStop(0, "#081f14");
+          grad.addColorStop(0.55, "#0f3d26");
+          grad.addColorStop(1, "#1e8e4e");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 1200, 630);
+
+          ctx.fillStyle = "rgba(52, 211, 153, 0.14)";
+          ctx.beginPath();
+          ctx.arc(1040, 120, 260, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#22a058";
+          ctx.beginPath();
+          ctx.roundRect(76, 74, 72, 72, 18);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 42px Inter, Arial, sans-serif";
+          ctx.fillText("LeafSocial", 168, 124);
+
+          ctx.fillStyle = "#a7f3d0";
+          ctx.font = "700 20px Inter, Arial, sans-serif";
+          ctx.fillText("🌿 SOCIAL · MEDIA · COMMUNITY", 76, 208);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 56px Inter, Arial, sans-serif";
+          ctx.fillText("Connect, Share & Grow", 76, 282);
+          ctx.fillText("Your Community.", 76, 348);
+
+          ctx.fillStyle = "rgba(236, 253, 245, 0.88)";
+          ctx.font = "500 25px Inter, Arial, sans-serif";
+          ctx.fillText("Photos · Videos · Music Tracks · Live Voice Notes · Real-Time Chat", 76, 412);
+
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath();
+          ctx.roundRect(76, 468, 520, 74, 18);
+          ctx.fill();
+
+          ctx.fillStyle = "#062013";
+          ctx.font = "900 26px Inter, Arial, sans-serif";
+          ctx.fillText("Join Free: leafsocial-lilac.vercel.app →", 104, 514);
+
+          const link = document.createElement("a");
+          link.download = "leafsocial-preview.png";
+          link.href = ogCanvas.toDataURL("image/png");
+          link.click();
+          showMsg("✅ Downloaded leafsocial-preview.png! Upload it to your GitHub root so your link auto-displays this banner.");
+        } catch (_err) {
+          showMsg("⚠️ Could not generate banner.");
         } finally {
           btn.textContent = origText;
           btn.disabled = false;
