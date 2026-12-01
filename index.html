@@ -833,23 +833,44 @@
       transition: width 0.25s ease;
     }
 
-    .stories-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 6px;
+    /* REDESIGNED FACEBOOK-STYLE STORIES SECTION */
+    .stories-section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
       margin-bottom: 16px;
-      scrollbar-width: thin;
-      scroll-behavior: smooth;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .stories-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .stories-section-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
     }
 
     .stories-container-wrap {
       position: relative;
-      margin-bottom: 16px;
     }
 
-    .stories-container-wrap .stories-strip {
-      margin-bottom: 0;
+    .stories-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+      scroll-behavior: smooth;
     }
 
     .story-nav-btn {
@@ -870,7 +891,7 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: var(--shadow-card);
-      opacity: 0.92;
+      opacity: 0.94;
     }
 
     .story-nav-btn:hover {
@@ -879,21 +900,21 @@
     }
 
     .story-nav-btn.prev {
-      left: 6px;
+      left: 4px;
     }
 
     .story-nav-btn.next {
-      right: 6px;
+      right: 4px;
     }
 
     .story-card {
       position: relative;
-      flex: 0 0 118px;
-      height: 168px;
-      border-radius: 12px;
+      flex: 0 0 124px;
+      height: 188px;
+      border-radius: 14px;
       overflow: hidden;
-      background: #1a211e;
-      border: 2px solid transparent;
+      background: #141d18;
+      border: 2px solid var(--border-color);
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -903,7 +924,59 @@
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    .story-card > img {
+    .story-card.create-story-card {
+      background: var(--bg-body);
+      color: var(--text-primary);
+      padding: 0;
+      border: 1.5px dashed var(--brand-primary);
+    }
+
+    .create-story-top-art {
+      height: 112px;
+      width: 100%;
+      background: linear-gradient(135deg, #166f3c 0%, #22a058 55%, #34d399 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      color: #ffffff;
+    }
+
+    .create-story-plus-circle {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      color: #ffffff;
+      border: 3px solid var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .create-story-bottom-label {
+      padding: 24px 8px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .story-card.has-story {
+      border-color: var(--brand-primary);
+    }
+
+    .story-card.has-story > img.story-bg-media {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -913,52 +986,49 @@
       transition: transform 0.25s ease;
     }
 
-    .story-card:hover > img {
+    .story-card.has-story:hover > img.story-bg-media {
       transform: scale(1.06);
     }
 
-    .story-card::after {
+    .story-card.has-story::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.05) 45%, rgba(0, 0, 0, 0.82) 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.06) 45%, rgba(0, 0, 0, 0.86) 100%);
       z-index: 1;
     }
 
-    .story-card.has-story {
-      border-color: var(--brand-primary);
+    .story-card.text-only-story::after {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.36) 100%);
+    }
+
+    .story-text-card-center {
+      position: relative;
+      z-index: 2;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      color: #ffffff;
+      padding: 4px 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
     }
 
     .story-card:hover {
       transform: translateY(-3px);
     }
 
-    .story-badge-plus,
     .story-ring-avatar {
       position: relative;
       z-index: 2;
-    }
-
-    .story-badge-plus {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--brand-primary);
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .story-ring-avatar {
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 2.5px solid var(--brand-primary);
+      border: 2.5px solid #2bb666;
       object-fit: cover;
       background: #141917;
     }
@@ -975,18 +1045,41 @@
       font-size: 12px;
       font-weight: 800;
       line-height: 1.2;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .story-card-caption {
-      font-size: 10px;
-      opacity: 0.92;
+      font-size: 10.5px;
+      opacity: 0.94;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* STORY THEME SWATCHES IN CREATE MODAL */
+    .story-theme-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .story-theme-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .story-theme-dot.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--brand-primary);
+      transform: scale(1.12);
     }
 
     /* FACEBOOK-STYLE INTERACTIVE STORY PLAYER */
@@ -1067,6 +1160,21 @@
       object-fit: cover;
       display: block;
       transition: transform 0.35s ease;
+    }
+
+    .fb-story-text-canvas {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 28px 96px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.38;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     }
 
     .fb-story-tap-zone {
@@ -1197,19 +1305,37 @@
 
     .story-preview-frame {
       width: 100%;
-      height: 190px;
-      border-radius: 10px;
+      height: 210px;
+      border-radius: 12px;
       overflow: hidden;
-      background: #1a211e;
+      background: linear-gradient(135deg, #166f3c 0%, #22a058 60%, #10b981 100%);
       margin-bottom: 12px;
       position: relative;
       border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .story-preview-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .story-preview-text-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 16px;
+      text-align: center;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
     }
 
     .composer textarea {
@@ -2229,30 +2355,43 @@
       <div class="modal-header">
         <div>
           <h2>Create a Story</h2>
-          <p>Share a photo &amp; caption to your LeafSocial stories.</p>
+          <p>Share a story photo or vibrant text card with your friends.</p>
         </div>
         <button type="button" class="close-btn" id="closeCreateStoryBtn">&times;</button>
       </div>
 
       <form id="createStoryForm">
-        <div class="story-preview-frame">
-          <img id="storyPreviewImg" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80" alt="Story Preview" />
+        <div class="story-preview-frame" id="storyPreviewFrame">
+          <img id="storyPreviewImg" class="hidden" src="" alt="Story Preview" />
+          <div class="story-preview-text-overlay" id="storyPreviewTextOverlay">Your story preview appears here ✨</div>
+        </div>
+
+        <label class="field-label">Story Card Background (when sharing a text story without photo)</label>
+        <div class="story-theme-picker" id="storyThemePicker">
+          <button type="button" class="story-theme-dot active" data-bg="linear-gradient(135deg, #166f3c 0%, #22a058 55%, #10b981 100%)" style="background:linear-gradient(135deg, #166f3c 0%, #22a058 55%, #10b981 100%);" title="Emerald Leaf"></button>
+          <button type="button" class="story-theme-dot" data-bg="linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #06b6d4 100%)" style="background:linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #06b6d4 100%);" title="Ocean Blue"></button>
+          <button type="button" class="story-theme-dot" data-bg="linear-gradient(135deg, #7c2d12 0%, #ea580c 55%, #f59e0b 100%)" style="background:linear-gradient(135deg, #7c2d12 0%, #ea580c 55%, #f59e0b 100%);" title="Sunset Gold"></button>
+          <button type="button" class="story-theme-dot" data-bg="linear-gradient(135deg, #581c87 0%, #9333ea 55%, #ec4899 100%)" style="background:linear-gradient(135deg, #581c87 0%, #9333ea 55%, #ec4899 100%);" title="Berry Glow"></button>
+          <button type="button" class="story-theme-dot" data-bg="linear-gradient(135deg, #111827 0%, #1f2937 55%, #065f46 100%)" style="background:linear-gradient(135deg, #111827 0%, #1f2937 55%, #065f46 100%);" title="Midnight Forest"></button>
         </div>
 
         <div class="input-group">
-          <label class="field-label">Story Caption</label>
-          <input type="text" id="storyCaptionInput" placeholder="Write a caption for your story..." required />
+          <label class="field-label">Upload Story Photo (from Gallery or Camera)</label>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+            <input type="file" id="storyImageFile" accept="image/*" style="flex:1;" />
+            <button type="button" class="media-chip hidden" id="clearStoryPhotoBtn">✕ Remove Photo</button>
+          </div>
+          <input type="url" id="storyImageUrl" placeholder="Or paste a story image URL (https://...)" />
         </div>
 
         <div class="input-group">
-          <label class="field-label">Upload Story Photo (Optional — defaults to your profile photo)</label>
-          <input type="file" id="storyImageFile" accept="image/*" style="margin-bottom:6px;" />
-          <input type="url" id="storyImageUrl" placeholder="Or paste an image URL (https://...)" />
+          <label class="field-label">Story Text / Caption</label>
+          <input type="text" id="storyCaptionInput" placeholder="What's happening right now?" required />
         </div>
 
         <div id="storyStatus" class="status-msg"></div>
 
-        <button type="submit" class="btn-login" id="submitStoryBtn">Share to Story</button>
+        <button type="submit" class="btn-login" id="submitStoryBtn">Share Story</button>
       </form>
     </div>
   </div>
@@ -2272,6 +2411,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
           <button type="button" id="toggleStoryPauseBtn" style="background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.25); color:#fff; border-radius:20px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer;">❚❚</button>
+          <button type="button" id="deleteCurrentStoryBtn" class="hidden" title="Delete this story" style="background:rgba(220,38,38,0.75); border:1px solid rgba(255,255,255,0.28); color:#fff; border-radius:20px; padding:4px 9px; font-size:11px; font-weight:700; cursor:pointer;">🗑️</button>
           <button type="button" id="closeViewStoryBtn" style="background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.25); color:#fff; width:30px; height:30px; border-radius:50%; font-size:18px; line-height:1; cursor:pointer;">&times;</button>
         </div>
       </div>
@@ -2281,6 +2421,7 @@
         <div class="fb-story-tap-zone right" id="storyTapNextZone" title="Next story"></div>
         <button type="button" class="fb-story-arrow-btn prev" id="storyPrevArrowBtn" title="Previous story">‹</button>
         <img id="viewStoryImage" src="" alt="Story" />
+        <div id="viewStoryTextCanvas" class="fb-story-text-canvas hidden"></div>
         <button type="button" class="fb-story-arrow-btn next" id="storyNextArrowBtn" title="Next story">›</button>
       </div>
 
@@ -2588,11 +2729,21 @@
           </div>
         </section>
 
-        <div class="stories-container-wrap" id="storiesStripWrap">
-          <button type="button" class="story-nav-btn prev" id="scrollStoriesLeftBtn" title="Previous stories">‹</button>
-          <div class="stories-strip" id="storiesStrip"></div>
-          <button type="button" class="story-nav-btn next" id="scrollStoriesRightBtn" title="More stories">›</button>
-        </div>
+        <!-- REDESIGNED STORIES SECTION -->
+        <section class="stories-section-card" id="storiesStripWrap">
+          <div class="stories-section-header">
+            <div class="stories-section-title">
+              <span>✨ Stories</span>
+              <span id="storiesCountBadge" style="font-size:11.5px; font-weight:700; color:var(--text-secondary);"></span>
+            </div>
+            <button type="button" class="media-chip" onclick="openCreateStoryModal()" style="padding:4px 10px; font-size:11.5px; font-weight:700; color:var(--brand-primary);">+ Add Story</button>
+          </div>
+          <div class="stories-container-wrap">
+            <button type="button" class="story-nav-btn prev" id="scrollStoriesLeftBtn" title="Previous stories">‹</button>
+            <div class="stories-strip" id="storiesStrip"></div>
+            <button type="button" class="story-nav-btn next" id="scrollStoriesRightBtn" title="More stories">›</button>
+          </div>
+        </section>
 
         <div class="card composer">
           <textarea id="postComposerInput" placeholder="What's on your mind? Share a photo, video, music track, or voice note..."></textarea>
@@ -2832,7 +2983,7 @@
     const ACCOUNTS_KEY = "leafsocial_persistent_accounts_v2";
     const SESSION_KEY = "leafsocial_active_session_v2";
     const POSTS_STORAGE_KEY = "leafsocial_user_posts_v3";
-    const STORIES_STORAGE_KEY = "leafsocial_stories_v3";
+    const STORIES_STORAGE_KEY = "leafsocial_stories_v4";
     const VISITOR_ID_KEY = "leafsocial_visitor_id_v1";
     const VISITS_LOG_KEY = "leafsocial_local_visits_v1";
     const LOCAL_REQUESTS_KEY = "leafsocial_local_friend_requests_v2";
@@ -2845,6 +2996,7 @@
 
     const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80";
     const DEFAULT_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
+    const DEFAULT_STORY_GRADIENT = "linear-gradient(135deg, #166f3c 0%, #22a058 55%, #10b981 100%)";
 
     const LEGACY_DEMO_NAMES = new Set([
       "maya johnson", "daniel kim", "sophia lee", "james park", "liam carter",
@@ -2895,10 +3047,11 @@
     let recordedChunks = [];
     let recordingTimerInterval = null;
     let draftStoryImage = "";
+    let draftStoryFile = null;
+    let draftStoryBg = DEFAULT_STORY_GRADIENT;
     let activeChatUser = null;
     let editingChatIndex = null;
     let replyingToMessage = null;
-    let typingUsers = {};
     let currentAdjustTarget = null;
     let currentTipRecipient = "";
     let friendshipsChannel = null;
@@ -3294,18 +3447,56 @@
 
     function persistStories() {
       try {
-        const clean = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 15);
+        const clean = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 18);
         userStories = clean;
         localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(clean));
       } catch (_e) {
         try {
-          const compact = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 8).map((s) => ({
+          const compact = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 10).map((s) => ({
             ...s,
-            img: s.img && s.img.length > 180000 ? DEFAULT_AVATAR : s.img
+            storyImage: s.storyImage && s.storyImage.length > 220000 ? "" : (s.storyImage || "")
           }));
           localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(compact));
         } catch (_err) {}
       }
+    }
+
+    async function syncStoriesFromCloud() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from("stories")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(30);
+        if (error || !Array.isArray(data)) return;
+
+        const cloudStories = data
+          .filter((row) => row && !isDemoMemberName(row.author_name))
+          .map((row) => {
+            const rawImg = row.image_url || "";
+            const isTextBg = rawImg.startsWith("gradient:");
+            return {
+              id: `cloud-st-${row.id}`,
+              name: row.author_name || "LeafSocial Member",
+              authorAvatar: row.author_avatar || DEFAULT_AVATAR,
+              storyImage: isTextBg ? "" : rawImg,
+              bgGradient: isTextBg ? rawImg.replace("gradient:", "") : DEFAULT_STORY_GRADIENT,
+              caption: row.caption || "",
+              time: row.created_at ? new Date(row.created_at).toLocaleDateString() : "Synced"
+            };
+          });
+
+        const localOnly = userStories.filter((s) => {
+          if (!s || isDemoMemberName(s.name)) return false;
+          if (String(s.id || "").startsWith("cloud-st-")) return false;
+          return !cloudStories.some((c) => c.name === s.name && c.caption === s.caption);
+        });
+
+        userStories = [...localOnly, ...cloudStories];
+        persistStories();
+        renderStories();
+      } catch (_e) {}
     }
 
     function loadSavedPosts() {
@@ -4614,8 +4805,8 @@
       }
 
       userStories
-        .filter((s) => s && s.name === authorName && s.img)
-        .forEach((s) => addPhoto(s.img, `Story: ${s.caption || "Photo"}`));
+        .filter((s) => s && s.name === authorName && s.storyImage)
+        .forEach((s) => addPhoto(s.storyImage, `Story: ${s.caption || "Photo"}`));
 
       initialPosts
         .filter((p) => p && p.author === authorName && p.mediaType === "photo" && p.mediaUrl)
@@ -4642,12 +4833,17 @@
       document.getElementById("storyPrevArrowBtn").classList.add("hidden");
       document.getElementById("storyNextArrowBtn").classList.add("hidden");
       document.getElementById("toggleStoryPauseBtn").classList.add("hidden");
+      document.getElementById("deleteCurrentStoryBtn").classList.add("hidden");
       document.getElementById("storyQuickHeartBtn").classList.add("hidden");
       document.getElementById("storySlideCounter").textContent = "Photo Update";
       document.getElementById("viewStoryAvatarImg").src = url;
       document.getElementById("viewStoryAuthor").textContent = caption || "Photo Update";
       document.getElementById("viewStoryTime").textContent = "Picture Update";
-      document.getElementById("viewStoryImage").src = url;
+      const imgEl = document.getElementById("viewStoryImage");
+      const textCanvas = document.getElementById("viewStoryTextCanvas");
+      imgEl.classList.remove("hidden");
+      imgEl.src = url;
+      textCanvas.classList.add("hidden");
       document.getElementById("viewStoryCaption").textContent = caption || "";
       document.getElementById("viewStoryModal").classList.add("open");
     }
@@ -4709,29 +4905,52 @@
 
     function renderStories() {
       const strip = document.getElementById("storiesStrip");
+      const countBadge = document.getElementById("storiesCountBadge");
       if (!strip) return;
+
+      if (countBadge) {
+        countBadge.textContent = userStories.length > 0 ? `(${userStories.length})` : "";
+      }
+
       const createCard = `
-        <div class="story-card" onclick="openCreateStoryModal()">
-          <img src="${currentUser.avatarUrl || DEFAULT_AVATAR}" alt="Create Story" />
-          <div class="story-badge-plus">+</div>
-          <div class="story-card-footer">
-            <span class="story-card-name">Create Story</span>
-            <span class="story-card-caption">Photo &amp; caption</span>
+        <div class="story-card create-story-card" onclick="openCreateStoryModal()">
+          <div class="create-story-top-art">
+            <span style="font-size:28px;">📸</span>
+            <span style="font-size:10px; font-weight:700; opacity:0.9; margin-top:2px;">Photo or Text</span>
+            <div class="create-story-plus-circle">+</div>
           </div>
+          <div class="create-story-bottom-label">Create Story</div>
         </div>
       `;
 
       const itemsHtml = userStories.map((st, idx) => {
         const userAv = st.name === currentUser.name
           ? (currentUser.avatarUrl || DEFAULT_AVATAR)
-          : (directoryProfiles[st.name]?.avatarUrl || st.img || DEFAULT_AVATAR);
+          : (directoryProfiles[st.name]?.avatarUrl || st.authorAvatar || DEFAULT_AVATAR);
+
+        const actualStoryPhoto = st.storyImage || (st.img && st.img !== userAv && st.img !== DEFAULT_AVATAR ? st.img : "");
+        const bgGrad = st.bgGradient || DEFAULT_STORY_GRADIENT;
+
+        if (actualStoryPhoto) {
+          return `
+            <div class="story-card has-story" onclick="openStoryViewer(${idx})">
+              <img class="story-bg-media" src="${actualStoryPhoto}" alt="${escapeHtml(st.caption || st.name)}" />
+              <img class="story-ring-avatar" src="${userAv}" alt="${escapeHtml(st.name)}" />
+              <div class="story-card-footer">
+                <span class="story-card-name">${escapeHtml(st.name)}</span>
+                <span class="story-card-caption">${escapeHtml(st.caption || "Story update")}</span>
+              </div>
+            </div>
+          `;
+        }
+
         return `
-          <div class="story-card has-story" onclick="openStoryViewer(${idx})">
-            <img src="${st.img || DEFAULT_AVATAR}" alt="${escapeHtml(st.name)}" />
+          <div class="story-card has-story text-only-story" style="background:${bgGrad};" onclick="openStoryViewer(${idx})">
             <img class="story-ring-avatar" src="${userAv}" alt="${escapeHtml(st.name)}" />
+            <div class="story-text-card-center">${escapeHtml(st.caption || "New Story ✨")}</div>
             <div class="story-card-footer">
               <span class="story-card-name">${escapeHtml(st.name)}</span>
-              <span class="story-card-caption">${escapeHtml(st.caption || "")}</span>
+              <span class="story-card-caption">${escapeHtml(st.time || "Just now")}</span>
             </div>
           </div>
         `;
@@ -4741,13 +4960,41 @@
       startFacebookStoriesMotion();
     }
 
+    function updateCreateStoryPreview() {
+      const frame = document.getElementById("storyPreviewFrame");
+      const imgEl = document.getElementById("storyPreviewImg");
+      const textOverlay = document.getElementById("storyPreviewTextOverlay");
+      const clearBtn = document.getElementById("clearStoryPhotoBtn");
+      const captionVal = (document.getElementById("storyCaptionInput")?.value || "").trim();
+
+      if (frame) frame.style.background = draftStoryBg || DEFAULT_STORY_GRADIENT;
+      if (draftStoryImage) {
+        imgEl.src = draftStoryImage;
+        imgEl.classList.remove("hidden");
+        if (clearBtn) clearBtn.classList.remove("hidden");
+        textOverlay.textContent = captionVal;
+        textOverlay.classList.toggle("hidden", !captionVal);
+      } else {
+        imgEl.src = "";
+        imgEl.classList.add("hidden");
+        if (clearBtn) clearBtn.classList.add("hidden");
+        textOverlay.classList.remove("hidden");
+        textOverlay.textContent = captionVal || "Type a story caption or upload a story photo ✨";
+      }
+    }
+
     function openCreateStoryModal() {
       clearStatus("storyStatus");
-      draftStoryImage = currentUser.avatarUrl || DEFAULT_AVATAR;
-      document.getElementById("storyPreviewImg").src = draftStoryImage;
+      draftStoryImage = "";
+      draftStoryFile = null;
+      draftStoryBg = DEFAULT_STORY_GRADIENT;
+      document.querySelectorAll("#storyThemePicker .story-theme-dot").forEach((dot, i) => {
+        dot.classList.toggle("active", i === 0);
+      });
       document.getElementById("storyCaptionInput").value = "";
       document.getElementById("storyImageFile").value = "";
       document.getElementById("storyImageUrl").value = "";
+      updateCreateStoryPreview();
       document.getElementById("createStoryModal").classList.add("open");
     }
 
@@ -4770,14 +5017,35 @@
 
       const userAv = st.name === currentUser.name
         ? (currentUser.avatarUrl || DEFAULT_AVATAR)
-        : (directoryProfiles[st.name]?.avatarUrl || st.img || DEFAULT_AVATAR);
+        : (directoryProfiles[st.name]?.avatarUrl || st.authorAvatar || DEFAULT_AVATAR);
+
+      const actualStoryPhoto = st.storyImage || (st.img && st.img !== userAv && st.img !== DEFAULT_AVATAR ? st.img : "");
+      const bgGrad = st.bgGradient || DEFAULT_STORY_GRADIENT;
 
       document.getElementById("viewStoryAvatarImg").src = userAv;
       document.getElementById("viewStoryAuthor").textContent = st.name;
       document.getElementById("viewStoryTime").textContent = st.time || "Just now";
-      document.getElementById("viewStoryImage").src = st.img || DEFAULT_AVATAR;
-      document.getElementById("viewStoryCaption").textContent = st.caption || "";
+
+      const imgEl = document.getElementById("viewStoryImage");
+      const textCanvas = document.getElementById("viewStoryTextCanvas");
+      const captionEl = document.getElementById("viewStoryCaption");
+
+      if (actualStoryPhoto) {
+        imgEl.src = actualStoryPhoto;
+        imgEl.classList.remove("hidden");
+        textCanvas.classList.add("hidden");
+        captionEl.textContent = st.caption || "";
+      } else {
+        imgEl.src = "";
+        imgEl.classList.add("hidden");
+        textCanvas.classList.remove("hidden");
+        textCanvas.style.background = bgGrad;
+        textCanvas.textContent = st.caption || "Story update ✨";
+        captionEl.textContent = "";
+      }
+
       document.getElementById("storySlideCounter").textContent = `${currentStoryIndex + 1} of ${userStories.length} stories`;
+      document.getElementById("deleteCurrentStoryBtn").classList.toggle("hidden", st.name !== currentUser.name);
 
       document.getElementById("storyPrevArrowBtn").classList.toggle("hidden", currentStoryIndex === 0);
       document.getElementById("storyNextArrowBtn").classList.toggle("hidden", userStories.length <= 1);
@@ -5392,6 +5660,7 @@
         await syncMemberDirectoryProfile(currentUser);
         await loadCloudFriendships();
         await loadCommunityMembers();
+        await syncStoriesFromCloud();
         await syncPostsFromCloud();
         await hydrateVaultMediaForPosts();
         subscribeFriendshipsRealtime();
@@ -5514,32 +5783,67 @@
         document.getElementById("createStoryModal").classList.remove("open");
       });
 
+      document.querySelectorAll("#storyThemePicker .story-theme-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          document.querySelectorAll("#storyThemePicker .story-theme-dot").forEach((d) => d.classList.remove("active"));
+          dot.classList.add("active");
+          draftStoryBg = dot.dataset.bg || DEFAULT_STORY_GRADIENT;
+          updateCreateStoryPreview();
+        });
+      });
+
+      document.getElementById("storyCaptionInput").addEventListener("input", updateCreateStoryPreview);
+
+      document.getElementById("clearStoryPhotoBtn").addEventListener("click", () => {
+        draftStoryImage = "";
+        draftStoryFile = null;
+        document.getElementById("storyImageFile").value = "";
+        document.getElementById("storyImageUrl").value = "";
+        updateCreateStoryPreview();
+      });
+
       document.getElementById("storyImageFile").addEventListener("change", async (ev) => {
         const f = ev.target.files[0];
         if (f) {
-          setButtonLoading("submitStoryBtn", true, "Processing photo...", "Share to Story");
-          draftStoryImage = await compressImageFile(f, 850, 0.78);
-          document.getElementById("storyPreviewImg").src = draftStoryImage;
-          setButtonLoading("submitStoryBtn", false, "", "Share to Story");
+          setButtonLoading("submitStoryBtn", true, "Processing photo...", "Share Story");
+          draftStoryFile = f;
+          draftStoryImage = await compressImageFile(f, 950, 0.8);
+          updateCreateStoryPreview();
+          setButtonLoading("submitStoryBtn", false, "", "Share Story");
         }
       });
 
       document.getElementById("storyImageUrl").addEventListener("input", (ev) => {
         const url = ev.target.value.trim();
         if (url.startsWith("http")) {
+          draftStoryFile = null;
           draftStoryImage = url;
-          document.getElementById("storyPreviewImg").src = draftStoryImage;
+          updateCreateStoryPreview();
+        } else if (!url && !draftStoryFile) {
+          draftStoryImage = "";
+          updateCreateStoryPreview();
         }
       });
 
-      document.getElementById("createStoryForm").addEventListener("submit", (e) => {
+      document.getElementById("createStoryForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const caption = document.getElementById("storyCaptionInput").value.trim();
-        if (!caption) return;
+        if (!caption && !draftStoryImage) return;
+
+        setButtonLoading("submitStoryBtn", true, "Sharing Story...", "Share Story");
+        let finalStoryImg = draftStoryImage || "";
+
+        if (draftStoryFile && supabaseClient) {
+          const uploadedUrl = await uploadMediaToStorage(draftStoryFile, "stories", "jpg");
+          if (uploadedUrl) finalStoryImg = uploadedUrl;
+        }
 
         const newStory = {
+          id: "st-" + Date.now(),
           name: currentUser.name,
-          img: draftStoryImage || currentUser.avatarUrl || DEFAULT_AVATAR,
+          authorAvatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+          storyImage: finalStoryImg,
+          bgGradient: draftStoryBg || DEFAULT_STORY_GRADIENT,
           caption,
           time: "Just now"
         };
@@ -5547,6 +5851,19 @@
         userStories.unshift(newStory);
         persistStories();
         renderStories();
+
+        if (supabaseClient) {
+          try {
+            await supabaseClient.from("stories").insert({
+              author_name: newStory.name,
+              author_avatar: newStory.authorAvatar,
+              image_url: finalStoryImg || `gradient:${newStory.bgGradient}`,
+              caption: newStory.caption
+            });
+          } catch (_e) {}
+        }
+
+        setButtonLoading("submitStoryBtn", false, "", "Share Story");
         document.getElementById("createStoryModal").classList.remove("open");
         showToast("Story shared!");
       });
@@ -5560,6 +5877,23 @@
       document.getElementById("toggleStoryPauseBtn").addEventListener("click", () => {
         storyPlayerPaused = !storyPlayerPaused;
         document.getElementById("toggleStoryPauseBtn").textContent = storyPlayerPaused ? "▶" : "❚❚";
+      });
+      document.getElementById("deleteCurrentStoryBtn").addEventListener("click", async () => {
+        const target = userStories[currentStoryIndex];
+        if (!target || target.name !== currentUser.name) return;
+        userStories.splice(currentStoryIndex, 1);
+        persistStories();
+        renderStories();
+        showToast("Story deleted");
+        if (supabaseClient && String(target.id || "").startsWith("cloud-st-")) {
+          const rawId = String(target.id).replace("cloud-st-", "");
+          await supabaseClient.from("stories").delete().eq("id", rawId).catch(() => {});
+        }
+        if (userStories.length === 0) {
+          closeStoryViewerModal();
+        } else {
+          renderStorySlide(Math.min(currentStoryIndex, userStories.length - 1));
+        }
       });
       document.getElementById("storyQuickHeartBtn").addEventListener("click", () => {
         if (viewingStoryAuthor) showToast(`❤️ Liked ${viewingStoryAuthor}'s story!`);
