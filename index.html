@@ -3657,6 +3657,16 @@
       }, 2800);
     }
 
+    function updateFriendsCountBadges() {
+      const count = contacts.length;
+      const sideEl = document.getElementById("sidebarFriendsCount");
+      const pageEl = document.getElementById("friendsPageCount");
+      const mobEl = document.getElementById("mobileFriendsCount");
+      if (sideEl) sideEl.textContent = count;
+      if (pageEl) pageEl.textContent = count;
+      if (mobEl) mobEl.textContent = count;
+    }
+
     function syncUserChrome() {
       const avatar = currentUser.avatarUrl || DEFAULT_AVATAR;
       document.getElementById("navUserBadge").textContent = currentUser.name;
@@ -4011,74 +4021,6 @@
       renderCommunityMembersGrid();
       renderSuggestions();
     }
-      });
-
-      if (supabaseClient) {
-        try {
-          const { data } = await supabaseClient
-            .from("friendships")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .limit(100);
-
-          if (Array.isArray(data)) {
-            data.forEach((row) => {
-              if (!row) return;
-              const reqName = row.requester_name || row.requester_key || "LeafSocial Member";
-              const tgtName = row.target_name || "";
-              if (isDemoMemberName(reqName) || isDemoMemberName(tgtName)) return;
-
-              const tgtLower = tgtName.trim().toLowerCase();
-              const reqLower = reqName.trim().toLowerCase();
-              const firstWord = myNameLower.split(/\s+/)[0];
-
-              const isIncomingToMe =
-                myIds.some((id) => contactsMatch(id, row.target_key)) ||
-                myIds.some((id) => contactsMatch(id, tgtName)) ||
-                (tgtLower && (tgtLower === myNameLower || (firstWord.length >= 3 && tgtLower.startsWith(firstWord + " "))));
-
-              const isOutgoingByMe =
-                myIds.some((id) => contactsMatch(id, row.requester_key)) ||
-                (reqLower && reqLower === myNameLower);
-
-              if (isIncomingToMe && row.status === "pending" && reqLower !== myNameLower) {
-                addReq({
-                  rowId: row.id || null,
-                  requesterKey: row.requester_key || "",
-                  targetKey: row.target_key || "",
-                  targetName: tgtName,
-                  name: reqName,
-                  mutual: "Real LeafSocial account",
-                  time: "New",
-                  avatarUrl: row.requester_avatar || DEFAULT_AVATAR,
-                  bio: "LeafSocial member 🌿",
-                  location: "LeafSocial",
-                  interest: "Community",
-                  status: "pending"
-                });
-              }
-
-              if (row.status === "accepted") {
-                if (isIncomingToMe && reqName && !contacts.includes(reqName) && reqLower !== myNameLower) {
-                  contacts.unshift(reqName);
-                } else if (isOutgoingByMe && tgtName && !contacts.includes(tgtName) && tgtLower !== myNameLower) {
-                  contacts.unshift(tgtName);
-                }
-              }
-            });
-          }
-        } catch (_e) {}
-      }
-
-      incomingFriendRequests = mergedReqs;
-      persistFriendRequests();
-      persistFriends();
-      renderFriendRequests();
-      renderContacts();
-      renderMessengerInbox();
-      renderFriendsListPage();
-      renderCommunityMembersGrid();
-    }
 
     function subscribeFriendshipsRealtime() {
       if (!supabaseClient || friendshipsChannel) return;
@@ -4209,6 +4151,329 @@
               .eq("status", "pending");
           }
         } catch (_e) {}
+      }
+    }
+
+    function renderSuggestions() {
+      const box = document.getElementById("friendSuggestionsBox");
+      if (!box) return;
+      const list = registeredCommunityMembers.filter((m) => !contacts.includes(m.name)).slice(0, 5);
+      if (list.length === 0) {
+        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">All registered LeafSocial members are in your friends list!</div>`;
+        return;
+      }
+      box.innerHTML = list.map((m) => {
+        const safeName = escapeHtml(m.name);
+        const payload = encodeURIComponent(JSON.stringify({ ...m, isRegisteredMember: true }));
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid var(--border-color);">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; cursor:pointer;" onclick="openProfilePage('${safeName}')">
+              <img class="avatar-img" style="width:34px;height:34px;" src="${m.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+                <div style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.location || "LeafSocial")}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-confirm-req" onclick="connectFoundPerson('${payload}', this)">+ Add</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderContacts() {
+      updateFriendsCountBadges();
+      const box = document.getElementById("contactsBox");
+      if (!box) return;
+      if (contacts.length === 0) {
+        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">No friends added yet. Search or accept a friend request!</div>`;
+        return;
+      }
+      box.innerHTML = contacts.map((name) => {
+        const prof = directoryProfiles[name] || {};
+        const safeName = escapeHtml(name);
+        return `
+          <div class="contact-row" onclick="openChat('${safeName}')">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <img class="avatar-img" style="width:28px;height:28px;" src="${prof.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</span>
+            </div>
+            <span class="online-dot"></span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openFriendsListView() {
+      viewingProfileAuthor = null;
+      document.getElementById("profilePageSection").classList.add("hidden");
+      document.getElementById("storiesStripWrap").classList.add("hidden");
+      document.querySelector(".composer").classList.add("hidden");
+      document.getElementById("feedPostsContainer").classList.add("hidden");
+      document.getElementById("loadMoreCard").classList.add("hidden");
+      document.getElementById("friendsListSection").classList.remove("hidden");
+      renderFriendRequests();
+      renderFriendsListPage();
+      renderCommunityMembersGrid();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderFriendsListPage() {
+      updateFriendsCountBadges();
+      const grid = document.getElementById("friendsListGrid");
+      if (!grid) return;
+      const q = (document.getElementById("friendsListSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = contacts.filter((name) => {
+        if (!q) return true;
+        const p = directoryProfiles[name] || {};
+        return `${name} ${p.location || ""} ${p.interest || ""}`.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; text-align:center; padding:18px 12px; color:var(--text-secondary); font-size:13px;">
+            ${contacts.length === 0 ? "You haven't added any friends yet. Add registered LeafSocial members below!" : "No friends match your search."}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((name) => {
+        const p = directoryProfiles[name] || {};
+        const safeName = escapeHtml(name);
+        return `
+          <div style="border:1px solid var(--border-color); border-radius:10px; padding:12px; background:var(--bg-body); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="openProfilePage('${safeName}')">
+              <img class="avatar-img" style="width:48px;height:48px;" src="${p.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
+              <div style="min-width:0;">
+                <div style="font-weight:800; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+                <div style="font-size:12px; color:var(--text-secondary);">📍 ${escapeHtml(p.location || "LeafSocial")}</div>
+                <div style="font-size:11px; color:var(--brand-primary); font-weight:700;">● Connected Friend</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-post" style="flex:1; padding:6px 10px; font-size:12px;" onclick="openChat('${safeName}')">💬 Message</button>
+              <button type="button" class="media-chip" style="padding:6px 10px; font-size:12px;" onclick="openProfilePage('${safeName}')">Profile</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function openFindFriendsModal() {
+      document.getElementById("findFriendsModal").classList.add("open");
+      const box = document.getElementById("modalFindResultsList");
+      box.innerHTML = `<div style="color:var(--text-secondary); font-size:13px;">Loading registered LeafSocial members...</div>`;
+      await loadCommunityMembers();
+      renderFoundPeopleCards(box, registeredCommunityMembers);
+    }
+
+    async function searchPeopleByEmailOrPhone(query) {
+      const q = String(query || "").trim().toLowerCase();
+      if (!q) return registeredCommunityMembers;
+      await loadCommunityMembers();
+      return registeredCommunityMembers.filter((m) => {
+        const hay = `${m.name || ""} ${m.email || ""} ${m.phone || ""} ${m.location || ""}`.toLowerCase();
+        return hay.includes(q) || contactsMatch(m.email, q) || contactsMatch(m.phone, q);
+      });
+    }
+
+    function renderFoundPeopleCards(container, list) {
+      if (!container) return;
+      if (!list || list.length === 0) {
+        container.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary); padding:6px 0;">No registered LeafSocial member found matching that search.</div>`;
+        return;
+      }
+      container.innerHTML = list.map((m) => {
+        const alreadyFriend = contacts.includes(m.name);
+        const safeName = escapeHtml(m.name);
+        const payload = encodeURIComponent(JSON.stringify({ ...m, isRegisteredMember: true }));
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-body);">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer;" onclick="openProfilePage('${safeName}')">
+              <img class="avatar-img" style="width:40px;height:40px;" src="${m.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+                <div style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.email || m.phone || m.location || "LeafSocial")}</div>
+              </div>
+            </div>
+            ${alreadyFriend
+              ? `<button type="button" class="media-chip" onclick="openChat('${safeName}')">✓ Friends</button>`
+              : `<button type="button" class="btn-confirm-req" onclick="connectFoundPerson('${payload}', this)">+ Add Friend</button>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function connectFoundPerson(personEncoded, btnEl) {
+      let person = null;
+      try {
+        person = JSON.parse(decodeURIComponent(personEncoded));
+      } catch (_e) {
+        return;
+      }
+      if (!person || !person.name || isDemoMemberName(person.name)) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Request Sent";
+      }
+
+      const myKey = getMyUserKey();
+      const targetKey = normalizeContactIdentifier(person.email || person.phone || person.contactKey || person.name);
+
+      directoryProfiles[person.name] = {
+        ...(directoryProfiles[person.name] || {}),
+        name: person.name,
+        email: person.email || "",
+        phone: person.phone || "",
+        avatarUrl: person.avatarUrl || DEFAULT_AVATAR,
+        coverUrl: person.coverUrl || DEFAULT_COVER,
+        bio: person.bio || "LeafSocial member 🌿",
+        location: person.location || "LeafSocial",
+        interest: person.interest || "Community"
+      };
+      persistDirectory();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("friendships").upsert({
+            requester_key: myKey,
+            requester_name: currentUser.name,
+            requester_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+            target_key: targetKey,
+            target_name: person.name,
+            status: "pending"
+          }, { onConflict: "requester_key,target_name" });
+        } catch (_e) {}
+      }
+
+      showToast(`Friend request sent to ${person.name}!`);
+    }
+
+    function renderMessengerInbox(filterText = "") {
+      const listEl = document.getElementById("messengerThreadsList");
+      const badgeEl = document.getElementById("messengerUnreadBadge");
+      if (!listEl) return;
+
+      const totalUnread = Object.values(unreadCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+      if (badgeEl) {
+        badgeEl.textContent = totalUnread;
+        badgeEl.classList.toggle("hidden", totalUnread === 0);
+      }
+
+      const q = String(filterText || "").trim().toLowerCase();
+      const threadNames = [...new Set([...contacts, ...Object.keys(chatLogs)])].filter((n) => !q || n.toLowerCase().includes(q));
+
+      if (threadNames.length === 0) {
+        listEl.innerHTML = `<div style="padding:16px; text-align:center; font-size:13px; color:var(--text-secondary);">No conversations yet. Add a friend to start chatting!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = threadNames.map((name) => {
+        const prof = directoryProfiles[name] || {};
+        const msgs = chatLogs[name] || [];
+        const lastMsg = msgs[msgs.length - 1];
+        const unread = unreadCounts[name] || 0;
+        const safeName = escapeHtml(name);
+        return `
+          <div class="messenger-thread-item" onclick="openChat('${safeName}'); document.getElementById('messengerDropdown').classList.add('hidden');">
+            <div class="avatar-status-wrap">
+              <img class="avatar-img" style="width:40px;height:40px;" src="${prof.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
+              <span class="avatar-online-badge"></span>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:700; font-size:13.5px;">${safeName}</span>
+                <span style="font-size:11px; color:var(--text-secondary);">${escapeHtml(lastMsg?.time || "")}</span>
+              </div>
+              <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${escapeHtml(lastMsg ? lastMsg.text : "Say hello on LeafSocial 👋")}
+              </div>
+            </div>
+            ${unread > 0 ? `<span style="background:#e41e3f; color:#fff; font-size:11px; font-weight:800; padding:2px 7px; border-radius:10px;">${unread}</span>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openChat(userName) {
+      if (!userName) return;
+      activeChatUser = userName;
+      unreadCounts[userName] = 0;
+      const prof = directoryProfiles[userName] || {};
+      document.getElementById("chatWithTitle").textContent = userName;
+      document.getElementById("chatHeaderAvatar").src = prof.avatarUrl || DEFAULT_AVATAR;
+      document.getElementById("miniChatBox").classList.remove("hidden");
+      document.getElementById("miniChatBox").classList.remove("minimized");
+      renderChatMessages();
+      renderMessengerInbox();
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById("miniChatMessages");
+      if (!box || !activeChatUser) return;
+      const list = chatLogs[activeChatUser] || [];
+      if (list.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:var(--text-secondary); font-size:12.5px; margin-top:40px;">Start a conversation with ${escapeHtml(activeChatUser)} 👋</div>`;
+        return;
+      }
+      box.innerHTML = list.map((m, idx) => {
+        const isMe = m.from === "me";
+        return `
+          <div class="chat-bubble-row ${isMe ? "me" : "them"}">
+            <div class="chat-bubble-wrap">
+              <div class="chat-bubble ${isMe ? "me" : "them"}">
+                ${m.replyTo ? `<div class="chat-reply-quote">${escapeHtml(m.replyTo)}</div>` : ""}
+                ${m.mediaType === "photo" && m.mediaUrl ? `<img src="${m.mediaUrl}" alt="Photo" style="max-width:190px;border-radius:10px;display:block;margin-bottom:4px;" />` : ""}
+                <div>${escapeHtml(m.text || "")}</div>
+              </div>
+            </div>
+            <div class="chat-meta-line">
+              <span>${escapeHtml(m.time || "")}</span>
+              <span class="chat-msg-tools">
+                <button type="button" onclick="replyToChatMsg(${idx})">Reply</button>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function replyToChatMsg(idx) {
+      if (!activeChatUser) return;
+      const msg = (chatLogs[activeChatUser] || [])[idx];
+      if (!msg) return;
+      replyingToMessage = msg.text;
+      document.getElementById("chatReplyPreviewText").textContent = `Replying: ${msg.text}`;
+      document.getElementById("chatReplyBanner").classList.remove("hidden");
+      document.getElementById("miniChatInput").focus();
+    }
+
+    function stopActiveRecording() {
+      if (recordingTimerInterval) {
+        clearInterval(recordingTimerInterval);
+        recordingTimerInterval = null;
+      }
+      if (mediaRecorderInstance && mediaRecorderInstance.state !== "inactive") {
+        try {
+          mediaRecorderInstance.stop();
+        } catch (_e) {}
+      }
+    }
+
+    function closeComposerMediaDrawer() {
+      stopActiveRecording();
+      selectedMediaType = null;
+      selectedMediaValue = "";
+      selectedMediaTitle = "";
+      selectedMediaFile = null;
+      selectedMediaAppearance = null;
+      const drawer = document.getElementById("composerMediaDrawer");
+      if (drawer) {
+        drawer.innerHTML = "";
+        drawer.classList.add("hidden");
       }
     }
 
