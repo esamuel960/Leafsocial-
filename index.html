@@ -4073,8 +4073,102 @@
             </div>
             ${alreadyFriend
               ? `<button type="button" class="media-chip" onclick="openChat('${safeName}')">💬 Chat</button>`
-              : `<button type="button" class="btn-confirm-req" onclick="connectFoundPerson('${encoded}')">+ Add</button>`
+              : `<button type="button" class="btn-confirm-req" onclick="connectFoundPerson('${encoded}', this)">+ Add</button>`
             }
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function connectFoundPerson(encodedPerson, btnEl = null) {
+      let person = null;
+      try {
+        person = JSON.parse(decodeURIComponent(encodedPerson));
+      } catch (_e) {
+        showToast("Could not read member details.");
+        return;
+      }
+      if (!person || !person.name) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "✓ Added";
+        btnEl.className = "media-chip";
+      }
+
+      directoryProfiles[person.name] = {
+        ...(directoryProfiles[person.name] || {}),
+        name: person.name,
+        email: person.email || "",
+        phone: person.phone || "",
+        avatarUrl: person.avatarUrl || DEFAULT_AVATAR,
+        coverUrl: person.coverUrl || DEFAULT_COVER,
+        bio: person.bio || "LeafSocial member 🌿",
+        location: person.location || "LeafSocial",
+        interest: person.interest || "Community"
+      };
+
+      if (!contacts.includes(person.name)) {
+        contacts.unshift(person.name);
+        chatLogs[person.name] = chatLogs[person.name] || [
+          { from: "them", text: `Hi ${currentUser.name}! Thanks for connecting on LeafSocial 🌿`, time: "Just now", reaction: "" }
+        ];
+      }
+
+      const syncedMatch = syncedPhoneDirectory.find((s) => s.name === person.name);
+      if (syncedMatch) syncedMatch.added = true;
+
+      try {
+        const localReqs = JSON.parse(localStorage.getItem(LOCAL_REQUESTS_KEY) || "[]");
+        localReqs.unshift({
+          local_id: "req-" + Date.now(),
+          requester_key: getMyUserKey(),
+          requester_name: currentUser.name,
+          requester_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+          target_key: normalizeContactIdentifier(person.contactKey || person.email || person.phone || person.name),
+          target_name: person.name,
+          status: "pending",
+          created_at: new Date().toISOString()
+        });
+        localStorage.setItem(LOCAL_REQUESTS_KEY, JSON.stringify(localReqs.slice(0, 100)));
+      } catch (_e) {}
+
+      if (supabaseClient) {
+        await supabaseClient.from("friendships").upsert({
+          requester_key: getMyUserKey(),
+          requester_name: currentUser.name,
+          requester_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+          target_key: normalizeContactIdentifier(person.contactKey || person.email || person.phone || person.name),
+          target_name: person.name,
+          status: "pending"
+        }, { onConflict: "requester_key,target_name" }).catch(() => {});
+      }
+
+      renderContacts();
+      renderMessengerInbox();
+      renderFriendsListPage();
+      renderCommunityMembersGrid();
+
+      const modalListEl = document.getElementById("modalFindResultsList");
+      if (modalListEl && !document.getElementById("findFriendsModal").classList.contains("hidden")) {
+        const q = (document.getElementById("modalFindFriendInput")?.value || "").trim();
+        if (q) {
+          const refreshed = await searchDirectoryPeople(q);
+          renderFoundPeopleList(refreshed, modalListEl);
+        } else {
+          renderFoundPeopleList(syncedPhoneDirectory, modalListEl);
+        }
+      }
+
+      const quickBox = document.getElementById("findFriendResultBox");
+      const quickQ = (document.getElementById("quickFindFriendInput")?.value || "").trim();
+      if (quickBox && quickQ) {
+        const refreshedQuick = await searchDirectoryPeople(quickQ);
+        renderFoundPeopleList(refreshedQuick, quickBox);
+      }
+
+      showToast(`Connected & sent friend request to ${person.name}!`);
+    }
           </div>
         `;
       }).join("");
