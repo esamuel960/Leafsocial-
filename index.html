@@ -3695,6 +3695,15 @@
       if (currentUser.email) ids.push(normalizeContactIdentifier(currentUser.email));
       if (currentUser.phone) ids.push(normalizeContactIdentifier(currentUser.phone));
       if (currentUser.name) ids.push(currentUser.name.trim().toLowerCase());
+      if (currentUser.fullName) ids.push(currentUser.fullName.trim().toLowerCase());
+      Object.values(getAccounts()).forEach((acc) => {
+        if (!acc) return;
+        const accName = (acc.fullName || acc.name || "").trim().toLowerCase();
+        if (accName && accName === (currentUser.name || "").trim().toLowerCase()) {
+          if (acc.email) ids.push(normalizeContactIdentifier(acc.email));
+          if (acc.phone) ids.push(normalizeContactIdentifier(acc.phone));
+        }
+      });
       return [...new Set(ids.filter(Boolean))];
     }
 
@@ -3937,16 +3946,25 @@
               const tgtName = row.target_name || "";
               if (isDemoMemberName(reqName) || isDemoMemberName(tgtName)) return;
 
+              const tgtLower = tgtName.trim().toLowerCase();
+              const reqLower = reqName.trim().toLowerCase();
+              const firstWord = myNameLower.split(/\s+/)[0];
+
               const isIncomingToMe =
                 myIds.some((id) => contactsMatch(id, row.target_key)) ||
-                (tgtName && tgtName.trim().toLowerCase() === myNameLower);
+                myIds.some((id) => contactsMatch(id, tgtName)) ||
+                (tgtLower && (tgtLower === myNameLower || (firstWord.length >= 3 && tgtLower.startsWith(firstWord + " "))));
 
               const isOutgoingByMe =
                 myIds.some((id) => contactsMatch(id, row.requester_key)) ||
-                (reqName && reqName.trim().toLowerCase() === myNameLower);
+                (reqLower && reqLower === myNameLower);
 
-              if (isIncomingToMe && row.status === "pending" && reqName.trim().toLowerCase() !== myNameLower) {
+              if (isIncomingToMe && row.status === "pending" && reqLower !== myNameLower) {
                 addReq({
+                  rowId: row.id || null,
+                  requesterKey: row.requester_key || "",
+                  targetKey: row.target_key || "",
+                  targetName: tgtName,
                   name: reqName,
                   mutual: "Real LeafSocial account",
                   time: "New",
@@ -3959,9 +3977,9 @@
               }
 
               if (row.status === "accepted") {
-                if (isIncomingToMe && reqName && !contacts.includes(reqName) && reqName.trim().toLowerCase() !== myNameLower) {
+                if (isIncomingToMe && reqName && !contacts.includes(reqName) && reqLower !== myNameLower) {
                   contacts.unshift(reqName);
-                } else if (isOutgoingByMe && tgtName && !contacts.includes(tgtName) && tgtName.trim().toLowerCase() !== myNameLower) {
+                } else if (isOutgoingByMe && tgtName && !contacts.includes(tgtName) && tgtLower !== myNameLower) {
                   contacts.unshift(tgtName);
                 }
               }
@@ -4054,15 +4072,25 @@
       persistFriendRequests();
 
       if (supabaseClient) {
-        await supabaseClient
-          .from("friendships")
-          .update({ status: action })
-          .ilike("requester_name", req.name)
-          .catch(() => {});
+        try {
+          if (req.rowId) {
+            await supabaseClient
+              .from("friendships")
+              .update({ status: action })
+              .eq("id", req.rowId);
+          } else {
+            await supabaseClient
+              .from("friendships")
+              .update({ status: action })
+              .ilike("requester_name", req.name)
+              .eq("status", "pending");
+          }
+        } catch (_e) {}
       }
 
       if (action === "accepted") {
         directoryProfiles[req.name] = {
+          ...(directoryProfiles[req.name] || {}),
           name: req.name,
           avatarUrl: req.avatarUrl || DEFAULT_AVATAR,
           coverUrl: DEFAULT_COVER,
@@ -4083,6 +4111,7 @@
         renderMessengerInbox();
         renderFriendsListPage();
         renderCommunityMembersGrid();
+        renderSuggestions();
         showToast(`You and ${req.name} are now friends!`);
       } else {
         showToast(`Removed friend request from ${req.name}`);
