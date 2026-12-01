@@ -2418,7 +2418,7 @@
   <!-- LOGIN VIEW -->
   <div id="loginView">
     <div class="top-bar-login">
-      <span class="status-pill">LeafSocial · Verified Email &amp; Persistent Profiles</span>
+      <span class="status-pill">LeafSocial · Instant Sign Up &amp; Persistent Profiles</span>
       <button type="button" class="theme-btn" id="themeToggleLogin">Dark Mode</button>
     </div>
 
@@ -2476,7 +2476,7 @@
       <div class="modal-header">
         <div>
           <h2 id="signupModalTitle">Sign Up</h2>
-          <p id="signupModalSubtitle">Sign up with your email or phone number, birth date, location &amp; gender.</p>
+          <p id="signupModalSubtitle">Create your LeafSocial profile in seconds — instant access, no waiting.</p>
         </div>
         <button type="button" class="close-btn" id="closeSignupModalBtn">&times;</button>
       </div>
@@ -2525,7 +2525,7 @@
         </div>
 
         <label class="legal-check-row">
-          <input type="checkbox" id="acceptLegalCheckbox" required />
+          <input type="checkbox" id="acceptLegalCheckbox" checked required />
           <span>
             I agree to LeafSocial's
             <button type="button" class="forgot-link" style="font-size:12.5px;" onclick="openLegalModal('terms')">Terms of Use</button>
@@ -2536,7 +2536,7 @@
 
         <div id="signupStatus" class="status-msg"></div>
 
-        <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Sign Up</button>
+        <button type="submit" class="btn-create" style="width:100%;" id="signupSubmitBtn">Create Account &amp; Enter</button>
       </form>
     </div>
   </div>
@@ -2628,14 +2628,12 @@
       </div>
 
       <form id="createStoryForm">
-        <!-- Story Format Tabs -->
         <div class="story-mode-tabs" id="storyModeTabs">
           <button type="button" class="story-mode-btn active" data-smode="text">✍️ Text</button>
           <button type="button" class="story-mode-btn" data-smode="photo">📷 Picture</button>
           <button type="button" class="story-mode-btn" data-smode="video">🎥 Video</button>
         </div>
 
-        <!-- Live Story Preview -->
         <div class="story-preview-frame" id="storyPreviewFrame">
           <img id="storyPreviewImg" class="hidden" src="" alt="Story Preview" />
           <video id="storyPreviewVideo" class="hidden" src="" muted loop playsinline></video>
@@ -2643,7 +2641,6 @@
           <div class="story-preview-music-badge hidden" id="storyPreviewMusicBadge">🎵 Music attached</div>
         </div>
 
-        <!-- Text Card Theme Picker -->
         <div id="storyTextThemeWrap">
           <label class="field-label">Card Background Color</label>
           <div class="story-theme-picker" id="storyThemePicker">
@@ -2655,7 +2652,6 @@
           </div>
         </div>
 
-        <!-- Picture Input Section -->
         <div class="input-group hidden" id="storyPhotoInputGroup">
           <label class="field-label">Upload Picture (from Gallery or Camera)</label>
           <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
@@ -2665,7 +2661,6 @@
           <input type="url" id="storyImageUrl" placeholder="Or paste a picture URL (https://...)" />
         </div>
 
-        <!-- Video Input Section -->
         <div class="input-group hidden" id="storyVideoInputGroup">
           <label class="field-label">Upload Video Clip (MP4 / WebM / MOV)</label>
           <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
@@ -2675,13 +2670,11 @@
           <input type="url" id="storyVideoUrl" placeholder="Or paste a direct .mp4 video URL (https://...)" />
         </div>
 
-        <!-- Caption / Story Text (Optional for Picture/Video, Required for Text-only) -->
         <div class="input-group">
           <label class="field-label" id="storyCaptionLabel">Story Text</label>
           <input type="text" id="storyCaptionInput" placeholder="Write your story text or caption..." />
         </div>
 
-        <!-- Optional Music Attachment (Works with Text or Picture) -->
         <div class="input-group" id="storyMusicInputGroup" style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:8px; padding:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <label class="field-label" style="margin-bottom:0;">🎵 Add Background Music (Optional — MP3 / Audio)</label>
@@ -2719,7 +2712,6 @@
         </div>
       </div>
 
-      <!-- Music Player Pill inside Story Viewer -->
       <div class="fb-story-music-pill hidden" id="viewStoryMusicPill">
         <div id="viewStoryMusicTitle" style="font-size:11.5px; font-weight:800; color:#a7f3d0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🎵 Music Track</div>
         <audio id="viewStoryAudio" controls preload="metadata"></audio>
@@ -3323,7 +3315,6 @@
         <button type="submit" class="btn-post" style="padding:10px 16px;">Search</button>
       </form>
 
-      <!-- Phone & Email Contact Synchronization Panel -->
       <div style="padding:12px; border-radius:10px; background:var(--brand-soft); border:1px solid var(--brand-primary); margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <div style="font-size:12.5px;">
@@ -3432,8 +3423,7 @@
     let recordedChunks = [];
     let recordingTimerInterval = null;
 
-    // Multi-media story creation state
-    let draftStoryMode = "text"; // "text" | "photo" | "video"
+    let draftStoryMode = "text";
     let draftStoryImage = "";
     let draftStoryFile = null;
     let draftStoryVideo = "";
@@ -4459,12 +4449,14 @@
       const primaryKey = emailVal || phoneVal || normalizeContactIdentifier(userObj.name || "");
       if (!primaryKey) return;
 
+      const safeAvatar = userObj.avatarUrl && !userObj.avatarUrl.startsWith("data:") ? userObj.avatarUrl : DEFAULT_AVATAR;
+
       const payload = {
         contact_key: primaryKey,
         full_name: userObj.fullName || userObj.name || "LeafSocial Member",
         email: emailVal || null,
         phone: phoneVal || null,
-        avatar_url: userObj.avatarUrl || DEFAULT_AVATAR,
+        avatar_url: safeAvatar,
         bio: userObj.bio || "Outdoor explorer & LeafSocial creator 🌿",
         location: userObj.location || "Lagos, Nigeria",
         interest: userObj.interest || "Nature & Music",
@@ -4483,13 +4475,14 @@
       try {
         const { data: authData } = await supabaseClient.auth.getUser();
         if (authData?.user?.id) {
+          const safeCover = userObj.coverUrl && !userObj.coverUrl.startsWith("data:") ? userObj.coverUrl : DEFAULT_COVER;
           await supabaseClient.from("profiles").upsert({
             id: authData.user.id,
             full_name: userObj.fullName || userObj.name || "LeafSocial Member",
             email: emailVal || authData.user.email || null,
             phone: phoneVal || null,
-            avatar_url: userObj.avatarUrl || DEFAULT_AVATAR,
-            cover_url: userObj.coverUrl || DEFAULT_COVER,
+            avatar_url: safeAvatar,
+            cover_url: safeCover,
             bio: userObj.bio || "Outdoor explorer & LeafSocial creator 🌿",
             location: userObj.location || "Lagos, Nigeria",
             interest: userObj.interest || "Nature & Music",
@@ -4500,7 +4493,6 @@
     }
 
     async function loadCommunityMembers() {
-      const seenNames = new Set();
       const memberMap = new Map();
       const myNameLower = (currentUser.name || "").trim().toLowerCase();
       const myEmailLower = normalizeContactIdentifier(currentUser.email || "");
@@ -4522,14 +4514,13 @@
           email: m.email || existing?.email || "",
           phone: m.phone || existing?.phone || "",
           avatarUrl: (m.avatarUrl && m.avatarUrl !== DEFAULT_AVATAR) ? m.avatarUrl : (existing?.avatarUrl || m.avatarUrl || DEFAULT_AVATAR),
-          coverUrl: m.coverUrl || existing?.coverUrl || DEFAULT_COVER,
+          coverUrl: (m.coverUrl && m.coverUrl !== DEFAULT_COVER) ? m.coverUrl : (existing?.coverUrl || m.coverUrl || DEFAULT_COVER),
           bio: m.bio || existing?.bio || "Registered LeafSocial member 🌿",
           location: m.location || existing?.location || "LeafSocial",
           interest: m.interest || existing?.interest || "Community",
           isRegisteredMember: true
         };
         memberMap.set(nameKey, mergedMember);
-        seenNames.add(nameKey);
 
         directoryProfiles[cleanName] = {
           ...(directoryProfiles[cleanName] || {}),
@@ -4554,6 +4545,7 @@
                 email: inferredEmail,
                 phone: inferredPhone,
                 avatarUrl: row.avatar_url || DEFAULT_AVATAR,
+                coverUrl: row.cover_url || DEFAULT_COVER,
                 bio: row.bio || "Registered LeafSocial member 🌿",
                 location: row.location || "LeafSocial",
                 interest: row.interest || "Community"
@@ -5119,9 +5111,7 @@
           }
           renderFoundPeopleCards(resultsBox, matches);
           return;
-        } catch (_err) {
-          // Fall back to pasted list / directory sync if user cancels or browser restricts picker
-        }
+        } catch (_err) {}
       }
 
       const pasted = document.getElementById("bulkContactSyncInput")?.value.trim();
@@ -5130,7 +5120,7 @@
         return;
       }
 
-      showToast("Your browser doesn't support native contact picker — paste emails/numbers in the box or browse all members below!");
+      showToast("Paste emails/numbers in the box or browse all members below!");
       document.getElementById("bulkContactSyncInput")?.focus();
       await loadCommunityMembers();
       renderFoundPeopleCards(resultsBox, registeredCommunityMembers);
@@ -5440,7 +5430,7 @@
         : {
             name: viewingProfileAuthor,
             avatarUrl: directoryProfiles[viewingProfileAuthor]?.avatarUrl || regMember?.avatarUrl || authorPost?.authorAvatar || DEFAULT_AVATAR,
-            coverUrl: directoryProfiles[viewingProfileAuthor]?.coverUrl || DEFAULT_COVER,
+            coverUrl: directoryProfiles[viewingProfileAuthor]?.coverUrl || regMember?.coverUrl || DEFAULT_COVER,
             bio: directoryProfiles[viewingProfileAuthor]?.bio || regMember?.bio || "Community member on LeafSocial 🌿",
             location: directoryProfiles[viewingProfileAuthor]?.location || regMember?.location || "LeafSocial",
             interest: directoryProfiles[viewingProfileAuthor]?.interest || regMember?.interest || "Community",
@@ -6809,7 +6799,6 @@
 
       document.getElementById("storyCaptionInput").addEventListener("input", updateCreateStoryPreview);
 
-      // Picture story handlers
       document.getElementById("clearStoryMediaBtn").addEventListener("click", () => {
         draftStoryImage = "";
         draftStoryFile = null;
@@ -6841,7 +6830,6 @@
         }
       });
 
-      // Video story handlers
       document.getElementById("clearStoryVideoBtn").addEventListener("click", () => {
         draftStoryVideo = "";
         draftStoryVideoFile = null;
@@ -6871,7 +6859,6 @@
         }
       });
 
-      // Music attachment handlers for story
       document.getElementById("clearStoryMusicBtn").addEventListener("click", () => {
         draftStoryMusicUrl = "";
         draftStoryMusicFile = null;
@@ -7268,29 +7255,47 @@
         const emailMode = isValidEmail(contactId);
         const phoneMode = !emailMode && isValidPhone(contactId);
 
+        if (!first) {
+          showStatus("signupStatus", "Please enter your first name.", "error");
+          return;
+        }
         if (!emailMode && !phoneMode) {
           showStatus("signupStatus", "Please enter a valid email address or mobile phone number.", "error");
           return;
         }
+        if (password.length < 6) {
+          showStatus("signupStatus", "Password must be at least 6 characters.", "error");
+          return;
+        }
 
-        setButtonLoading("signupSubmitBtn", true, "Creating Account...", "Sign Up");
+        setButtonLoading("signupSubmitBtn", true, "Creating Account...", "Create Account & Enter");
         clearStatus("signupStatus");
 
         if (supabaseClient && emailMode) {
-          await supabaseClient.auth.signUp({
-            email: contactId,
-            password,
-            options: {
-              emailRedirectTo: window.location.origin + window.location.pathname,
-              data: { full_name: fullName, dob, gender, location }
+          try {
+            const { error: signUpErr } = await supabaseClient.auth.signUp({
+              email: contactId,
+              password,
+              options: {
+                emailRedirectTo: window.location.origin + window.location.pathname,
+                data: { full_name: fullName, dob, gender, location }
+              }
+            });
+            if (signUpErr && String(signUpErr.message || "").toLowerCase().includes("already registered")) {
+              await supabaseClient.auth.signInWithPassword({ email: contactId, password }).catch(() => {});
             }
-          }).catch(() => {});
+          } catch (_err) {}
         }
 
         const createdAccount = saveAccount(contactId, {
           fullName,
+          name: fullName,
           email: emailMode ? contactId : "",
           phone: phoneMode ? contactId : "",
+          avatarUrl: DEFAULT_AVATAR,
+          coverUrl: DEFAULT_COVER,
+          bio: "Outdoor explorer & LeafSocial creator 🌿",
+          interest: "Nature & Music",
           password,
           dob,
           gender,
@@ -7299,9 +7304,10 @@
         }, true);
 
         await syncMemberDirectoryProfile(createdAccount);
-        setButtonLoading("signupSubmitBtn", false, "", "Sign Up");
+        setButtonLoading("signupSubmitBtn", false, "", "Create Account & Enter");
         document.getElementById("signupModal").classList.remove("open");
-        enterFeed(createdAccount);
+        showToast(`Welcome to LeafSocial, ${fullName}! 🌿`);
+        await enterFeed(createdAccount);
       });
 
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -7333,6 +7339,9 @@
               password,
               verified: true
             }, true);
+          } else if (error && String(error.message || "").toLowerCase().includes("email not confirmed") && resolvedAccount && resolvedAccount.password === password) {
+            ok = true;
+            resolvedAccount = saveAccount(contactInput, { ...resolvedAccount, verified: true }, true);
           }
         }
 
@@ -7362,7 +7371,7 @@
           return;
         }
 
-        enterFeed(resolvedAccount);
+        await enterFeed(resolvedAccount);
       });
 
       document.getElementById("editProfileForm").addEventListener("submit", async (e) => {
@@ -7405,6 +7414,7 @@
         currentUser = {
           ...currentUser,
           name: newName,
+          fullName: newName,
           email: resolvedEmail,
           phone: resolvedPhone,
           bio: newBio,
@@ -7419,6 +7429,7 @@
         if (resolvedEmail || resolvedPhone) {
           saveAccount(resolvedEmail || resolvedPhone, {
             fullName: newName,
+            name: newName,
             email: resolvedEmail,
             phone: resolvedPhone,
             bio: newBio,
