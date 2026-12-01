@@ -2356,7 +2356,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
               <div>
                 <h3 style="font-size:17px; font-weight:800; margin-bottom:2px;">🌍 Registered Members on LeafSocial (<span id="communityMembersCount">0</span>)</h3>
-                <p style="font-size:12.5px; color:var(--text-secondary);">New accounts created on LeafSocial appear here automatically so you can connect right away.</p>
+                <p style="font-size:12.5px; color:var(--text-secondary);">All registered accounts on LeafSocial appear here automatically so you can connect right away.</p>
               </div>
               <button type="button" class="media-chip" id="refreshCommunityMembersBtn">↻ Refresh Members</button>
             </div>
@@ -3381,7 +3381,6 @@
           localStorage.setItem(SESSION_KEY, JSON.stringify(merged));
         }
       } catch (_quotaErr) {
-        // Fallback if localStorage quota is tight: keep avatar/cover compact
         const compactMerged = {
           ...merged,
           avatarUrl: merged.avatarUrl && merged.avatarUrl.length > 220000 ? DEFAULT_AVATAR : merged.avatarUrl,
@@ -3534,7 +3533,7 @@
     async function syncMemberDirectoryProfile(userObj) {
       if (!supabaseClient || !userObj) return;
       const rawId = normalizeContactIdentifier(userObj.email || userObj.phone || userObj.name || "");
-      if (!rawId) return;
+      if (!rawId || rawId === "alex carter") return;
       const isEmailId = rawId.includes("@");
       const phoneVal = !isEmailId ? rawId : normalizeContactIdentifier(userObj.phone || "");
       const emailVal = isEmailId ? rawId : "";
@@ -3574,12 +3573,14 @@
       const seen = new Set();
       const collected = [];
       const myNameLower = (currentUser.name || "").trim().toLowerCase();
+      const myEmailLower = normalizeContactIdentifier(currentUser.email || "");
 
       const pushMember = (m) => {
         if (!m || !m.name) return;
-        const cleanName = m.name.trim();
+        const cleanName = String(m.name).trim();
         if (!cleanName || cleanName.toLowerCase() === myNameLower) return;
-        const key = cleanName.toLowerCase();
+        if (myEmailLower && m.email && normalizeContactIdentifier(m.email) === myEmailLower) return;
+        const key = (m.email || m.phone || cleanName).toLowerCase();
         if (seen.has(key)) return;
         seen.add(key);
 
@@ -3607,22 +3608,39 @@
         });
       };
 
-      // 1. Load live registered accounts from Supabase member_directory
+      // 1. Load live registered accounts from BOTH public.profiles AND public.member_directory in Supabase
       if (supabaseClient) {
         try {
-          const { data } = await supabaseClient
-            .from("member_directory")
-            .select("*")
-            .order("updated_at", { ascending: false })
-            .limit(100);
-          if (Array.isArray(data)) {
-            data.forEach((row) => {
+          const [dirRes, profRes] = await Promise.all([
+            supabaseClient.from("member_directory").select("*").order("updated_at", { ascending: false }).limit(200),
+            supabaseClient.from("profiles").select("*").order("updated_at", { ascending: false }).limit(200)
+          ]);
+
+          if (Array.isArray(dirRes.data)) {
+            dirRes.data.forEach((row) => {
               pushMember({
                 contactKey: row.contact_key,
                 name: row.full_name,
                 email: row.email || "",
                 phone: row.phone || "",
                 avatarUrl: row.avatar_url || DEFAULT_AVATAR,
+                bio: row.bio || "Registered LeafSocial member 🌿",
+                location: row.location || "LeafSocial",
+                interest: row.interest || "Community"
+              });
+            });
+          }
+
+          if (Array.isArray(profRes.data)) {
+            profRes.data.forEach((row) => {
+              const fallbackName = row.full_name || (row.email ? row.email.split("@")[0] : "LeafSocial Member");
+              pushMember({
+                contactKey: row.email || row.phone || row.id,
+                name: fallbackName,
+                email: row.email || "",
+                phone: row.phone || "",
+                avatarUrl: row.avatar_url || DEFAULT_AVATAR,
+                coverUrl: row.cover_url || DEFAULT_COVER,
                 bio: row.bio || "Registered LeafSocial member 🌿",
                 location: row.location || "LeafSocial",
                 interest: row.interest || "Community"
@@ -3662,7 +3680,7 @@
       if (registeredCommunityMembers.length === 0) {
         grid.innerHTML = `
           <div style="grid-column:1/-1; text-align:center; padding:18px 12px; color:var(--text-secondary); font-size:13px;">
-            No new member signups found yet. Share your LeafSocial invite link so friends can create an account!
+            No new member signups found yet. Tap <strong>↻ Refresh Members</strong> or share your invite link!
           </div>
         `;
         return;
@@ -3801,6 +3819,9 @@
           loadCloudFriendships();
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "member_directory" }, () => {
+          loadCommunityMembers();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
           loadCommunityMembers();
         })
         .subscribe();
@@ -4742,17 +4763,32 @@
             filters.push(`phone.ilike.%${tail10}%`);
             filters.push(`contact_key.ilike.%${tail10}%`);
           }
-          const { data: cloudMatches } = await supabaseClient
-            .from("member_directory")
-            .select("*")
-            .or(filters.join(","))
-            .limit(10);
+          const [dirMatches, profMatches] = await Promise.all([
+            supabaseClient.from("member_directory").select("*").or(filters.join(",")).limit(10),
+            supabaseClient.from("profiles").select("*").or(`email.ilike.%${q}%,phone.ilike.%${tail10 || q}%`).limit(10)
+          ]);
 
-          if (Array.isArray(cloudMatches)) {
-            cloudMatches.forEach((row) => {
+          if (Array.isArray(dirMatches.data)) {
+            dirMatches.data.forEach((row) => {
               addCandidate({
                 contactKey: row.contact_key,
                 name: row.full_name,
+                email: row.email || "",
+                phone: row.phone || "",
+                avatarUrl: row.avatar_url || DEFAULT_AVATAR,
+                bio: row.bio || "Registered LeafSocial member 🌿",
+                location: row.location || "LeafSocial",
+                interest: row.interest || "Community",
+                isRegisteredMember: true
+              });
+            });
+          }
+
+          if (Array.isArray(profMatches.data)) {
+            profMatches.data.forEach((row) => {
+              addCandidate({
+                contactKey: row.email || row.phone || row.id,
+                name: row.full_name || (row.email ? row.email.split("@")[0] : "LeafSocial Member"),
                 email: row.email || "",
                 phone: row.phone || "",
                 avatarUrl: row.avatar_url || DEFAULT_AVATAR,
