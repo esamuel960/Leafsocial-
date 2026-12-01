@@ -764,17 +764,23 @@
       position: absolute;
       bottom: 6px;
       right: 4px;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
+      background: var(--brand-primary);
+      color: #ffffff;
+      border: 2.5px solid var(--bg-surface);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 15px;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .profile-camera-badge:hover {
+      background: var(--brand-primary-hover);
+      transform: scale(1.06);
     }
 
     .profile-name-block {
@@ -2855,8 +2861,9 @@
               <div class="profile-avatar-row">
                 <div class="profile-avatar-identity">
                   <div class="profile-avatar-ring">
-                    <img id="profileMainAvatarImg" class="profile-main-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80" alt="Profile Avatar" title="Click to update profile picture" />
-                    <button type="button" class="profile-camera-badge hidden" id="profileAvatarCameraBtn" title="Update Profile Picture">📷</button>
+                    <img id="profileMainAvatarImg" class="profile-main-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80" alt="Profile Avatar" title="Click to upload profile picture" />
+                    <input type="file" id="quickAvatarUploadInput" accept="image/*" class="hidden" />
+                    <button type="button" class="profile-camera-badge hidden" id="profileAvatarCameraBtn" title="Upload Profile Picture">📷</button>
                   </div>
                   <div class="profile-name-block">
                     <h2 id="profileDisplayName" class="profile-name-title">Member</h2>
@@ -2864,9 +2871,10 @@
                   </div>
                 </div>
 
-                <!-- FACEBOOK-STYLE PROFILE ACTION BUTTONS (Add Friend, Message, Edit Profile, More...) -->
+                <!-- FACEBOOK-STYLE PROFILE ACTION BUTTONS (Add Friend, Message, Upload Photo, Edit Profile, More...) -->
                 <div class="profile-fb-actions" id="profileFbActionBar">
-                  <button type="button" class="fb-action-primary hidden" id="profileAddStoryBtn" onclick="openCreateStoryModal()">➕ Add to Story</button>
+                  <button type="button" class="fb-action-primary hidden" id="profileUploadPhotoDirectBtn">📷 Change Profile Picture</button>
+                  <button type="button" class="fb-action-secondary hidden" id="profileAddStoryBtn" onclick="openCreateStoryModal()">➕ Add to Story</button>
                   <button type="button" class="fb-action-secondary" id="openEditProfileBtn">✏️ Edit Profile</button>
                   <div id="visitorProfileActions" style="display:inline-flex; gap:8px; flex-wrap:wrap;"></div>
                   <div class="profile-more-wrap">
@@ -2900,7 +2908,7 @@
                     <strong style="font-size:14px;">🖼️ Picture Updates &amp; Photos (<span id="profilePhotosCount">0</span>)</strong>
                     <div id="profilePicturesSubtitle" style="font-size:11.5px; color:var(--text-secondary);">Recent photos, avatar &amp; story snapshots</div>
                   </div>
-                  <button type="button" class="media-chip" id="profileQuickPhotoUpdateBtn">+ Update Photo</button>
+                  <button type="button" class="media-chip" id="profileQuickPhotoUpdateBtn">+ Upload Profile Picture</button>
                 </div>
                 <div id="profilePhotosGrid" class="profile-photos-grid"></div>
               </div>
@@ -4163,6 +4171,25 @@
       return [...new Set(ids.filter(Boolean))];
     }
 
+    function findPendingIncomingRequestForMember(member) {
+      if (!member) return -1;
+      const mName = String(member.name || "").trim().toLowerCase();
+      const mEmail = normalizeContactIdentifier(member.email || "");
+      const mPhone = normalizeContactIdentifier(member.phone || "");
+      const mKey = normalizeContactIdentifier(member.contactKey || "");
+
+      return incomingFriendRequests.findIndex((r) => {
+        if (!r || r.status !== "pending") return false;
+        const rName = String(r.name || "").trim().toLowerCase();
+        const rKey = normalizeContactIdentifier(r.requesterKey || "");
+        if (mName && rName && mName === rName) return true;
+        if (mEmail && rKey && contactsMatch(mEmail, rKey)) return true;
+        if (mPhone && rKey && contactsMatch(mPhone, rKey)) return true;
+        if (mKey && rKey && contactsMatch(mKey, rKey)) return true;
+        return false;
+      });
+    }
+
     async function syncMemberDirectoryProfile(userObj) {
       if (!supabaseClient || !userObj || isDemoMemberName(userObj.name)) return;
       const rawId = normalizeContactIdentifier(userObj.email || userObj.phone || userObj.name || "");
@@ -4323,9 +4350,25 @@
 
       grid.innerHTML = registeredCommunityMembers.map((m) => {
         const alreadyFriend = contacts.includes(m.name);
-        const isPendingOut = sentFriendRequestTargets.has(m.name.toLowerCase());
+        const incomingIdx = !alreadyFriend ? findPendingIncomingRequestForMember(m) : -1;
+        const isPendingOut = !alreadyFriend && incomingIdx === -1 && sentFriendRequestTargets.has(m.name.toLowerCase());
         const safeName = escapeHtml(m.name);
         const payload = encodeURIComponent(JSON.stringify({ ...m, isRegisteredMember: true }));
+
+        let statusSubtitle = "● Registered Member";
+        let actionBtnHtml = `<button type="button" class="btn-confirm-req" style="flex:1; padding:6px 10px; font-size:12px;" onclick="addRegisteredMemberToFriends('${payload}', this)">+ Add Friend</button>`;
+
+        if (alreadyFriend) {
+          statusSubtitle = "✓ In your Friends List";
+          actionBtnHtml = `<button type="button" class="btn-post" style="flex:1; padding:6px 10px; font-size:12px;" onclick="openChat('${safeName}')">💬 Message</button>`;
+        } else if (incomingIdx !== -1) {
+          statusSubtitle = "📩 Sent you a friend request";
+          actionBtnHtml = `<button type="button" class="btn-confirm-req" style="flex:1; padding:6px 10px; font-size:12px;" onclick="respondFriendRequest(${incomingIdx}, 'accepted')">✓ Accept Request</button>`;
+        } else if (isPendingOut) {
+          statusSubtitle = "⏳ Friend Request Sent";
+          actionBtnHtml = `<button type="button" class="media-chip" style="flex:1; padding:6px 10px; font-size:12px;" disabled>✓ Request Sent</button>`;
+        }
+
         return `
           <div style="border:1px solid var(--border-color); border-radius:10px; padding:12px; background:var(--bg-body); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
             <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="openProfilePage('${safeName}')">
@@ -4333,17 +4376,12 @@
               <div style="min-width:0;">
                 <div style="font-weight:800; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
                 <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📍 ${escapeHtml(m.location || "LeafSocial")}</div>
-                <div style="font-size:11px; color:var(--brand-primary); font-weight:700; margin-top:2px;">${alreadyFriend ? "✓ In your Friends List" : isPendingOut ? "⏳ Friend Request Sent" : "● Registered Member"}</div>
+                <div style="font-size:11px; color:var(--brand-primary); font-weight:700; margin-top:2px;">${statusSubtitle}</div>
               </div>
             </div>
             <div style="font-size:12px; color:var(--text-secondary); line-height:1.35;">${escapeHtml(m.bio || "LeafSocial member 🌿")}</div>
             <div style="display:flex; gap:6px; margin-top:auto;">
-              ${alreadyFriend
-                ? `<button type="button" class="btn-post" style="flex:1; padding:6px 10px; font-size:12px;" onclick="openChat('${safeName}')">💬 Message</button>`
-                : isPendingOut
-                ? `<button type="button" class="media-chip" style="flex:1; padding:6px 10px; font-size:12px;" disabled>✓ Request Sent</button>`
-                : `<button type="button" class="btn-confirm-req" style="flex:1; padding:6px 10px; font-size:12px;" onclick="addRegisteredMemberToFriends('${payload}', this)">+ Add Friend</button>`
-              }
+              ${actionBtnHtml}
               <button type="button" class="media-chip" style="padding:6px 10px; font-size:12px;" onclick="openProfilePage('${safeName}')">Profile</button>
             </div>
           </div>
@@ -4626,7 +4664,14 @@
       box.innerHTML = list.map((m) => {
         const safeName = escapeHtml(m.name);
         const payload = encodeURIComponent(JSON.stringify({ ...m, isRegisteredMember: true }));
-        const isPendingOut = sentFriendRequestTargets.has(m.name.toLowerCase());
+        const incomingIdx = findPendingIncomingRequestForMember(m);
+        const isPendingOut = incomingIdx === -1 && sentFriendRequestTargets.has(m.name.toLowerCase());
+        let actionHtml = `<button type="button" class="btn-confirm-req" onclick="connectFoundPerson('${payload}', this)">+ Add</button>`;
+        if (incomingIdx !== -1) {
+          actionHtml = `<button type="button" class="btn-confirm-req" onclick="respondFriendRequest(${incomingIdx}, 'accepted')">✓ Accept</button>`;
+        } else if (isPendingOut) {
+          actionHtml = `<button type="button" class="media-chip" disabled>Sent</button>`;
+        }
         return `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid var(--border-color);">
             <div style="display:flex; align-items:center; gap:8px; min-width:0; cursor:pointer;" onclick="openProfilePage('${safeName}')">
@@ -4636,10 +4681,7 @@
                 <div style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.location || "LeafSocial")}</div>
               </div>
             </div>
-            ${isPendingOut
-              ? `<button type="button" class="media-chip" disabled>Sent</button>`
-              : `<button type="button" class="btn-confirm-req" onclick="connectFoundPerson('${payload}', this)">+ Add</button>`
-            }
+            ${actionHtml}
           </div>
         `;
       }).join("");
@@ -4728,6 +4770,7 @@
       document.getElementById("findFriendsModal").classList.add("open");
       const box = document.getElementById("modalFindResultsList");
       box.innerHTML = `<div style="color:var(--text-secondary); font-size:13px;">Loading registered LeafSocial members...</div>`;
+      await loadCloudFriendships();
       await loadCommunityMembers();
       renderFoundPeopleCards(box, registeredCommunityMembers);
     }
@@ -4735,6 +4778,7 @@
     async function searchPeopleByEmailOrPhone(query) {
       const q = String(query || "").trim().toLowerCase();
       if (!q) return registeredCommunityMembers;
+      await loadCloudFriendships();
       await loadCommunityMembers();
       return registeredCommunityMembers.filter((m) => {
         const hay = `${m.name || ""} ${m.email || ""} ${m.phone || ""} ${m.location || ""}`.toLowerCase();
@@ -4750,9 +4794,18 @@
       }
       container.innerHTML = list.map((m) => {
         const alreadyFriend = contacts.includes(m.name);
-        const isPendingOut = sentFriendRequestTargets.has(m.name.toLowerCase());
+        const incomingIdx = !alreadyFriend ? findPendingIncomingRequestForMember(m) : -1;
+        const isPendingOut = !alreadyFriend && incomingIdx === -1 && sentFriendRequestTargets.has(m.name.toLowerCase());
         const safeName = escapeHtml(m.name);
         const payload = encodeURIComponent(JSON.stringify({ ...m, isRegisteredMember: true }));
+        let btnHtml = `<button type="button" class="btn-confirm-req" onclick="connectFoundPerson('${payload}', this)">+ Add Friend</button>`;
+        if (alreadyFriend) {
+          btnHtml = `<button type="button" class="media-chip" onclick="openChat('${safeName}')">✓ Friends</button>`;
+        } else if (incomingIdx !== -1) {
+          btnHtml = `<button type="button" class="btn-confirm-req" onclick="respondFriendRequest(${incomingIdx}, 'accepted')">✓ Accept Request</button>`;
+        } else if (isPendingOut) {
+          btnHtml = `<button type="button" class="media-chip" disabled>✓ Request Sent</button>`;
+        }
         return `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-body);">
             <div style="display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer;" onclick="openProfilePage('${safeName}')">
@@ -4762,12 +4815,7 @@
                 <div style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.email || m.phone || m.location || "LeafSocial")}</div>
               </div>
             </div>
-            ${alreadyFriend
-              ? `<button type="button" class="media-chip" onclick="openChat('${safeName}')">✓ Friends</button>`
-              : isPendingOut
-              ? `<button type="button" class="media-chip" disabled>✓ Request Sent</button>`
-              : `<button type="button" class="btn-confirm-req" onclick="connectFoundPerson('${payload}', this)">+ Add Friend</button>`
-            }
+            ${btnHtml}
           </div>
         `;
       }).join("");
@@ -5061,8 +5109,8 @@
 
       const userPostsCount = initialPosts.filter((p) => p.author === viewingProfileAuthor).length;
       const isFriend = !isMe && contacts.includes(viewingProfileAuthor);
-      const isPendingOut = !isMe && sentFriendRequestTargets.has(viewingProfileAuthor.toLowerCase());
-      const incomingReqIdx = !isMe ? incomingFriendRequests.findIndex((r) => r.status === "pending" && r.name === viewingProfileAuthor) : -1;
+      const incomingReqIdx = !isMe && !isFriend ? findPendingIncomingRequestForMember(profile) : -1;
+      const isPendingOut = !isMe && !isFriend && incomingReqIdx === -1 && sentFriendRequestTargets.has(viewingProfileAuthor.toLowerCase());
 
       document.getElementById("profileDisplayName").innerHTML = `
         <span>${escapeHtml(profile.name)}</span>
@@ -5091,6 +5139,7 @@
 
       document.getElementById("editCoverQuickBtn").classList.toggle("hidden", !isMe);
       document.getElementById("profileAvatarCameraBtn").classList.toggle("hidden", !isMe);
+      document.getElementById("profileUploadPhotoDirectBtn").classList.toggle("hidden", !isMe);
       document.getElementById("profileAddStoryBtn").classList.toggle("hidden", !isMe);
       document.getElementById("openEditProfileBtn").classList.toggle("hidden", !isMe);
       document.getElementById("profileTrafficStats").classList.toggle("hidden", !isMe);
@@ -5108,7 +5157,7 @@
           if (isFriend) {
             friendBtnHtml = `<button type="button" class="fb-action-secondary" onclick="showToast('You and ${safeName} are friends on LeafSocial ✓')">✓ Friends</button>`;
           } else if (incomingReqIdx !== -1) {
-            friendBtnHtml = `<button type="button" class="fb-action-primary" onclick="respondFriendRequest(${incomingReqIdx}, 'accepted')">✓ Confirm Request</button>`;
+            friendBtnHtml = `<button type="button" class="fb-action-primary" onclick="respondFriendRequest(${incomingReqIdx}, 'accepted')">✓ Accept Request</button>`;
           } else if (isPendingOut) {
             friendBtnHtml = `<button type="button" class="fb-action-secondary" disabled>⏳ Request Sent</button>`;
           } else {
@@ -5178,7 +5227,7 @@
 
       if (quickBtn) {
         quickBtn.classList.toggle("hidden", !isMe);
-        quickBtn.onclick = () => openEditProfileModal();
+        quickBtn.onclick = () => document.getElementById("quickAvatarUploadInput")?.click();
       }
       if (subEl) {
         subEl.textContent = isMe
@@ -6039,6 +6088,53 @@
       return digits.length >= 7 && digits.length <= 15;
     }
 
+    async function applyQuickProfilePictureUpload(file) {
+      if (!file) return;
+      showToast("Uploading profile picture...");
+      let newAvatar = await compressImageFile(file, 500, 0.82);
+      const cloudAvatar = await uploadMediaToStorage(file, "avatars", "jpg");
+      if (cloudAvatar) newAvatar = cloudAvatar;
+
+      const oldName = currentUser.name;
+      currentUser = {
+        ...currentUser,
+        avatarUrl: newAvatar
+      };
+
+      if (currentUser.email || currentUser.phone) {
+        saveAccount(currentUser.email || currentUser.phone, {
+          ...currentUser,
+          fullName: currentUser.name,
+          avatarUrl: newAvatar,
+          verified: true
+        }, true);
+      } else {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      }
+
+      initialPosts.forEach((p) => {
+        if (p.author === oldName) {
+          p.authorAvatar = newAvatar;
+        }
+      });
+      persistPosts();
+      syncUserChrome();
+      await syncMemberDirectoryProfile(currentUser);
+
+      if (supabaseClient) {
+        const metaUpdate = {};
+        if (newAvatar && !newAvatar.startsWith("data:")) metaUpdate.avatar_url = newAvatar;
+        if (Object.keys(metaUpdate).length) {
+          supabaseClient.auth.updateUser({ data: metaUpdate }).catch(() => {});
+        }
+      }
+
+      if (viewingProfileAuthor === currentUser.name) {
+        openProfilePage(currentUser.name, activeProfileTab);
+      }
+      showToast("Profile picture updated! 📷");
+    }
+
     async function enterFeed(userAccount) {
       if (userAccount) {
         currentUser = {
@@ -6340,12 +6436,21 @@
 
       document.getElementById("navProfileBtn").addEventListener("click", () => openProfilePage(currentUser.name));
       document.getElementById("sidebarProfileCard").addEventListener("click", () => openProfilePage(currentUser.name));
-      document.getElementById("profileMainAvatarImg").addEventListener("click", () => {
-        if (viewingProfileAuthor === currentUser.name) openEditProfileModal();
+
+      const triggerQuickAvatarPicker = () => {
+        if (viewingProfileAuthor === currentUser.name) {
+          document.getElementById("quickAvatarUploadInput").click();
+        }
+      };
+      document.getElementById("profileMainAvatarImg").addEventListener("click", triggerQuickAvatarPicker);
+      document.getElementById("profileAvatarCameraBtn").addEventListener("click", triggerQuickAvatarPicker);
+      document.getElementById("profileUploadPhotoDirectBtn").addEventListener("click", triggerQuickAvatarPicker);
+      document.getElementById("quickAvatarUploadInput").addEventListener("change", async (ev) => {
+        const file = ev.target.files[0];
+        ev.target.value = "";
+        if (file) await applyQuickProfilePictureUpload(file);
       });
-      document.getElementById("profileAvatarCameraBtn").addEventListener("click", () => {
-        if (viewingProfileAuthor === currentUser.name) openEditProfileModal();
-      });
+
       document.getElementById("editCoverQuickBtn").addEventListener("click", () => {
         if (viewingProfileAuthor === currentUser.name) openEditProfileModal();
       });
@@ -6777,6 +6882,7 @@
       document.getElementById("friendsListSearchInput").addEventListener("input", renderFriendsListPage);
       document.getElementById("refreshCommunityMembersBtn").addEventListener("click", async () => {
         showToast("Refreshing registered members...");
+        await loadCloudFriendships();
         await loadCommunityMembers();
       });
       document.getElementById("backToFeedFromFriendsBtn").addEventListener("click", () => {
@@ -6816,6 +6922,7 @@
       });
 
       document.getElementById("runContactSyncBtn").addEventListener("click", async () => {
+        await loadCloudFriendships();
         await loadCommunityMembers();
         renderFoundPeopleCards(document.getElementById("modalFindResultsList"), registeredCommunityMembers);
       });
