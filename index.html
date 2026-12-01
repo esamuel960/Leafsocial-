@@ -2781,7 +2781,7 @@
       <div class="modal-header">
         <div>
           <h2>Edit Profile</h2>
-          <p>Update your profile picture, cover photo, name, and bio.</p>
+          <p>Update your profile picture, cover photo, name, email, phone &amp; bio.</p>
         </div>
         <button type="button" class="close-btn" id="closeEditProfileBtn">&times;</button>
       </div>
@@ -2832,18 +2832,24 @@
 
         <div class="row-2">
           <div class="input-group">
-            <label class="field-label">Phone Number (for Friend Lookup)</label>
+            <label class="field-label">Email Address (for Contact Sync)</label>
+            <input type="email" id="editEmail" placeholder="you@example.com" />
+          </div>
+          <div class="input-group">
+            <label class="field-label">Phone Number (for Contact Sync)</label>
             <input type="text" id="editPhone" placeholder="e.g. +2348012345678" />
           </div>
+        </div>
+
+        <div class="row-2">
           <div class="input-group">
             <label class="field-label">City / Location</label>
             <input type="text" id="editLocation" placeholder="e.g. Lagos, Nigeria" />
           </div>
-        </div>
-
-        <div class="input-group">
-          <label class="field-label">Favorite Interest</label>
-          <input type="text" id="editInterest" placeholder="e.g. Nature & Music" />
+          <div class="input-group">
+            <label class="field-label">Favorite Interest</label>
+            <input type="text" id="editInterest" placeholder="e.g. Nature & Music" />
+          </div>
         </div>
 
         <label class="legal-check-row" style="margin-top:4px;">
@@ -2897,7 +2903,7 @@
     <div class="mobile-quick-bar" id="mobileQuickBar">
       <button type="button" class="media-chip" onclick="openFeedView()">🏠 Feed</button>
       <button type="button" class="media-chip" onclick="openFriendsListView()">👥 Friends (<span id="mobileFriendsCount">0</span>)</button>
-      <button type="button" class="media-chip" onclick="openFindFriendsModal()">🔍 Find Friends</button>
+      <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Sync Contacts</button>
       <button type="button" class="media-chip" onclick="openProfilePage(currentUser.name)">👤 Profile</button>
     </div>
 
@@ -2927,7 +2933,7 @@
             <li data-filter="all" class="active">🏠 All Feed</li>
             <li data-filter="profile">👤 My Profile</li>
             <li data-filter="friends-list">👥 Friends List (<span id="sidebarFriendsCount">0</span>)</li>
-            <li data-filter="find-friends">🔍 Find &amp; Sync Friends</li>
+            <li data-filter="find-friends">📇 Sync Email &amp; Phone Contacts</li>
             <li data-filter="messenger">💬 Messenger</li>
             <li data-filter="photo">📷 Photos</li>
             <li data-filter="video">🎥 Videos</li>
@@ -2958,7 +2964,7 @@
                 <p style="font-size:13px; color:var(--text-secondary);">Real connections synced from accepted requests and your LeafSocial network.</p>
               </div>
               <div style="display:flex; gap:8px;">
-                <button type="button" class="btn-post" id="openFindFriendsFromListBtn">+ Find Friends</button>
+                <button type="button" class="btn-post" id="openFindFriendsFromListBtn">📇 Sync Contacts</button>
                 <button type="button" class="theme-btn" id="backToFeedFromFriendsBtn">← Back to Feed</button>
               </div>
             </div>
@@ -3014,7 +3020,7 @@
                     <div class="profile-more-menu hidden" id="profileMoreMenu">
                       <button type="button" id="copyProfileLinkMenuBtn">🔗 Copy Profile Link</button>
                       <button type="button" id="tipFromProfileMenuBtn">💸 Tip / Support Creator</button>
-                      <button type="button" id="findFriendsFromProfileMenuBtn">🔍 Find &amp; Sync Friends</button>
+                      <button type="button" id="findFriendsFromProfileMenuBtn">📇 Sync Email &amp; Phone Contacts</button>
                       <button type="button" id="backToFeedMenuBtn">🏠 Back to News Feed</button>
                     </div>
                   </div>
@@ -3049,7 +3055,7 @@
                     <strong style="font-size:14px;">👥 Friends (<span id="profileTabFriendsCount">0</span>)</strong>
                     <div style="font-size:11.5px; color:var(--text-secondary);">Real LeafSocial friends &amp; connections</div>
                   </div>
-                  <button type="button" class="media-chip" onclick="openFindFriendsModal()">+ Find Friends</button>
+                  <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Sync Contacts</button>
                 </div>
                 <div id="profileTabFriendsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:10px;"></div>
               </div>
@@ -3095,7 +3101,10 @@
               <span>✨ Stories</span>
               <span id="storiesCountBadge" style="font-size:11.5px; font-weight:700; color:var(--text-secondary);"></span>
             </div>
-            <button type="button" class="media-chip" onclick="openCreateStoryModal()" style="padding:4px 10px; font-size:11.5px; font-weight:700; color:var(--brand-primary);">+ Add Story</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="media-chip" onclick="syncStoriesFromCloud(); showToast('Stories refreshed!');" style="padding:4px 8px; font-size:11px;" title="Refresh Stories">↻</button>
+              <button type="button" class="media-chip" onclick="openCreateStoryModal()" style="padding:4px 10px; font-size:11.5px; font-weight:700; color:var(--brand-primary);">+ Add Story</button>
+            </div>
           </div>
           <div class="stories-container-wrap">
             <button type="button" class="story-nav-btn prev" id="scrollStoriesLeftBtn" title="Previous stories">‹</button>
@@ -3128,8 +3137,8 @@
       <aside class="sidebar-right">
         <div class="card" id="findFriendsCard">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div class="sidebar-title" style="margin-bottom:0;">Find &amp; Sync Friends</div>
-            <button type="button" class="media-chip" id="syncContactsQuickBtn" style="padding:4px 9px; font-size:11px;" title="Browse Registered Members">🌍 Members</button>
+            <div class="sidebar-title" style="margin-bottom:0;">Find &amp; Sync Contacts</div>
+            <button type="button" class="media-chip" id="syncContactsQuickBtn" style="padding:4px 9px; font-size:11px;" title="Sync Phone & Email Contacts">📇 Sync</button>
           </div>
           <form id="quickFindFriendForm" style="display:flex; gap:6px; margin-bottom:8px;">
             <input type="text" id="quickFindFriendInput" placeholder="Name, email, or phone..." style="flex:1; min-width:0; padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-body); color:var(--text-primary); font-size:12.5px; outline:none;" />
@@ -3298,29 +3307,44 @@
     </div>
   </div>
 
-  <!-- FIND & SYNC CONTACTS MODAL -->
+  <!-- FIND & SYNC EMAIL / PHONE CONTACTS MODAL -->
   <div class="modal-backdrop" id="findFriendsModal">
     <div class="modal">
       <div class="modal-header">
         <div>
-          <h2>Find &amp; Sync Friends</h2>
-          <p>Search real registered LeafSocial accounts by name, email, or phone number.</p>
+          <h2>Find &amp; Sync Contacts</h2>
+          <p>Sync your phone &amp; email contacts or search real LeafSocial accounts.</p>
         </div>
         <button type="button" class="close-btn" id="closeFindFriendsModalBtn">&times;</button>
       </div>
 
       <form id="modalFindFriendForm" style="display:flex; gap:8px; margin-bottom:12px;">
-        <input type="text" id="modalFindFriendInput" placeholder="Enter name, email, or phone..." style="flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-primary); font-size:14px; outline:none;" required />
+        <input type="text" id="modalFindFriendInput" placeholder="Search name, email, or phone number..." style="flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-primary); font-size:14px; outline:none;" required />
         <button type="submit" class="btn-post" style="padding:10px 16px;">Search</button>
       </form>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:8px; background:var(--brand-soft); border:1px solid var(--brand-primary); margin-bottom:14px;">
-        <div style="font-size:12.5px;">
-          <strong>🌍 All Registered LeafSocial Members</strong>
-          <div style="color:var(--text-secondary); font-size:11.5px;">View everyone who has created a real account</div>
+      <!-- Phone & Email Contact Synchronization Panel -->
+      <div style="padding:12px; border-radius:10px; background:var(--brand-soft); border:1px solid var(--brand-primary); margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="font-size:12.5px;">
+            <strong>📇 Sync Phone &amp; Email Contacts</strong>
+            <div style="color:var(--text-secondary); font-size:11.5px;">Find friends whose email or phone number is on LeafSocial</div>
+          </div>
+          <button type="button" class="btn-post" id="syncDeviceContactsBtn" style="padding:7px 11px; font-size:12px; white-space:nowrap;">📱 Device Contacts</button>
         </div>
-        <button type="button" class="btn-post" id="runContactSyncBtn" style="padding:7px 12px; font-size:12px; white-space:nowrap;">Show All</button>
+
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <textarea id="bulkContactSyncInput" rows="2" placeholder="Paste emails or phone numbers (e.g. +2348012345678, friend@gmail.com)..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-surface); color:var(--text-primary); font-size:12px; resize:vertical;"></textarea>
+          <button type="button" class="btn-post" id="matchPastedContactsBtn" style="padding:8px 12px; font-size:12px; white-space:nowrap;">Sync List</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid rgba(30, 142, 78, 0.22);">
+          <span style="font-size:11.5px; color:var(--text-secondary);">Or browse all registered LeafSocial members:</span>
+          <button type="button" class="media-chip" id="runContactSyncBtn" style="padding:5px 10px; font-size:11.5px; font-weight:700;">🌍 Show All Members</button>
+        </div>
       </div>
+
+      <div id="syncSummaryBanner" class="hidden" style="font-size:12px; font-weight:700; color:var(--brand-primary); margin-bottom:8px;"></div>
 
       <div id="modalFindResultsList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
@@ -3425,6 +3449,7 @@
     let currentAdjustTarget = null;
     let currentTipRecipient = "";
     let friendshipsChannel = null;
+    let storiesChannel = null;
     let activeLegalTab = "terms";
     let registeredCommunityMembers = [];
 
@@ -3854,9 +3879,12 @@
         musicTitle: st.musicTitle || ""
       };
       const cleanImg = st.storyImage && !st.storyImage.startsWith("blob:") ? st.storyImage : "";
-      if (cleanImg) {
+      if (cleanImg && !cleanImg.startsWith("data:")) {
         const sep = cleanImg.includes("#") ? "&" : "#";
         return `${cleanImg}${sep}ls_meta=${encodeURIComponent(JSON.stringify(meta))}`;
+      }
+      if (cleanImg && cleanImg.startsWith("data:")) {
+        return cleanImg;
       }
       return `story_meta:${JSON.stringify(meta)}`;
     }
@@ -3913,7 +3941,7 @@
 
     function persistStories() {
       try {
-        const clean = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 18).map((s) => ({
+        const clean = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 24).map((s) => ({
           ...s,
           storyImage: s.storyImage && s.storyImage.startsWith("blob:") ? "" : (s.storyImage || ""),
           storyVideo: s.storyVideo && s.storyVideo.startsWith("blob:") ? "" : (s.storyVideo || ""),
@@ -3922,7 +3950,7 @@
         localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(clean));
       } catch (_e) {
         try {
-          const compact = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 10).map((s) => ({
+          const compact = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 12).map((s) => ({
             ...s,
             storyImage: s.storyImage && (s.storyImage.startsWith("blob:") || s.storyImage.length > 220000) ? "" : (s.storyImage || ""),
             storyVideo: s.storyVideo && s.storyVideo.startsWith("blob:") ? "" : (s.storyVideo || ""),
@@ -3940,7 +3968,7 @@
           .from("stories")
           .select("*")
           .order("created_at", { ascending: false })
-          .limit(30);
+          .limit(40);
         if (error || !Array.isArray(data)) return;
 
         const cloudStories = data
@@ -3949,6 +3977,7 @@
             const decoded = decodeStoryPayload(row.image_url);
             return {
               id: `cloud-st-${row.id}`,
+              cloudId: row.id,
               name: row.author_name || "LeafSocial Member",
               authorAvatar: row.author_avatar || DEFAULT_AVATAR,
               storyMode: decoded.storyMode,
@@ -3958,19 +3987,32 @@
               musicTitle: decoded.musicTitle,
               bgGradient: decoded.bgGradient,
               caption: row.caption || "",
-              time: row.created_at ? new Date(row.created_at).toLocaleDateString() : "Synced"
+              time: row.created_at ? new Date(row.created_at).toLocaleDateString() : "Just now"
             };
           });
 
         const localOnly = userStories.filter((s) => {
           if (!s || isDemoMemberName(s.name)) return false;
           if (String(s.id || "").startsWith("cloud-st-")) return false;
-          return !cloudStories.some((c) => c.name === s.name && c.caption === s.caption);
+          return !cloudStories.some((c) => c.name === s.name && c.caption === s.caption && c.storyMode === s.storyMode);
         });
 
         userStories = [...localOnly, ...cloudStories];
         persistStories();
+        await hydrateVaultMediaForStories();
         renderStories();
+      } catch (_e) {}
+    }
+
+    function subscribeStoriesRealtime() {
+      if (!supabaseClient || storiesChannel) return;
+      try {
+        storiesChannel = supabaseClient
+          .channel("public-stories-live")
+          .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, () => {
+            syncStoriesFromCloud();
+          })
+          .subscribe();
       } catch (_e) {}
     }
 
@@ -4199,9 +4241,13 @@
         interest: prev.interest || "Nature & Music",
         ...prev,
         ...cleanedIncoming,
-        email: norm
+        email: cleanedIncoming.email || prev.email || (norm.includes("@") ? norm : "")
       };
-      all[norm] = merged;
+      if (norm) all[norm] = merged;
+      if (merged.email) {
+        const emailNorm = normalizeContactIdentifier(merged.email);
+        if (emailNorm) all[emailNorm] = merged;
+      }
       if (merged.phone) {
         const phoneNorm = normalizeContactIdentifier(merged.phone);
         if (phoneNorm) all[phoneNorm] = merged;
@@ -4217,7 +4263,7 @@
           avatarUrl: merged.avatarUrl && merged.avatarUrl.length > 220000 ? DEFAULT_AVATAR : merged.avatarUrl,
           coverUrl: merged.coverUrl && merged.coverUrl.length > 350000 ? DEFAULT_COVER : merged.coverUrl
         };
-        all[norm] = compactMerged;
+        if (norm) all[norm] = compactMerged;
         try {
           localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
           if (setActiveSession) localStorage.setItem(SESSION_KEY, JSON.stringify(compactMerged));
@@ -4239,7 +4285,8 @@
           const { data } = await supabaseClient
             .from("member_directory")
             .select("*")
-            .eq("contact_key", idKey)
+            .or(`contact_key.eq.${idKey},email.ilike.${idKey},phone.eq.${idKey}`)
+            .limit(1)
             .maybeSingle();
           if (data) {
             cloudRow = data;
@@ -4262,6 +4309,8 @@
         ...userObj,
         fullName: cloudRow.full_name || userObj.fullName || userObj.name,
         name: cloudRow.full_name || userObj.name || userObj.fullName,
+        email: cloudRow.email || userObj.email,
+        phone: cloudRow.phone || userObj.phone,
         avatarUrl: (cloudRow.avatar_url && cloudRow.avatar_url !== DEFAULT_AVATAR)
           ? cloudRow.avatar_url
           : (userObj.avatarUrl || cloudRow.avatar_url || DEFAULT_AVATAR),
@@ -4270,8 +4319,7 @@
           : (userObj.coverUrl || cloudRow.cover_url || DEFAULT_COVER),
         bio: cloudRow.bio || userObj.bio,
         location: cloudRow.location || userObj.location,
-        interest: cloudRow.interest || userObj.interest,
-        phone: cloudRow.phone || userObj.phone
+        interest: cloudRow.interest || userObj.interest
       };
 
       if (updated.email || updated.phone) {
@@ -4320,7 +4368,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.add("hidden");
-      }, 2800);
+      }, 3000);
     }
 
     function updateFriendsCountBadges() {
@@ -4404,14 +4452,15 @@
 
     async function syncMemberDirectoryProfile(userObj) {
       if (!supabaseClient || !userObj || isDemoMemberName(userObj.name)) return;
-      const rawId = normalizeContactIdentifier(userObj.email || userObj.phone || userObj.name || "");
-      if (!rawId) return;
-      const isEmailId = rawId.includes("@");
-      const phoneVal = !isEmailId ? rawId : normalizeContactIdentifier(userObj.phone || "");
-      const emailVal = isEmailId ? rawId : "";
+      const rawEmail = normalizeContactIdentifier(userObj.email || "");
+      const rawPhone = normalizeContactIdentifier(userObj.phone || "");
+      const emailVal = isValidEmail(rawEmail) ? rawEmail : "";
+      const phoneVal = isValidPhone(rawPhone) ? rawPhone : (isValidPhone(rawEmail) ? rawEmail : "");
+      const primaryKey = emailVal || phoneVal || normalizeContactIdentifier(userObj.name || "");
+      if (!primaryKey) return;
 
-      await supabaseClient.from("member_directory").upsert({
-        contact_key: rawId,
+      const payload = {
+        contact_key: primaryKey,
         full_name: userObj.fullName || userObj.name || "LeafSocial Member",
         email: emailVal || null,
         phone: phoneVal || null,
@@ -4420,7 +4469,16 @@
         location: userObj.location || "Lagos, Nigeria",
         interest: userObj.interest || "Nature & Music",
         updated_at: new Date().toISOString()
-      }, { onConflict: "contact_key" }).catch(() => {});
+      };
+
+      await supabaseClient.from("member_directory").upsert(payload, { onConflict: "contact_key" }).catch(() => {});
+
+      if (emailVal && phoneVal && phoneVal !== primaryKey) {
+        await supabaseClient.from("member_directory").upsert({
+          ...payload,
+          contact_key: phoneVal
+        }, { onConflict: "contact_key" }).catch(() => {});
+      }
 
       try {
         const { data: authData } = await supabaseClient.auth.getUser();
@@ -4442,60 +4500,59 @@
     }
 
     async function loadCommunityMembers() {
-      const seen = new Set();
-      const collected = [];
+      const seenNames = new Set();
+      const memberMap = new Map();
       const myNameLower = (currentUser.name || "").trim().toLowerCase();
       const myEmailLower = normalizeContactIdentifier(currentUser.email || "");
+      const myPhoneNorm = normalizeContactIdentifier(currentUser.phone || "");
 
       const pushMember = (m) => {
         if (!m || !m.name) return;
         const cleanName = String(m.name).trim();
         if (!cleanName || isDemoMemberName(cleanName)) return;
         if (cleanName.toLowerCase() === myNameLower) return;
-        if (myEmailLower && m.email && normalizeContactIdentifier(m.email) === myEmailLower) return;
-        const key = (m.email || m.phone || cleanName).toLowerCase();
-        if (seen.has(key)) return;
-        seen.add(key);
+        if (myEmailLower && m.email && contactsMatch(m.email, myEmailLower)) return;
+        if (myPhoneNorm && m.phone && contactsMatch(m.phone, myPhoneNorm)) return;
+
+        const nameKey = cleanName.toLowerCase();
+        const existing = memberMap.get(nameKey);
+        const mergedMember = {
+          contactKey: m.contactKey || existing?.contactKey || m.email || m.phone || cleanName,
+          name: cleanName,
+          email: m.email || existing?.email || "",
+          phone: m.phone || existing?.phone || "",
+          avatarUrl: (m.avatarUrl && m.avatarUrl !== DEFAULT_AVATAR) ? m.avatarUrl : (existing?.avatarUrl || m.avatarUrl || DEFAULT_AVATAR),
+          coverUrl: m.coverUrl || existing?.coverUrl || DEFAULT_COVER,
+          bio: m.bio || existing?.bio || "Registered LeafSocial member 🌿",
+          location: m.location || existing?.location || "LeafSocial",
+          interest: m.interest || existing?.interest || "Community",
+          isRegisteredMember: true
+        };
+        memberMap.set(nameKey, mergedMember);
+        seenNames.add(nameKey);
 
         directoryProfiles[cleanName] = {
           ...(directoryProfiles[cleanName] || {}),
-          name: cleanName,
-          email: m.email || directoryProfiles[cleanName]?.email || "",
-          phone: m.phone || directoryProfiles[cleanName]?.phone || "",
-          avatarUrl: m.avatarUrl || directoryProfiles[cleanName]?.avatarUrl || DEFAULT_AVATAR,
-          coverUrl: m.coverUrl || directoryProfiles[cleanName]?.coverUrl || DEFAULT_COVER,
-          bio: m.bio || directoryProfiles[cleanName]?.bio || "LeafSocial community member 🌿",
-          location: m.location || directoryProfiles[cleanName]?.location || "LeafSocial",
-          interest: m.interest || directoryProfiles[cleanName]?.interest || "Community"
+          ...mergedMember
         };
-
-        collected.push({
-          contactKey: m.contactKey || m.email || m.phone || cleanName,
-          name: cleanName,
-          email: m.email || "",
-          phone: m.phone || "",
-          avatarUrl: m.avatarUrl || DEFAULT_AVATAR,
-          bio: m.bio || "Registered LeafSocial member 🌿",
-          location: m.location || "LeafSocial",
-          interest: m.interest || "Community",
-          isRegisteredMember: true
-        });
       };
 
       if (supabaseClient) {
         try {
           const [dirRes, profRes] = await Promise.all([
-            supabaseClient.from("member_directory").select("*").order("updated_at", { ascending: false }).limit(200),
-            supabaseClient.from("profiles").select("*").order("updated_at", { ascending: false }).limit(200)
+            supabaseClient.from("member_directory").select("*").order("updated_at", { ascending: false }).limit(250),
+            supabaseClient.from("profiles").select("*").order("updated_at", { ascending: false }).limit(250)
           ]);
 
           if (Array.isArray(dirRes.data)) {
             dirRes.data.forEach((row) => {
+              const inferredPhone = row.phone || (isValidPhone(row.contact_key) ? row.contact_key : "");
+              const inferredEmail = row.email || (isValidEmail(row.contact_key) ? row.contact_key : "");
               pushMember({
                 contactKey: row.contact_key,
                 name: row.full_name,
-                email: row.email || "",
-                phone: row.phone || "",
+                email: inferredEmail,
+                phone: inferredPhone,
                 avatarUrl: row.avatar_url || DEFAULT_AVATAR,
                 bio: row.bio || "Registered LeafSocial member 🌿",
                 location: row.location || "LeafSocial",
@@ -4540,7 +4597,7 @@
       });
 
       persistDirectory();
-      registeredCommunityMembers = collected;
+      registeredCommunityMembers = Array.from(memberMap.values());
       const badge = document.getElementById("communityMembersCount");
       if (badge) badge.textContent = registeredCommunityMembers.length;
       renderCommunityMembersGrid();
@@ -4904,7 +4961,7 @@
       const box = document.getElementById("contactsBox");
       if (!box) return;
       if (contacts.length === 0) {
-        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">No friends added yet. Search or accept a friend request!</div>`;
+        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">No friends added yet. Sync contacts or accept a friend request!</div>`;
         return;
       }
       box.innerHTML = contacts.map((name) => {
@@ -4950,7 +5007,7 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div style="grid-column:1/-1; text-align:center; padding:18px 12px; color:var(--text-secondary); font-size:13px;">
-            ${contacts.length === 0 ? "You haven't added any friends yet. Add registered LeafSocial members below!" : "No friends match your search."}
+            ${contacts.length === 0 ? "You haven't added any friends yet. Sync contacts or add registered LeafSocial members below!" : "No friends match your search."}
           </div>
         `;
         return;
@@ -4980,6 +5037,8 @@
 
     async function openFindFriendsModal() {
       document.getElementById("findFriendsModal").classList.add("open");
+      const banner = document.getElementById("syncSummaryBanner");
+      if (banner) banner.classList.add("hidden");
       const box = document.getElementById("modalFindResultsList");
       box.innerHTML = `<div style="color:var(--text-secondary); font-size:13px;">Loading registered LeafSocial members...</div>`;
       await loadCloudFriendships();
@@ -4998,10 +5057,89 @@
       });
     }
 
+    async function matchContactIdentifiersAgainstDirectory(rawTokens) {
+      await loadCloudFriendships();
+      await loadCommunityMembers();
+
+      const cleanedTokens = [...new Set(
+        (rawTokens || [])
+          .map((t) => normalizeContactIdentifier(t))
+          .filter((t) => t && (isValidEmail(t) || isValidPhone(t) || t.length >= 3))
+      )];
+
+      if (cleanedTokens.length === 0) return [];
+
+      const matchedMap = new Map();
+      registeredCommunityMembers.forEach((member) => {
+        const mEmail = normalizeContactIdentifier(member.email || "");
+        const mPhone = normalizeContactIdentifier(member.phone || "");
+        const mKey = normalizeContactIdentifier(member.contactKey || "");
+        const mName = String(member.name || "").trim().toLowerCase();
+
+        const isHit = cleanedTokens.some((tok) => {
+          if (mEmail && contactsMatch(mEmail, tok)) return true;
+          if (mPhone && contactsMatch(mPhone, tok)) return true;
+          if (mKey && contactsMatch(mKey, tok)) return true;
+          if (!tok.includes("@") && !isValidPhone(tok) && mName.includes(tok)) return true;
+          return false;
+        });
+
+        if (isHit) {
+          matchedMap.set(member.name.toLowerCase(), member);
+        }
+      });
+
+      return Array.from(matchedMap.values());
+    }
+
+    async function handleSyncDeviceContacts() {
+      const banner = document.getElementById("syncSummaryBanner");
+      const resultsBox = document.getElementById("modalFindResultsList");
+
+      if ("contacts" in navigator && navigator.contacts && typeof navigator.contacts.select === "function") {
+        try {
+          const picked = await navigator.contacts.select(["name", "email", "tel"], { multiple: true });
+          const tokens = [];
+          (picked || []).forEach((c) => {
+            (c.email || []).forEach((e) => tokens.push(e));
+            (c.tel || []).forEach((p) => tokens.push(p));
+            (c.name || []).forEach((n) => tokens.push(n));
+          });
+
+          if (tokens.length === 0) {
+            showToast("No contacts selected.");
+            return;
+          }
+
+          resultsBox.innerHTML = `<div style="color:var(--text-secondary); font-size:13px;">Matching ${picked.length} device contacts with LeafSocial...</div>`;
+          const matches = await matchContactIdentifiersAgainstDirectory(tokens);
+          if (banner) {
+            banner.textContent = `📇 Checked ${picked.length} contacts · Found ${matches.length} registered on LeafSocial`;
+            banner.classList.remove("hidden");
+          }
+          renderFoundPeopleCards(resultsBox, matches);
+          return;
+        } catch (_err) {
+          // Fall back to pasted list / directory sync if user cancels or browser restricts picker
+        }
+      }
+
+      const pasted = document.getElementById("bulkContactSyncInput")?.value.trim();
+      if (pasted) {
+        document.getElementById("matchPastedContactsBtn")?.click();
+        return;
+      }
+
+      showToast("Your browser doesn't support native contact picker — paste emails/numbers in the box or browse all members below!");
+      document.getElementById("bulkContactSyncInput")?.focus();
+      await loadCommunityMembers();
+      renderFoundPeopleCards(resultsBox, registeredCommunityMembers);
+    }
+
     function renderFoundPeopleCards(container, list) {
       if (!container) return;
       if (!list || list.length === 0) {
-        container.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary); padding:6px 0;">No registered LeafSocial member found matching that search.</div>`;
+        container.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary); padding:6px 0;">No registered LeafSocial account matched that email or phone number yet.</div>`;
         return;
       }
       container.innerHTML = list.map((m) => {
@@ -5018,13 +5156,14 @@
         } else if (isPendingOut) {
           btnHtml = `<button type="button" class="media-chip" disabled>✓ Request Sent</button>`;
         }
+        const contactSubtitle = [m.email, m.phone].filter(Boolean).join(" · ") || m.location || "LeafSocial";
         return `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-body);">
             <div style="display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer;" onclick="openProfilePage('${safeName}')">
               <img class="avatar-img" style="width:40px;height:40px;" src="${m.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
               <div style="min-width:0;">
                 <div style="font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
-                <div style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.email || m.phone || m.location || "LeafSocial")}</div>
+                <div style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(contactSubtitle)}</div>
               </div>
             </div>
             ${btnHtml}
@@ -5518,6 +5657,7 @@
       document.getElementById("editCoverUrl").value = currentUser.coverUrl && !currentUser.coverUrl.startsWith("data:") ? currentUser.coverUrl : "";
       document.getElementById("editAvatarFile").value = "";
       document.getElementById("editCoverFile").value = "";
+      document.getElementById("editEmail").value = isValidEmail(currentUser.email || "") ? currentUser.email : "";
       document.getElementById("editPhone").value = currentUser.phone || "";
       document.getElementById("editLocation").value = currentUser.location || "";
       document.getElementById("editInterest").value = currentUser.interest || "";
@@ -5701,7 +5841,6 @@
 
       if (frame) frame.style.background = draftStoryBg || DEFAULT_STORY_GRADIENT;
 
-      // Reset visual layers
       imgEl.classList.add("hidden");
       vidEl.classList.add("hidden");
       try { vidEl.pause(); } catch (_e) {}
@@ -6531,6 +6670,7 @@
         await syncPostsFromCloud();
         await hydrateVaultMediaForPosts();
         subscribeFriendshipsRealtime();
+        subscribeStoriesRealtime();
       }
     }
 
@@ -6549,6 +6689,7 @@
             const meta = session.user.user_metadata || {};
             const saved = saveAccount(email, {
               fullName: existing.fullName || meta.full_name || email.split("@")[0],
+              phone: existing.phone || meta.phone || "",
               avatarUrl: existing.avatarUrl || meta.avatar_url || DEFAULT_AVATAR,
               coverUrl: existing.coverUrl || meta.cover_url || DEFAULT_COVER,
               bio: existing.bio || meta.bio || "Outdoor explorer & LeafSocial creator 🌿",
@@ -6778,6 +6919,19 @@
         const caption = document.getElementById("storyCaptionInput").value.trim();
         const musicTitle = (document.getElementById("storyMusicTitleInput").value || draftStoryMusicTitle || "").trim();
 
+        const rawImgUrl = document.getElementById("storyImageUrl").value.trim();
+        if (!draftStoryImage && rawImgUrl.startsWith("http")) {
+          draftStoryImage = rawImgUrl;
+        }
+        const rawVidUrl = document.getElementById("storyVideoUrl").value.trim();
+        if (!draftStoryVideo && rawVidUrl.startsWith("http")) {
+          draftStoryVideo = rawVidUrl;
+        }
+        const rawMusUrl = document.getElementById("storyMusicUrl").value.trim();
+        if (!draftStoryMusicUrl && rawMusUrl.startsWith("http")) {
+          draftStoryMusicUrl = rawMusUrl;
+        }
+
         if (draftStoryMode === "text" && !caption && !draftStoryMusicUrl) {
           showStatus("storyStatus", "Please enter story text or attach a music track.", "error");
           return;
@@ -6842,12 +6996,19 @@
 
         if (supabaseClient) {
           try {
-            await supabaseClient.from("stories").insert({
-              author_name: newStory.name,
-              author_avatar: newStory.authorAvatar,
-              image_url: encodeStoryPayload(newStory),
-              caption: newStory.caption
-            });
+            const { data: insertedStory } = await supabaseClient
+              .from("stories")
+              .insert({
+                author_name: newStory.name,
+                author_avatar: newStory.authorAvatar,
+                image_url: encodeStoryPayload(newStory),
+                caption: newStory.caption
+              })
+              .select()
+              .maybeSingle();
+            if (insertedStory?.id) {
+              newStory.cloudId = insertedStory.id;
+            }
           } catch (_e) {}
         }
 
@@ -6883,9 +7044,9 @@
         persistStories();
         renderStories();
         showToast("Story deleted");
-        if (supabaseClient && String(target.id || "").startsWith("cloud-st-")) {
-          const rawId = String(target.id).replace("cloud-st-", "");
-          await supabaseClient.from("stories").delete().eq("id", rawId).catch(() => {});
+        const rawCloudId = target.cloudId || (String(target.id || "").startsWith("cloud-st-") ? String(target.id).replace("cloud-st-", "") : null);
+        if (supabaseClient && rawCloudId) {
+          await supabaseClient.from("stories").delete().eq("id", rawCloudId).catch(() => {});
         }
         if (userStories.length === 0) {
           closeStoryViewerModal();
@@ -7128,6 +7289,7 @@
 
         const createdAccount = saveAccount(contactId, {
           fullName,
+          email: emailMode ? contactId : "",
           phone: phoneMode ? contactId : "",
           password,
           dob,
@@ -7144,21 +7306,23 @@
 
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const email = normalizeContactIdentifier(document.getElementById("loginEmail").value);
+        const contactInput = normalizeContactIdentifier(document.getElementById("loginEmail").value);
         const password = document.getElementById("loginPassword").value;
         let ok = false;
-        let resolvedAccount = findExistingAccount(email);
+        let resolvedAccount = findExistingAccount(contactInput);
 
         setButtonLoading("loginSubmitBtn", true, "Logging In...", "Log In");
         clearStatus("loginStatus");
 
-        if (supabaseClient && isValidEmail(email)) {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (supabaseClient && isValidEmail(contactInput)) {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email: contactInput, password });
           if (!error && data?.user) {
             ok = true;
             const meta = data.user.user_metadata || {};
-            resolvedAccount = saveAccount(email, {
-              fullName: resolvedAccount?.fullName || meta.full_name || email.split("@")[0],
+            resolvedAccount = saveAccount(contactInput, {
+              fullName: resolvedAccount?.fullName || meta.full_name || contactInput.split("@")[0],
+              email: contactInput,
+              phone: resolvedAccount?.phone || meta.phone || "",
               avatarUrl: resolvedAccount?.avatarUrl || meta.avatar_url || DEFAULT_AVATAR,
               coverUrl: resolvedAccount?.coverUrl || meta.cover_url || DEFAULT_COVER,
               bio: resolvedAccount?.bio || meta.bio || "Outdoor explorer & LeafSocial creator 🌿",
@@ -7174,17 +7338,18 @@
 
         if (!ok && resolvedAccount && resolvedAccount.password === password) {
           ok = true;
-          resolvedAccount = saveAccount(email, resolvedAccount, true);
+          resolvedAccount = saveAccount(contactInput, resolvedAccount, true);
         }
 
-        if (!ok && !resolvedAccount && (isValidEmail(email) || isValidPhone(email)) && password.length >= 6) {
+        if (!ok && !resolvedAccount && (isValidEmail(contactInput) || isValidPhone(contactInput)) && password.length >= 6) {
           ok = true;
-          const fallbackName = email.includes("@")
-            ? email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-            : `Member ${email.slice(-4)}`;
-          resolvedAccount = saveAccount(email, {
+          const fallbackName = contactInput.includes("@")
+            ? contactInput.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+            : `Member ${contactInput.slice(-4)}`;
+          resolvedAccount = saveAccount(contactInput, {
             fullName: fallbackName,
-            phone: isValidPhone(email) ? email : "",
+            email: isValidEmail(contactInput) ? contactInput : "",
+            phone: isValidPhone(contactInput) ? contactInput : "",
             password,
             verified: true
           }, true);
@@ -7206,6 +7371,7 @@
         const oldName = currentUser.name;
         const newName = document.getElementById("editFullName").value.trim() || currentUser.name;
         const newBio = document.getElementById("editBio").value.trim();
+        const newEmailInput = normalizeContactIdentifier(document.getElementById("editEmail").value || "");
         const newPhone = normalizeContactIdentifier(document.getElementById("editPhone").value || "");
         const newLocation = document.getElementById("editLocation").value.trim();
         const newInterest = document.getElementById("editInterest").value.trim();
@@ -7233,10 +7399,14 @@
           if (cloudCover) newCover = cloudCover;
         }
 
+        const resolvedEmail = isValidEmail(newEmailInput) ? newEmailInput : (isValidEmail(currentUser.email || "") ? currentUser.email : "");
+        const resolvedPhone = newPhone || currentUser.phone || "";
+
         currentUser = {
           ...currentUser,
           name: newName,
-          phone: newPhone || currentUser.phone,
+          email: resolvedEmail,
+          phone: resolvedPhone,
           bio: newBio,
           location: newLocation,
           interest: newInterest,
@@ -7246,10 +7416,11 @@
           profileImgAdjust
         };
 
-        if (currentUser.email || newPhone) {
-          saveAccount(currentUser.email || newPhone, {
+        if (resolvedEmail || resolvedPhone) {
+          saveAccount(resolvedEmail || resolvedPhone, {
             fullName: newName,
-            phone: newPhone || currentUser.phone,
+            email: resolvedEmail,
+            phone: resolvedPhone,
             bio: newBio,
             location: newLocation,
             interest: newInterest,
@@ -7265,10 +7436,12 @@
 
         await syncMemberDirectoryProfile(currentUser);
         await loadCloudFriendships();
+        await loadCommunityMembers();
 
         if (supabaseClient) {
           const authMetaPayload = {
             full_name: newName,
+            phone: resolvedPhone,
             bio: newBio,
             location: newLocation,
             interest: newInterest
@@ -7288,7 +7461,7 @@
 
         syncUserChrome();
         setButtonLoading("editProfileSubmitBtn", false, "", "Save Profile Updates");
-        showStatus("editProfileStatus", "Profile & picture updated!", "success");
+        showStatus("editProfileStatus", "Profile, email & phone contact info updated!", "success");
         setTimeout(() => {
           document.getElementById("editProfileModal").classList.remove("open");
           openProfilePage(currentUser.name);
@@ -7310,6 +7483,8 @@
         const updatedAcc = saveAccount(email, {
           ...existing,
           fullName: existing.fullName || currentUser.name || email.split("@")[0],
+          email: isValidEmail(email) ? email : (existing.email || currentUser.email || ""),
+          phone: isValidPhone(email) ? email : (existing.phone || currentUser.phone || ""),
           avatarUrl: existing.avatarUrl || currentUser.avatarUrl || DEFAULT_AVATAR,
           coverUrl: existing.coverUrl || currentUser.coverUrl || DEFAULT_COVER,
           bio: existing.bio || currentUser.bio,
@@ -7403,6 +7578,8 @@
 
       document.getElementById("modalFindFriendForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const banner = document.getElementById("syncSummaryBanner");
+        if (banner) banner.classList.add("hidden");
         const q = document.getElementById("modalFindFriendInput").value.trim();
         const box = document.getElementById("modalFindResultsList");
         box.innerHTML = `<div style="color:var(--text-secondary); padding:4px 0;">Searching LeafSocial directory...</div>`;
@@ -7410,7 +7587,31 @@
         renderFoundPeopleCards(box, matches);
       });
 
+      document.getElementById("syncDeviceContactsBtn").addEventListener("click", handleSyncDeviceContacts);
+
+      document.getElementById("matchPastedContactsBtn").addEventListener("click", async () => {
+        const rawText = document.getElementById("bulkContactSyncInput").value;
+        const tokens = rawText.split(/[\s,;|\n\r]+/).map((s) => s.trim()).filter(Boolean);
+        const banner = document.getElementById("syncSummaryBanner");
+        const box = document.getElementById("modalFindResultsList");
+
+        if (tokens.length === 0) {
+          showToast("Paste one or more email addresses or phone numbers first.");
+          return;
+        }
+
+        box.innerHTML = `<div style="color:var(--text-secondary); font-size:13px;">Syncing ${tokens.length} contact entries...</div>`;
+        const matches = await matchContactIdentifiersAgainstDirectory(tokens);
+        if (banner) {
+          banner.textContent = `📇 Checked ${tokens.length} contact entries · Matched ${matches.length} on LeafSocial`;
+          banner.classList.remove("hidden");
+        }
+        renderFoundPeopleCards(box, matches);
+      });
+
       document.getElementById("runContactSyncBtn").addEventListener("click", async () => {
+        const banner = document.getElementById("syncSummaryBanner");
+        if (banner) banner.classList.add("hidden");
         await loadCloudFriendships();
         await loadCommunityMembers();
         renderFoundPeopleCards(document.getElementById("modalFindResultsList"), registeredCommunityMembers);
