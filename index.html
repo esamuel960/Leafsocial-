@@ -2357,6 +2357,10 @@
                 <span>Share tracked Facebook link to count clicks automatically</span>
                 <button type="button" class="media-chip" id="copyTrackedFbLinkBtn">📋 Copy Facebook Link</button>
               </div>
+            </div>
+          </div>
+        </section>
+
         <div class="stories-container-wrap" id="storiesStripWrap">
           <button type="button" class="story-nav-btn prev" id="scrollStoriesLeftBtn" title="Previous stories">‹</button>
           <div class="stories-strip" id="storiesStrip"></div>
@@ -3894,7 +3898,7 @@
 
     function openFriendsListView() {
       document.getElementById("profilePageSection").classList.add("hidden");
-      document.getElementById("storiesStrip").classList.add("hidden");
+      document.getElementById("storiesStripWrap").classList.add("hidden");
       document.querySelector(".composer").classList.add("hidden");
       document.getElementById("feedPostsContainer").classList.add("hidden");
       document.getElementById("loadMoreCard").classList.add("hidden");
@@ -4468,7 +4472,7 @@
       viewingProfileAuthor = null;
       document.getElementById("friendsListSection").classList.add("hidden");
       document.getElementById("profilePageSection").classList.add("hidden");
-      document.getElementById("storiesStrip").classList.remove("hidden");
+      document.getElementById("storiesStripWrap").classList.remove("hidden");
       document.querySelector(".composer").classList.remove("hidden");
       document.getElementById("feedPostsContainer").classList.remove("hidden");
       document.getElementById("loadMoreCard").classList.remove("hidden");
@@ -5468,6 +5472,8 @@
         renderStories();
         document.getElementById("createStoryModal").classList.remove("open");
         showToast("Story shared!");
+      });
+
       const closeStoryViewer = () => {
         document.getElementById("viewStoryModal").classList.remove("open");
         document.getElementById("viewStoryAuthorProfileBtn").classList.remove("hidden");
@@ -5706,14 +5712,14 @@
           resolvedAccount = saveAccount(email, resolvedAccount, true);
         }
 
-        if (!ok && (isValidEmail(email) || isValidPhone(email)) && password.length >= 6) {
+        if (!ok && !resolvedAccount && (isValidEmail(email) || isValidPhone(email)) && password.length >= 6) {
           ok = true;
           const fallbackName = email.includes("@")
             ? email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
             : `Member ${email.slice(-4)}`;
           resolvedAccount = saveAccount(email, {
-            fullName: resolvedAccount?.fullName || fallbackName,
-            phone: isValidPhone(email) ? email : (resolvedAccount?.phone || ""),
+            fullName: fallbackName,
+            phone: isValidPhone(email) ? email : "",
             password,
             verified: true
           }, true);
@@ -5722,7 +5728,7 @@
         setButtonLoading("loginSubmitBtn", false, "", "Log In");
 
         if (!ok) {
-          showStatus("loginStatus", "Please enter a valid email/phone and password (min 6 chars).", "error");
+          showStatus("loginStatus", "Incorrect password for this account. Tap 'Change / Reset password?' to update it.", "error");
           return;
         }
 
