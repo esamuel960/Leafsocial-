@@ -913,7 +913,7 @@
       height: 188px;
       border-radius: 14px;
       overflow: hidden;
-      background: #141d18;
+      background: linear-gradient(135deg, #166f3c 0%, #22a058 55%, #10b981 100%);
       border: 2px solid var(--border-color);
       cursor: pointer;
       display: flex;
@@ -1147,7 +1147,7 @@
       width: 100%;
       height: 520px;
       max-height: 76vh;
-      background: #0d1310;
+      background: linear-gradient(135deg, #166f3c 0%, #22a058 55%, #10b981 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2420,7 +2420,7 @@
         <div class="fb-story-tap-zone left" id="storyTapPrevZone" title="Previous story"></div>
         <div class="fb-story-tap-zone right" id="storyTapNextZone" title="Next story"></div>
         <button type="button" class="fb-story-arrow-btn prev" id="storyPrevArrowBtn" title="Previous story">‹</button>
-        <img id="viewStoryImage" src="" alt="Story" />
+        <img id="viewStoryImage" src="" alt="" />
         <div id="viewStoryTextCanvas" class="fb-story-text-canvas hidden"></div>
         <button type="button" class="fb-story-arrow-btn next" id="storyNextArrowBtn" title="Next story">›</button>
       </div>
@@ -3435,11 +3435,39 @@
       if (restoredAny) renderPosts();
     }
 
+    async function hydrateVaultMediaForStories() {
+      let restoredAny = false;
+      for (const s of userStories) {
+        if (s && s.id && (!s.storyImage || s.storyImage.startsWith("blob:"))) {
+          const blob = await loadBlobFromMediaVault(s.id);
+          if (blob) {
+            s.storyImage = URL.createObjectURL(blob);
+            restoredAny = true;
+          }
+        }
+      }
+      if (restoredAny) renderStories();
+    }
+
+    function handleStoryImgError(imgEl, storyId) {
+      if (!imgEl) return;
+      imgEl.style.display = "none";
+      const st = userStories.find((item) => item && item.id === storyId);
+      if (st) {
+        st.storyImage = "";
+        persistStories();
+        renderStories();
+      }
+    }
+
     function loadSavedStories() {
       try {
         const stored = JSON.parse(localStorage.getItem(STORIES_STORAGE_KEY) || "[]");
         if (Array.isArray(stored)) {
-          return stored.filter((s) => s && !isDemoMemberName(s.name));
+          return stored.filter((s) => s && !isDemoMemberName(s.name)).map((s) => ({
+            ...s,
+            storyImage: s.storyImage && s.storyImage.startsWith("blob:") ? "" : (s.storyImage || "")
+          }));
         }
       } catch (_e) {}
       return [];
@@ -3447,14 +3475,16 @@
 
     function persistStories() {
       try {
-        const clean = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 18);
-        userStories = clean;
+        const clean = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 18).map((s) => ({
+          ...s,
+          storyImage: s.storyImage && s.storyImage.startsWith("blob:") ? "" : (s.storyImage || "")
+        }));
         localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(clean));
       } catch (_e) {
         try {
           const compact = userStories.filter((s) => s && !isDemoMemberName(s.name)).slice(0, 10).map((s) => ({
             ...s,
-            storyImage: s.storyImage && s.storyImage.length > 220000 ? "" : (s.storyImage || "")
+            storyImage: s.storyImage && (s.storyImage.startsWith("blob:") || s.storyImage.length > 220000) ? "" : (s.storyImage || "")
           }));
           localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(compact));
         } catch (_err) {}
@@ -4930,12 +4960,13 @@
 
         const actualStoryPhoto = st.storyImage || (st.img && st.img !== userAv && st.img !== DEFAULT_AVATAR ? st.img : "");
         const bgGrad = st.bgGradient || DEFAULT_STORY_GRADIENT;
+        const safeStoryId = escapeHtml(st.id || "");
 
         if (actualStoryPhoto) {
           return `
-            <div class="story-card has-story" onclick="openStoryViewer(${idx})">
-              <img class="story-bg-media" src="${actualStoryPhoto}" alt="${escapeHtml(st.caption || st.name)}" />
-              <img class="story-ring-avatar" src="${userAv}" alt="${escapeHtml(st.name)}" />
+            <div class="story-card has-story" style="background:${bgGrad};" onclick="openStoryViewer(${idx})">
+              <img class="story-bg-media" src="${actualStoryPhoto}" alt="" onerror="handleStoryImgError(this, '${safeStoryId}')" />
+              <img class="story-ring-avatar" src="${userAv}" alt="" />
               <div class="story-card-footer">
                 <span class="story-card-name">${escapeHtml(st.name)}</span>
                 <span class="story-card-caption">${escapeHtml(st.caption || "Story update")}</span>
@@ -4946,7 +4977,7 @@
 
         return `
           <div class="story-card has-story text-only-story" style="background:${bgGrad};" onclick="openStoryViewer(${idx})">
-            <img class="story-ring-avatar" src="${userAv}" alt="${escapeHtml(st.name)}" />
+            <img class="story-ring-avatar" src="${userAv}" alt="" />
             <div class="story-text-card-center">${escapeHtml(st.caption || "New Story ✨")}</div>
             <div class="story-card-footer">
               <span class="story-card-name">${escapeHtml(st.name)}</span>
@@ -5033,6 +5064,12 @@
       if (actualStoryPhoto) {
         imgEl.src = actualStoryPhoto;
         imgEl.classList.remove("hidden");
+        imgEl.onerror = () => {
+          imgEl.classList.add("hidden");
+          textCanvas.classList.remove("hidden");
+          textCanvas.style.background = bgGrad;
+          textCanvas.textContent = st.caption || "Story update ✨";
+        };
         textCanvas.classList.add("hidden");
         captionEl.textContent = st.caption || "";
       } else {
@@ -5647,6 +5684,7 @@
 
       syncUserChrome();
       await hydrateVaultMediaForPosts();
+      await hydrateVaultMediaForStories();
       renderStories();
       renderFriendRequests();
       renderSuggestions();
@@ -5661,6 +5699,7 @@
         await loadCloudFriendships();
         await loadCommunityMembers();
         await syncStoriesFromCloud();
+        await hydrateVaultMediaForStories();
         await syncPostsFromCloud();
         await hydrateVaultMediaForPosts();
         subscribeFriendshipsRealtime();
@@ -5831,7 +5870,12 @@
         if (!caption && !draftStoryImage) return;
 
         setButtonLoading("submitStoryBtn", true, "Sharing Story...", "Share Story");
+        const storyId = "st-" + Date.now();
         let finalStoryImg = draftStoryImage || "";
+
+        if (draftStoryFile) {
+          await saveBlobToMediaVault(storyId, draftStoryFile);
+        }
 
         if (draftStoryFile && supabaseClient) {
           const uploadedUrl = await uploadMediaToStorage(draftStoryFile, "stories", "jpg");
@@ -5839,7 +5883,7 @@
         }
 
         const newStory = {
-          id: "st-" + Date.now(),
+          id: storyId,
           name: currentUser.name,
           authorAvatar: currentUser.avatarUrl || DEFAULT_AVATAR,
           storyImage: finalStoryImg,
@@ -5857,7 +5901,7 @@
             await supabaseClient.from("stories").insert({
               author_name: newStory.name,
               author_avatar: newStory.authorAvatar,
-              image_url: finalStoryImg || `gradient:${newStory.bgGradient}`,
+              image_url: (finalStoryImg && !finalStoryImg.startsWith("blob:")) ? finalStoryImg : `gradient:${newStory.bgGradient}`,
               caption: newStory.caption
             });
           } catch (_e) {}
