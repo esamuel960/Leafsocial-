@@ -840,6 +840,50 @@
       padding-bottom: 6px;
       margin-bottom: 16px;
       scrollbar-width: thin;
+      scroll-behavior: smooth;
+    }
+
+    .stories-container-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .stories-container-wrap .stories-strip {
+      margin-bottom: 0;
+    }
+
+    .story-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 6;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      opacity: 0.92;
+    }
+
+    .story-nav-btn:hover {
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+    }
+
+    .story-nav-btn.prev {
+      left: 6px;
+    }
+
+    .story-nav-btn.next {
+      right: 6px;
     }
 
     .story-card {
@@ -849,81 +893,86 @@
       border-radius: 12px;
       overflow: hidden;
       background: #1a211e;
-      border: 1px solid var(--border-color);
+      border: 2px solid transparent;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 10px;
       color: #ffffff;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    .story-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.08) 55%);
-      z-index: 1;
+    .story-card.has-story {
+      border-color: var(--brand-primary);
     }
 
-    .story-card img {
-      position: absolute;
-      inset: 0;
+    .story-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .profile-updates-card {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+    }
+
+    .profile-updates-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .profile-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .profile-photos-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .profile-photo-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: #141917;
+      cursor: pointer;
+    }
+
+    .profile-photo-tile img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.9;
-      transition: transform 0.2s;
-    }
-
-    .story-card:hover img {
-      transform: scale(1.04);
-    }
-
-    .story-badge-plus {
-      position: relative;
-      z-index: 2;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--brand-primary);
-      color: #fff;
-      font-size: 20px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #fff;
-    }
-
-    .story-ring-dot {
-      position: relative;
-      z-index: 2;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #2bb666;
-      border: 2px solid #fff;
-    }
-
-    .story-card-footer {
-      position: relative;
-      z-index: 2;
-    }
-
-    .story-card-name {
       display: block;
-      font-size: 12px;
+      transition: transform 0.25s ease;
+    }
+
+    .profile-photo-tile:hover img {
+      transform: scale(1.06);
+    }
+
+    .profile-photo-badge {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      right: 6px;
+      background: rgba(12, 18, 15, 0.78);
+      color: #ffffff;
+      font-size: 10.5px;
       font-weight: 700;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-      line-height: 1.25;
-    }
-
-    .story-card-caption {
-      display: block;
-      font-size: 10px;
-      opacity: 0.92;
-      margin-top: 2px;
+      padding: 3px 7px;
+      border-radius: 6px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2272,6 +2321,17 @@
               <p id="profileDisplayBio" class="profile-bio-text">Outdoor explorer &amp; LeafSocial creator 🌿</p>
               <div id="profileMetaChips" class="profile-meta-chips"></div>
 
+              <div id="profilePicturesSection" class="profile-updates-card">
+                <div class="profile-updates-head">
+                  <div>
+                    <strong style="font-size:14px;">🖼️ Picture Updates &amp; Photos (<span id="profilePhotosCount">0</span>)</strong>
+                    <div id="profilePicturesSubtitle" style="font-size:11.5px; color:var(--text-secondary);">Recent photos, avatar &amp; story snapshots</div>
+                  </div>
+                  <button type="button" class="media-chip" id="profileQuickPhotoUpdateBtn">+ Update Photo</button>
+                </div>
+                <div id="profilePhotosGrid" class="profile-photos-grid"></div>
+              </div>
+
               <div id="profileTrafficStats" class="traffic-stats-bar">
                 <div class="traffic-stat-box">
                   <div class="traffic-stat-num" id="statTotalVisits">—</div>
@@ -2297,11 +2357,11 @@
                 <span>Share tracked Facebook link to count clicks automatically</span>
                 <button type="button" class="media-chip" id="copyTrackedFbLinkBtn">📋 Copy Facebook Link</button>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <div class="stories-strip" id="storiesStrip"></div>
+        <div class="stories-container-wrap" id="storiesStripWrap">
+          <button type="button" class="story-nav-btn prev" id="scrollStoriesLeftBtn" title="Previous stories">‹</button>
+          <div class="stories-strip" id="storiesStrip"></div>
+          <button type="button" class="story-nav-btn next" id="scrollStoriesRightBtn" title="More stories">›</button>
+        </div>
 
         <div class="card composer">
           <textarea id="postComposerInput" placeholder="What's on your mind? Share a photo, video, music track, or voice note..."></textarea>
@@ -2587,6 +2647,8 @@
     };
     let viewingProfileAuthor = null;
     let viewingStoryAuthor = null;
+    let storiesMarqueeTimer = null;
+    let storiesPaused = false;
     let activeFilter = "all";
     let searchTerm = "";
     let selectedMediaType = null;
@@ -4420,7 +4482,7 @@
       const isMe = viewingProfileAuthor === currentUser.name;
 
       document.getElementById("friendsListSection").classList.add("hidden");
-      document.getElementById("storiesStrip").classList.add("hidden");
+      document.getElementById("storiesStripWrap").classList.add("hidden");
       document.querySelector(".composer").classList.toggle("hidden", !isMe);
       document.getElementById("feedPostsContainer").classList.remove("hidden");
       document.getElementById("profilePageSection").classList.remove("hidden");
@@ -4485,9 +4547,135 @@
       }
 
       if (isMe) refreshTrafficStats();
+      renderProfilePictureUpdates(viewingProfileAuthor, profile, isMe);
       renderContacts();
       renderPosts();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderProfilePictureUpdates(authorName, profile, isMe) {
+      const grid = document.getElementById("profilePhotosGrid");
+      const countEl = document.getElementById("profilePhotosCount");
+      const subEl = document.getElementById("profilePicturesSubtitle");
+      const quickBtn = document.getElementById("profileQuickPhotoUpdateBtn");
+      if (!grid) return;
+
+      if (quickBtn) {
+        quickBtn.classList.toggle("hidden", !isMe);
+        quickBtn.onclick = () => openEditProfileModal();
+      }
+      if (subEl) {
+        subEl.textContent = isMe
+          ? "Your avatar, cover, story & photo post updates"
+          : `${authorName}'s avatar, story & photo post updates`;
+      }
+
+      const items = [];
+      const seenUrls = new Set();
+      const addPhoto = (url, label) => {
+        if (!url) return;
+        const key = `${url}|${label}`;
+        if (seenUrls.has(key)) return;
+        seenUrls.add(key);
+        items.push({ url, label });
+      };
+
+      if (profile.avatarUrl && profile.avatarUrl !== DEFAULT_AVATAR) {
+        addPhoto(profile.avatarUrl, "Profile Picture");
+      }
+      if (profile.coverUrl && profile.coverUrl !== DEFAULT_COVER) {
+        addPhoto(profile.coverUrl, "Cover Photo");
+      }
+
+      userStories
+        .filter((s) => s && s.name === authorName && s.img)
+        .forEach((s) => addPhoto(s.img, `Story: ${s.caption || "Photo"}`));
+
+      initialPosts
+        .filter((p) => p && p.author === authorName && p.mediaType === "photo" && p.mediaUrl)
+        .forEach((p) => addPhoto(p.mediaUrl, p.mediaTitle || p.body || "Photo Post"));
+
+      if (items.length === 0) {
+        addPhoto(profile.avatarUrl || DEFAULT_AVATAR, "Profile Avatar");
+      }
+
+      if (countEl) countEl.textContent = items.length;
+
+      grid.innerHTML = items.slice(0, 9).map((item) => `
+        <div class="profile-photo-tile" onclick="openPhotoLightbox('${escapeHtml(item.url)}', '${escapeHtml(authorName)} — ${escapeHtml(item.label)}')">
+          <img src="${item.url}" alt="${escapeHtml(item.label)}" />
+          <div class="profile-photo-badge">${escapeHtml(item.label)}</div>
+        </div>
+      `).join("");
+    }
+
+    function openPhotoLightbox(url, caption) {
+      document.getElementById("viewStoryAuthor").textContent = caption || "Photo Update";
+      document.getElementById("viewStoryTime").textContent = "Picture Update";
+      document.getElementById("viewStoryImage").src = url;
+      document.getElementById("viewStoryCaption").textContent = caption || "";
+      document.getElementById("viewStoryAuthorProfileBtn").classList.add("hidden");
+      document.getElementById("viewStoryModal").classList.add("open");
+    }
+
+    function startFacebookStoriesMotion() {
+      const strip = document.getElementById("storiesStrip");
+      const wrap = document.getElementById("storiesStripWrap");
+      if (!strip) return;
+
+      if (wrap && !wrap.dataset.motionBound) {
+        wrap.dataset.motionBound = "true";
+        wrap.addEventListener("mouseenter", () => { storiesPaused = true; });
+        wrap.addEventListener("mouseleave", () => { storiesPaused = false; });
+        wrap.addEventListener("touchstart", () => { storiesPaused = true; }, { passive: true });
+        wrap.addEventListener("touchend", () => {
+          setTimeout(() => { storiesPaused = false; }, 1800);
+        }, { passive: true });
+      }
+
+      if (storiesMarqueeTimer) {
+        clearInterval(storiesMarqueeTimer);
+      }
+
+      storiesMarqueeTimer = setInterval(() => {
+        if (storiesPaused || document.getElementById("storiesStripWrap")?.classList.contains("hidden")) return;
+        const maxScroll = strip.scrollWidth - strip.clientWidth;
+        if (maxScroll <= 8) return;
+        if (strip.scrollLeft + 1.5 >= maxScroll) {
+          strip.scrollTo({ left: 0, behavior: "smooth" });
+        } else {
+          strip.scrollLeft += 1.5;
+        }
+      }, 28);
+    }
+
+    function renderStories() {
+      const strip = document.getElementById("storiesStrip");
+      if (!strip) return;
+      const createCard = `
+        <div class="story-card" onclick="openCreateStoryModal()">
+          <img src="${currentUser.avatarUrl || DEFAULT_AVATAR}" alt="Create Story" />
+          <div class="story-badge-plus">+</div>
+          <div class="story-card-footer">
+            <span class="story-card-name">Create Story</span>
+            <span class="story-card-caption">Photo &amp; caption</span>
+          </div>
+        </div>
+      `;
+
+      const itemsHtml = userStories.map((st, idx) => `
+        <div class="story-card has-story" onclick="openStoryViewer(${idx})">
+          <img src="${st.img || DEFAULT_AVATAR}" alt="${escapeHtml(st.name)}" />
+          <div class="story-ring-dot"></div>
+          <div class="story-card-footer">
+            <span class="story-card-name">${escapeHtml(st.name)}</span>
+            <span class="story-card-caption">${escapeHtml(st.caption || "")}</span>
+          </div>
+        </div>
+      `).join("");
+
+      strip.innerHTML = createCard + itemsHtml;
+      startFacebookStoriesMotion();
     }
 
     function openEditProfileModal() {
@@ -5280,20 +5468,20 @@
         renderStories();
         document.getElementById("createStoryModal").classList.remove("open");
         showToast("Story shared!");
-
-        if (supabaseClient) {
-          supabaseClient.from("stories").insert({
-            author_name: newStory.name,
-            author_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
-            image_url: newStory.img,
-            caption: newStory.caption
-          }).catch(() => {});
-        }
-      });
-
-      const closeStoryViewer = () => document.getElementById("viewStoryModal").classList.remove("open");
+      const closeStoryViewer = () => {
+        document.getElementById("viewStoryModal").classList.remove("open");
+        document.getElementById("viewStoryAuthorProfileBtn").classList.remove("hidden");
+      };
       document.getElementById("closeViewStoryBtn").addEventListener("click", closeStoryViewer);
       document.getElementById("closeViewStoryFooterBtn").addEventListener("click", closeStoryViewer);
+      document.getElementById("scrollStoriesLeftBtn").addEventListener("click", () => {
+        const strip = document.getElementById("storiesStrip");
+        if (strip) strip.scrollBy({ left: -260, behavior: "smooth" });
+      });
+      document.getElementById("scrollStoriesRightBtn").addEventListener("click", () => {
+        const strip = document.getElementById("storiesStrip");
+        if (strip) strip.scrollBy({ left: 260, behavior: "smooth" });
+      });
       document.getElementById("viewStoryAuthorProfileBtn").addEventListener("click", () => {
         closeStoryViewer();
         if (viewingStoryAuthor) openProfilePage(viewingStoryAuthor);
