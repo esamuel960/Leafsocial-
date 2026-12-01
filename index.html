@@ -2351,6 +2351,17 @@
 
             <div id="friendsListGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px;"></div>
           </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div>
+                <h3 style="font-size:17px; font-weight:800; margin-bottom:2px;">🌍 Registered Members on LeafSocial (<span id="communityMembersCount">0</span>)</h3>
+                <p style="font-size:12.5px; color:var(--text-secondary);">New accounts created on LeafSocial appear here automatically so you can connect right away.</p>
+              </div>
+              <button type="button" class="media-chip" id="refreshCommunityMembersBtn">↻ Refresh Members</button>
+            </div>
+            <div id="communityMembersGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px;"></div>
+          </div>
         </section>
 
         <section id="profilePageSection" class="hidden">
@@ -2690,6 +2701,7 @@
     let currentTipRecipient = "";
     let friendshipsChannel = null;
     let activeLegalTab = "terms";
+    let registeredCommunityMembers = [];
 
     const LEGAL_CONTENT = {
       terms: {
@@ -3334,14 +3346,20 @@
       const norm = normalizeContactIdentifier(emailOrPhone);
       const all = getAccounts();
       if (all[norm]) return all[norm];
-      const byEmail = Object.values(all).find((acc) => acc && acc.email === norm);
-      return byEmail || null;
+      const byMatch = Object.values(all).find((acc) => {
+        if (!acc) return false;
+        return contactsMatch(acc.email, norm) || contactsMatch(acc.phone, norm);
+      });
+      return byMatch || null;
     }
 
     function saveAccount(email, data, setActiveSession = true) {
       const norm = normalizeContactIdentifier(email);
       const all = getAccounts();
-      const prev = all[norm] || {};
+      const prev = all[norm] || findExistingAccount(norm) || {};
+      const cleanedIncoming = Object.fromEntries(
+        Object.entries(data || {}).filter(([, v]) => v !== undefined && v !== null && v !== "")
+      );
       const merged = {
         avatarUrl: prev.avatarUrl || DEFAULT_AVATAR,
         coverUrl: prev.coverUrl || DEFAULT_COVER,
@@ -3349,17 +3367,87 @@
         location: prev.location || "Lagos, Nigeria",
         interest: prev.interest || "Nature & Music",
         ...prev,
-        ...Object.fromEntries(
-          Object.entries(data || {}).filter(([, v]) => v !== undefined && v !== "")
-        ),
+        ...cleanedIncoming,
         email: norm
       };
       all[norm] = merged;
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
-      if (setActiveSession) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(merged));
+      if (merged.phone) {
+        const phoneNorm = normalizeContactIdentifier(merged.phone);
+        if (phoneNorm) all[phoneNorm] = merged;
+      }
+      try {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
+        if (setActiveSession) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(merged));
+        }
+      } catch (_quotaErr) {
+        // Fallback if localStorage quota is tight: keep avatar/cover compact
+        const compactMerged = {
+          ...merged,
+          avatarUrl: merged.avatarUrl && merged.avatarUrl.length > 220000 ? DEFAULT_AVATAR : merged.avatarUrl,
+          coverUrl: merged.coverUrl && merged.coverUrl.length > 350000 ? DEFAULT_COVER : merged.coverUrl
+        };
+        all[norm] = compactMerged;
+        try {
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
+          if (setActiveSession) localStorage.setItem(SESSION_KEY, JSON.stringify(compactMerged));
+        } catch (_e2) {}
       }
       return merged;
+    }
+
+    async function hydrateUserProfileFromCloud(userObj) {
+      if (!supabaseClient || !userObj) return userObj;
+      const identifiers = [
+        normalizeContactIdentifier(userObj.email || ""),
+        normalizeContactIdentifier(userObj.phone || "")
+      ].filter(Boolean);
+
+      let cloudRow = null;
+      try {
+        for (const idKey of identifiers) {
+          const { data } = await supabaseClient
+            .from("member_directory")
+            .select("*")
+            .eq("contact_key", idKey)
+            .maybeSingle();
+          if (data) {
+            cloudRow = data;
+            break;
+          }
+        }
+        if (!cloudRow && userObj.email && isValidEmail(userObj.email)) {
+          const { data } = await supabaseClient
+            .from("profiles")
+            .select("*")
+            .ilike("email", userObj.email)
+            .maybeSingle();
+          if (data) cloudRow = data;
+        }
+      } catch (_e) {}
+
+      if (!cloudRow) return userObj;
+
+      const updated = {
+        ...userObj,
+        fullName: cloudRow.full_name || userObj.fullName || userObj.name,
+        name: cloudRow.full_name || userObj.name || userObj.fullName,
+        avatarUrl: (cloudRow.avatar_url && cloudRow.avatar_url !== DEFAULT_AVATAR)
+          ? cloudRow.avatar_url
+          : (userObj.avatarUrl || cloudRow.avatar_url || DEFAULT_AVATAR),
+        coverUrl: (cloudRow.cover_url && cloudRow.cover_url !== DEFAULT_COVER)
+          ? cloudRow.cover_url
+          : (userObj.coverUrl || cloudRow.cover_url || DEFAULT_COVER),
+        bio: cloudRow.bio || userObj.bio,
+        location: cloudRow.location || userObj.location,
+        interest: cloudRow.interest || userObj.interest,
+        phone: cloudRow.phone || userObj.phone
+      };
+
+      if (updated.email || updated.phone) {
+        saveAccount(updated.email || updated.phone, updated, true);
+      }
+      return updated;
     }
 
     function showStatus(elId, msg, type) {
@@ -3462,6 +3550,155 @@
         interest: userObj.interest || "Nature & Music",
         updated_at: new Date().toISOString()
       }, { onConflict: "contact_key" }).catch(() => {});
+
+      try {
+        const { data: authData } = await supabaseClient.auth.getUser();
+        if (authData?.user?.id) {
+          await supabaseClient.from("profiles").upsert({
+            id: authData.user.id,
+            full_name: userObj.fullName || userObj.name || "LeafSocial Member",
+            email: emailVal || authData.user.email || null,
+            phone: phoneVal || null,
+            avatar_url: userObj.avatarUrl || DEFAULT_AVATAR,
+            cover_url: userObj.coverUrl || DEFAULT_COVER,
+            bio: userObj.bio || "Outdoor explorer & LeafSocial creator 🌿",
+            location: userObj.location || "Lagos, Nigeria",
+            interest: userObj.interest || "Nature & Music",
+            updated_at: new Date().toISOString()
+          }, { onConflict: "id" }).catch(() => {});
+        }
+      } catch (_e) {}
+    }
+
+    async function loadCommunityMembers() {
+      const seen = new Set();
+      const collected = [];
+      const myNameLower = (currentUser.name || "").trim().toLowerCase();
+
+      const pushMember = (m) => {
+        if (!m || !m.name) return;
+        const cleanName = m.name.trim();
+        if (!cleanName || cleanName.toLowerCase() === myNameLower) return;
+        const key = cleanName.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+
+        directoryProfiles[cleanName] = {
+          ...(directoryProfiles[cleanName] || {}),
+          name: cleanName,
+          email: m.email || directoryProfiles[cleanName]?.email || "",
+          phone: m.phone || directoryProfiles[cleanName]?.phone || "",
+          avatarUrl: m.avatarUrl || directoryProfiles[cleanName]?.avatarUrl || DEFAULT_AVATAR,
+          coverUrl: m.coverUrl || directoryProfiles[cleanName]?.coverUrl || DEFAULT_COVER,
+          bio: m.bio || directoryProfiles[cleanName]?.bio || "LeafSocial community member 🌿",
+          location: m.location || directoryProfiles[cleanName]?.location || "LeafSocial",
+          interest: m.interest || directoryProfiles[cleanName]?.interest || "Community"
+        };
+
+        collected.push({
+          contactKey: m.contactKey || m.email || m.phone || cleanName,
+          name: cleanName,
+          email: m.email || "",
+          phone: m.phone || "",
+          avatarUrl: m.avatarUrl || DEFAULT_AVATAR,
+          bio: m.bio || "Registered LeafSocial member 🌿",
+          location: m.location || "LeafSocial",
+          interest: m.interest || "Community"
+        });
+      };
+
+      // 1. Load live registered accounts from Supabase member_directory
+      if (supabaseClient) {
+        try {
+          const { data } = await supabaseClient
+            .from("member_directory")
+            .select("*")
+            .order("updated_at", { ascending: false })
+            .limit(100);
+          if (Array.isArray(data)) {
+            data.forEach((row) => {
+              pushMember({
+                contactKey: row.contact_key,
+                name: row.full_name,
+                email: row.email || "",
+                phone: row.phone || "",
+                avatarUrl: row.avatar_url || DEFAULT_AVATAR,
+                bio: row.bio || "Registered LeafSocial member 🌿",
+                location: row.location || "LeafSocial",
+                interest: row.interest || "Community"
+              });
+            });
+          }
+        } catch (_e) {}
+      }
+
+      // 2. Also include any local accounts created on this device
+      Object.values(getAccounts()).forEach((acc) => {
+        if (acc && (acc.fullName || acc.name)) {
+          pushMember({
+            contactKey: acc.phone || acc.email,
+            name: acc.fullName || acc.name,
+            email: acc.email && acc.email.includes("@") ? acc.email : "",
+            phone: acc.phone || (!String(acc.email || "").includes("@") ? acc.email : ""),
+            avatarUrl: acc.avatarUrl || DEFAULT_AVATAR,
+            coverUrl: acc.coverUrl || DEFAULT_COVER,
+            bio: acc.bio || "LeafSocial member 🌿",
+            location: acc.location || "LeafSocial",
+            interest: acc.interest || "Community"
+          });
+        }
+      });
+
+      registeredCommunityMembers = collected;
+      const badge = document.getElementById("communityMembersCount");
+      if (badge) badge.textContent = registeredCommunityMembers.length;
+      renderCommunityMembersGrid();
+    }
+
+    function renderCommunityMembersGrid() {
+      const grid = document.getElementById("communityMembersGrid");
+      if (!grid) return;
+
+      if (registeredCommunityMembers.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; text-align:center; padding:18px 12px; color:var(--text-secondary); font-size:13px;">
+            No new member signups found yet. Share your LeafSocial invite link so friends can create an account!
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = registeredCommunityMembers.map((m) => {
+        const alreadyFriend = contacts.includes(m.name);
+        const safeName = escapeHtml(m.name);
+        const payload = encodeURIComponent(JSON.stringify({ ...m, isRegisteredMember: true }));
+        return `
+          <div style="border:1px solid var(--border-color); border-radius:10px; padding:12px; background:var(--bg-body); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="openProfilePage('${safeName}')">
+              <img class="avatar-img" style="width:48px;height:48px;" src="${m.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
+              <div style="min-width:0;">
+                <div style="font-weight:800; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+                <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📍 ${escapeHtml(m.location || "LeafSocial")}</div>
+                <div style="font-size:11px; color:var(--brand-primary); font-weight:700; margin-top:2px;">${alreadyFriend ? "✓ In your Friends List" : "● Registered Member"}</div>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--text-secondary); line-height:1.35;">${escapeHtml(m.bio || "LeafSocial member 🌿")}</div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              ${alreadyFriend
+                ? `<button type="button" class="btn-post" style="flex:1; padding:6px 10px; font-size:12px;" onclick="openChat('${safeName}')">💬 Message</button>`
+                : `<button type="button" class="btn-confirm-req" style="flex:1; padding:6px 10px; font-size:12px;" onclick="addRegisteredMemberToFriends('${payload}')">+ Add Friend</button>`
+              }
+              <button type="button" class="media-chip" style="padding:6px 10px; font-size:12px;" onclick="openProfilePage('${safeName}')">Profile</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addRegisteredMemberToFriends(personEncoded) {
+      await connectFoundPerson(personEncoded);
+      renderCommunityMembersGrid();
+      renderFriendsListPage();
     }
 
     async function loadCloudFriendships() {
@@ -3563,11 +3800,14 @@
         .on("postgres_changes", { event: "*", schema: "public", table: "friendships" }, () => {
           loadCloudFriendships();
         })
+        .on("postgres_changes", { event: "*", schema: "public", table: "member_directory" }, () => {
+          loadCommunityMembers();
+        })
         .subscribe();
     }
 
-    function enterFeed(user) {
-      const savedAcc = user?.email ? findExistingAccount(user.email) : null;
+    async function enterFeed(user) {
+      const savedAcc = user?.email ? findExistingAccount(user.email) : (user?.phone ? findExistingAccount(user.phone) : null);
       const mergedUser = { ...(savedAcc || {}), ...(user || {}) };
       currentUser = {
         name: mergedUser.fullName || mergedUser.name || "Alex Carter",
@@ -3579,15 +3819,32 @@
         location: mergedUser.location || "Lagos, Nigeria",
         interest: mergedUser.interest || "Nature & Music",
         dob: mergedUser.dob || "",
-        gender: mergedUser.gender || ""
+        gender: mergedUser.gender || "",
+        hideContacts: Boolean(mergedUser.hideContacts),
+        profileImgAdjust: mergedUser.profileImgAdjust || null
       };
       syncUserChrome();
-      syncMemberDirectoryProfile(currentUser);
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("feedView").classList.remove("hidden");
       openFeedView();
+
+      const hydrated = await hydrateUserProfileFromCloud(currentUser);
+      if (hydrated) {
+        currentUser = {
+          ...currentUser,
+          ...hydrated,
+          name: hydrated.fullName || hydrated.name || currentUser.name
+        };
+        syncUserChrome();
+        if (viewingProfileAuthor === currentUser.name) {
+          openProfilePage(currentUser.name);
+        }
+      }
+
+      syncMemberDirectoryProfile(currentUser);
       syncPostsFromCloud(currentUser.name);
       loadCloudFriendships();
+      loadCommunityMembers();
       subscribeRealtimeFriendships();
     }
 
@@ -3628,6 +3885,7 @@
         li.classList.toggle("active", li.dataset.filter === "friends-list");
       });
       renderFriendsListPage();
+      loadCommunityMembers();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -3639,6 +3897,7 @@
       renderContacts();
       renderMessengerInbox();
       renderFriendsListPage();
+      renderCommunityMembersGrid();
       showToast(`Removed ${friendName} from your friends list.`);
 
       if (supabaseClient) {
@@ -4429,6 +4688,7 @@
         renderContacts();
         renderMessengerInbox();
         renderFriendsListPage();
+        renderCommunityMembersGrid();
         showToast(`You and ${req.name} are now friends!`);
       } else {
         showToast(`Removed friend request from ${req.name}`);
@@ -4638,7 +4898,8 @@
           renderContacts();
           renderMessengerInbox();
           renderFriendsListPage();
-          showToast(`Real friend request sent to ${person.name}!`);
+          renderCommunityMembersGrid();
+          showToast(`Added ${person.name} to your Friends List & sent request!`);
         } else {
           const shareUrl = window.location.origin + window.location.pathname;
           const inviteMsg = `Hey! I sent you a friend request on LeafSocial. Join me here: ${shareUrl}`;
@@ -5376,6 +5637,8 @@
           verified: !needsConfirmation
         }, !needsConfirmation);
 
+        await syncMemberDirectoryProfile(pendingVerificationAccount);
+
         if (!needsConfirmation) {
           document.getElementById("signupModal").classList.remove("open");
           enterFeed(pendingVerificationAccount);
@@ -5570,16 +5833,19 @@
         await loadCloudFriendships();
 
         if (supabaseClient) {
-          supabaseClient.auth.updateUser({
-            data: {
-              full_name: newName,
-              avatar_url: newAvatar,
-              cover_url: newCover,
-              bio: newBio,
-              location: newLocation,
-              interest: newInterest
-            }
-          }).catch(() => {});
+          const authMetaPayload = {
+            full_name: newName,
+            bio: newBio,
+            location: newLocation,
+            interest: newInterest
+          };
+          if (newAvatar && !newAvatar.startsWith("data:")) {
+            authMetaPayload.avatar_url = newAvatar;
+          }
+          if (newCover && !newCover.startsWith("data:")) {
+            authMetaPayload.cover_url = newCover;
+          }
+          supabaseClient.auth.updateUser({ data: authMetaPayload }).catch(() => {});
         }
 
         initialPosts.forEach((p) => {
@@ -6029,6 +6295,10 @@
 
       document.getElementById("friendsListSearchInput").addEventListener("input", () => {
         renderFriendsListPage();
+      });
+      document.getElementById("refreshCommunityMembersBtn").addEventListener("click", async () => {
+        showToast("Refreshing registered members...");
+        await loadCommunityMembers();
       });
       document.getElementById("backToFeedFromFriendsBtn").addEventListener("click", () => {
         activeFilter = "all";
