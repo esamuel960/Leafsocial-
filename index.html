@@ -3918,6 +3918,195 @@
     const unreadCounts = {};
     const chatLogs = {};
 
+    /* BLOCKING & NOTIFICATIONS HELPERS */
+    function loadBlockedUsers() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(BLOCKED_USERS_KEY) || "[]");
+        if (Array.isArray(stored)) {
+          return [...new Set(stored.map((n) => String(n || "").trim()).filter(Boolean))];
+        }
+      } catch (_e) {}
+      return [];
+    }
+
+    function persistBlockedUsers() {
+      try {
+        localStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify(blockedUsers));
+      } catch (_e) {}
+    }
+
+    function isUserBlocked(name) {
+      if (!name) return false;
+      const target = String(name).trim().toLowerCase();
+      return blockedUsers.some((b) => String(b || "").trim().toLowerCase() === target);
+    }
+
+    function renderBlockedUsersList() {
+      const badge = document.getElementById("settingsBlockedCountBadge");
+      if (badge) badge.textContent = blockedUsers.length;
+      const box = document.getElementById("blockedUsersListBox");
+      if (!box) return;
+
+      if (blockedUsers.length === 0) {
+        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary); padding:10px; border:1px dashed var(--border-color); border-radius:8px; text-align:center;">You haven't blocked anyone.</div>`;
+        return;
+      }
+
+      box.innerHTML = blockedUsers.map((name) => {
+        const safeName = escapeHtml(name);
+        return `
+          <div class="blocked-user-row">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <img class="avatar-img" style="width:32px;height:32px;" src="${directoryProfiles[name]?.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
+              <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+            </div>
+            <button type="button" class="media-chip" onclick="unblockUserAccount('${safeName}')">Unblock</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function blockUserAccount(name) {
+      const clean = String(name || "").trim();
+      if (!clean || clean.toLowerCase() === (currentUser.name || "").trim().toLowerCase()) return;
+      if (!isUserBlocked(clean)) {
+        blockedUsers.unshift(clean);
+        persistBlockedUsers();
+      }
+      if (activeChatUser && activeChatUser.toLowerCase() === clean.toLowerCase()) {
+        document.getElementById("miniChatBox")?.classList.add("hidden");
+        activeChatUser = null;
+      }
+      renderBlockedUsersList();
+      renderFriendRequests();
+      renderSuggestions();
+      renderContacts();
+      renderMessengerInbox();
+      renderFriendsListPage();
+      renderCommunityMembersGrid();
+      renderStories();
+      renderPosts();
+      if (viewingProfileAuthor && viewingProfileAuthor.toLowerCase() === clean.toLowerCase()) {
+        openProfilePage(viewingProfileAuthor, activeProfileTab);
+      }
+      showToast(`🚫 Blocked ${clean}`);
+    }
+
+    function unblockUserAccount(name) {
+      const target = String(name || "").trim().toLowerCase();
+      blockedUsers = blockedUsers.filter((b) => String(b || "").trim().toLowerCase() !== target);
+      persistBlockedUsers();
+      renderBlockedUsersList();
+      renderFriendRequests();
+      renderSuggestions();
+      renderContacts();
+      renderMessengerInbox();
+      renderFriendsListPage();
+      renderCommunityMembersGrid();
+      renderStories();
+      renderPosts();
+      if (viewingProfileAuthor && viewingProfileAuthor.toLowerCase() === target) {
+        openProfilePage(viewingProfileAuthor, activeProfileTab);
+      }
+      showToast(`✅ Unblocked ${name}`);
+    }
+
+    function loadSavedNotifications() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(NOTIFICATIONS_KEY) || "[]");
+        if (Array.isArray(stored)) {
+          return stored.filter((n) => n && n.text);
+        }
+      } catch (_e) {}
+      return [];
+    }
+
+    function persistNotifications() {
+      try {
+        localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(notificationsList.slice(0, 60)));
+      } catch (_e) {}
+    }
+
+    function addNotification(item) {
+      if (!item || !item.text) return;
+      if (item.actor && isUserBlocked(item.actor)) return;
+      if (item.dedupeKey && notificationsList.some((n) => n.dedupeKey === item.dedupeKey)) {
+        return;
+      }
+      notificationsList.unshift({
+        id: "notif-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        icon: item.icon || "🔔",
+        actor: item.actor || "LeafSocial",
+        text: item.text,
+        time: item.time || "Just now",
+        unread: true,
+        actionType: item.actionType || "",
+        actionTarget: item.actionTarget || "",
+        dedupeKey: item.dedupeKey || ""
+      });
+      persistNotifications();
+      renderNotifications();
+      playNotificationTune();
+    }
+
+    function handleNotificationClick(notifId) {
+      const item = notificationsList.find((n) => n.id === notifId);
+      if (!item) return;
+      item.unread = false;
+      persistNotifications();
+      renderNotifications();
+      document.getElementById("notificationsDropdown")?.classList.add("hidden");
+
+      if (item.actionType === "friends") {
+        openFriendsListView();
+      } else if (item.actionType === "profile" && item.actionTarget) {
+        openProfilePage(item.actionTarget);
+      } else if (item.actionType === "chat" && item.actionTarget) {
+        openChat(item.actionTarget);
+      }
+    }
+
+    function renderNotifications() {
+      const visible = notificationsList.filter((n) => !isUserBlocked(n.actor));
+      const unreadCount = visible.filter((n) => n.unread).length;
+
+      const navBadge = document.getElementById("notificationsUnreadBadge");
+      if (navBadge) {
+        navBadge.textContent = unreadCount;
+        navBadge.classList.toggle("hidden", unreadCount === 0);
+      }
+      const sideBadge = document.getElementById("sidebarNotifCount");
+      if (sideBadge) {
+        sideBadge.textContent = unreadCount;
+      }
+
+      const container = document.getElementById("notificationsListContainer");
+      if (!container) return;
+
+      const filtered = activeNotifFilter === "unread" ? visible.filter((n) => n.unread) : visible;
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding:18px 12px; text-align:center; font-size:13px; color:var(--text-secondary);">${activeNotifFilter === "unread" ? "No unread notifications 🎉" : "No notifications yet."}</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((n) => {
+        const avatar = directoryProfiles[n.actor]?.avatarUrl || DEFAULT_AVATAR;
+        return `
+          <div class="notif-item ${n.unread ? "unread" : ""}" onclick="handleNotificationClick('${escapeHtml(n.id)}')">
+            <div class="notif-avatar-wrap">
+              <img class="avatar-img" style="width:40px;height:40px;" src="${avatar}" alt="" />
+              <span class="notif-type-badge">${escapeHtml(n.icon || "🔔")}</span>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:13px; line-height:1.38; color:var(--text-primary);">${escapeHtml(n.text)}</div>
+              <div style="font-size:11px; color:${n.unread ? "var(--brand-primary)" : "var(--text-secondary)"}; font-weight:${n.unread ? "700" : "500"}; margin-top:3px;">${escapeHtml(n.time || "Just now")}</div>
+            </div>
+            ${n.unread ? `<span style="width:9px;height:9px;border-radius:50%;background:var(--brand-primary);margin-top:6px;flex-shrink:0;"></span>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
     /* WEB AUDIO NOTIFICATION SOUND & TUNE ENGINE */
     function playNotificationTune(tuneId = null, forcePlay = false) {
       if (!forcePlay && !userSettings.soundEnabled) return;
@@ -3954,31 +4143,26 @@
         };
 
         if (chosenTune === "marimba-breeze") {
-          // Warm wooden marimba triad (C5 -> E5 -> G5 -> C6)
           scheduleTone(523.25, 0, 0.16, "sine", 0.19);
           scheduleTone(1046.5, 0, 0.07, "triangle", 0.06);
           scheduleTone(659.25, 0.09, 0.17, "sine", 0.18);
           scheduleTone(783.99, 0.18, 0.19, "sine", 0.17);
           scheduleTone(1046.5, 0.27, 0.30, "sine", 0.16);
         } else if (chosenTune === "kalimba-drop") {
-          // Modern Afro-kalimba percussive pluck (G4 -> B4 -> D5 -> F#5)
           scheduleTone(392.0, 0, 0.18, "triangle", 0.18);
           scheduleTone(493.88, 0.085, 0.19, "triangle", 0.17);
           scheduleTone(587.33, 0.17, 0.22, "sine", 0.18);
           scheduleTone(739.99, 0.255, 0.32, "sine", 0.15);
         } else if (chosenTune === "crystal-chime") {
-          // Shimmering glass bell harmonic
           scheduleTone(880, 0, 0.24, "sine", 0.15);
           scheduleTone(1760, 0, 0.12, "sine", 0.05);
           scheduleTone(1174.66, 0.11, 0.26, "sine", 0.15);
           scheduleTone(1318.51, 0.22, 0.36, "sine", 0.14);
         } else if (chosenTune === "cyber-pulse") {
-          // Sleek modern synth glide & sparkle
           scheduleTone(440, 0, 0.12, "triangle", 0.15, 659.25);
           scheduleTone(880, 0.10, 0.13, "sine", 0.15);
           scheduleTone(1318.51, 0.20, 0.26, "sine", 0.14);
         } else if (chosenTune === "velvet-bell") {
-          // Soft studio bell with warm fifth overtone
           scheduleTone(659.25, 0, 0.36, "sine", 0.17);
           scheduleTone(987.77, 0.04, 0.34, "sine", 0.11);
           scheduleTone(1318.51, 0.14, 0.38, "sine", 0.10);
@@ -3991,7 +4175,6 @@
           scheduleTone(783.99, 0.22, 0.14, "sine", 0.14);
           scheduleTone(1046.5, 0.33, 0.28, "sine", 0.15);
         } else {
-          // leaf-pop (crisp modern two-tone pop)
           scheduleTone(587.33, 0, 0.11, "sine", 0.18, 622.25);
           scheduleTone(880, 0.085, 0.19, "sine", 0.17);
         }
