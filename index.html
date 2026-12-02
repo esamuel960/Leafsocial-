@@ -126,6 +126,10 @@
     .stories-header-title { font-size: 14px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
     .stories-count-pill { font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand-primary); padding: 2px 8px; border-radius: 12px; }
     .stories-carousel-wrap { position: relative; margin-bottom: 14px; }
+    .stories-nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 34px; height: 34px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22); font-size: 18px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s, background 0.15s; }
+    .stories-nav-arrow:hover { transform: translateY(-50%) scale(1.08); background: var(--brand-soft); color: var(--brand-primary); }
+    .stories-nav-arrow.prev { left: 6px; }
+    .stories-nav-arrow.next { right: 6px; }
     .stories-row { display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 2px; }
     .stories-row::-webkit-scrollbar { display: none; }
     .story-card { position: relative; width: 118px; height: 192px; border-radius: var(--radius-lg); overflow: hidden; flex-shrink: 0; background: #141d18; box-shadow: var(--shadow-card); cursor: pointer; border: 1px solid var(--border-color); }
@@ -147,6 +151,12 @@
     .story-viewer-gradient-top { position: absolute; top: 0; left: 0; right: 0; height: 130px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent); z-index: 2; pointer-events: none; }
     .story-viewer-gradient-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 170px; background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent); z-index: 2; pointer-events: none; }
     .story-viewer-top { position: relative; z-index: 5; padding: 12px 14px 0; }
+    .story-progress-bars { display: flex; gap: 4px; margin-bottom: 10px; }
+    .story-progress-seg { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); overflow: hidden; }
+    .story-progress-fill { height: 100%; width: 0%; background: #ffffff; transition: width 0.08s linear; }
+    .story-viewer-tap-zone { position: absolute; top: 72px; bottom: 72px; width: 42%; z-index: 4; cursor: pointer; }
+    .story-viewer-tap-zone.left { left: 0; }
+    .story-viewer-tap-zone.right { right: 0; }
     .story-viewer-header-row { display: flex; align-items: center; justify-content: space-between; color: #ffffff; }
     .story-viewer-icon-btn { background: rgba(255, 255, 255, 0.16); border: none; color: #ffffff; width: 32px; height: 32px; border-radius: 50%; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .story-viewer-bottom { position: relative; z-index: 5; padding: 14px; color: #ffffff; }
@@ -428,9 +438,12 @@
   <div id="storyViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" style="background: rgba(0, 0, 0, 0.92); z-index: 75;">
     <div class="story-viewer-box">
       <div id="storyViewerMediaStage"></div>
+      <div class="story-viewer-tap-zone left" id="storyViewerPrevZone" title="Previous story"></div>
+      <div class="story-viewer-tap-zone right" id="storyViewerNextZone" title="Next story"></div>
       <div class="story-viewer-gradient-top"></div>
       <div class="story-viewer-gradient-bottom"></div>
       <div class="story-viewer-top">
+        <div class="story-progress-bars" id="storyProgressBars"></div>
         <div class="story-viewer-header-row">
           <div style="display:flex; align-items:center; gap:9px;">
             <img id="storyViewerAvatar" class="avatar-img sm" src="" alt="" style="border:2px solid #fff;" />
@@ -439,7 +452,11 @@
               <div id="storyViewerTime" style="font-size:11px; opacity:0.85;"></div>
             </div>
           </div>
-          <button type="button" class="story-viewer-icon-btn" id="closeStoryViewerBtn">&times;</button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="story-viewer-icon-btn" id="storyViewerPrevBtn" title="Previous">‹</button>
+            <button type="button" class="story-viewer-icon-btn" id="storyViewerNextBtn" title="Next">›</button>
+            <button type="button" class="story-viewer-icon-btn" id="closeStoryViewerBtn">&times;</button>
+          </div>
         </div>
       </div>
       <div class="story-viewer-bottom">
@@ -668,7 +685,9 @@
               <button type="button" class="btn-sm primary" onclick="openStoryModal()">+ Add Story</button>
             </div>
             <div class="stories-carousel-wrap" style="margin-bottom:0;">
+              <button type="button" class="stories-nav-arrow prev" id="storiesPrevArrow" aria-label="Scroll stories left">‹</button>
               <div class="stories-row" id="storiesRow"></div>
+              <button type="button" class="stories-nav-arrow next" id="storiesNextArrow" aria-label="Scroll stories right">›</button>
             </div>
           </div>
 
@@ -910,6 +929,9 @@
     let draftStoryFile = null;
     let draftStoryVideo = "";
     let draftStoryVideoFile = null;
+    let activeStoryViewerIndex = 0;
+    let storyViewerTimer = null;
+    let storiesAutoSlideTimer = null;
     let currentTipRecipient = "";
     let messagesChannel = null;
     let registeredCommunityMembers = [];
@@ -1500,6 +1522,112 @@
           </div>
         `;
       });
+      startStoriesAutoCarousel();
+    }
+
+    function scrollStoriesCarousel(direction = 1) {
+      const row = document.getElementById("storiesRow");
+      if (!row) return;
+      const maxScroll = row.scrollWidth - row.clientWidth;
+      if (maxScroll <= 4) return;
+      if (direction > 0 && row.scrollLeft >= maxScroll - 8) {
+        row.scrollTo({ left: 0, behavior: "smooth" });
+      } else if (direction < 0 && row.scrollLeft <= 8) {
+        row.scrollTo({ left: maxScroll, behavior: "smooth" });
+      } else {
+        row.scrollBy({ left: direction * 256, behavior: "smooth" });
+      }
+    }
+
+    function startStoriesAutoCarousel() {
+      if (storiesAutoSlideTimer) clearInterval(storiesAutoSlideTimer);
+      storiesAutoSlideTimer = setInterval(() => {
+        const feedVisible = !document.getElementById("feedView")?.classList.contains("hidden");
+        const homeVisible = !document.getElementById("homeFeedSection")?.classList.contains("hidden");
+        const viewerClosed = !document.getElementById("storyViewerModal")?.classList.contains("open");
+        if (feedVisible && homeVisible && viewerClosed && userStories.length > 1) {
+          scrollStoriesCarousel(1);
+        }
+      }, 4200);
+    }
+
+    function stopStoryViewerTimer() {
+      if (storyViewerTimer) {
+        clearInterval(storyViewerTimer);
+        storyViewerTimer = null;
+      }
+    }
+
+    function closeStoryViewer() {
+      stopStoryViewerTimer();
+      document.getElementById("storyViewerModal").classList.remove("open");
+    }
+
+    function setStoryComposerMode(mode) {
+      draftStoryComposerMode = mode;
+      document.getElementById("storyModeTextBtn").className = mode === "text" ? "btn-sm primary" : "btn-sm";
+      document.getElementById("storyModePhotoBtn").className = mode === "photo" ? "btn-sm primary" : "btn-sm";
+      document.getElementById("storyModeVideoBtn").className = mode === "video" ? "btn-sm primary" : "btn-sm";
+      document.getElementById("storyPhotoUploadSection").classList.toggle("hidden", mode !== "photo");
+      document.getElementById("storyVideoUploadSection").classList.toggle("hidden", mode !== "video");
+    }
+
+    function openStoryModal() {
+      draftStoryImage = ""; draftStoryFile = null; draftStoryVideo = ""; draftStoryVideoFile = null;
+      document.getElementById("storyCaption").value = "";
+      setStoryComposerMode("text");
+      document.getElementById("storyModal").classList.add("open");
+    }
+
+    function openStoryViewer(idx) {
+      if (!userStories.length) return;
+      stopStoryViewerTimer();
+      activeStoryViewerIndex = Math.max(0, Math.min(idx, userStories.length - 1));
+      const st = userStories[activeStoryViewerIndex];
+
+      const barsContainer = document.getElementById("storyProgressBars");
+      if (barsContainer) {
+        barsContainer.innerHTML = userStories.map((_, i) => `
+          <div class="story-progress-seg">
+            <div class="story-progress-fill" id="storyProgFill-${i}" style="width:${i < activeStoryViewerIndex ? "100%" : "0%"};"></div>
+          </div>
+        `).join("");
+      }
+
+      const stage = document.getElementById("storyViewerMediaStage");
+      if (st.storyVideo) stage.innerHTML = `<video class="story-viewer-bg" src="${escapeHtml(st.storyVideo)}" autoplay playsinline controls></video>`;
+      else if (st.storyImage && st.storyImage !== st.avatarUrl) stage.innerHTML = `<img class="story-viewer-bg" src="${escapeHtml(st.storyImage)}" alt="" />`;
+      else stage.innerHTML = `<div class="story-viewer-text-stage story-theme-emerald">${escapeHtml(st.caption || `${st.author}'s Story ✨`)}</div>`;
+      document.getElementById("storyViewerAvatar").src = st.avatarUrl || DEFAULT_AVATAR;
+      document.getElementById("storyViewerName").textContent = st.author;
+      document.getElementById("storyViewerTime").textContent = st.time || "Just now";
+      document.getElementById("storyViewerCaption").textContent = st.caption || "";
+      document.getElementById("storyViewerModal").classList.add("open");
+
+      let elapsed = 0;
+      const durationMs = 5000;
+      storyViewerTimer = setInterval(() => {
+        elapsed += 100;
+        const pct = Math.min(100, (elapsed / durationMs) * 100);
+        const fillEl = document.getElementById(`storyProgFill-${activeStoryViewerIndex}`);
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (elapsed >= durationMs) {
+          stopStoryViewerTimer();
+          if (activeStoryViewerIndex + 1 < userStories.length) {
+            openStoryViewer(activeStoryViewerIndex + 1);
+          } else {
+            closeStoryViewer();
+          }
+        }
+      }, 100);
+    }
+
+    function stepStoryViewer(delta) {
+      if (!userStories.length) return;
+      const nextIdx = activeStoryViewerIndex + delta;
+      if (nextIdx < 0) openStoryViewer(0);
+      else if (nextIdx >= userStories.length) closeStoryViewer();
+      else openStoryViewer(nextIdx);
     }
 
     function setStoryComposerMode(mode) {
@@ -1679,16 +1807,174 @@
       renderProfileTabBody();
     }
 
-    function renderProfileTabBody() {
-      const container = document.getElementById("profileTabContent");
-      if (!container || !activeProfileUser) return;
-      document.querySelectorAll("#profileTabsBar .profile-tab-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === activeProfileTab));
-      const userPosts = initialPosts.filter((p) => p.author === activeProfileUser);
-      if (activeProfileTab === "posts") {
-        container.innerHTML = userPosts.length ? userPosts.map((p) => buildPostCardHtml(p)).join("") : `<div class="card" style="text-align:center; color:var(--text-secondary);">No posts from ${escapeHtml(activeProfileUser)} yet.</div>`;
-      } else {
-        const dirProfile = directoryProfiles[activeProfileUser] || {};
-        container.innerHTML = `<div class="card"><h3 style="font-size:16px; margin-bottom:12px;">ℹ️ About ${escapeHtml(activeProfileUser)}</h3><p style="font-size:14px; color:var(--text-secondary);">📍 ${escapeHtml(dirProfile.location || "Lagos, Nigeria")}</p></div>`;
+    function compressImageFileToDataUrl(file, maxDim = 960, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image file"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(String(reader.result || ""));
+          img.onload = () => {
+            try {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                if (width >= height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            } catch (_e) {
+              resolve(String(reader.result || ""));
+            }
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadImageAssetToCloudOrDataUrl(file, folder = "profiles", maxDim = 960) {
+      const dataUrl = await compressImageFileToDataUrl(file, maxDim, 0.84);
+      if (!supabaseClient || !file) return dataUrl;
+      try {
+        const safeUser = (currentUser.name || "member").toLowerCase().replace(/[^a-z0-9]/g, "_");
+        const path = `${folder}/${safeUser}_${Date.now()}.jpg`;
+        const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true, contentType: file.type || "image/jpeg" });
+        if (!error) {
+          const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+          if (data?.publicUrl) return data.publicUrl;
+        }
+      } catch (_e) {}
+      return dataUrl;
+    }
+
+    async function syncCurrentUserProfileEverywhere(updates = {}) {
+      const prevName = currentUser.name;
+      currentUser = {
+        ...currentUser,
+        ...updates,
+        name: (updates.name || updates.fullName || currentUser.name || "Member").trim(),
+        fullName: (updates.fullName || updates.name || currentUser.fullName || currentUser.name || "Member").trim()
+      };
+
+      saveActiveSession(currentUser);
+      const idKey = (currentUser.email || currentUser.phone || currentUser.name).toLowerCase();
+      saveAccount(idKey, {
+        fullName: currentUser.name,
+        email: currentUser.email,
+        phone: currentUser.phone,
+        avatarUrl: currentUser.avatarUrl,
+        coverUrl: currentUser.coverUrl,
+        bio: currentUser.bio,
+        location: currentUser.location,
+        interest: currentUser.interest
+      });
+
+      if (prevName && prevName !== currentUser.name && directoryProfiles[prevName]) {
+        delete directoryProfiles[prevName];
+      }
+      directoryProfiles[currentUser.name] = {
+        avatarUrl: currentUser.avatarUrl || DEFAULT_AVATAR,
+        coverUrl: currentUser.coverUrl || DEFAULT_COVER,
+        bio: currentUser.bio || "",
+        location: currentUser.location || "Lagos, Nigeria",
+        interest: currentUser.interest || "Nature & Music",
+        email: currentUser.email || "",
+        contact: currentUser.email || currentUser.phone || ""
+      };
+      persistDirectory();
+
+      initialPosts.forEach((p) => {
+        if (isSelfAccount(p.author)) {
+          p.author = currentUser.name;
+          p.avatarUrl = currentUser.avatarUrl || DEFAULT_AVATAR;
+        }
+      });
+      persistPosts();
+
+      syncUserChrome();
+      if (activeProfileUser && isSelfAccount(activeProfileUser)) {
+        openProfilePage(currentUser.name);
+      }
+      renderPosts();
+
+      if (supabaseClient && currentUser.name !== "Guest Explorer") {
+        const contactKey = (currentUser.email || currentUser.phone || currentUser.name).toLowerCase();
+        try {
+          await supabaseClient.from("member_directory").upsert({
+            contact_key: contactKey,
+            full_name: currentUser.name,
+            email: currentUser.email || null,
+            phone: currentUser.phone || null,
+            avatar_url: currentUser.avatarUrl || DEFAULT_AVATAR,
+            cover_url: currentUser.coverUrl || DEFAULT_COVER,
+            bio: currentUser.bio || "LeafSocial member 🌿",
+            location: currentUser.location || "Lagos, Nigeria",
+            interest: currentUser.interest || "Nature & Music",
+            updated_at: new Date().toISOString()
+          }, { onConflict: "contact_key" });
+        } catch (_e) {}
+        try {
+          const { data: authData } = await supabaseClient.auth.getUser();
+          if (authData?.user?.id) {
+            await supabaseClient.from("profiles").update({
+              full_name: currentUser.name,
+              email: currentUser.email || null,
+              phone: currentUser.phone || null,
+              avatar_url: currentUser.avatarUrl || DEFAULT_AVATAR,
+              cover_url: currentUser.coverUrl || DEFAULT_COVER,
+              bio: currentUser.bio || "LeafSocial member 🌿",
+              location: currentUser.location || "Lagos, Nigeria",
+              interest: currentUser.interest || "Nature & Music",
+              updated_at: new Date().toISOString()
+            }).eq("id", authData.user.id);
+          }
+        } catch (_e) {}
+      }
+    }
+
+    async function hydrateCloudAccountProfile(identifier) {
+      if (!supabaseClient || !identifier) return null;
+      const clean = identifier.trim().toLowerCase();
+      const phoneDigits = clean.replace(/\D/g, "");
+      try {
+        const [{ data: dirRows }, { data: profRows }] = await Promise.all([
+          supabaseClient.from("member_directory").select("*").limit(120),
+          supabaseClient.from("profiles").select("*").limit(120)
+        ]);
+        const matchRow = (rows) => (rows || []).find((r) => {
+          const rEmail = String(r.email || "").trim().toLowerCase();
+          const rKey = String(r.contact_key || "").trim().toLowerCase();
+          const rName = String(r.full_name || "").trim().toLowerCase();
+          const rPhone = String(r.phone || "").replace(/\D/g, "");
+          return (rEmail && rEmail === clean) ||
+                 (rKey && rKey === clean) ||
+                 (rName && rName === clean) ||
+                 (phoneDigits.length >= 7 && rPhone && rPhone.endsWith(phoneDigits.slice(-8)));
+        });
+        const found = matchRow(dirRows) || matchRow(profRows);
+        if (!found) return null;
+        return {
+          fullName: found.full_name,
+          email: found.email || (clean.includes("@") ? clean : ""),
+          phone: found.phone || "",
+          avatarUrl: found.avatar_url || DEFAULT_AVATAR,
+          coverUrl: found.cover_url || DEFAULT_COVER,
+          bio: found.bio || "Outdoor explorer & LeafSocial creator 🌿",
+          location: found.location || "Lagos, Nigeria",
+          interest: found.interest || "Nature & Music"
+        };
+      } catch (_e) {
+        return null;
       }
     }
 
@@ -2051,11 +2337,141 @@
       document.getElementById("openPasswordModalBtn").addEventListener("click", () => document.getElementById("passwordModal").classList.add("open"));
       document.getElementById("closePasswordModalBtn").addEventListener("click", () => document.getElementById("passwordModal").classList.remove("open"));
       document.getElementById("closeStoryModalBtn").addEventListener("click", () => document.getElementById("storyModal").classList.remove("open"));
-      document.getElementById("closeStoryViewerBtn").addEventListener("click", () => document.getElementById("storyViewerModal").classList.remove("open"));
+      document.getElementById("closeStoryViewerBtn").addEventListener("click", closeStoryViewer);
+      document.getElementById("storyViewerPrevBtn").addEventListener("click", (e) => { e.stopPropagation(); stepStoryViewer(-1); });
+      document.getElementById("storyViewerNextBtn").addEventListener("click", (e) => { e.stopPropagation(); stepStoryViewer(1); });
+      document.getElementById("storyViewerPrevZone").addEventListener("click", () => stepStoryViewer(-1));
+      document.getElementById("storyViewerNextZone").addEventListener("click", () => stepStoryViewer(1));
+      document.getElementById("storiesPrevArrow").addEventListener("click", () => scrollStoriesCarousel(-1));
+      document.getElementById("storiesNextArrow").addEventListener("click", () => scrollStoriesCarousel(1));
       document.getElementById("sidebarProfileCard").addEventListener("click", () => openProfilePage(currentUser.name));
       document.getElementById("backToFeedBtn").addEventListener("click", openFeedView);
       document.getElementById("friendsPageSearchInput").addEventListener("input", renderFriendsListPage);
       document.getElementById("closeEditProfileBtn").addEventListener("click", () => document.getElementById("editProfileModal").classList.remove("open"));
+
+      document.getElementById("directAvatarUploadInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        showToast("Uploading profile picture...");
+        const uploadedUrl = await uploadImageAssetToCloudOrDataUrl(file, "avatars", 512);
+        await syncCurrentUserProfileEverywhere({ avatarUrl: uploadedUrl });
+        e.target.value = "";
+        showToast("✅ Profile picture updated!");
+      });
+
+      document.getElementById("directCoverUploadInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        showToast("Uploading cover photo...");
+        const uploadedUrl = await uploadImageAssetToCloudOrDataUrl(file, "covers", 1200);
+        await syncCurrentUserProfileEverywhere({ coverUrl: uploadedUrl });
+        e.target.value = "";
+        showToast("✅ Cover photo updated!");
+      });
+
+      document.getElementById("editAvatarFile").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const uploadedUrl = await uploadImageAssetToCloudOrDataUrl(file, "avatars", 512);
+        document.getElementById("editAvatarUrl").value = uploadedUrl;
+        showToast("Profile picture ready — tap Save Profile Changes!");
+      });
+
+      document.getElementById("editCoverFile").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const uploadedUrl = await uploadImageAssetToCloudOrDataUrl(file, "covers", 1200);
+        document.getElementById("editCoverUrl").value = uploadedUrl;
+        showToast("Cover photo ready — tap Save Profile Changes!");
+      });
+
+      document.getElementById("editProfileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const newName = document.getElementById("editDisplayName").value.trim() || currentUser.name;
+        const newEmail = document.getElementById("editProfileEmail").value.trim();
+        const newPhone = document.getElementById("editProfilePhone").value.trim();
+        const newBio = document.getElementById("editProfileBio").value.trim();
+        const newLoc = document.getElementById("editProfileLocation").value.trim();
+        const newInt = document.getElementById("editProfileInterest").value.trim();
+        const newAvatar = document.getElementById("editAvatarUrl").value.trim() || currentUser.avatarUrl;
+        const newCover = document.getElementById("editCoverUrl").value.trim() || currentUser.coverUrl;
+
+        await syncCurrentUserProfileEverywhere({
+          name: newName,
+          fullName: newName,
+          email: newEmail || currentUser.email,
+          phone: newPhone || currentUser.phone,
+          bio: newBio,
+          location: newLoc || "Lagos, Nigeria",
+          interest: newInt || "Nature & Music",
+          avatarUrl: newAvatar,
+          coverUrl: newCover
+        });
+        document.getElementById("editProfileModal").classList.remove("open");
+        showToast("✅ Profile & photos saved!");
+      });
+
+      document.getElementById("storyImageFile").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        draftStoryFile = file;
+        draftStoryImage = await compressImageFileToDataUrl(file, 960, 0.84);
+        document.getElementById("storyImageUrl").value = file.name;
+        showToast("📷 Story photo ready!");
+      });
+
+      document.getElementById("storyVideoFile").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        draftStoryVideoFile = file;
+        draftStoryVideo = URL.createObjectURL(file);
+        document.getElementById("storyVideoUrl").value = file.name;
+        showToast("🎥 Story video ready!");
+      });
+
+      document.getElementById("storyForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const caption = document.getElementById("storyCaption").value.trim();
+        let finalImg = "";
+        let finalVid = "";
+
+        if (draftStoryComposerMode === "photo") {
+          const urlVal = document.getElementById("storyImageUrl").value.trim();
+          if (draftStoryFile) finalImg = await uploadImageAssetToCloudOrDataUrl(draftStoryFile, "stories", 960);
+          else if (urlVal && urlVal.startsWith("http")) finalImg = urlVal;
+        } else if (draftStoryComposerMode === "video") {
+          const vidUrl = document.getElementById("storyVideoUrl").value.trim();
+          if (draftStoryVideo) finalVid = draftStoryVideo;
+          else if (vidUrl && vidUrl.startsWith("http")) finalVid = vidUrl;
+        }
+
+        const newStory = {
+          id: "story-" + Date.now(),
+          author: currentUser.name,
+          avatarUrl: currentUser.avatarUrl || DEFAULT_AVATAR,
+          storyImage: finalImg,
+          storyVideo: finalVid,
+          caption: caption || (finalImg || finalVid ? "" : "Sharing a moment on LeafSocial 🌿"),
+          time: "Just now"
+        };
+        userStories.unshift(newStory);
+        persistStories();
+        renderStories();
+        document.getElementById("storyModal").classList.remove("open");
+        showToast("✅ Story shared!");
+
+        if (supabaseClient) {
+          try {
+            const storedUrl = finalVid ? `video::${finalVid}` : (finalImg || "theme::emerald");
+            await supabaseClient.from("stories").insert({
+              author_name: currentUser.name,
+              author_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+              image_url: storedUrl,
+              caption: newStory.caption
+            });
+          } catch (_err) {}
+        }
+      });
       document.getElementById("closeFindFriendsBtn").addEventListener("click", () => document.getElementById("findFriendsModal").classList.remove("open"));
       document.getElementById("searchFriendBtn").addEventListener("click", () => renderFindFriendsResults(document.getElementById("findFriendInput").value));
       document.getElementById("findFriendInput").addEventListener("input", (e) => renderFindFriendsResults(e.target.value));
@@ -2118,41 +2534,57 @@
         const identifier = document.getElementById("loginIdentifier").value.trim();
         const password = document.getElementById("loginPassword").value;
         const isEmail = identifier.includes("@");
-        const cleanKey = isEmail ? identifier.toLowerCase() : normalizePhone(identifier);
+        const looksLikePhone = !isEmail && identifier.replace(/\D/g, "").length >= 7;
+        const cleanKey = isEmail ? identifier.toLowerCase() : (looksLikePhone ? normalizePhone(identifier) : identifier.toLowerCase());
         const existingLocal = findExistingAccount(cleanKey);
 
         submitBtn.disabled = true;
         submitBtn.textContent = "Logging in...";
 
         try {
-          if (supabaseClient) {
-            const emailForAuth = isEmail ? identifier.toLowerCase() : `${cleanKey.replace(/\D/g, "")}@phone.leafsocial.app`;
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email: emailForAuth, password });
+          const cloudProfile = await hydrateCloudAccountProfile(identifier);
+          const resolvedEmail = isEmail
+            ? identifier.toLowerCase()
+            : (cloudProfile?.email || existingLocal?.email || (looksLikePhone ? `${cleanKey.replace(/\D/g, "")}@phone.leafsocial.app` : ""));
+
+          if (supabaseClient && resolvedEmail) {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email: resolvedEmail, password });
             if (!error && data?.user) {
               const meta = data.user.user_metadata || {};
-              const merged = saveAccount(cleanKey, {
-                fullName: existingLocal?.fullName || meta.full_name || identifier.split("@")[0],
-                email: isEmail ? identifier.toLowerCase() : (existingLocal?.email || emailForAuth),
-                phone: !isEmail ? cleanKey : (existingLocal?.phone || meta.phone || ""),
+              const merged = saveAccount(resolvedEmail, {
+                fullName: cloudProfile?.fullName || existingLocal?.fullName || meta.full_name || resolvedEmail.split("@")[0],
+                email: resolvedEmail,
+                phone: looksLikePhone ? cleanKey : (cloudProfile?.phone || existingLocal?.phone || meta.phone || ""),
                 password,
-                avatarUrl: existingLocal?.avatarUrl || DEFAULT_AVATAR,
-                coverUrl: existingLocal?.coverUrl || DEFAULT_COVER
-              }, true);
+                avatarUrl: (cloudProfile?.avatarUrl && cloudProfile.avatarUrl !== DEFAULT_AVATAR) ? cloudProfile.avatarUrl : (existingLocal?.avatarUrl || DEFAULT_AVATAR),
+                coverUrl: (cloudProfile?.coverUrl && cloudProfile.coverUrl !== DEFAULT_COVER) ? cloudProfile.coverUrl : (existingLocal?.coverUrl || DEFAULT_COVER),
+                bio: cloudProfile?.bio || existingLocal?.bio || "Outdoor explorer & LeafSocial creator 🌿",
+                location: cloudProfile?.location || existingLocal?.location || "Lagos, Nigeria",
+                interest: cloudProfile?.interest || existingLocal?.interest || "Nature & Music"
+              });
               await enterFeed(merged);
               return;
             }
           }
 
-          if (existingLocal) {
-            await enterFeed(existingLocal);
+          if (cloudProfile || existingLocal) {
+            const merged = saveAccount(resolvedEmail || cleanKey, {
+              ...(existingLocal || {}),
+              ...(cloudProfile || {}),
+              fullName: cloudProfile?.fullName || existingLocal?.fullName || identifier,
+              email: resolvedEmail || existingLocal?.email || "",
+              phone: looksLikePhone ? cleanKey : (cloudProfile?.phone || existingLocal?.phone || ""),
+              password
+            });
+            await enterFeed(merged);
             return;
           }
 
-          const quickName = isEmail ? identifier.split("@")[0] : `Member ${cleanKey.slice(-4)}`;
+          const quickName = isEmail ? identifier.split("@")[0] : (looksLikePhone ? `Member ${cleanKey.slice(-4)}` : identifier);
           const created = saveAccount(cleanKey, {
             fullName: quickName,
-            email: isEmail ? identifier.toLowerCase() : `${cleanKey.replace(/\D/g, "")}@phone.leafsocial.app`,
-            phone: !isEmail ? cleanKey : "",
+            email: isEmail ? identifier.toLowerCase() : `${cleanKey.replace(/\W/g, "")}@leafsocial.app`,
+            phone: looksLikePhone ? cleanKey : "",
             password,
             avatarUrl: DEFAULT_AVATAR,
             coverUrl: DEFAULT_COVER
