@@ -683,7 +683,40 @@
       color: var(--brand-primary);
     }
 
-    /* NOTIFICATIONS & SETTINGS UI */
+    /* FACEBOOK-STYLE NOTIFICATIONS & SETTINGS UI */
+    .notif-filter-pills {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .notif-pill-btn {
+      background: var(--bg-body);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .notif-pill-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+      border-color: var(--brand-primary);
+    }
+
+    .notif-section-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+      padding: 8px 10px 4px;
+    }
+
     .notif-item {
       display: flex;
       align-items: flex-start;
@@ -691,12 +724,8 @@
       padding: 10px;
       border-radius: 10px;
       cursor: pointer;
-      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 4px;
       transition: background 0.15s;
-    }
-
-    .notif-item:last-child {
-      border-bottom: none;
     }
 
     .notif-item:hover {
@@ -707,25 +736,45 @@
       background: var(--brand-soft);
     }
 
-    .notif-icon-badge {
-      width: 24px;
-      height: 24px;
+    .notif-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .notif-type-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -3px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: var(--brand-primary);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
+      border: 2px solid var(--bg-surface);
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
+    }
+
+    .settings-group-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--brand-primary);
+      margin: 12px 0 8px;
+    }
+
+    .settings-group-label:first-child {
+      margin-top: 0;
     }
 
     .settings-tabs-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 10px;
+      padding-bottom: 12px;
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border-color);
     }
@@ -734,11 +783,12 @@
       background: var(--bg-body);
       color: var(--text-secondary);
       border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 7px 14px;
-      font-size: 13px;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
       white-space: nowrap;
     }
 
@@ -766,6 +816,51 @@
       accent-color: var(--brand-primary);
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    .sound-tune-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sound-tune-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .sound-tune-card.active {
+      border-color: var(--brand-primary);
+      background: var(--brand-soft);
+    }
+
+    .sound-play-mini {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--brand-primary);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sound-play-mini:hover {
+      background: var(--brand-primary);
+      color: #ffffff;
     }
 
     .blocked-user-row {
@@ -1963,7 +2058,7 @@
       position: fixed;
       top: 56px;
       right: 12px;
-      width: 340px;
+      width: 356px;
       max-width: calc(100vw - 24px);
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
@@ -1982,7 +2077,7 @@
     }
 
     .messenger-drop-list {
-      max-height: 340px;
+      max-height: 360px;
       overflow-y: auto;
       padding: 6px;
     }
@@ -2959,84 +3054,121 @@
     </div>
   </div>
 
-  <!-- LEAFSOCIAL SETTINGS MODAL -->
+  <!-- LEAFSOCIAL SETTINGS & SOUND STUDIO MODAL -->
   <div class="modal-backdrop" id="settingsModal">
-    <div class="modal" style="max-width:520px;">
+    <div class="modal" style="max-width:540px;">
       <div class="modal-header">
         <div>
-          <h2>⚙️ LeafSocial Settings</h2>
-          <p>Manage account preferences, privacy, notifications, and blocked users.</p>
+          <h2>⚙️ Settings &amp; Privacy</h2>
+          <p>Manage account preferences, alert tunes, privacy, and blocked people.</p>
         </div>
         <button type="button" class="close-btn" id="closeSettingsModalBtn">&times;</button>
       </div>
 
       <div class="settings-tabs-bar" id="settingsTabsBar">
         <button type="button" class="settings-tab-btn active" data-stab="account">👤 Account</button>
+        <button type="button" class="settings-tab-btn" data-stab="notifications">🔔 Sounds &amp; Alerts</button>
         <button type="button" class="settings-tab-btn" data-stab="privacy">🔒 Privacy</button>
-        <button type="button" class="settings-tab-btn" data-stab="notifications">🔔 Notifications</button>
         <button type="button" class="settings-tab-btn" data-stab="blocking">🚫 Blocking (<span id="settingsBlockedCountBadge">0</span>)</button>
       </div>
 
       <!-- TAB 1: ACCOUNT -->
       <div id="settingsPane-account">
+        <div class="settings-group-label">Display &amp; Theme</div>
         <div class="setting-switch-row">
           <div>
             <strong style="font-size:13.5px;">Dark Mode Appearance</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Switch between crisp daylight and low-glare dark theme.</div>
+            <div style="font-size:12px; color:var(--text-secondary);">Switch between crisp daylight and low-glare dark mode.</div>
           </div>
           <input type="checkbox" id="settingDarkModeToggle" />
         </div>
 
+        <div class="settings-group-label">Personal Details &amp; Security</div>
         <div class="setting-switch-row">
           <div>
-            <strong style="font-size:13.5px;">Profile &amp; Contact Information</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Update your display name, bio, avatar, email, and phone number.</div>
+            <strong style="font-size:13.5px;">Profile, Email &amp; Phone Info</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Edit your display name, bio, avatar, cover photo, and contact info.</div>
           </div>
           <button type="button" class="media-chip" onclick="document.getElementById('settingsModal').classList.remove('open'); openEditProfileModal();">Edit</button>
         </div>
 
         <div class="setting-switch-row">
           <div>
-            <strong style="font-size:13.5px;">Account Password &amp; Security</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Change your password without losing posts, friends, or media.</div>
+            <strong style="font-size:13.5px;">Password &amp; Login Security</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Update your account password while preserving all posts and friends.</div>
           </div>
           <button type="button" class="media-chip" onclick="document.getElementById('settingsModal').classList.remove('open'); document.getElementById('openNavPasswordBtn').click();">Change</button>
         </div>
       </div>
 
-      <!-- TAB 2: PRIVACY -->
-      <div id="settingsPane-privacy" class="hidden">
-        <div class="setting-switch-row">
-          <div>
-            <strong style="font-size:13.5px;">Show Active Status</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Let friends see when you are active on LeafSocial Messenger.</div>
-          </div>
-          <input type="checkbox" id="settingShowActive" checked />
-        </div>
-
-        <div class="setting-switch-row">
-          <div>
-            <strong style="font-size:13.5px;">Hide Email &amp; Phone on Profile</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Keep your contact details private from public profile visitors.</div>
-          </div>
-          <input type="checkbox" id="settingHideContacts" />
-        </div>
-
-        <div class="setting-switch-row">
-          <div>
-            <strong style="font-size:13.5px;">Allow Friend Requests from Everyone</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Allow registered LeafSocial members to find you and send friend requests.</div>
-          </div>
-          <input type="checkbox" id="settingAllowRequests" checked />
-        </div>
-      </div>
-
-      <!-- TAB 3: NOTIFICATIONS -->
+      <!-- TAB 2: SOUNDS, TUNES & ALERTS -->
       <div id="settingsPane-notifications" class="hidden">
+        <div class="settings-group-label">Sound &amp; Ringtone Preferences</div>
+
         <div class="setting-switch-row">
           <div>
-            <strong style="font-size:13.5px;">Friend Request Alerts</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Notify me when someone sends or accepts a friend request.</div>
+            <strong style="font-size:13.5px;">🔊 Notification &amp; Message Sounds</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Play a chime when friend requests, messages, or alerts arrive.</div>
+          </div>
+          <input type="checkbox" id="settingSoundEnabled" checked />
+        </div>
+
+        <div style="padding:12px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-body); margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:13px;">🎵 Choose Notification Tune</strong>
+            <button type="button" class="media-chip" id="testCurrentTuneBtn" style="padding:4px 10px; font-size:11.5px; color:var(--brand-primary); font-weight:700;">▶ Preview Tune</button>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">Tap a tune to select it, or tap ▶ to hear it immediately.</div>
+
+          <div class="sound-tune-grid" id="notificationTuneGrid">
+            <div class="sound-tune-card active" data-tune="leaf-pop">
+              <div style="min-width:0;">
+                <div style="font-size:12.5px; font-weight:800;">🌿 Leaf Pop</div>
+                <div style="font-size:10.5px; color:var(--text-secondary);">Classic social pop</div>
+              </div>
+              <button type="button" class="sound-play-mini" data-preview-tune="leaf-pop" title="Play Leaf Pop">▶</button>
+            </div>
+
+            <div class="sound-tune-card" data-tune="crystal-chime">
+              <div style="min-width:0;">
+                <div style="font-size:12.5px; font-weight:800;">✨ Crystal Chime</div>
+                <div style="font-size:10.5px; color:var(--text-secondary);">Warm triple bell</div>
+              </div>
+              <button type="button" class="sound-play-mini" data-preview-tune="crystal-chime" title="Play Crystal Chime">▶</button>
+            </div>
+
+            <div class="sound-tune-card" data-tune="messenger-ping">
+              <div style="min-width:0;">
+                <div style="font-size:12.5px; font-weight:800;">💬 Chat Ping</div>
+                <div style="font-size:10.5px; color:var(--text-secondary);">Crisp double note</div>
+              </div>
+              <button type="button" class="sound-play-mini" data-preview-tune="messenger-ping" title="Play Chat Ping">▶</button>
+            </div>
+
+            <div class="sound-tune-card" data-tune="sunrise-melody">
+              <div style="min-width:0;">
+                <div style="font-size:12.5px; font-weight:800;">🎶 Sunrise Tune</div>
+                <div style="font-size:10.5px; color:var(--text-secondary);">Upbeat 4-note chord</div>
+              </div>
+              <button type="button" class="sound-play-mini" data-preview-tune="sunrise-melody" title="Play Sunrise Tune">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">📳 Mobile Vibration Pulse</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Vibrate gently on supported phones when a new alert arrives.</div>
+          </div>
+          <input type="checkbox" id="settingVibrateEnabled" checked />
+        </div>
+
+        <div class="settings-group-label">What You Get Notified About</div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Friend Requests &amp; Connections</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Alert me when someone sends or accepts a friend request.</div>
           </div>
           <input type="checkbox" id="settingNotifRequests" checked />
         </div>
@@ -3044,24 +3176,53 @@
         <div class="setting-switch-row">
           <div>
             <strong style="font-size:13.5px;">Likes, Reactions &amp; Comments</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Notify me when members react to or comment on my posts.</div>
+            <div style="font-size:12px; color:var(--text-secondary);">Alert me when members react to or comment on my posts.</div>
           </div>
           <input type="checkbox" id="settingNotifEngagement" checked />
         </div>
 
         <div class="setting-switch-row">
           <div>
-            <strong style="font-size:13.5px;">New Stories &amp; Community Updates</strong>
-            <div style="font-size:12px; color:var(--text-secondary);">Notify me when friends share new photos, videos, or music stories.</div>
+            <strong style="font-size:13.5px;">New Stories &amp; Community Activity</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Alert me when friends post new photos, videos, or music stories.</div>
           </div>
           <input type="checkbox" id="settingNotifStories" checked />
         </div>
       </div>
 
+      <!-- TAB 3: PRIVACY -->
+      <div id="settingsPane-privacy" class="hidden">
+        <div class="settings-group-label">Activity &amp; Visibility</div>
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Show Active Status</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Let friends see the green active dot next to your profile in Messenger.</div>
+          </div>
+          <input type="checkbox" id="settingShowActive" checked />
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Hide Email &amp; Phone on Public Profile</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Keep your email and phone number hidden when others visit your profile.</div>
+          </div>
+          <input type="checkbox" id="settingHideContacts" />
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Allow Friend Requests from Everyone</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Allow registered LeafSocial members to discover and connect with you.</div>
+          </div>
+          <input type="checkbox" id="settingAllowRequests" checked />
+        </div>
+      </div>
+
       <!-- TAB 4: BLOCKING -->
       <div id="settingsPane-blocking" class="hidden">
+        <div class="settings-group-label">Manage Blocked People</div>
         <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px; line-height:1.45;">
-          Blocked people can no longer send you messages or friend requests, and their posts, stories, and profile updates are hidden from your feed.
+          Blocked people can no longer message you or send friend requests, and their posts, stories, and profile updates are hidden from your feed.
         </p>
 
         <form id="manualBlockUserForm" style="display:flex; gap:6px; margin-bottom:12px;">
@@ -3130,15 +3291,23 @@
       <button type="button" class="media-chip" onclick="openProfilePage(currentUser.name)">👤 Profile</button>
     </div>
 
-    <!-- NOTIFICATIONS DROPDOWN PANEL -->
+    <!-- FACEBOOK-STYLE NOTIFICATIONS DROPDOWN PANEL -->
     <div class="messenger-dropdown hidden" id="notificationsDropdown">
       <div class="messenger-drop-head">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:18px;">Notifications</strong>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="media-chip" id="markAllNotifsReadBtn" style="padding:3px 8px; font-size:11px;">Mark all read</button>
+          <strong style="font-size:19px;">Notifications</strong>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <button type="button" class="chat-icon-btn" id="quickToggleNotifSoundBtn" title="Toggle Notification Sound">🔊</button>
+            <button type="button" class="chat-icon-btn" id="openNotifSettingsShortcutBtn" title="Notification Sound & Tune Settings">⚙️</button>
             <button type="button" class="chat-icon-btn" id="closeNotificationsDropdownBtn" title="Close">&times;</button>
           </div>
+        </div>
+        <div class="notif-filter-pills">
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="notif-pill-btn active" data-nfilter="all">All</button>
+            <button type="button" class="notif-pill-btn" data-nfilter="unread">Unread</button>
+          </div>
+          <button type="button" class="forgot-link" id="markAllNotifsReadBtn" style="font-size:12px;">Mark all read</button>
         </div>
       </div>
       <div class="messenger-drop-list" id="notificationsListContainer"></div>
@@ -3178,7 +3347,7 @@
             <li data-filter="music">🎵 Music Tracks</li>
             <li data-filter="voice">🎙️ Voice Notes</li>
             <li data-filter="saved">🔖 Saved Posts</li>
-            <li data-filter="settings">⚙️ Settings &amp; Blocking</li>
+            <li data-filter="settings">⚙️ Settings &amp; Sounds</li>
           </ul>
         </div>
       </aside>
@@ -3615,7 +3784,7 @@
     const SAVED_DIRECTORY_KEY = "leafsocial_saved_directory_v2";
     const BLOCKED_USERS_KEY = "leafsocial_blocked_users_v1";
     const NOTIFICATIONS_KEY = "leafsocial_notifications_v1";
-    const SETTINGS_PREFS_KEY = "leafsocial_settings_prefs_v1";
+    const SETTINGS_PREFS_KEY = "leafsocial_settings_prefs_v2";
     const TIP_PAYMENT_LINK_KEY = "leafsocial_tip_payment_link_v1";
     const DEFAULT_TIP_PAYMENT_LINK = "";
     const MEDIA_IDB_NAME = "leafsocial_media_vault_v1";
@@ -3640,6 +3809,8 @@
     }
 
     let supabaseClient = null;
+    let audioCtx = null;
+    let activeNotifFilter = "all";
     let currentUser = {
       name: "LeafSocial Member",
       email: "",
@@ -3707,6 +3878,63 @@
     const unreadCounts = {};
     const chatLogs = {};
 
+    /* WEB AUDIO NOTIFICATION SOUND & TUNE ENGINE */
+    function playNotificationTune(tuneId = null, forcePlay = false) {
+      if (!forcePlay && !userSettings.soundEnabled) return;
+      const chosenTune = tuneId || userSettings.selectedTune || "leaf-pop";
+
+      if (!forcePlay && userSettings.vibrateEnabled && navigator.vibrate) {
+        try { navigator.vibrate([70, 45, 70]); } catch (_e) {}
+      }
+
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const scheduleTone = (freq, startOffset, duration, type = "sine", peakGain = 0.16) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.0001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(peakGain, now + startOffset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (chosenTune === "crystal-chime") {
+          scheduleTone(880, 0, 0.22, "sine", 0.15);
+          scheduleTone(1174.66, 0.11, 0.25, "sine", 0.15);
+          scheduleTone(1318.51, 0.22, 0.34, "sine", 0.14);
+        } else if (chosenTune === "messenger-ping") {
+          scheduleTone(784, 0, 0.14, "triangle", 0.18);
+          scheduleTone(1046.5, 0.13, 0.24, "triangle", 0.16);
+        } else if (chosenTune === "sunrise-melody") {
+          scheduleTone(523.25, 0, 0.14, "sine", 0.14);
+          scheduleTone(659.25, 0.11, 0.14, "sine", 0.14);
+          scheduleTone(783.99, 0.22, 0.14, "sine", 0.14);
+          scheduleTone(1046.5, 0.33, 0.28, "sine", 0.15);
+        } else {
+          // leaf-pop (Facebook-inspired crisp two-tone pop)
+          scheduleTone(587.33, 0, 0.11, "sine", 0.18);
+          scheduleTone(880, 0.085, 0.19, "sine", 0.17);
+        }
+      } catch (_e) {}
+    }
+
+    function updateQuickSoundToggleIcon() {
+      const btn = document.getElementById("quickToggleNotifSoundBtn");
+      if (!btn) return;
+      btn.textContent = userSettings.soundEnabled ? "🔊" : "🔇";
+      btn.title = userSettings.soundEnabled ? "Sound On (Click to Mute)" : "Sound Muted (Click to Unmute)";
+    }
+
     /* BLOCK / UNBLOCK SYSTEM */
     function loadBlockedUsers() {
       try {
@@ -3751,11 +3979,11 @@
       }
 
       addNotification({
-        type: "block",
         icon: "🚫",
         actor: cleanName,
         text: `You blocked ${cleanName}. Their posts, stories, and messages are now hidden.`,
-        actionType: "settings-blocking"
+        actionType: "settings-blocking",
+        playSound: false
       });
 
       renderBlockedUsersList();
@@ -3780,12 +4008,12 @@
       persistBlockedUsers();
 
       addNotification({
-        type: "unblock",
         icon: "✅",
         actor: cleanName,
         text: `You unblocked ${cleanName}. You can now interact with them again.`,
         actionType: "profile",
-        actionTarget: cleanName
+        actionTarget: cleanName,
+        playSound: false
       });
 
       renderBlockedUsersList();
@@ -3840,10 +4068,10 @@
           id: "notif-welcome",
           icon: "🌿",
           actor: "LeafSocial",
-          text: "Welcome to LeafSocial! Customize your privacy, notifications, and blocked users in Settings.",
+          text: "Welcome to LeafSocial! Customize your notification tunes, privacy, and blocked people in Settings.",
           time: "Today",
           unread: true,
-          actionType: "settings"
+          actionType: "settings-notifications"
         }
       ];
     }
@@ -3854,7 +4082,7 @@
       } catch (_e) {}
     }
 
-    function addNotification({ icon = "🔔", actor = "", text = "", actionType = "feed", actionTarget = "", dedupeKey = "" }) {
+    function addNotification({ icon = "🔔", actor = "", text = "", actionType = "feed", actionTarget = "", dedupeKey = "", playSound = true }) {
       if (!text) return;
       if (dedupeKey && notificationsList.some((n) => n.dedupeKey === dedupeKey)) return;
       notificationsList.unshift({
@@ -3870,6 +4098,7 @@
       });
       persistNotifications();
       renderNotifications();
+      if (playSound) playNotificationTune();
     }
 
     function renderNotifications() {
@@ -3885,26 +4114,49 @@
       if (sideBadge) {
         sideBadge.textContent = unreadCount;
       }
+      updateQuickSoundToggleIcon();
       if (!container) return;
 
-      if (notificationsList.length === 0) {
-        container.innerHTML = `<div style="padding:18px; text-align:center; font-size:13px; color:var(--text-secondary);">No notifications yet.</div>`;
+      const filtered = activeNotifFilter === "unread"
+        ? notificationsList.filter((n) => n.unread)
+        : notificationsList;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding:20px 14px; text-align:center; font-size:13px; color:var(--text-secondary);">${activeNotifFilter === "unread" ? "You're all caught up! No unread notifications." : "No notifications yet."}</div>`;
         return;
       }
 
-      container.innerHTML = notificationsList.map((n, idx) => {
+      const unreadItems = filtered.filter((n) => n.unread);
+      const earlierItems = filtered.filter((n) => !n.unread);
+
+      const renderItem = (n) => {
+        const realIdx = notificationsList.indexOf(n);
         const av = n.actor && directoryProfiles[n.actor]?.avatarUrl ? directoryProfiles[n.actor].avatarUrl : DEFAULT_AVATAR;
         return `
-          <div class="notif-item ${n.unread ? "unread" : ""}" onclick="handleNotificationClick(${idx})">
-            <img class="avatar-img" style="width:36px;height:36px;" src="${av}" alt="" />
+          <div class="notif-item ${n.unread ? "unread" : ""}" onclick="handleNotificationClick(${realIdx})">
+            <div class="notif-avatar-wrap">
+              <img class="avatar-img" style="width:42px;height:42px;" src="${av}" alt="" />
+              <span class="notif-type-badge">${n.icon || "🔔"}</span>
+            </div>
             <div style="flex:1; min-width:0;">
               <div style="font-size:12.5px; line-height:1.38; color:var(--text-primary);">${escapeHtml(n.text)}</div>
-              <div style="font-size:11px; color:var(--brand-primary); font-weight:700; margin-top:3px;">${n.icon || "🔔"} ${escapeHtml(n.time || "Just now")}</div>
+              <div style="font-size:11px; color:var(--brand-primary); font-weight:700; margin-top:3px;">${escapeHtml(n.time || "Just now")}</div>
             </div>
-            ${n.unread ? `<span class="online-dot" style="margin-top:6px;"></span>` : ""}
+            ${n.unread ? `<span class="online-dot" style="margin-top:8px;"></span>` : ""}
           </div>
         `;
-      }).join("");
+      };
+
+      let html = "";
+      if (unreadItems.length > 0) {
+        html += `<div class="notif-section-label">New (${unreadItems.length})</div>`;
+        html += unreadItems.map(renderItem).join("");
+      }
+      if (earlierItems.length > 0) {
+        html += `<div class="notif-section-label">Earlier</div>`;
+        html += earlierItems.map(renderItem).join("");
+      }
+      container.innerHTML = html;
     }
 
     function handleNotificationClick(idx) {
@@ -3921,6 +4173,8 @@
         openProfilePage(item.actionTarget);
       } else if (item.actionType === "settings-blocking") {
         openSettingsModal("blocking");
+      } else if (item.actionType === "settings-notifications") {
+        openSettingsModal("notifications");
       } else if (item.actionType === "settings") {
         openSettingsModal("account");
       } else {
@@ -3943,6 +4197,9 @@
           return {
             showActive: stored.showActive !== false,
             allowRequests: stored.allowRequests !== false,
+            soundEnabled: stored.soundEnabled !== false,
+            vibrateEnabled: stored.vibrateEnabled !== false,
+            selectedTune: stored.selectedTune || "leaf-pop",
             notifRequests: stored.notifRequests !== false,
             notifEngagement: stored.notifEngagement !== false,
             notifStories: stored.notifStories !== false
@@ -3952,6 +4209,9 @@
       return {
         showActive: true,
         allowRequests: true,
+        soundEnabled: true,
+        vibrateEnabled: true,
+        selectedTune: "leaf-pop",
         notifRequests: true,
         notifEngagement: true,
         notifStories: true
@@ -3964,12 +4224,22 @@
       } catch (_e) {}
     }
 
+    function selectNotificationTune(tuneId, playPreview = true) {
+      userSettings.selectedTune = tuneId || "leaf-pop";
+      document.querySelectorAll("#notificationTuneGrid .sound-tune-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.tune === userSettings.selectedTune);
+      });
+      if (playPreview) {
+        playNotificationTune(userSettings.selectedTune, true);
+      }
+    }
+
     function switchSettingsTab(tabName) {
       const tab = tabName || "account";
       document.querySelectorAll("#settingsTabsBar .settings-tab-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.stab === tab);
       });
-      ["account", "privacy", "notifications", "blocking"].forEach((key) => {
+      ["account", "notifications", "privacy", "blocking"].forEach((key) => {
         const pane = document.getElementById(`settingsPane-${key}`);
         if (pane) pane.classList.toggle("hidden", key !== tab);
       });
@@ -3981,9 +4251,12 @@
       document.getElementById("settingShowActive").checked = userSettings.showActive;
       document.getElementById("settingHideContacts").checked = Boolean(currentUser.hideContacts);
       document.getElementById("settingAllowRequests").checked = userSettings.allowRequests;
+      document.getElementById("settingSoundEnabled").checked = userSettings.soundEnabled;
+      document.getElementById("settingVibrateEnabled").checked = userSettings.vibrateEnabled;
       document.getElementById("settingNotifRequests").checked = userSettings.notifRequests;
       document.getElementById("settingNotifEngagement").checked = userSettings.notifEngagement;
       document.getElementById("settingNotifStories").checked = userSettings.notifStories;
+      selectNotificationTune(userSettings.selectedTune, false);
       renderBlockedUsersList();
       switchSettingsTab(tabName);
       document.getElementById("settingsModal").classList.add("open");
@@ -7320,7 +7593,7 @@
 
       recordPageVisit();
 
-      /* SETTINGS & NOTIFICATIONS EVENT LISTENERS */
+      /* SETTINGS, SOUND TUNES & NOTIFICATIONS EVENT LISTENERS */
       document.getElementById("openSettingsBtn").addEventListener("click", () => openSettingsModal("account"));
       document.getElementById("closeSettingsModalBtn").addEventListener("click", () => {
         document.getElementById("settingsModal").classList.remove("open");
@@ -7333,13 +7606,47 @@
         const isDark = document.body.classList.contains("dark");
         if (wantDark !== isDark) toggleDarkMode();
       });
+
+      document.querySelectorAll("#notificationTuneGrid .sound-tune-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          selectNotificationTune(card.dataset.tune, true);
+        });
+      });
+      document.getElementById("testCurrentTuneBtn").addEventListener("click", () => {
+        playNotificationTune(userSettings.selectedTune, true);
+      });
+
+      document.getElementById("quickToggleNotifSoundBtn").addEventListener("click", () => {
+        userSettings.soundEnabled = !userSettings.soundEnabled;
+        persistUserSettings();
+        updateQuickSoundToggleIcon();
+        if (userSettings.soundEnabled) playNotificationTune(userSettings.selectedTune, true);
+        showToast(userSettings.soundEnabled ? "🔊 Notification sounds enabled" : "🔇 Notification sounds muted");
+      });
+      document.getElementById("openNotifSettingsShortcutBtn").addEventListener("click", () => {
+        document.getElementById("notificationsDropdown").classList.add("hidden");
+        openSettingsModal("notifications");
+      });
+      document.querySelectorAll(".notif-pill-btn[data-nfilter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeNotifFilter = btn.dataset.nfilter || "all";
+          document.querySelectorAll(".notif-pill-btn[data-nfilter]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.nfilter === activeNotifFilter);
+          });
+          renderNotifications();
+        });
+      });
+
       document.getElementById("saveSettingsDoneBtn").addEventListener("click", () => {
         userSettings.showActive = document.getElementById("settingShowActive").checked;
         userSettings.allowRequests = document.getElementById("settingAllowRequests").checked;
+        userSettings.soundEnabled = document.getElementById("settingSoundEnabled").checked;
+        userSettings.vibrateEnabled = document.getElementById("settingVibrateEnabled").checked;
         userSettings.notifRequests = document.getElementById("settingNotifRequests").checked;
         userSettings.notifEngagement = document.getElementById("settingNotifEngagement").checked;
         userSettings.notifStories = document.getElementById("settingNotifStories").checked;
         persistUserSettings();
+        updateQuickSoundToggleIcon();
 
         const hideContacts = document.getElementById("settingHideContacts").checked;
         currentUser.hideContacts = hideContacts;
@@ -7355,7 +7662,7 @@
           openProfilePage(currentUser.name, activeProfileTab);
         }
         document.getElementById("settingsModal").classList.remove("open");
-        showToast("Settings saved! ⚙️");
+        showToast("Settings & sound preferences saved! ⚙️");
       });
 
       document.getElementById("manualBlockUserForm").addEventListener("submit", (e) => {
