@@ -3395,11 +3395,13 @@
         if (error || !Array.isArray(data)) return;
 
         const grouped = {};
+        const recoveredPeers = new Set(contacts);
         data.forEach((row) => {
           const parts = String(row.room_id || "").split("__");
           if (parts.length !== 2 || !parts.includes(myLower)) return;
           const peerName = resolvePeerFromRoomId(row.room_id);
           if (!peerName || isUserBlocked(peerName)) return;
+          recoveredPeers.add(peerName);
           if (row.id) seenCloudMessageIds.add(String(row.id));
           const isMe = String(row.sender_name || "").trim().toLowerCase() === myLower;
           const isPhoto = row.msg_type === "photo" && String(row.content || "").startsWith("http");
@@ -3417,7 +3419,10 @@
         Object.entries(grouped).forEach(([peer, msgs]) => {
           chatLogs[peer] = msgs;
         });
+        contacts = Array.from(recoveredPeers).filter((n) => n && n.toLowerCase() !== myLower);
+        persistFriends();
         persistChatLogs();
+        renderContacts();
         if (activeChatUser) renderChatMessages();
         renderMessengerInbox();
       } catch (_e) {}
@@ -4382,24 +4387,33 @@
     async function loadCommunityMembers() {
       if (!supabaseClient) return;
       try {
-        const [{ data: dirData }, { data: profData }] = await Promise.all([
+        const [{ data: dirData }, { data: profData }, { data: postAuthorsData }, { data: friendRowsData }] = await Promise.all([
           supabaseClient
             .from("member_directory")
             .select("*")
             .order("updated_at", { ascending: false })
-            .limit(80),
+            .limit(120),
           supabaseClient
             .from("profiles")
             .select("*")
             .order("updated_at", { ascending: false })
-            .limit(80)
+            .limit(120),
+          supabaseClient
+            .from("posts")
+            .select("author_name, author_avatar")
+            .order("created_at", { ascending: false })
+            .limit(100),
+          supabaseClient
+            .from("friendships")
+            .select("*")
+            .limit(120)
         ]);
 
         const combinedMap = new Map();
         const addMember = (row) => {
           const name = (row.full_name || "").trim();
-          if (!name || name === "Guest Explorer") return;
-          const key = (row.email || row.phone || name).toLowerCase();
+          if (!name || name === "Guest Explorer" || name === "LeafSocial Member") return;
+          const key = name.toLowerCase();
           const existing = combinedMap.get(key) || {};
           combinedMap.set(key, {
             name,
@@ -4423,26 +4437,46 @@
 
         (profData || []).forEach(addMember);
         (dirData || []).forEach(addMember);
+        (postAuthorsData || []).forEach((p) => {
+          if (p?.author_name) {
+            addMember({ full_name: p.author_name, avatar_url: p.author_avatar });
+          }
+        });
+        (friendRowsData || []).forEach((f) => {
+          if (f?.requester_name) {
+            addMember({ full_name: f.requester_name, email: f.requester_key, avatar_url: f.requester_avatar });
+          }
+          if (f?.target_name) {
+            addMember({ full_name: f.target_name, email: f.target_key });
+          }
+        });
 
         registeredCommunityMembers = Array.from(combinedMap.values());
         persistDirectory();
 
-        // Automatically recover registered members into contacts if contacts is empty or missing active members
-        if (registeredCommunityMembers.length > 0 && currentUser.name && currentUser.name !== "Guest Explorer") {
-          const recoveredSet = new Set(contacts);
-          registeredCommunityMembers.forEach((m) => {
-            if (m.name && m.name.toLowerCase() !== currentUser.name.toLowerCase() && !isUserBlocked(m.name)) {
-              recoveredSet.add(m.name);
-            }
-          });
-          contacts = Array.from(recoveredSet);
-          persistFriends();
-          renderContacts();
-        }
+        // Automatically keep all registered community members & saved directory members in your contacts list
+        const myNameLower = (currentUser.name || "").trim().toLowerCase();
+        const recoveredSet = new Set(contacts);
+        registeredCommunityMembers.forEach((m) => {
+          if (m.name && m.name.toLowerCase() !== myNameLower && !isUserBlocked(m.name)) {
+            recoveredSet.add(m.name);
+          }
+        });
+        Object.keys(directoryProfiles).forEach((dirName) => {
+          if (dirName && dirName !== "Guest Explorer" && dirName.toLowerCase() !== myNameLower && !isUserBlocked(dirName)) {
+            recoveredSet.add(dirName);
+          }
+        });
 
+        contacts = Array.from(recoveredSet).filter((n) => n && n.toLowerCase() !== myNameLower);
+        persistFriends();
+        renderContacts();
         renderCommunityMembersGrid();
         renderSuggestions();
         renderMessengerInbox();
+        if (!document.getElementById("friendsListSection").classList.contains("hidden")) {
+          renderFriendsListPage();
+        }
       } catch (_e) {}
     }
 
