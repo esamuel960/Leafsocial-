@@ -125,19 +125,22 @@
     .stories-header-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 2px; }
     .stories-header-title { font-size: 14px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
     .stories-count-pill { font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand-primary); padding: 2px 8px; border-radius: 12px; }
-    .stories-carousel-wrap { position: relative; margin-bottom: 14px; }
-    .stories-nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 34px; height: 34px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22); font-size: 18px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s, background 0.15s; }
+    .stories-carousel-wrap { position: relative; margin-bottom: 14px; overflow: hidden; }
+    .stories-nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); font-size: 20px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s, background 0.15s; }
     .stories-nav-arrow:hover { transform: translateY(-50%) scale(1.08); background: var(--brand-soft); color: var(--brand-primary); }
     .stories-nav-arrow.prev { left: 6px; }
     .stories-nav-arrow.next { right: 6px; }
-    .stories-row { display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 2px; }
+    .stories-row { display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 2px 4px 4px; -webkit-overflow-scrolling: touch; }
     .stories-row::-webkit-scrollbar { display: none; }
-    .story-card { position: relative; width: 118px; height: 192px; border-radius: var(--radius-lg); overflow: hidden; flex-shrink: 0; background: #141d18; box-shadow: var(--shadow-card); cursor: pointer; border: 1px solid var(--border-color); }
+    .story-card { position: relative; width: 122px; height: 196px; border-radius: var(--radius-lg); overflow: hidden; flex-shrink: 0; background: #141d18; box-shadow: var(--shadow-card); cursor: pointer; border: 2px solid transparent; transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
+    .story-card:hover { transform: translateY(-2px); border-color: var(--brand-primary); }
+    .story-card.active-story-highlight { border-color: var(--brand-primary); transform: scale(1.025); box-shadow: 0 6px 18px rgba(35, 139, 82, 0.28); }
     .story-card.create-story-card { background: var(--bg-surface); display: flex; flex-direction: column; border: 1.5px dashed var(--brand-primary); }
     .create-story-top { height: 112px; background: linear-gradient(135deg, #1b7c46 0%, #2bb666 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffffff; gap: 4px; padding: 8px; text-align: center; }
     .create-story-bottom { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12px; position: relative; font-size: 12px; font-weight: 800; color: var(--text-primary); }
     .create-story-plus { position: absolute; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: var(--brand-primary); color: #fff; border: 3px solid var(--bg-surface); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; }
-    .story-card img.story-bg-media, .story-card video.story-bg-media { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.86); display: block; }
+    .story-card img.story-bg-media, .story-card video.story-bg-media { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.86); display: block; transition: transform 0.45s ease; }
+    .story-card:hover img.story-bg-media, .story-card.active-story-highlight img.story-bg-media { transform: scale(1.05); }
     .story-text-bg { width: 100%; height: 100%; padding: 46px 10px 36px; display: flex; align-items: center; justify-content: center; text-align: center; color: #ffffff; font-size: 12.5px; font-weight: 800; line-height: 1.32; word-break: break-word; }
     .story-theme-emerald { background: linear-gradient(145deg, #0e4b2e 0%, #238b52 55%, #2bb666 100%); }
     .story-avatar-ring { position: absolute; top: 8px; left: 8px; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--brand-primary); object-fit: cover; background: #fff; }
@@ -932,6 +935,8 @@
     let activeStoryViewerIndex = 0;
     let storyViewerTimer = null;
     let storiesAutoSlideTimer = null;
+    let storiesCarouselPaused = false;
+    let activeStoryCardIdx = 0;
     let currentTipRecipient = "";
     let messagesChannel = null;
     let registeredCommunityMembers = [];
@@ -1512,7 +1517,7 @@
         if (st.storyVideo) mediaHtml = `<video class="story-bg-media" src="${escapeHtml(st.storyVideo)}" muted playsinline preload="metadata"></video>`;
         else if (st.storyImage && st.storyImage !== st.avatarUrl) mediaHtml = `<img class="story-bg-media" src="${escapeHtml(st.storyImage)}" alt="" />`;
         row.innerHTML += `
-          <div class="story-card" onclick="openStoryViewer(${idx})">
+          <div class="story-card ${idx === activeStoryCardIdx ? "active-story-highlight" : ""}" data-story-idx="${idx}" onclick="openStoryViewer(${idx})">
             ${mediaHtml}
             <img class="story-avatar-ring" src="${escapeHtml(st.avatarUrl || DEFAULT_AVATAR)}" alt="" />
             <div class="story-overlay-footer">
@@ -1525,16 +1530,28 @@
       startStoriesAutoCarousel();
     }
 
+    function highlightStoryCard(idx) {
+      activeStoryCardIdx = idx;
+      const cards = document.querySelectorAll("#storiesRow .story-card[data-story-idx]");
+      cards.forEach((c) => c.classList.toggle("active-story-highlight", Number(c.dataset.storyIdx) === idx));
+      const targetCard = document.querySelector(`#storiesRow .story-card[data-story-idx="${idx}"]`);
+      const row = document.getElementById("storiesRow");
+      if (targetCard && row) {
+        const targetLeft = targetCard.offsetLeft - Math.max(0, (row.clientWidth - targetCard.offsetWidth) / 2);
+        row.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+      }
+    }
+
     function scrollStoriesCarousel(direction = 1) {
       const row = document.getElementById("storiesRow");
       if (!row) return;
+      if (userStories.length > 0) {
+        const nextIdx = (activeStoryCardIdx + direction + userStories.length) % userStories.length;
+        highlightStoryCard(nextIdx);
+        return;
+      }
       const maxScroll = row.scrollWidth - row.clientWidth;
-      if (maxScroll <= 4) return;
-      if (direction > 0 && row.scrollLeft >= maxScroll - 8) {
-        row.scrollTo({ left: 0, behavior: "smooth" });
-      } else if (direction < 0 && row.scrollLeft <= 8) {
-        row.scrollTo({ left: maxScroll, behavior: "smooth" });
-      } else {
+      if (maxScroll > 4) {
         row.scrollBy({ left: direction * 256, behavior: "smooth" });
       }
     }
@@ -1542,13 +1559,14 @@
     function startStoriesAutoCarousel() {
       if (storiesAutoSlideTimer) clearInterval(storiesAutoSlideTimer);
       storiesAutoSlideTimer = setInterval(() => {
+        if (storiesCarouselPaused) return;
         const feedVisible = !document.getElementById("feedView")?.classList.contains("hidden");
         const homeVisible = !document.getElementById("homeFeedSection")?.classList.contains("hidden");
         const viewerClosed = !document.getElementById("storyViewerModal")?.classList.contains("open");
-        if (feedVisible && homeVisible && viewerClosed && userStories.length > 1) {
+        if (feedVisible && homeVisible && viewerClosed && userStories.length > 0) {
           scrollStoriesCarousel(1);
         }
-      }, 4200);
+      }, 2800);
     }
 
     function stopStoryViewerTimer() {
@@ -1583,6 +1601,7 @@
       if (!userStories.length) return;
       stopStoryViewerTimer();
       activeStoryViewerIndex = Math.max(0, Math.min(idx, userStories.length - 1));
+      highlightStoryCard(activeStoryViewerIndex);
       const st = userStories[activeStoryViewerIndex];
 
       const barsContainer = document.getElementById("storyProgressBars");
@@ -1628,36 +1647,6 @@
       if (nextIdx < 0) openStoryViewer(0);
       else if (nextIdx >= userStories.length) closeStoryViewer();
       else openStoryViewer(nextIdx);
-    }
-
-    function setStoryComposerMode(mode) {
-      draftStoryComposerMode = mode;
-      document.getElementById("storyModeTextBtn").className = mode === "text" ? "btn-sm primary" : "btn-sm";
-      document.getElementById("storyModePhotoBtn").className = mode === "photo" ? "btn-sm primary" : "btn-sm";
-      document.getElementById("storyModeVideoBtn").className = mode === "video" ? "btn-sm primary" : "btn-sm";
-      document.getElementById("storyPhotoUploadSection").classList.toggle("hidden", mode !== "photo");
-      document.getElementById("storyVideoUploadSection").classList.toggle("hidden", mode !== "video");
-    }
-
-    function openStoryModal() {
-      draftStoryImage = ""; draftStoryFile = null; draftStoryVideo = ""; draftStoryVideoFile = null;
-      document.getElementById("storyCaption").value = "";
-      setStoryComposerMode("text");
-      document.getElementById("storyModal").classList.add("open");
-    }
-
-    function openStoryViewer(idx) {
-      if (!userStories.length) return;
-      const st = userStories[Math.max(0, Math.min(idx, userStories.length - 1))];
-      const stage = document.getElementById("storyViewerMediaStage");
-      if (st.storyVideo) stage.innerHTML = `<video class="story-viewer-bg" src="${escapeHtml(st.storyVideo)}" autoplay playsinline controls></video>`;
-      else if (st.storyImage && st.storyImage !== st.avatarUrl) stage.innerHTML = `<img class="story-viewer-bg" src="${escapeHtml(st.storyImage)}" alt="" />`;
-      else stage.innerHTML = `<div class="story-viewer-text-stage story-theme-emerald">${escapeHtml(st.caption || `${st.author}'s Story ✨`)}</div>`;
-      document.getElementById("storyViewerAvatar").src = st.avatarUrl || DEFAULT_AVATAR;
-      document.getElementById("storyViewerName").textContent = st.author;
-      document.getElementById("storyViewerTime").textContent = st.time || "Just now";
-      document.getElementById("storyViewerCaption").textContent = st.caption || "";
-      document.getElementById("storyViewerModal").classList.add("open");
     }
 
     function renderPostMedia(post) {
@@ -1805,6 +1794,37 @@
         ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile</button>`
         : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
       renderProfileTabBody();
+    }
+
+    function renderProfileTabBody() {
+      const contentEl = document.getElementById("profileTabContent");
+      if (!contentEl || !activeProfileUser) return;
+      document.querySelectorAll("#profileTabsBar .profile-tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === activeProfileTab);
+      });
+      const isMe = isSelfAccount(activeProfileUser);
+      const dirProfile = directoryProfiles[activeProfileUser] || {};
+      const registeredMatch = registeredCommunityMembers.find((m) => m.name.toLowerCase() === activeProfileUser.toLowerCase());
+      if (activeProfileTab === "about") {
+        const bio = isMe ? currentUser.bio : (registeredMatch?.bio || dirProfile.bio || "LeafSocial member 🌿");
+        const location = isMe ? currentUser.location : (registeredMatch?.location || dirProfile.location || "Lagos, Nigeria");
+        const interest = isMe ? currentUser.interest : (registeredMatch?.interest || dirProfile.interest || "Community");
+        contentEl.innerHTML = `
+          <div class="card">
+            <h3 style="font-size:16px; margin-bottom:10px;">About ${escapeHtml(activeProfileUser)}</h3>
+            <p style="font-size:14px; color:var(--text-secondary); margin-bottom:10px;">${escapeHtml(bio)}</p>
+            <div style="font-size:13.5px; display:flex; flex-direction:column; gap:6px;">
+              <div>📍 <strong>Location:</strong> ${escapeHtml(location)}</div>
+              <div>🌿 <strong>Interests:</strong> ${escapeHtml(interest)}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      const userPosts = initialPosts.filter((p) => String(p.author || "").trim().toLowerCase() === activeProfileUser.toLowerCase());
+      contentEl.innerHTML = userPosts.length
+        ? userPosts.map((p) => buildPostCardHtml(p)).join("")
+        : `<div class="card" style="text-align:center; color:var(--text-secondary);">No posts from ${escapeHtml(activeProfileUser)} yet.</div>`;
     }
 
     function compressImageFileToDataUrl(file, maxDim = 960, quality = 0.82) {
@@ -2344,6 +2364,17 @@
       document.getElementById("storyViewerNextZone").addEventListener("click", () => stepStoryViewer(1));
       document.getElementById("storiesPrevArrow").addEventListener("click", () => scrollStoriesCarousel(-1));
       document.getElementById("storiesNextArrow").addEventListener("click", () => scrollStoriesCarousel(1));
+      const storiesRowEl = document.getElementById("storiesRow");
+      storiesRowEl?.addEventListener("mouseenter", () => { storiesCarouselPaused = true; });
+      storiesRowEl?.addEventListener("mouseleave", () => { storiesCarouselPaused = false; });
+      storiesRowEl?.addEventListener("touchstart", () => { storiesCarouselPaused = true; }, { passive: true });
+      storiesRowEl?.addEventListener("touchend", () => { setTimeout(() => { storiesCarouselPaused = false; }, 2200); }, { passive: true });
+      document.querySelectorAll("#profileTabsBar .profile-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeProfileTab = btn.dataset.tab || "posts";
+          renderProfileTabBody();
+        });
+      });
       document.getElementById("sidebarProfileCard").addEventListener("click", () => openProfilePage(currentUser.name));
       document.getElementById("backToFeedBtn").addEventListener("click", openFeedView);
       document.getElementById("friendsPageSearchInput").addEventListener("input", renderFriendsListPage);
