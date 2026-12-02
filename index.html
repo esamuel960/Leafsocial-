@@ -2947,6 +2947,21 @@
             </form>
           </div>
 
+          <!-- REGISTERED COMMUNITY MEMBERS & CONTACTS CARD -->
+          <div class="card" style="padding:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <strong style="font-size:14px;">🌍 LeafSocial Community &amp; Contacts</strong>
+                <span class="stories-count-pill" id="communityMemberCountBadge">0 members</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-sm" id="refreshMembersBtn" title="Refresh Members &amp; Friends">↻ Sync</button>
+                <button type="button" class="btn-sm primary" onclick="openFindFriendsModal()">📇 Find / Add Friends</button>
+              </div>
+            </div>
+            <div id="communityMembersGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px;"></div>
+          </div>
+
           <div id="feedFilterBanner" class="card hidden" style="display:flex; justify-content:space-between; align-items:center;">
             <span id="feedFilterText" style="font-weight:600; font-size:14px;"></span>
             <button type="button" class="btn-sm" id="resetFilterBtn">Show All</button>
@@ -3593,6 +3608,7 @@
       renderFriendRequests();
       renderSuggestions();
       renderContacts();
+      renderCommunityMembersGrid();
       renderPosts();
       renderBlockedUsersList();
       if (activeProfileUser && activeProfileUser.toLowerCase() === clean.toLowerCase()) {
@@ -3607,6 +3623,7 @@
       persistBlockedUsers();
       renderBlockedUsersList();
       renderSuggestions();
+      renderCommunityMembersGrid();
       renderPosts();
       showToast(`✅ Unblocked ${clean}.`);
     }
@@ -4026,7 +4043,7 @@
           }
         });
 
-        contacts = Array.from(acceptedNames);
+        contacts = Array.from(acceptedNames).filter((n) => n && n.toLowerCase() !== (currentUser.name || "").toLowerCase());
         persistFriends();
         persistDirectory();
 
@@ -4043,6 +4060,7 @@
         renderContacts();
         renderCommunityMembersGrid();
         renderSuggestions();
+        renderMessengerInbox();
       } catch (_e) {}
     }
 
@@ -4408,8 +4426,23 @@
 
         registeredCommunityMembers = Array.from(combinedMap.values());
         persistDirectory();
+
+        // Automatically recover registered members into contacts if contacts is empty or missing active members
+        if (registeredCommunityMembers.length > 0 && currentUser.name && currentUser.name !== "Guest Explorer") {
+          const recoveredSet = new Set(contacts);
+          registeredCommunityMembers.forEach((m) => {
+            if (m.name && m.name.toLowerCase() !== currentUser.name.toLowerCase() && !isUserBlocked(m.name)) {
+              recoveredSet.add(m.name);
+            }
+          });
+          contacts = Array.from(recoveredSet);
+          persistFriends();
+          renderContacts();
+        }
+
         renderCommunityMembersGrid();
         renderSuggestions();
+        renderMessengerInbox();
       } catch (_e) {}
     }
 
@@ -4418,22 +4451,22 @@
       const countBadge = document.getElementById("communityMemberCountBadge");
       if (!grid) return;
 
-      const others = registeredCommunityMembers.filter((m) => m.name !== currentUser.name);
+      const others = registeredCommunityMembers.filter((m) => m.name !== currentUser.name && !isUserBlocked(m.name));
       if (countBadge) {
-        countBadge.textContent = `${registeredCommunityMembers.length} total`;
+        countBadge.textContent = `${others.length} ${others.length === 1 ? "member" : "members"}`;
       }
 
       if (others.length === 0) {
-        grid.innerHTML = `<p style="font-size:12.5px; color:var(--text-secondary);">Invite friends to sign up with their email or phone—they will appear right here automatically!</p>`;
+        grid.innerHTML = `<p style="font-size:12.5px; color:var(--text-secondary);">Tap <strong>↻ Sync</strong> above to load your contacts and registered LeafSocial members.</p>`;
         return;
       }
 
-      grid.innerHTML = others.slice(0, 8).map((m) => {
+      grid.innerHTML = others.slice(0, 12).map((m) => {
         const isConnected = contacts.includes(m.name);
         const incomingReq = incomingFriendRequests.find((r) => r.name.toLowerCase() === m.name.toLowerCase());
         let actionBtnHtml = `<button type="button" class="btn-sm primary" onclick="connectFoundPerson('${escapeJs(m.name)}', '${escapeJs(m.email || m.phone)}', '${escapeJs(m.avatarUrl)}', this)">+ Add</button>`;
         if (isConnected) {
-          actionBtnHtml = `<button type="button" class="btn-sm" onclick="openChat('${escapeJs(m.name)}')">💬 Chat</button>`;
+          actionBtnHtml = `<button type="button" class="btn-sm primary" onclick="openChat('${escapeJs(m.name)}')">💬 Chat</button>`;
         } else if (incomingReq) {
           actionBtnHtml = `<button type="button" class="btn-sm primary" onclick="confirmIncomingRequest('${escapeJs(incomingReq.id || "")}', '${escapeJs(m.name)}')">✓ Confirm</button>`;
         }
@@ -4443,7 +4476,7 @@
               <img class="avatar-img sm" src="${escapeHtml(m.avatarUrl)}" alt="" />
               <div style="min-width:0;">
                 <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.name)}</div>
-                <div style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.location || "LeafSocial")}</div>
+                <div style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.email || m.phone || m.location || "LeafSocial")}</div>
               </div>
             </div>
             ${actionBtnHtml}
@@ -5987,8 +6020,8 @@
         currentUser = await hydrateUserProfileFromCloud(currentUser);
         syncUserChrome();
         await syncMemberDirectoryProfile(currentUser);
-        await loadCloudFriendships();
         await loadCommunityMembers();
+        await loadCloudFriendships();
         await syncAllCloudMessages();
         await syncStoriesFromCloud();
         await hydrateVaultMediaForStories();
@@ -6030,6 +6063,12 @@
       }
 
       recordPageVisit();
+
+      document.getElementById("refreshMembersBtn")?.addEventListener("click", async () => {
+        await loadCommunityMembers();
+        await loadCloudFriendships();
+        showToast("Synced LeafSocial members & friends!");
+      });
 
       /* FACEBOOK-STYLE TOP-RIGHT ACCOUNT MENU & SETTINGS */
       const closeAccountMenu = () => document.getElementById("fbAccountMenuDropdown")?.classList.add("hidden");
