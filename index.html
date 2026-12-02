@@ -683,6 +683,103 @@
       color: var(--brand-primary);
     }
 
+    /* NOTIFICATIONS & SETTINGS UI */
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.15s;
+    }
+
+    .notif-item:last-child {
+      border-bottom: none;
+    }
+
+    .notif-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .notif-item.unread {
+      background: var(--brand-soft);
+    }
+
+    .notif-icon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .settings-tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .settings-tab-btn {
+      background: var(--bg-body);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .settings-tab-btn.active {
+      background: var(--brand-primary);
+      color: #ffffff;
+      border-color: var(--brand-primary);
+    }
+
+    .setting-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-body);
+      margin-bottom: 10px;
+    }
+
+    .setting-switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--brand-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .blocked-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-body);
+      margin-bottom: 8px;
+    }
+
     /* FACEBOOK-STYLE USER PROFILE HEADER & ACTION BAR */
     .profile-banner-card {
       padding: 0;
@@ -862,7 +959,7 @@
       position: absolute;
       right: 0;
       top: calc(100% + 6px);
-      width: 215px;
+      width: 225px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: 10px;
@@ -889,6 +986,10 @@
 
     .profile-more-menu button:hover {
       background: var(--bg-hover);
+    }
+
+    .profile-more-menu button.danger-item {
+      color: #dc2626;
     }
 
     .profile-fb-tabs {
@@ -2858,6 +2959,125 @@
     </div>
   </div>
 
+  <!-- LEAFSOCIAL SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <div>
+          <h2>⚙️ LeafSocial Settings</h2>
+          <p>Manage account preferences, privacy, notifications, and blocked users.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeSettingsModalBtn">&times;</button>
+      </div>
+
+      <div class="settings-tabs-bar" id="settingsTabsBar">
+        <button type="button" class="settings-tab-btn active" data-stab="account">👤 Account</button>
+        <button type="button" class="settings-tab-btn" data-stab="privacy">🔒 Privacy</button>
+        <button type="button" class="settings-tab-btn" data-stab="notifications">🔔 Notifications</button>
+        <button type="button" class="settings-tab-btn" data-stab="blocking">🚫 Blocking (<span id="settingsBlockedCountBadge">0</span>)</button>
+      </div>
+
+      <!-- TAB 1: ACCOUNT -->
+      <div id="settingsPane-account">
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Dark Mode Appearance</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Switch between crisp daylight and low-glare dark theme.</div>
+          </div>
+          <input type="checkbox" id="settingDarkModeToggle" />
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Profile &amp; Contact Information</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Update your display name, bio, avatar, email, and phone number.</div>
+          </div>
+          <button type="button" class="media-chip" onclick="document.getElementById('settingsModal').classList.remove('open'); openEditProfileModal();">Edit</button>
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Account Password &amp; Security</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Change your password without losing posts, friends, or media.</div>
+          </div>
+          <button type="button" class="media-chip" onclick="document.getElementById('settingsModal').classList.remove('open'); document.getElementById('openNavPasswordBtn').click();">Change</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: PRIVACY -->
+      <div id="settingsPane-privacy" class="hidden">
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Show Active Status</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Let friends see when you are active on LeafSocial Messenger.</div>
+          </div>
+          <input type="checkbox" id="settingShowActive" checked />
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Hide Email &amp; Phone on Profile</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Keep your contact details private from public profile visitors.</div>
+          </div>
+          <input type="checkbox" id="settingHideContacts" />
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Allow Friend Requests from Everyone</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Allow registered LeafSocial members to find you and send friend requests.</div>
+          </div>
+          <input type="checkbox" id="settingAllowRequests" checked />
+        </div>
+      </div>
+
+      <!-- TAB 3: NOTIFICATIONS -->
+      <div id="settingsPane-notifications" class="hidden">
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Friend Request Alerts</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Notify me when someone sends or accepts a friend request.</div>
+          </div>
+          <input type="checkbox" id="settingNotifRequests" checked />
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">Likes, Reactions &amp; Comments</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Notify me when members react to or comment on my posts.</div>
+          </div>
+          <input type="checkbox" id="settingNotifEngagement" checked />
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <strong style="font-size:13.5px;">New Stories &amp; Community Updates</strong>
+            <div style="font-size:12px; color:var(--text-secondary);">Notify me when friends share new photos, videos, or music stories.</div>
+          </div>
+          <input type="checkbox" id="settingNotifStories" checked />
+        </div>
+      </div>
+
+      <!-- TAB 4: BLOCKING -->
+      <div id="settingsPane-blocking" class="hidden">
+        <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px; line-height:1.45;">
+          Blocked people can no longer send you messages or friend requests, and their posts, stories, and profile updates are hidden from your feed.
+        </p>
+
+        <form id="manualBlockUserForm" style="display:flex; gap:6px; margin-bottom:12px;">
+          <input type="text" id="manualBlockUserInput" placeholder="Enter person's name to block..." style="flex:1; padding:8px 11px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-primary); font-size:13px;" required />
+          <button type="submit" class="btn-post" style="background:#dc2626; padding:8px 14px; font-size:12.5px;">🚫 Block</button>
+        </form>
+
+        <div id="blockedUsersListBox"></div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color);">
+        <button type="button" class="btn-post" id="saveSettingsDoneBtn">Save &amp; Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- NEWSFEED & CLICKABLE PROFILE VIEW -->
   <div id="feedView" class="hidden">
     <header class="navbar">
@@ -2876,9 +3096,18 @@
       </div>
 
       <div class="nav-actions">
+        <button type="button" class="messenger-nav-btn" id="openNotificationsDropdownBtn" title="Notifications">
+          🔔
+          <span class="messenger-badge hidden" id="notificationsUnreadBadge">0</span>
+        </button>
+
         <button type="button" class="messenger-nav-btn" id="openMessengerDropdownBtn" title="Messenger">
           💬
           <span class="messenger-badge hidden" id="messengerUnreadBadge">0</span>
+        </button>
+
+        <button type="button" class="messenger-nav-btn" id="openSettingsBtn" title="Settings & Privacy">
+          ⚙️
         </button>
 
         <button type="button" class="nav-profile-pill" id="navProfileBtn" title="Open Your Profile">
@@ -2895,8 +3124,24 @@
     <div class="mobile-quick-bar" id="mobileQuickBar">
       <button type="button" class="media-chip" onclick="openFeedView()">🏠 Feed</button>
       <button type="button" class="media-chip" onclick="openFriendsListView()">👥 Friends (<span id="mobileFriendsCount">0</span>)</button>
-      <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Sync Contacts</button>
+      <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Contacts</button>
+      <button type="button" class="media-chip" onclick="toggleNotificationsDropdown()">🔔 Alerts</button>
+      <button type="button" class="media-chip" onclick="openSettingsModal('account')">⚙️ Settings</button>
       <button type="button" class="media-chip" onclick="openProfilePage(currentUser.name)">👤 Profile</button>
+    </div>
+
+    <!-- NOTIFICATIONS DROPDOWN PANEL -->
+    <div class="messenger-dropdown hidden" id="notificationsDropdown">
+      <div class="messenger-drop-head">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:18px;">Notifications</strong>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="media-chip" id="markAllNotifsReadBtn" style="padding:3px 8px; font-size:11px;">Mark all read</button>
+            <button type="button" class="chat-icon-btn" id="closeNotificationsDropdownBtn" title="Close">&times;</button>
+          </div>
+        </div>
+      </div>
+      <div class="messenger-drop-list" id="notificationsListContainer"></div>
     </div>
 
     <div class="messenger-dropdown hidden" id="messengerDropdown">
@@ -2926,12 +3171,14 @@
             <li data-filter="profile">👤 My Profile</li>
             <li data-filter="friends-list">👥 Friends List (<span id="sidebarFriendsCount">0</span>)</li>
             <li data-filter="find-friends">📇 Sync Email &amp; Phone Contacts</li>
+            <li data-filter="notifications">🔔 Notifications (<span id="sidebarNotifCount">0</span>)</li>
             <li data-filter="messenger">💬 Messenger</li>
             <li data-filter="photo">📷 Photos</li>
             <li data-filter="video">🎥 Videos</li>
             <li data-filter="music">🎵 Music Tracks</li>
             <li data-filter="voice">🎙️ Voice Notes</li>
             <li data-filter="saved">🔖 Saved Posts</li>
+            <li data-filter="settings">⚙️ Settings &amp; Blocking</li>
           </ul>
         </div>
       </aside>
@@ -3012,6 +3259,8 @@
                     <div class="profile-more-menu hidden" id="profileMoreMenu">
                       <button type="button" id="copyProfileLinkMenuBtn">🔗 Copy Profile Link</button>
                       <button type="button" id="tipFromProfileMenuBtn">💸 Tip / Support Creator</button>
+                      <button type="button" id="blockToggleProfileMenuBtn" class="danger-item hidden">🚫 Block User</button>
+                      <button type="button" id="openSettingsFromProfileMenuBtn">⚙️ Settings &amp; Blocked List</button>
                       <button type="button" id="findFriendsFromProfileMenuBtn">📇 Sync Email &amp; Phone Contacts</button>
                       <button type="button" id="backToFeedMenuBtn">🏠 Back to News Feed</button>
                     </div>
@@ -3176,6 +3425,7 @@
         </div>
 
         <div class="chat-head-actions">
+          <button type="button" class="chat-icon-btn" id="chatBlockUserBtn" title="Block User">🚫</button>
           <button type="button" class="chat-icon-btn" id="chatCallBtn" title="Voice Call">📞</button>
           <button type="button" class="chat-icon-btn" id="chatVideoCallBtn" title="Video Call">📹</button>
           <button type="button" class="chat-icon-btn" id="minimizeChatBtn" title="Minimize">–</button>
@@ -3363,6 +3613,9 @@
     const LOCAL_REQUESTS_KEY = "leafsocial_local_friend_requests_v2";
     const SAVED_FRIENDS_KEY = "leafsocial_saved_friends_v2";
     const SAVED_DIRECTORY_KEY = "leafsocial_saved_directory_v2";
+    const BLOCKED_USERS_KEY = "leafsocial_blocked_users_v1";
+    const NOTIFICATIONS_KEY = "leafsocial_notifications_v1";
+    const SETTINGS_PREFS_KEY = "leafsocial_settings_prefs_v1";
     const TIP_PAYMENT_LINK_KEY = "leafsocial_tip_payment_link_v1";
     const DEFAULT_TIP_PAYMENT_LINK = "";
     const MEDIA_IDB_NAME = "leafsocial_media_vault_v1";
@@ -3445,11 +3698,296 @@
 
     const directoryProfiles = loadSavedDirectory();
     let contacts = loadSavedFriends();
+    let blockedUsers = loadBlockedUsers();
+    let notificationsList = loadSavedNotifications();
+    let userSettings = loadUserSettings();
     let userStories = loadSavedStories();
     let initialPosts = loadSavedPosts();
     let incomingFriendRequests = loadSavedFriendRequests();
     const unreadCounts = {};
     const chatLogs = {};
+
+    /* BLOCK / UNBLOCK SYSTEM */
+    function loadBlockedUsers() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(BLOCKED_USERS_KEY) || "[]");
+        if (Array.isArray(stored)) {
+          return [...new Set(stored.map((n) => String(n || "").trim()).filter(Boolean))];
+        }
+      } catch (_e) {}
+      return [];
+    }
+
+    function persistBlockedUsers() {
+      try {
+        localStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify(blockedUsers));
+      } catch (_e) {}
+    }
+
+    function isUserBlocked(name) {
+      if (!name) return false;
+      const lower = String(name).trim().toLowerCase();
+      return blockedUsers.some((b) => String(b).trim().toLowerCase() === lower);
+    }
+
+    function blockUserAccount(name) {
+      const cleanName = String(name || "").trim();
+      if (!cleanName || cleanName.toLowerCase() === (currentUser.name || "").trim().toLowerCase()) {
+        showToast("You cannot block yourself.");
+        return;
+      }
+      if (!isUserBlocked(cleanName)) {
+        blockedUsers.unshift(cleanName);
+        persistBlockedUsers();
+      }
+      contacts = contacts.filter((c) => c.toLowerCase() !== cleanName.toLowerCase());
+      persistFriends();
+      incomingFriendRequests = incomingFriendRequests.filter((r) => String(r.name || "").toLowerCase() !== cleanName.toLowerCase());
+      persistFriendRequests();
+
+      if (activeChatUser && activeChatUser.toLowerCase() === cleanName.toLowerCase()) {
+        document.getElementById("miniChatBox").classList.add("hidden");
+        activeChatUser = null;
+      }
+
+      addNotification({
+        type: "block",
+        icon: "🚫",
+        actor: cleanName,
+        text: `You blocked ${cleanName}. Their posts, stories, and messages are now hidden.`,
+        actionType: "settings-blocking"
+      });
+
+      renderBlockedUsersList();
+      renderFriendRequests();
+      renderSuggestions();
+      renderContacts();
+      renderMessengerInbox();
+      renderStories();
+      renderPosts();
+      renderCommunityMembersGrid();
+
+      if (viewingProfileAuthor && viewingProfileAuthor.toLowerCase() === cleanName.toLowerCase()) {
+        openProfilePage(cleanName, activeProfileTab);
+      }
+      showToast(`🚫 Blocked ${cleanName}`);
+    }
+
+    function unblockUserAccount(name) {
+      const cleanName = String(name || "").trim();
+      if (!cleanName) return;
+      blockedUsers = blockedUsers.filter((b) => b.toLowerCase() !== cleanName.toLowerCase());
+      persistBlockedUsers();
+
+      addNotification({
+        type: "unblock",
+        icon: "✅",
+        actor: cleanName,
+        text: `You unblocked ${cleanName}. You can now interact with them again.`,
+        actionType: "profile",
+        actionTarget: cleanName
+      });
+
+      renderBlockedUsersList();
+      renderSuggestions();
+      renderStories();
+      renderPosts();
+      renderCommunityMembersGrid();
+
+      if (viewingProfileAuthor && viewingProfileAuthor.toLowerCase() === cleanName.toLowerCase()) {
+        openProfilePage(cleanName, activeProfileTab);
+      }
+      showToast(`✅ Unblocked ${cleanName}`);
+    }
+
+    function renderBlockedUsersList() {
+      const box = document.getElementById("blockedUsersListBox");
+      const badge = document.getElementById("settingsBlockedCountBadge");
+      if (badge) badge.textContent = blockedUsers.length;
+      if (!box) return;
+
+      if (blockedUsers.length === 0) {
+        box.innerHTML = `<div style="text-align:center; padding:16px 10px; font-size:12.5px; color:var(--text-secondary); border:1px dashed var(--border-color); border-radius:10px;">You haven't blocked anyone yet.</div>`;
+        return;
+      }
+
+      box.innerHTML = blockedUsers.map((name) => {
+        const prof = directoryProfiles[name] || {};
+        const safeName = escapeHtml(name);
+        return `
+          <div class="blocked-user-row">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <img class="avatar-img" style="width:36px;height:36px;" src="${prof.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+                <div style="font-size:11px; color:#dc2626; font-weight:600;">🚫 Blocked</div>
+              </div>
+            </div>
+            <button type="button" class="media-chip" style="font-weight:700;" onclick="unblockUserAccount('${safeName}')">Unblock</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* NOTIFICATIONS SYSTEM */
+    function loadSavedNotifications() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(NOTIFICATIONS_KEY) || "[]");
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+      } catch (_e) {}
+      return [
+        {
+          id: "notif-welcome",
+          icon: "🌿",
+          actor: "LeafSocial",
+          text: "Welcome to LeafSocial! Customize your privacy, notifications, and blocked users in Settings.",
+          time: "Today",
+          unread: true,
+          actionType: "settings"
+        }
+      ];
+    }
+
+    function persistNotifications() {
+      try {
+        localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(notificationsList.slice(0, 40)));
+      } catch (_e) {}
+    }
+
+    function addNotification({ icon = "🔔", actor = "", text = "", actionType = "feed", actionTarget = "", dedupeKey = "" }) {
+      if (!text) return;
+      if (dedupeKey && notificationsList.some((n) => n.dedupeKey === dedupeKey)) return;
+      notificationsList.unshift({
+        id: "notif-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        dedupeKey,
+        icon,
+        actor,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        unread: true,
+        actionType,
+        actionTarget
+      });
+      persistNotifications();
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const container = document.getElementById("notificationsListContainer");
+      const badge = document.getElementById("notificationsUnreadBadge");
+      const sideBadge = document.getElementById("sidebarNotifCount");
+      const unreadCount = notificationsList.filter((n) => n.unread).length;
+
+      if (badge) {
+        badge.textContent = unreadCount;
+        badge.classList.toggle("hidden", unreadCount === 0);
+      }
+      if (sideBadge) {
+        sideBadge.textContent = unreadCount;
+      }
+      if (!container) return;
+
+      if (notificationsList.length === 0) {
+        container.innerHTML = `<div style="padding:18px; text-align:center; font-size:13px; color:var(--text-secondary);">No notifications yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = notificationsList.map((n, idx) => {
+        const av = n.actor && directoryProfiles[n.actor]?.avatarUrl ? directoryProfiles[n.actor].avatarUrl : DEFAULT_AVATAR;
+        return `
+          <div class="notif-item ${n.unread ? "unread" : ""}" onclick="handleNotificationClick(${idx})">
+            <img class="avatar-img" style="width:36px;height:36px;" src="${av}" alt="" />
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12.5px; line-height:1.38; color:var(--text-primary);">${escapeHtml(n.text)}</div>
+              <div style="font-size:11px; color:var(--brand-primary); font-weight:700; margin-top:3px;">${n.icon || "🔔"} ${escapeHtml(n.time || "Just now")}</div>
+            </div>
+            ${n.unread ? `<span class="online-dot" style="margin-top:6px;"></span>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleNotificationClick(idx) {
+      const item = notificationsList[idx];
+      if (!item) return;
+      item.unread = false;
+      persistNotifications();
+      renderNotifications();
+      document.getElementById("notificationsDropdown").classList.add("hidden");
+
+      if (item.actionType === "friends") {
+        openFriendsListView();
+      } else if (item.actionType === "profile" && item.actionTarget) {
+        openProfilePage(item.actionTarget);
+      } else if (item.actionType === "settings-blocking") {
+        openSettingsModal("blocking");
+      } else if (item.actionType === "settings") {
+        openSettingsModal("account");
+      } else {
+        openFeedView();
+      }
+    }
+
+    function toggleNotificationsDropdown() {
+      const drop = document.getElementById("notificationsDropdown");
+      document.getElementById("messengerDropdown").classList.add("hidden");
+      drop.classList.toggle("hidden");
+      renderNotifications();
+    }
+
+    /* SETTINGS SYSTEM */
+    function loadUserSettings() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(SETTINGS_PREFS_KEY) || "null");
+        if (stored && typeof stored === "object") {
+          return {
+            showActive: stored.showActive !== false,
+            allowRequests: stored.allowRequests !== false,
+            notifRequests: stored.notifRequests !== false,
+            notifEngagement: stored.notifEngagement !== false,
+            notifStories: stored.notifStories !== false
+          };
+        }
+      } catch (_e) {}
+      return {
+        showActive: true,
+        allowRequests: true,
+        notifRequests: true,
+        notifEngagement: true,
+        notifStories: true
+      };
+    }
+
+    function persistUserSettings() {
+      try {
+        localStorage.setItem(SETTINGS_PREFS_KEY, JSON.stringify(userSettings));
+      } catch (_e) {}
+    }
+
+    function switchSettingsTab(tabName) {
+      const tab = tabName || "account";
+      document.querySelectorAll("#settingsTabsBar .settings-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.stab === tab);
+      });
+      ["account", "privacy", "notifications", "blocking"].forEach((key) => {
+        const pane = document.getElementById(`settingsPane-${key}`);
+        if (pane) pane.classList.toggle("hidden", key !== tab);
+      });
+      if (tab === "blocking") renderBlockedUsersList();
+    }
+
+    function openSettingsModal(tabName = "account") {
+      document.getElementById("settingDarkModeToggle").checked = document.body.classList.contains("dark");
+      document.getElementById("settingShowActive").checked = userSettings.showActive;
+      document.getElementById("settingHideContacts").checked = Boolean(currentUser.hideContacts);
+      document.getElementById("settingAllowRequests").checked = userSettings.allowRequests;
+      document.getElementById("settingNotifRequests").checked = userSettings.notifRequests;
+      document.getElementById("settingNotifEngagement").checked = userSettings.notifEngagement;
+      document.getElementById("settingNotifStories").checked = userSettings.notifStories;
+      renderBlockedUsersList();
+      switchSettingsTab(tabName);
+      document.getElementById("settingsModal").classList.add("open");
+    }
 
     const POST_REACTIONS = [
       { emoji: "👍", label: "Like", color: "#1e8e4e" },
@@ -3484,7 +4022,7 @@
           <h3>2. How Information Is Used</h3>
           <p>Your profile and contact key help friends find you, send or accept friend requests, exchange messages, and display your shared media across LeafSocial.</p>
           <h3>3. Your Controls</h3>
-          <p>You can edit your profile, update your password, delete posts or media, and manage friend requests directly inside your account.</p>
+          <p>You can edit your profile, update your password, block or unblock members, delete posts or media, and manage notifications in Settings.</p>
         `
       }
     };
@@ -4177,9 +4715,12 @@
 
     function toggleDarkMode() {
       document.body.classList.toggle("dark");
-      const label = document.body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+      const isDark = document.body.classList.contains("dark");
+      const label = isDark ? "Light Mode" : "Dark Mode";
       document.getElementById("themeToggleLogin").textContent = label;
       document.getElementById("themeToggleFeed").textContent = label;
+      const settingToggle = document.getElementById("settingDarkModeToggle");
+      if (settingToggle) settingToggle.checked = isDark;
     }
 
     function setupPasswordToggle(btnId, inputId) {
@@ -4362,7 +4903,7 @@
     }
 
     function updateFriendsCountBadges() {
-      const count = contacts.length;
+      const count = contacts.filter((c) => !isUserBlocked(c)).length;
       const sideEl = document.getElementById("sidebarFriendsCount");
       const pageEl = document.getElementById("friendsPageCount");
       const mobEl = document.getElementById("mobileFriendsCount");
@@ -4429,7 +4970,7 @@
       const mKey = normalizeContactIdentifier(member.contactKey || "");
 
       return incomingFriendRequests.findIndex((r) => {
-        if (!r || r.status !== "pending") return false;
+        if (!r || r.status !== "pending" || isUserBlocked(r.name)) return false;
         const rName = String(r.name || "").trim().toLowerCase();
         const rKey = normalizeContactIdentifier(r.requesterKey || "");
         if (mName && rName && mName === rName) return true;
@@ -4590,8 +5131,9 @@
 
       persistDirectory();
       registeredCommunityMembers = Array.from(memberMap.values());
+      const visibleMembers = registeredCommunityMembers.filter((m) => !isUserBlocked(m.name));
       const badge = document.getElementById("communityMembersCount");
-      if (badge) badge.textContent = registeredCommunityMembers.length;
+      if (badge) badge.textContent = visibleMembers.length;
       renderCommunityMembersGrid();
       renderSuggestions();
     }
@@ -4600,7 +5142,11 @@
       const grid = document.getElementById("communityMembersGrid");
       if (!grid) return;
 
-      if (registeredCommunityMembers.length === 0) {
+      const visibleMembers = registeredCommunityMembers.filter((m) => !isUserBlocked(m.name));
+      const badge = document.getElementById("communityMembersCount");
+      if (badge) badge.textContent = visibleMembers.length;
+
+      if (visibleMembers.length === 0) {
         grid.innerHTML = `
           <div style="grid-column:1/-1; text-align:center; padding:18px 12px; color:var(--text-secondary); font-size:13px;">
             No other real registered members yet. Share your LeafSocial invite link so friends can create accounts!
@@ -4609,7 +5155,7 @@
         return;
       }
 
-      grid.innerHTML = registeredCommunityMembers.map((m) => {
+      grid.innerHTML = visibleMembers.map((m) => {
         const alreadyFriend = contacts.includes(m.name);
         const incomingIdx = !alreadyFriend ? findPendingIncomingRequestForMember(m) : -1;
         const isPendingOut = !alreadyFriend && incomingIdx === -1 && sentFriendRequestTargets.has(m.name.toLowerCase());
@@ -4675,11 +5221,21 @@
       };
 
       const addReq = (item) => {
-        if (!item || !item.name || isDemoMemberName(item.name)) return;
+        if (!item || !item.name || isDemoMemberName(item.name) || isUserBlocked(item.name)) return;
         const key = `${item.rowId || item.localId || item.requesterKey || item.name.toLowerCase()}`;
         if (seenReq.has(key)) return;
         seenReq.add(key);
         mergedReqs.push(item);
+
+        if (item.status === "pending" && userSettings.notifRequests) {
+          addNotification({
+            icon: "📩",
+            actor: item.name,
+            text: `${item.name} sent you a friend request.`,
+            actionType: "friends",
+            dedupeKey: `freq-${item.name.toLowerCase()}`
+          });
+        }
       };
 
       loadSavedFriendRequests().forEach((r) => {
@@ -4716,6 +5272,7 @@
               const reqName = String(row.requester_name || row.requester_key || "LeafSocial Member").trim();
               const tgtName = String(row.target_name || "").trim();
               if (isDemoMemberName(reqName) || isDemoMemberName(tgtName)) return;
+              if (isUserBlocked(reqName) || isUserBlocked(tgtName)) return;
 
               const isIncomingToMe = matchesMe(row.target_key, tgtName);
               const isOutgoingByMe = matchesMe(row.requester_key, reqName);
@@ -4756,6 +5313,16 @@
                   };
                 } else if (isOutgoingByMe && tgtName && !contacts.includes(tgtName) && !isSelfRow) {
                   contacts.unshift(tgtName);
+                  if (userSettings.notifRequests) {
+                    addNotification({
+                      icon: "🤝",
+                      actor: tgtName,
+                      text: `${tgtName} accepted your friend request!`,
+                      actionType: "profile",
+                      actionTarget: tgtName,
+                      dedupeKey: `facc-${tgtName.toLowerCase()}`
+                    });
+                  }
                 }
               }
             });
@@ -4793,24 +5360,26 @@
 
     function renderFriendRequestsInto(box, badge) {
       if (!box) return;
-      const pendingCount = incomingFriendRequests.filter((r) => r.status === "pending").length;
+      const visibleReqs = incomingFriendRequests.filter((r) => !isUserBlocked(r.name));
+      const pendingCount = visibleReqs.filter((r) => r.status === "pending").length;
       if (badge) {
         badge.textContent = pendingCount;
         badge.classList.toggle("hidden", pendingCount === 0);
       }
 
-      if (incomingFriendRequests.length === 0) {
+      if (visibleReqs.length === 0) {
         box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">No incoming friend requests yet.</div>`;
         return;
       }
 
-      box.innerHTML = incomingFriendRequests.map((req, idx) => {
+      box.innerHTML = visibleReqs.map((req) => {
+        const realIdx = incomingFriendRequests.indexOf(req);
         let actionArea = "";
         if (req.status === "pending") {
           actionArea = `
             <div class="friend-req-actions">
-              <button type="button" class="btn-confirm-req" onclick="respondFriendRequest(${idx}, 'accepted')">Confirm</button>
-              <button type="button" class="btn-decline-req" onclick="respondFriendRequest(${idx}, 'declined')">Delete</button>
+              <button type="button" class="btn-confirm-req" onclick="respondFriendRequest(${realIdx}, 'accepted')">Confirm</button>
+              <button type="button" class="btn-decline-req" onclick="respondFriendRequest(${realIdx}, 'declined')">Delete</button>
             </div>
           `;
         } else if (req.status === "accepted") {
@@ -4866,7 +5435,7 @@
         };
         persistDirectory();
 
-        if (!contacts.includes(req.name)) {
+        if (!contacts.includes(req.name) && !isUserBlocked(req.name)) {
           contacts.unshift(req.name);
           persistFriends();
           unreadCounts[req.name] = 1;
@@ -4874,6 +5443,14 @@
             { from: "them", text: `Thanks for accepting my friend request, ${currentUser.name}! 👋🌿`, time: "Just now", reaction: "" }
           ];
         }
+
+        addNotification({
+          icon: "👥",
+          actor: req.name,
+          text: `You and ${req.name} are now connected as friends!`,
+          actionType: "profile",
+          actionTarget: req.name
+        });
 
         renderContacts();
         renderMessengerInbox();
@@ -4917,7 +5494,7 @@
     function renderSuggestions() {
       const box = document.getElementById("friendSuggestionsBox");
       if (!box) return;
-      const list = registeredCommunityMembers.filter((m) => !contacts.includes(m.name)).slice(0, 5);
+      const list = registeredCommunityMembers.filter((m) => !contacts.includes(m.name) && !isUserBlocked(m.name)).slice(0, 5);
       if (list.length === 0) {
         box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">All registered LeafSocial members are in your friends list!</div>`;
         return;
@@ -4952,11 +5529,12 @@
       updateFriendsCountBadges();
       const box = document.getElementById("contactsBox");
       if (!box) return;
-      if (contacts.length === 0) {
+      const visibleContacts = contacts.filter((c) => !isUserBlocked(c));
+      if (visibleContacts.length === 0) {
         box.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary);">No friends added yet. Sync contacts or accept a friend request!</div>`;
         return;
       }
-      box.innerHTML = contacts.map((name) => {
+      box.innerHTML = visibleContacts.map((name) => {
         const prof = directoryProfiles[name] || {};
         const safeName = escapeHtml(name);
         return `
@@ -4965,7 +5543,7 @@
               <img class="avatar-img" style="width:28px;height:28px;" src="${prof.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
               <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</span>
             </div>
-            <span class="online-dot"></span>
+            ${userSettings.showActive ? `<span class="online-dot"></span>` : ""}
           </div>
         `;
       }).join("");
@@ -4991,6 +5569,7 @@
       if (!grid) return;
       const q = (document.getElementById("friendsListSearchInput")?.value || "").trim().toLowerCase();
       const filtered = contacts.filter((name) => {
+        if (isUserBlocked(name)) return false;
         if (!q) return true;
         const p = directoryProfiles[name] || {};
         return `${name} ${p.location || ""} ${p.interest || ""}`.toLowerCase().includes(q);
@@ -5035,15 +5614,17 @@
       box.innerHTML = `<div style="color:var(--text-secondary); font-size:13px;">Loading registered LeafSocial members...</div>`;
       await loadCloudFriendships();
       await loadCommunityMembers();
-      renderFoundPeopleCards(box, registeredCommunityMembers);
+      renderFoundPeopleCards(box, registeredCommunityMembers.filter((m) => !isUserBlocked(m.name)));
     }
 
     async function searchPeopleByEmailOrPhone(query) {
       const q = String(query || "").trim().toLowerCase();
-      if (!q) return registeredCommunityMembers;
+      const visible = registeredCommunityMembers.filter((m) => !isUserBlocked(m.name));
+      if (!q) return visible;
       await loadCloudFriendships();
       await loadCommunityMembers();
       return registeredCommunityMembers.filter((m) => {
+        if (isUserBlocked(m.name)) return false;
         const hay = `${m.name || ""} ${m.email || ""} ${m.phone || ""} ${m.location || ""}`.toLowerCase();
         return hay.includes(q) || contactsMatch(m.email, q) || contactsMatch(m.phone, q);
       });
@@ -5063,6 +5644,7 @@
 
       const matchedMap = new Map();
       registeredCommunityMembers.forEach((member) => {
+        if (isUserBlocked(member.name)) return;
         const mEmail = normalizeContactIdentifier(member.email || "");
         const mPhone = normalizeContactIdentifier(member.phone || "");
         const mKey = normalizeContactIdentifier(member.contactKey || "");
@@ -5123,16 +5705,17 @@
       showToast("Paste emails/numbers in the box or browse all members below!");
       document.getElementById("bulkContactSyncInput")?.focus();
       await loadCommunityMembers();
-      renderFoundPeopleCards(resultsBox, registeredCommunityMembers);
+      renderFoundPeopleCards(resultsBox, registeredCommunityMembers.filter((m) => !isUserBlocked(m.name)));
     }
 
     function renderFoundPeopleCards(container, list) {
       if (!container) return;
-      if (!list || list.length === 0) {
+      const visible = (list || []).filter((m) => !isUserBlocked(m.name));
+      if (visible.length === 0) {
         container.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary); padding:6px 0;">No registered LeafSocial account matched that email or phone number yet.</div>`;
         return;
       }
-      container.innerHTML = list.map((m) => {
+      container.innerHTML = visible.map((m) => {
         const alreadyFriend = contacts.includes(m.name);
         const incomingIdx = !alreadyFriend ? findPendingIncomingRequestForMember(m) : -1;
         const isPendingOut = !alreadyFriend && incomingIdx === -1 && sentFriendRequestTargets.has(m.name.toLowerCase());
@@ -5169,7 +5752,7 @@
       } catch (_e) {
         return;
       }
-      if (!person || !person.name || isDemoMemberName(person.name)) return;
+      if (!person || !person.name || isDemoMemberName(person.name) || isUserBlocked(person.name)) return;
 
       sentFriendRequestTargets.add(person.name.toLowerCase());
 
@@ -5220,14 +5803,14 @@
       const badgeEl = document.getElementById("messengerUnreadBadge");
       if (!listEl) return;
 
-      const totalUnread = Object.values(unreadCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+      const q = String(filterText || "").trim().toLowerCase();
+      const threadNames = [...new Set([...contacts, ...Object.keys(chatLogs)])].filter((n) => !isUserBlocked(n) && (!q || n.toLowerCase().includes(q)));
+
+      const totalUnread = threadNames.reduce((a, n) => a + (Number(unreadCounts[n]) || 0), 0);
       if (badgeEl) {
         badgeEl.textContent = totalUnread;
         badgeEl.classList.toggle("hidden", totalUnread === 0);
       }
-
-      const q = String(filterText || "").trim().toLowerCase();
-      const threadNames = [...new Set([...contacts, ...Object.keys(chatLogs)])].filter((n) => !q || n.toLowerCase().includes(q));
 
       if (threadNames.length === 0) {
         listEl.innerHTML = `<div style="padding:16px; text-align:center; font-size:13px; color:var(--text-secondary);">No conversations yet. Add a friend to start chatting!</div>`;
@@ -5244,7 +5827,7 @@
           <div class="messenger-thread-item" onclick="openChat('${safeName}'); document.getElementById('messengerDropdown').classList.add('hidden');">
             <div class="avatar-status-wrap">
               <img class="avatar-img" style="width:40px;height:40px;" src="${prof.avatarUrl || DEFAULT_AVATAR}" alt="${safeName}" />
-              <span class="avatar-online-badge"></span>
+              ${userSettings.showActive ? `<span class="avatar-online-badge"></span>` : ""}
             </div>
             <div style="flex:1; min-width:0;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -5263,11 +5846,16 @@
 
     function openChat(userName) {
       if (!userName) return;
+      if (isUserBlocked(userName)) {
+        showToast(`You have blocked ${userName}. Unblock them in Settings to message.`);
+        return;
+      }
       activeChatUser = userName;
       unreadCounts[userName] = 0;
       const prof = directoryProfiles[userName] || {};
       document.getElementById("chatWithTitle").textContent = userName;
       document.getElementById("chatHeaderAvatar").src = prof.avatarUrl || DEFAULT_AVATAR;
+      document.getElementById("chatActiveStatus").textContent = userSettings.showActive ? "Active now" : "LeafSocial Messenger";
       document.getElementById("miniChatBox").classList.remove("hidden");
       document.getElementById("miniChatBox").classList.remove("minimized");
       renderChatMessages();
@@ -5416,6 +6004,7 @@
       viewingProfileAuthor = authorName || currentUser.name;
       activeProfileTab = tab || "posts";
       const isMe = viewingProfileAuthor === currentUser.name;
+      const blocked = !isMe && isUserBlocked(viewingProfileAuthor);
 
       document.getElementById("friendsListSection").classList.add("hidden");
       document.getElementById("storiesStripWrap").classList.add("hidden");
@@ -5449,18 +6038,19 @@
       avatarEl.style.filter = `brightness(${Number(adj.brightness || 100)}%) contrast(${Number(adj.contrast || 100)}%)`;
 
       const userPostsCount = initialPosts.filter((p) => p.author === viewingProfileAuthor).length;
-      const isFriend = !isMe && contacts.includes(viewingProfileAuthor);
-      const incomingReqIdx = !isMe && !isFriend ? findPendingIncomingRequestForMember(profile) : -1;
-      const isPendingOut = !isMe && !isFriend && incomingReqIdx === -1 && sentFriendRequestTargets.has(viewingProfileAuthor.toLowerCase());
+      const isFriend = !isMe && !blocked && contacts.includes(viewingProfileAuthor);
+      const incomingReqIdx = !isMe && !isFriend && !blocked ? findPendingIncomingRequestForMember(profile) : -1;
+      const isPendingOut = !isMe && !isFriend && !blocked && incomingReqIdx === -1 && sentFriendRequestTargets.has(viewingProfileAuthor.toLowerCase());
 
       document.getElementById("profileDisplayName").innerHTML = `
         <span>${escapeHtml(profile.name)}</span>
         ${isFriend ? `<span style="font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--brand-soft); color:var(--brand-primary); border:1px solid var(--brand-primary);">✓ Friends</span>` : ""}
+        ${blocked ? `<span style="font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:#ffebe8; color:#dc2626; border:1px solid #dc2626;">🚫 Blocked</span>` : ""}
       `;
 
       const subStatsEl = document.getElementById("profileSubStats");
       if (subStatsEl) {
-        const friendsLabel = isMe ? `${contacts.length} ${contacts.length === 1 ? "friend" : "friends"}` : "LeafSocial Member";
+        const friendsLabel = isMe ? `${contacts.filter((c) => !isUserBlocked(c)).length} friends` : "LeafSocial Member";
         subStatsEl.innerHTML = `
           <span>👥 ${friendsLabel}</span>
           <span>·</span>
@@ -5487,10 +6077,21 @@
       document.getElementById("topTrafficSourcesBox").classList.toggle("hidden", !isMe);
       document.getElementById("copyFbShareWrap").classList.toggle("hidden", !isMe);
 
+      const blockMenuBtn = document.getElementById("blockToggleProfileMenuBtn");
+      if (blockMenuBtn) {
+        blockMenuBtn.classList.toggle("hidden", isMe);
+        blockMenuBtn.textContent = blocked ? `✅ Unblock ${viewingProfileAuthor}` : `🚫 Block ${viewingProfileAuthor}`;
+      }
+
       const visitorBox = document.getElementById("visitorProfileActions");
       if (visitorBox) {
         if (isMe) {
           visitorBox.innerHTML = "";
+        } else if (blocked) {
+          const safeName = escapeHtml(viewingProfileAuthor);
+          visitorBox.innerHTML = `
+            <button type="button" class="fb-action-primary" onclick="unblockUserAccount('${safeName}')">✅ Unblock User</button>
+          `;
         } else {
           const safeName = escapeHtml(viewingProfileAuthor);
           const payload = encodeURIComponent(JSON.stringify({ ...profile, isRegisteredMember: true }));
@@ -5527,7 +6128,7 @@
       const tabFriendsCount = document.getElementById("profileTabFriendsCount");
       const tabFriendsGrid = document.getElementById("profileTabFriendsGrid");
       if (tabFriendsCount && tabFriendsGrid) {
-        const displayFriends = isMe ? contacts : (isFriend ? [currentUser.name] : []);
+        const displayFriends = isMe ? contacts.filter((c) => !isUserBlocked(c)) : (isFriend ? [currentUser.name] : []);
         tabFriendsCount.textContent = displayFriends.length;
         if (displayFriends.length === 0) {
           tabFriendsGrid.innerHTML = `<div style="grid-column:1/-1; font-size:12.5px; color:var(--text-secondary);">No public friends to display yet.</div>`;
@@ -5695,13 +6296,18 @@
       }, 28);
     }
 
+    function getVisibleStories() {
+      return userStories.filter((st) => st && !isUserBlocked(st.name));
+    }
+
     function renderStories() {
       const strip = document.getElementById("storiesStrip");
       const countBadge = document.getElementById("storiesCountBadge");
       if (!strip) return;
 
+      const visibleStories = getVisibleStories();
       if (countBadge) {
-        countBadge.textContent = userStories.length > 0 ? `(${userStories.length})` : "";
+        countBadge.textContent = visibleStories.length > 0 ? `(${visibleStories.length})` : "";
       }
 
       const createCard = `
@@ -5715,7 +6321,7 @@
         </div>
       `;
 
-      const itemsHtml = userStories.map((st, idx) => {
+      const itemsHtml = visibleStories.map((st, idx) => {
         const userAv = st.name === currentUser.name
           ? (currentUser.avatarUrl || DEFAULT_AVATAR)
           : (directoryProfiles[st.name]?.avatarUrl || st.authorAvatar || DEFAULT_AVATAR);
@@ -5915,12 +6521,13 @@
     }
 
     function renderStorySlide(idx) {
-      if (!userStories.length) {
+      const visibleStories = getVisibleStories();
+      if (!visibleStories.length) {
         closeStoryViewerModal();
         return;
       }
-      currentStoryIndex = Math.max(0, Math.min(idx, userStories.length - 1));
-      const st = userStories[currentStoryIndex];
+      currentStoryIndex = Math.max(0, Math.min(idx, visibleStories.length - 1));
+      const st = visibleStories[currentStoryIndex];
       viewingStoryAuthor = st.name;
 
       const userAv = st.name === currentUser.name
@@ -5990,17 +6597,17 @@
         audEl.src = "";
       }
 
-      document.getElementById("storySlideCounter").textContent = `${currentStoryIndex + 1} of ${userStories.length} stories`;
+      document.getElementById("storySlideCounter").textContent = `${currentStoryIndex + 1} of ${visibleStories.length} stories`;
       document.getElementById("deleteCurrentStoryBtn").classList.toggle("hidden", st.name !== currentUser.name);
 
       document.getElementById("storyPrevArrowBtn").classList.toggle("hidden", currentStoryIndex === 0);
-      document.getElementById("storyNextArrowBtn").classList.toggle("hidden", userStories.length <= 1);
+      document.getElementById("storyNextArrowBtn").classList.toggle("hidden", visibleStories.length <= 1);
       document.getElementById("toggleStoryPauseBtn").classList.remove("hidden");
       document.getElementById("storyQuickHeartBtn").classList.remove("hidden");
       document.getElementById("toggleStoryPauseBtn").textContent = storyPlayerPaused ? "▶" : "❚❚";
 
       const progressRow = document.getElementById("fbStoryProgressRow");
-      progressRow.innerHTML = userStories.map((_, segIdx) => {
+      progressRow.innerHTML = visibleStories.map((_, segIdx) => {
         const initWidth = segIdx < currentStoryIndex ? "100%" : "0%";
         return `<div class="fb-story-seg"><div class="fb-story-seg-fill" id="storySegFill-${segIdx}" style="width:${initWidth};"></div></div>`;
       }).join("");
@@ -6020,7 +6627,8 @@
     }
 
     function advanceToNextStory() {
-      if (currentStoryIndex + 1 < userStories.length) {
+      const visibleStories = getVisibleStories();
+      if (currentStoryIndex + 1 < visibleStories.length) {
         renderStorySlide(currentStoryIndex + 1);
       } else {
         closeStoryViewerModal();
@@ -6041,7 +6649,8 @@
     }
 
     function openStoryViewer(idx) {
-      if (!userStories[idx]) return;
+      const visibleStories = getVisibleStories();
+      if (!visibleStories[idx]) return;
       storyPlayerPaused = false;
       document.getElementById("viewStoryModal").classList.add("open");
       renderStorySlide(idx);
@@ -6164,8 +6773,20 @@
       if (!container) return;
       const q = searchTerm.trim().toLowerCase();
 
+      if (viewingProfileAuthor && viewingProfileAuthor !== currentUser.name && isUserBlocked(viewingProfileAuthor)) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; padding:24px; color:var(--text-secondary);">
+            <div style="font-size:15px; font-weight:700; margin-bottom:6px;">🚫 You have blocked ${escapeHtml(viewingProfileAuthor)}</div>
+            <div style="font-size:13px; margin-bottom:12px;">Posts and updates from blocked users are hidden.</div>
+            <button type="button" class="btn-post" onclick="unblockUserAccount('${escapeHtml(viewingProfileAuthor)}')">Unblock ${escapeHtml(viewingProfileAuthor)}</button>
+          </div>
+        `;
+        return;
+      }
+
       const filtered = initialPosts.filter((p) => {
         if (!p || isDemoMemberName(p.author)) return false;
+        if (p.author !== currentUser.name && isUserBlocked(p.author)) return false;
         if (viewingProfileAuthor && p.author !== viewingProfileAuthor) return false;
         if (activeFilter === "saved" && !p.saved) return false;
         if (["photo", "video", "music", "voice"].includes(activeFilter) && p.mediaType !== activeFilter) return false;
@@ -6265,7 +6886,10 @@
               <div style="display:flex; gap:6px; align-items:center;">
                 <button type="button" class="media-chip" onclick="openTipCreatorModal('${safeAuthor}')">💸 Tip</button>
                 <button type="button" class="media-chip" onclick="togglePostSave('${p.id}')">${p.saved ? "🔖 Saved" : "Save"}</button>
-                ${isOwnPost ? `<button type="button" class="media-action-btn danger" onclick="deleteFullPost('${p.id}')">🗑️</button>` : ""}
+                ${isOwnPost
+                  ? `<button type="button" class="media-action-btn danger" onclick="deleteFullPost('${p.id}')">🗑️</button>`
+                  : `<button type="button" class="media-action-btn danger" title="Block ${safeAuthor}" onclick="blockUserAccount('${safeAuthor}')">🚫</button>`
+                }
               </div>
             </div>
 
@@ -6640,6 +7264,7 @@
       document.getElementById("feedView").classList.remove("hidden");
 
       syncUserChrome();
+      renderNotifications();
       await hydrateVaultMediaForPosts();
       await hydrateVaultMediaForStories();
       renderStories();
@@ -6694,6 +7319,79 @@
       }
 
       recordPageVisit();
+
+      /* SETTINGS & NOTIFICATIONS EVENT LISTENERS */
+      document.getElementById("openSettingsBtn").addEventListener("click", () => openSettingsModal("account"));
+      document.getElementById("closeSettingsModalBtn").addEventListener("click", () => {
+        document.getElementById("settingsModal").classList.remove("open");
+      });
+      document.querySelectorAll("#settingsTabsBar .settings-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchSettingsTab(btn.dataset.stab));
+      });
+      document.getElementById("settingDarkModeToggle").addEventListener("change", (e) => {
+        const wantDark = e.target.checked;
+        const isDark = document.body.classList.contains("dark");
+        if (wantDark !== isDark) toggleDarkMode();
+      });
+      document.getElementById("saveSettingsDoneBtn").addEventListener("click", () => {
+        userSettings.showActive = document.getElementById("settingShowActive").checked;
+        userSettings.allowRequests = document.getElementById("settingAllowRequests").checked;
+        userSettings.notifRequests = document.getElementById("settingNotifRequests").checked;
+        userSettings.notifEngagement = document.getElementById("settingNotifEngagement").checked;
+        userSettings.notifStories = document.getElementById("settingNotifStories").checked;
+        persistUserSettings();
+
+        const hideContacts = document.getElementById("settingHideContacts").checked;
+        currentUser.hideContacts = hideContacts;
+        if (currentUser.email || currentUser.phone) {
+          saveAccount(currentUser.email || currentUser.phone, { ...currentUser, hideContacts }, true);
+        } else {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        }
+
+        renderContacts();
+        renderMessengerInbox();
+        if (viewingProfileAuthor === currentUser.name) {
+          openProfilePage(currentUser.name, activeProfileTab);
+        }
+        document.getElementById("settingsModal").classList.remove("open");
+        showToast("Settings saved! ⚙️");
+      });
+
+      document.getElementById("manualBlockUserForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("manualBlockUserInput");
+        const target = inp.value.trim();
+        if (!target) return;
+        inp.value = "";
+        blockUserAccount(target);
+      });
+
+      document.getElementById("openNotificationsDropdownBtn").addEventListener("click", toggleNotificationsDropdown);
+      document.getElementById("closeNotificationsDropdownBtn").addEventListener("click", () => {
+        document.getElementById("notificationsDropdown").classList.add("hidden");
+      });
+      document.getElementById("markAllNotifsReadBtn").addEventListener("click", () => {
+        notificationsList.forEach((n) => { n.unread = false; });
+        persistNotifications();
+        renderNotifications();
+        showToast("All notifications marked as read");
+      });
+
+      document.getElementById("blockToggleProfileMenuBtn").addEventListener("click", () => {
+        if (!viewingProfileAuthor || viewingProfileAuthor === currentUser.name) return;
+        if (isUserBlocked(viewingProfileAuthor)) {
+          unblockUserAccount(viewingProfileAuthor);
+        } else {
+          blockUserAccount(viewingProfileAuthor);
+        }
+      });
+      document.getElementById("openSettingsFromProfileMenuBtn").addEventListener("click", () => {
+        openSettingsModal("blocking");
+      });
+      document.getElementById("chatBlockUserBtn").addEventListener("click", () => {
+        if (activeChatUser) blockUserAccount(activeChatUser);
+      });
 
       const closeLegal = () => document.getElementById("legalModal").classList.remove("open");
       document.getElementById("closeLegalModalBtn").addEventListener("click", closeLegal);
@@ -7025,9 +7723,10 @@
         document.getElementById("toggleStoryPauseBtn").textContent = storyPlayerPaused ? "▶" : "❚❚";
       });
       document.getElementById("deleteCurrentStoryBtn").addEventListener("click", async () => {
-        const target = userStories[currentStoryIndex];
+        const visibleStories = getVisibleStories();
+        const target = visibleStories[currentStoryIndex];
         if (!target || target.name !== currentUser.name) return;
-        userStories.splice(currentStoryIndex, 1);
+        userStories = userStories.filter((s) => s.id !== target.id);
         persistStories();
         renderStories();
         showToast("Story deleted");
@@ -7035,10 +7734,11 @@
         if (supabaseClient && rawCloudId) {
           await supabaseClient.from("stories").delete().eq("id", rawCloudId).catch(() => {});
         }
-        if (userStories.length === 0) {
+        const remaining = getVisibleStories();
+        if (remaining.length === 0) {
           closeStoryViewerModal();
         } else {
-          renderStorySlide(Math.min(currentStoryIndex, userStories.length - 1));
+          renderStorySlide(Math.min(currentStoryIndex, remaining.length - 1));
         }
       });
       document.getElementById("storyQuickHeartBtn").addEventListener("click", () => {
@@ -7544,7 +8244,12 @@
             openFriendsListView();
           } else if (filter === "find-friends") {
             openFindFriendsModal();
+          } else if (filter === "notifications") {
+            toggleNotificationsDropdown();
+          } else if (filter === "settings") {
+            openSettingsModal("account");
           } else if (filter === "messenger") {
+            document.getElementById("notificationsDropdown").classList.add("hidden");
             document.getElementById("messengerDropdown").classList.toggle("hidden");
             renderMessengerInbox();
           } else {
@@ -7625,10 +8330,11 @@
         if (banner) banner.classList.add("hidden");
         await loadCloudFriendships();
         await loadCommunityMembers();
-        renderFoundPeopleCards(document.getElementById("modalFindResultsList"), registeredCommunityMembers);
+        renderFoundPeopleCards(document.getElementById("modalFindResultsList"), registeredCommunityMembers.filter((m) => !isUserBlocked(m.name)));
       });
 
       document.getElementById("openMessengerDropdownBtn").addEventListener("click", () => {
+        document.getElementById("notificationsDropdown").classList.add("hidden");
         const drop = document.getElementById("messengerDropdown");
         drop.classList.toggle("hidden");
         renderMessengerInbox(document.getElementById("messengerSearchInput").value);
