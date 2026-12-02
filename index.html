@@ -3130,6 +3130,7 @@
     let supabaseClient = null;
 
     const ACCOUNTS_KEY = "leafsocial_accounts_v2";
+    const ACTIVE_SESSION_KEY = "leafsocial_active_session_v1";
     const POSTS_STORAGE_KEY = "leafsocial_posts_v2";
     const STORIES_STORAGE_KEY = "leafsocial_stories_v2";
     const DIRECTORY_STORAGE_KEY = "leafsocial_directory_v2";
@@ -3305,6 +3306,38 @@
     const unreadCounts = {};
     const chatLogs = loadSavedChatLogs();
     const seenCloudMessageIds = new Set();
+
+    function saveActiveSession(userObj) {
+      if (!userObj || !userObj.name || userObj.name === "Guest Explorer") return;
+      try {
+        localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({
+          name: userObj.name,
+          fullName: userObj.fullName || userObj.name,
+          email: userObj.email || "",
+          phone: userObj.phone || "",
+          password: userObj.password || "",
+          avatarUrl: userObj.avatarUrl || DEFAULT_AVATAR,
+          coverUrl: userObj.coverUrl || DEFAULT_COVER,
+          bio: userObj.bio || "Outdoor explorer & LeafSocial creator 🌿",
+          location: userObj.location || "Lagos, Nigeria",
+          interest: userObj.interest || "Nature & Music"
+        }));
+      } catch (_e) {}
+    }
+
+    function loadActiveSession() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACTIVE_SESSION_KEY) || "null");
+        if (raw && raw.name && raw.name !== "Guest Explorer") return raw;
+      } catch (_e) {}
+      return null;
+    }
+
+    function clearActiveSession() {
+      try {
+        localStorage.removeItem(ACTIVE_SESSION_KEY);
+      } catch (_e) {}
+    }
 
     function loadSavedChatLogs() {
       try {
@@ -4379,6 +4412,7 @@
             interest: merged.interest
           }, true);
         }
+        saveActiveSession(merged);
       } catch (_e) {}
 
       return merged;
@@ -4454,7 +4488,6 @@
         registeredCommunityMembers = Array.from(combinedMap.values());
         persistDirectory();
 
-        // Automatically keep all registered community members & saved directory members in your contacts list
         const myNameLower = (currentUser.name || "").trim().toLowerCase();
         const recoveredSet = new Set(contacts);
         registeredCommunityMembers.forEach((m) => {
@@ -6034,6 +6067,7 @@
           ...userAccount,
           name: userAccount.fullName || userAccount.name || currentUser.name
         };
+        saveActiveSession(currentUser);
       }
 
       document.getElementById("loginView").classList.add("hidden");
@@ -6067,7 +6101,7 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       populateDob();
       refreshTipLinkUI();
 
@@ -6097,6 +6131,35 @@
       }
 
       recordPageVisit();
+
+      /* AUTO-RESTORE SAVED LOGIN SESSION ON REFRESH */
+      const savedSession = loadActiveSession();
+      if (savedSession) {
+        const latestAccount = findExistingAccount(savedSession.email || savedSession.phone || savedSession.name) || savedSession;
+        enterFeed({ ...savedSession, ...latestAccount });
+      } else if (supabaseClient) {
+        try {
+          const { data: sessionRes } = await supabaseClient.auth.getSession();
+          const authUser = sessionRes?.session?.user;
+          if (authUser?.email) {
+            const email = authUser.email.toLowerCase();
+            const existing = findExistingAccount(email) || {};
+            const meta = authUser.user_metadata || {};
+            const restored = saveAccount(email, {
+              fullName: existing.fullName || meta.full_name || email.split("@")[0],
+              email,
+              phone: existing.phone || meta.phone || "",
+              avatarUrl: existing.avatarUrl || meta.avatar_url || DEFAULT_AVATAR,
+              coverUrl: existing.coverUrl || meta.cover_url || DEFAULT_COVER,
+              bio: existing.bio || meta.bio || "Outdoor explorer & LeafSocial creator 🌿",
+              location: existing.location || meta.location || "Lagos, Nigeria",
+              interest: existing.interest || meta.interest || "Nature & Music",
+              verified: true
+            }, true);
+            enterFeed(restored);
+          }
+        } catch (_e) {}
+      }
 
       document.getElementById("refreshMembersBtn")?.addEventListener("click", async () => {
         await loadCommunityMembers();
@@ -6330,6 +6393,7 @@
         if (currentUser.email || currentUser.phone) {
           saveAccount(currentUser.email || currentUser.phone, { avatarUrl: finalAvatar });
         }
+        saveActiveSession(currentUser);
         initialPosts.forEach((p) => {
           if (p.author === oldName) p.avatarUrl = finalAvatar;
         });
@@ -6360,6 +6424,7 @@
         if (currentUser.email || currentUser.phone) {
           saveAccount(currentUser.email || currentUser.phone, { coverUrl: finalCover });
         }
+        saveActiveSession(currentUser);
         await syncMemberDirectoryProfile(currentUser);
         openProfilePage(oldName);
         ev.target.value = "";
@@ -6428,6 +6493,7 @@
             coverUrl: newCover
           });
         }
+        saveActiveSession(currentUser);
 
         initialPosts.forEach((p) => {
           if (p.author === oldName) {
@@ -6933,12 +6999,16 @@
         }
 
         const existing = findExistingAccount(cleanKey) || {};
-        saveAccount(cleanKey, {
+        const updatedAcc = saveAccount(cleanKey, {
           fullName: existing.fullName || (isEmail ? rawId.split("@")[0] : `Member ${cleanKey.slice(-4)}`),
           email: isEmail ? cleanKey : (existing.email || ""),
           phone: !isEmail ? cleanKey : (existing.phone || ""),
           password: newPwd
         });
+        if (updatedAcc && (currentUser.email === updatedAcc.email || currentUser.phone === updatedAcc.phone)) {
+          currentUser.password = newPwd;
+          saveActiveSession(currentUser);
+        }
 
         document.getElementById("loginIdentifier").value = rawId;
         document.getElementById("loginPassword").value = newPwd;
@@ -6960,6 +7030,7 @@
 
       document.getElementById("logoutBtn").addEventListener("click", async () => {
         closeAccountMenu();
+        clearActiveSession();
         if (supabaseClient) {
           try {
             await supabaseClient.auth.signOut();
