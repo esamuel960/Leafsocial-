@@ -897,6 +897,7 @@
     const STORIES_STORAGE_KEY = "leafsocial_stories_v2";
     const DIRECTORY_STORAGE_KEY = "leafsocial_directory_v2";
     const FRIENDS_STORAGE_KEY = "leafsocial_friends_v2";
+    const HIDDEN_CONTACTS_KEY = "leafsocial_hidden_contacts_v1";
     const FRIEND_REQS_STORAGE_KEY = "leafsocial_friend_reqs_v2";
     const BLOCKED_USERS_KEY = "leafsocial_blocked_users_v1";
     const NOTIFICATIONS_KEY = "leafsocial_notifications_v1";
@@ -946,6 +947,7 @@
 
     const directoryProfiles = loadJson(DIRECTORY_STORAGE_KEY, {});
     let contacts = loadJson(FRIENDS_STORAGE_KEY, []);
+    let hiddenContacts = loadJson(HIDDEN_CONTACTS_KEY, []);
     let blockedUsers = loadJson(BLOCKED_USERS_KEY, []);
     let notificationsList = loadJson(NOTIFICATIONS_KEY, [{ id: "welcome-1", icon: "🌿", text: "Welcome to LeafSocial!", time: "Just now", unread: true }]);
     let userSettings = { soundEnabled: true, muteAll: false, soundVolume: 80, selectedTune: "leaf-pop", ...loadJson(SETTINGS_PREFS_KEY, {}) };
@@ -1011,10 +1013,64 @@
     }
 
     function persistChatLogs() { saveJson(CHAT_LOGS_STORAGE_KEY, chatLogs); }
+    function isContactHidden(name) {
+      const target = String(name || "").trim().toLowerCase();
+      return Boolean(target) && hiddenContacts.some((h) => String(h || "").trim().toLowerCase() === target);
+    }
+    function deduplicateContactNames(list) {
+      const seenKeys = new Set();
+      const result = [];
+      (list || []).forEach((raw) => {
+        const name = String(raw || "").trim();
+        if (!name || isSelfAccount(name) || isUserBlocked(name) || isContactHidden(name)) return;
+        const prof = directoryProfiles[name] || {};
+        const nameKey = name.toLowerCase().replace(/\s+/g, " ");
+        const emailKey = String(prof.email || prof.contact || "").trim().toLowerCase();
+        if (seenKeys.has(nameKey)) return;
+        if (emailKey && emailKey.includes("@") && seenKeys.has(emailKey)) return;
+        seenKeys.add(nameKey);
+        if (emailKey && emailKey.includes("@")) seenKeys.add(emailKey);
+        result.push(name);
+      });
+      return result;
+    }
     function persistFriends() {
-      contacts = Array.from(new Set(contacts.map((n) => String(n || "").trim()).filter((n) => n && !isSelfAccount(n) && !isUserBlocked(n))));
+      contacts = deduplicateContactNames(contacts);
       saveJson(FRIENDS_STORAGE_KEY, contacts);
       updateFriendsCountBadges();
+    }
+    function unfriendUserAccount(userName) {
+      const clean = String(userName || "").trim();
+      if (!clean || isSelfAccount(clean)) return;
+      const lower = clean.toLowerCase();
+      contacts = contacts.filter((c) => String(c || "").trim().toLowerCase() !== lower);
+      registeredCommunityMembers = registeredCommunityMembers.filter((m) => String(m.name || "").trim().toLowerCase() !== lower);
+      if (!isContactHidden(clean)) {
+        hiddenContacts.push(clean);
+        saveJson(HIDDEN_CONTACTS_KEY, hiddenContacts);
+      }
+      persistFriends();
+      renderContacts();
+      renderCommunityMembersGrid();
+      renderSuggestions();
+      renderMessengerInbox();
+      if (!document.getElementById("friendsListSection").classList.contains("hidden")) renderFriendsListPage();
+      if (activeProfileUser && activeProfileUser.toLowerCase() === lower) openProfilePage(clean);
+      showToast(`👋 Unfriended ${clean}.`);
+    }
+    function addFriendUserAccount(userName) {
+      const clean = String(userName || "").trim();
+      if (!clean || isSelfAccount(clean)) return;
+      const lower = clean.toLowerCase();
+      hiddenContacts = hiddenContacts.filter((h) => String(h || "").trim().toLowerCase() !== lower);
+      saveJson(HIDDEN_CONTACTS_KEY, hiddenContacts);
+      if (!contacts.some((c) => c.toLowerCase() === lower)) contacts.push(clean);
+      persistFriends();
+      renderContacts();
+      renderCommunityMembersGrid();
+      renderMessengerInbox();
+      if (activeProfileUser && activeProfileUser.toLowerCase() === lower) openProfilePage(clean);
+      showToast(`✅ Added ${clean} to Friends!`);
     }
     function persistDirectory() { saveJson(DIRECTORY_STORAGE_KEY, directoryProfiles); }
     function persistPosts() { saveJson(POSTS_STORAGE_KEY, initialPosts.slice(0, 40)); }
@@ -1268,25 +1324,23 @@
           supabaseClient.from("member_directory").select("*").order("updated_at", { ascending: false }).limit(120),
           supabaseClient.from("profiles").select("*").order("updated_at", { ascending: false }).limit(120),
           supabaseClient.from("posts").select("author_name, author_avatar").order("created_at", { ascending: false }).limit(100),
-          supabaseClient.from("friendships").select("*").limit(120)
-        ]);
-
-        if (dirRes.error && profRes.error) {
-          lastCloudSyncError = dirRes.error.message || profRes.error.message || "Supabase read blocked";
-        }
-
-        // Deduplicate strictly by person name (preferring records that have an email/phone)
+        // Deduplicate strictly by person name, email & phone (preferring records that have an email/phone)
         const byNameMap = new Map();
+        const emailToNameKey = new Map();
         const addMember = (row) => {
           const name = (row.full_name || "").trim();
           if (!name || name === "Guest Explorer" || name === "LeafSocial Member") return;
-          if (isSelfAccount(name, row.email, row.phone, row.contact_key)) return;
+          if (isSelfAccount(name, row.email, row.phone, row.contact_key) || isContactHidden(name) || isUserBlocked(name)) return;
 
-          const key = name.toLowerCase();
-          const prev = byNameMap.get(key) || {};
-          byNameMap.set(key, {
-            name: prev.name || name,
-            email: row.email || prev.email || "",
+          const cleanEmail = String(row.email || "").trim().toLowerCase();
+          const nameKey = name.toLowerCase().replace(/\s+/g, " ");
+          const existingKey = (cleanEmail && emailToNameKey.get(cleanEmail)) || nameKey;
+          const prev = byNameMap.get(existingKey) || {};
+          const chosenName = (prev.name && prev.name.length >= name.length) ? prev.name : name;
+
+          byNameMap.set(existingKey, {
+            name: chosenName,
+            email: cleanEmail || prev.email || "",
             phone: row.phone || prev.phone || "",
             avatarUrl: (row.avatar_url && row.avatar_url !== DEFAULT_AVATAR) ? row.avatar_url : (prev.avatarUrl || row.avatar_url || DEFAULT_AVATAR),
             coverUrl: row.cover_url || prev.coverUrl || DEFAULT_COVER,
@@ -1294,14 +1348,16 @@
             location: row.location || prev.location || "Lagos, Nigeria",
             interest: row.interest || prev.interest || "Community"
           });
+          if (cleanEmail) emailToNameKey.set(cleanEmail, existingKey);
 
-          directoryProfiles[name] = {
-            avatarUrl: byNameMap.get(key).avatarUrl,
-            coverUrl: byNameMap.get(key).coverUrl,
-            bio: byNameMap.get(key).bio,
-            location: byNameMap.get(key).location,
-            interest: byNameMap.get(key).interest,
-            contact: byNameMap.get(key).email || byNameMap.get(key).phone || ""
+          directoryProfiles[chosenName] = {
+            avatarUrl: byNameMap.get(existingKey).avatarUrl,
+            coverUrl: byNameMap.get(existingKey).coverUrl,
+            bio: byNameMap.get(existingKey).bio,
+            location: byNameMap.get(existingKey).location,
+            interest: byNameMap.get(existingKey).interest,
+            email: byNameMap.get(existingKey).email,
+            contact: byNameMap.get(existingKey).email || byNameMap.get(existingKey).phone || ""
           };
         };
 
@@ -1316,8 +1372,8 @@
         registeredCommunityMembers = Array.from(byNameMap.values());
         persistDirectory();
 
-        // Replace stale contacts with clean deduplicated members (excluding self & blocked users)
-        contacts = registeredCommunityMembers.map((m) => m.name).filter((n) => !isSelfAccount(n) && !isUserBlocked(n));
+        // Replace stale contacts with clean deduplicated members (excluding self, hidden & blocked users)
+        contacts = deduplicateContactNames(registeredCommunityMembers.map((m) => m.name));
         persistFriends();
         renderContacts();
         renderCommunityMembersGrid();
@@ -1612,6 +1668,7 @@
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn-sm primary" onclick="openChat('${escapeJs(name)}')">💬 Message</button>
                   <button type="button" class="btn-sm" onclick="openProfilePage('${escapeJs(name)}')">Profile</button>
+                  <button type="button" class="btn-sm" style="color:#dc2626;" onclick="unfriendUserAccount('${escapeJs(name)}')">Unfriend</button>
                 </div>
               </div>
             `;
@@ -1628,6 +1685,7 @@
       document.getElementById("profilePageSection").classList.remove("hidden");
 
       const isMe = isSelfAccount(userName);
+      const isFriend = contacts.some((c) => c.toLowerCase() === userName.toLowerCase());
       const dirProfile = directoryProfiles[userName] || {};
       const registeredMatch = registeredCommunityMembers.find((m) => m.name.toLowerCase() === userName.toLowerCase());
       document.getElementById("profileDisplayName").textContent = userName;
@@ -1643,7 +1701,7 @@
       const actionArea = document.getElementById("profileActionButtons");
       actionArea.innerHTML = isMe
         ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile</button>`
-        : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button><button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
+        : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
       renderProfileTabBody();
     }
 
