@@ -692,10 +692,10 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <select id="syncInviteChannelSelect" class="auth-input" style="margin-bottom:0; font-size:12.5px; padding:8px 10px; flex:1; min-width:165px;">
-            <option value="auto">🤖 Auto (Email → Email / Phone → SMS &amp; WhatsApp)</option>
-            <option value="sms">📱 Direct SMS Text Message</option>
-            <option value="whatsapp">💬 WhatsApp Direct Message</option>
-            <option value="email">✉️ Direct Email Invitation</option>
+            <option value="auto">🆓 Free Auto (Email → Email / Phone → WhatsApp · Zero Airtime)</option>
+            <option value="whatsapp">💬 WhatsApp Direct Message (Free on Data/Wi-Fi)</option>
+            <option value="email">✉️ Direct Email Invitation (Free on Data/Wi-Fi)</option>
+            <option value="sms">📱 Carrier SMS Text (Uses Mobile Credit)</option>
           </select>
           <button type="submit" class="btn-sm primary" style="padding:9px 14px;">🚀 Sync &amp; Send Invite</button>
         </div>
@@ -1646,7 +1646,7 @@
     function dispatchDirectSignupInvitation(entry, preferredChannel = "auto") {
       if (!entry || !entry.contact) return;
       const isEmail = entry.type === "email" || entry.contact.includes("@");
-      const channel = preferredChannel === "auto" ? (isEmail ? "email" : "sms") : preferredChannel;
+      const channel = preferredChannel === "auto" ? (isEmail ? "email" : "whatsapp") : preferredChannel;
       const inviteUrl = buildDirectSignupInviteUrl(entry.contact, entry.name, channel);
       const messageBody = buildSignupInviteMessage(entry.name, inviteUrl);
 
@@ -1654,16 +1654,16 @@
         const subject = encodeURIComponent(`${currentUser.name !== "Guest Explorer" ? currentUser.name : "Your friend"} invited you to join LeafSocial 🌿`);
         const body = encodeURIComponent(messageBody);
         window.location.href = `mailto:${encodeURIComponent(entry.contact)}?subject=${subject}&body=${body}`;
-      } else if (channel === "whatsapp" && !isEmail) {
+      } else if (channel === "sms" && !isEmail) {
+        const cleanPhone = entry.contact.replace(/[^\d+]/g, "");
+        const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ? "&" : "?";
+        window.location.href = `sms:${encodeURIComponent(cleanPhone)}${sep}body=${encodeURIComponent(messageBody)}`;
+      } else if (!isEmail) {
         const digits = entry.contact.replace(/\D/g, "");
         const waUrl = digits
           ? `https://api.whatsapp.com/send?phone=${encodeURIComponent(digits)}&text=${encodeURIComponent(messageBody)}`
           : `https://api.whatsapp.com/send?text=${encodeURIComponent(messageBody)}`;
         window.open(waUrl, "_blank", "noopener,noreferrer");
-      } else if (!isEmail) {
-        const cleanPhone = entry.contact.replace(/[^\d+]/g, "");
-        const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ? "&" : "?";
-        window.location.href = `sms:${encodeURIComponent(cleanPhone)}${sep}body=${encodeURIComponent(messageBody)}`;
       } else {
         const subject = encodeURIComponent("You're invited to join LeafSocial 🌿");
         window.location.href = `mailto:${encodeURIComponent(entry.contact)}?subject=${subject}&body=${encodeURIComponent(messageBody)}`;
@@ -1734,7 +1734,7 @@
       if (!normalizedContact || (!isEmail && normalizedContact.replace(/\D/g, "").length < 7)) return null;
 
       const labelName = String(rawName || "").trim() || (isEmail ? normalizedContact.split("@")[0] : normalizedContact);
-      const chosenChannel = preferredChannel === "auto" ? (isEmail ? "Email" : "SMS") : preferredChannel.toUpperCase();
+      const chosenChannel = preferredChannel === "auto" ? (isEmail ? "Email" : "WhatsApp (Free)") : preferredChannel.toUpperCase();
 
       const existingIdx = syncedContactInvites.findIndex((x) => x.contact.toLowerCase() === normalizedContact.toLowerCase());
       const entry = {
@@ -5231,12 +5231,12 @@
                 if (res) { count += 1; if (!firstEntry) firstEntry = res; }
               }
               for (const ph of phones) {
-                const res = await synchronizeAndAutoInviteContact(ph, cName, "sms", false);
+                const res = await synchronizeAndAutoInviteContact(ph, cName, "whatsapp", false);
                 if (res) { count += 1; if (!firstEntry) firstEntry = res; }
               }
             }
             if (firstEntry) dispatchDirectSignupInvitation(firstEntry, "auto");
-            showToast(`📱 Synced ${count} phone contact(s) & launched signup invite!`);
+            showToast(`📱 Synced ${count} phone contact(s) & launched free WhatsApp/Email invite!`);
             return;
           } catch (_e) {}
         }
