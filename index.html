@@ -1253,6 +1253,71 @@
       "🎥", "💸", "🇳🇬", "⚽", "🚀", "✨", "👍", "🤝"
     ];
 
+    let lastFocusedEmojiTarget = null;
+
+    function insertEmojiIntoComposerTarget(emoji, fallbackTargetId = "postInput") {
+      const target = (lastFocusedEmojiTarget && document.body.contains(lastFocusedEmojiTarget))
+        ? lastFocusedEmojiTarget
+        : document.getElementById(fallbackTargetId);
+      if (!target) return;
+      const start = typeof target.selectionStart === "number" ? target.selectionStart : target.value.length;
+      const end = typeof target.selectionEnd === "number" ? target.selectionEnd : target.value.length;
+      target.value = target.value.slice(0, start) + emoji + target.value.slice(end);
+      target.focus();
+      const nextPos = start + emoji.length;
+      if (typeof target.setSelectionRange === "function") target.setSelectionRange(nextPos, nextPos);
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function insertCommentEmoji(postId, emoji) {
+      const inp = document.getElementById(`comment-input-${postId}`);
+      if (!inp) return;
+      const start = typeof inp.selectionStart === "number" ? inp.selectionStart : inp.value.length;
+      const end = typeof inp.selectionEnd === "number" ? inp.selectionEnd : inp.value.length;
+      inp.value = inp.value.slice(0, start) + emoji + inp.value.slice(end);
+      inp.focus();
+      const nextPos = start + emoji.length;
+      if (typeof inp.setSelectionRange === "function") inp.setSelectionRange(nextPos, nextPos);
+    }
+
+    function renderEmojiPickers() {
+      const postGrid = document.getElementById("postEmojiGrid");
+      if (postGrid) {
+        postGrid.innerHTML = QUICK_EMOJIS.map((em) =>
+          `<button type="button" class="emoji-cell-btn" onmousedown="event.preventDefault()" onclick="insertEmojiIntoComposerTarget('${em}', 'postInput')">${em}</button>`
+        ).join("");
+      }
+
+      const stripEmojiSets = {
+        photo: ["📷", "📸", "🔥", "😍", "✨", "🛍️", "💯", "🌿", "😂", "❤️"],
+        video: ["🎥", "🎬", "😂", "🤣", "🔥", "💯", "⚽", "🚀", "👀", "🙌"],
+        music: ["🎵", "🎶", "🎧", "🎤", "🔥", "💿", "🥁", "🎹", "💸", "🇳🇬"],
+        voice: ["🎙️", "🗣️", "😂", "🔥", "💯", "🙏", "💚", "👀", "👏", "✨"]
+      };
+      document.querySelectorAll("[data-media-emoji-strip]").forEach((strip) => {
+        const kind = strip.dataset.mediaEmojiStrip;
+        const fallbackId = kind === "music" ? "musicTitleInput" : "postInput";
+        const list = stripEmojiSets[kind] || QUICK_EMOJIS.slice(0, 10);
+        strip.innerHTML = `<span class="media-emoji-label">Quick Emoji:</span>` + list.map((em) =>
+          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertEmojiIntoComposerTarget('${em}', '${fallbackId}')">${em}</button>`
+        ).join("");
+      });
+
+      const storyBar = document.getElementById("storyEmojiQuickBar");
+      if (storyBar) {
+        storyBar.innerHTML = QUICK_EMOJIS.slice(0, 16).map((em) =>
+          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertEmojiIntoComposerTarget('${em}', 'storyCaption')">${em}</button>`
+        ).join("");
+      }
+
+      const chatTray = document.getElementById("chatEmojiTray");
+      if (chatTray) {
+        chatTray.innerHTML = QUICK_EMOJIS.slice(0, 18).map((em) =>
+          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertEmojiIntoComposerTarget('${em}', 'miniChatInput')">${em}</button>`
+        ).join("");
+      }
+    }
+
     let currentUser = {
       name: "Guest Explorer",
       email: "guest@leafsocial.app",
