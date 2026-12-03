@@ -672,25 +672,57 @@
     </div>
   </div>
 
-  <!-- FIND & SYNC CONTACTS MODAL -->
+  <!-- FIND, SYNC & AUTO-INVITE CONTACTS MODAL -->
   <div id="findFriendsModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card" style="max-width:480px;">
+    <div class="modal-card" style="max-width:520px;">
       <div class="modal-header">
         <div>
-          <h2 style="font-size: 19px;">📇 Find &amp; Sync Contacts</h2>
-          <p style="font-size: 12.5px; color: var(--text-secondary);">Search or sync people on LeafSocial.</p>
+          <h2 style="font-size: 19px;">📇 Sync Contacts &amp; Send Direct Signup Invites</h2>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">Sync any email or phone number — an automatic SMS, WhatsApp, or Email signup invitation is sent immediately.</p>
         </div>
         <button type="button" class="modal-close" id="closeFindFriendsBtn">&times;</button>
       </div>
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <input type="text" id="findFriendInput" class="auth-input" style="margin-bottom:0;" placeholder="Search by name, email, or phone..." />
+
+      <!-- DIRECT EMAIL / PHONE SYNC & AUTO-INVITE FORM -->
+      <form id="syncDirectContactForm" style="background:var(--brand-soft); border:1px solid var(--border-color); border-radius:10px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:12.5px; font-weight:800; color:var(--brand-primary); margin-bottom:8px;">⚡ Sync Email or Phone Number &amp; Auto-Send Signup Invite</div>
+        <div class="form-row-2" style="margin-bottom:8px;">
+          <input type="text" id="syncContactNameInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Contact Name (optional)" />
+          <input type="text" id="syncContactTargetInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Email or Phone (+234...)" required />
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <select id="syncInviteChannelSelect" class="auth-input" style="margin-bottom:0; font-size:12.5px; padding:8px 10px; flex:1; min-width:165px;">
+            <option value="auto">🤖 Auto (Email → Email / Phone → SMS &amp; WhatsApp)</option>
+            <option value="sms">📱 Direct SMS Text Message</option>
+            <option value="whatsapp">💬 WhatsApp Direct Message</option>
+            <option value="email">✉️ Direct Email Invitation</option>
+          </select>
+          <button type="submit" class="btn-sm primary" style="padding:9px 14px;">🚀 Sync &amp; Send Invite</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-color);">
+          <button type="button" class="btn-sm" id="syncPhoneAddressBookBtn">📱 Sync Phone Address Book</button>
+          <label class="btn-sm" style="margin:0;">📂 Import .VCF / .CSV Contacts<input type="file" id="importContactsFileInput" accept=".vcf,.csv,.txt,text/vcard,text/csv" class="hidden" /></label>
+        </div>
+      </form>
+
+      <!-- SYNCED & INVITED CONTACTS QUEUE -->
+      <div id="syncedInvitesQueueBox" class="hidden" style="margin-bottom:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <strong style="font-size:12.5px; color:var(--brand-primary);">📨 Synchronized Contacts &amp; Invitation Status (<span id="syncedInvitesCount">0</span>)</strong>
+          <button type="button" class="link-action" style="font-size:11.5px;" id="clearSyncedInvitesBtn">Clear list</button>
+        </div>
+        <div id="syncedInvitesList" style="max-height:175px; overflow-y:auto;"></div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="findFriendInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Search registered members on LeafSocial..." />
         <button type="button" class="btn-sm primary" id="searchFriendBtn">Search</button>
       </div>
-      <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:var(--brand-soft); border-radius:8px; margin-bottom:12px;">
-        <span style="font-size:12.5px; font-weight:700; color:var(--brand-primary);">🌍 Registered LeafSocial Members</span>
-        <button type="button" class="btn-sm primary" id="showAllMembersBtn">Show All</button>
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:7px 10px; background:var(--bg-body); border:1px solid var(--border-color); border-radius:8px; margin-bottom:10px;">
+        <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">🌍 Already on LeafSocial</span>
+        <button type="button" class="btn-sm" id="showAllMembersBtn">Show All</button>
       </div>
-      <div id="findFriendResults" style="max-height:300px; overflow-y:auto;"></div>
+      <div id="findFriendResults" style="max-height:220px; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -843,7 +875,7 @@
       <button type="button" class="media-chip" onclick="openShareModalForApp()">↗️ White Poster</button>
       <button type="button" class="media-chip" onclick="openTrafficModal()">📊 Traffic</button>
       <button type="button" class="media-chip" onclick="openFriendsListView()">👥 Friends (<span id="mobileFriendsCount">0</span>)</button>
-      <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Contacts</button>
+      <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Sync &amp; Invite</button>
       <button type="button" class="media-chip" onclick="openProfilePage(currentUser.name)">👤 Profile</button>
     </div>
 
@@ -888,7 +920,7 @@
             <li data-filter="share-app">↗️ Share White Poster</li>
             <li data-filter="traffic-monitor">📊 Traffic &amp; Referrals</li>
             <li data-filter="friends-list">👥 Friends List (<span id="sidebarFriendsCount">0</span>)</li>
-            <li data-filter="find-friends">📇 Find / Sync Contacts</li>
+            <li data-filter="find-friends">📇 Sync &amp; Invite Contacts</li>
             <li data-filter="messenger">💬 Messenger</li>
             <li data-filter="photo">📷 Photos</li>
             <li data-filter="video">🎥 Videos</li>
@@ -1047,7 +1079,7 @@
               </div>
               <div style="display:flex; gap:6px;">
                 <button type="button" class="btn-sm" id="refreshMembersBtn">↻ Sync</button>
-                <button type="button" class="btn-sm primary" onclick="openFindFriendsModal()">📇 Find / Add Friends</button>
+                <button type="button" class="btn-sm primary" onclick="openFindFriendsModal()">📇 Sync &amp; Invite Contacts</button>
               </div>
             </div>
             <div id="communityMembersGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px;"></div>
@@ -1137,7 +1169,7 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <span style="font-size:14px; font-weight:700; color:var(--text-secondary);">People You May Know</span>
-            <button type="button" class="link-action" style="font-size:12px;" onclick="openFindFriendsModal()">Search</button>
+            <button type="button" class="link-action" style="font-size:12px;" onclick="openFindFriendsModal()">Sync &amp; Invite</button>
           </div>
           <div id="suggestionsList"></div>
         </div>
@@ -1243,6 +1275,7 @@
     const TRAFFIC_VISITS_KEY = "leafsocial_traffic_visits_v1";
     const VISITOR_ID_KEY = "leafsocial_visitor_id_v1";
     const VIP_CREATORS_KEY = "leafsocial_vip_creators_v1";
+    const SYNCED_INVITES_KEY = "leafsocial_synced_invites_v1";
     const LEGACY_LEAFSOCIAL_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80";
     const LEGACY_LEAFSOCIAL_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23e6f4ec'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23238b52'/%3E%3Cpath d='M24 106c4-20 18-32 36-32s32 12 36 32' fill='%23238b52'/%3E%3C/svg%3E";
@@ -1441,6 +1474,7 @@
     let incomingFriendRequests = loadJson(FRIEND_REQS_STORAGE_KEY, []);
     let trafficVisitsLog = loadJson(TRAFFIC_VISITS_KEY, []);
     let vipCreatorsList = loadJson(VIP_CREATORS_KEY, []);
+    let syncedContactInvites = loadJson(SYNCED_INVITES_KEY, []);
     const unreadCounts = {};
     const chatLogs = loadJson(CHAT_LOGS_STORAGE_KEY, {});
     const seenCloudMessageIds = new Set();
@@ -1580,6 +1614,195 @@
       document.execCommand("copy");
       document.body.removeChild(ta);
       showToast(`🏅 Copied ${userName}'s VIP Profile Spotlight Link!`);
+    }
+
+    // =========================================================================
+    // DIRECT EMAIL & PHONE SYNCHRONIZATION + AUTO SIGNUP INVITATION DISPATCH
+    // =========================================================================
+    function buildDirectSignupInviteUrl(targetContact = "", contactName = "", channel = "direct_sync") {
+      const url = new URL("/", getBaseAppOrigin());
+      url.searchParams.set("signup", "1");
+      url.searchParams.set("utm_source", `contact_sync_${channel}`);
+      url.searchParams.set("utm_medium", "direct_invite");
+      if (currentUser.name && currentUser.name !== "Guest Explorer") {
+        url.searchParams.set("invited_by", currentUser.name);
+      }
+      if (contactName && contactName.trim()) {
+        url.searchParams.set("invitee_name", contactName.trim());
+      }
+      if (targetContact && targetContact.trim()) {
+        url.searchParams.set("invitee", targetContact.trim());
+      }
+      url.hash = "signup";
+      return url.toString();
+    }
+
+    function buildSignupInviteMessage(contactName = "", inviteUrl = "") {
+      const greeting = contactName ? `Hi ${contactName}! ` : "Hey! ";
+      const sender = (currentUser.name && currentUser.name !== "Guest Explorer") ? currentUser.name : "a friend";
+      return `${greeting}${sender} invited you to join LeafSocial — share photos, videos, original music tracks, live voice notes & chat in real time! 🌿✨\n\nTap here to create your free account in 10 seconds:\n${inviteUrl}`;
+    }
+
+    function dispatchDirectSignupInvitation(entry, preferredChannel = "auto") {
+      if (!entry || !entry.contact) return;
+      const isEmail = entry.type === "email" || entry.contact.includes("@");
+      const channel = preferredChannel === "auto" ? (isEmail ? "email" : "sms") : preferredChannel;
+      const inviteUrl = buildDirectSignupInviteUrl(entry.contact, entry.name, channel);
+      const messageBody = buildSignupInviteMessage(entry.name, inviteUrl);
+
+      if (channel === "email" && isEmail) {
+        const subject = encodeURIComponent(`${currentUser.name !== "Guest Explorer" ? currentUser.name : "Your friend"} invited you to join LeafSocial 🌿`);
+        const body = encodeURIComponent(messageBody);
+        window.location.href = `mailto:${encodeURIComponent(entry.contact)}?subject=${subject}&body=${body}`;
+      } else if (channel === "whatsapp" && !isEmail) {
+        const digits = entry.contact.replace(/\D/g, "");
+        const waUrl = digits
+          ? `https://api.whatsapp.com/send?phone=${encodeURIComponent(digits)}&text=${encodeURIComponent(messageBody)}`
+          : `https://api.whatsapp.com/send?text=${encodeURIComponent(messageBody)}`;
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      } else if (!isEmail) {
+        const cleanPhone = entry.contact.replace(/[^\d+]/g, "");
+        const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ? "&" : "?";
+        window.location.href = `sms:${encodeURIComponent(cleanPhone)}${sep}body=${encodeURIComponent(messageBody)}`;
+      } else {
+        const subject = encodeURIComponent("You're invited to join LeafSocial 🌿");
+        window.location.href = `mailto:${encodeURIComponent(entry.contact)}?subject=${subject}&body=${encodeURIComponent(messageBody)}`;
+      }
+    }
+
+    function persistSyncedInvites() {
+      saveJson(SYNCED_INVITES_KEY, syncedContactInvites.slice(0, 100));
+    }
+
+    function renderSyncedInvitesQueue() {
+      const box = document.getElementById("syncedInvitesQueueBox");
+      const listEl = document.getElementById("syncedInvitesList");
+      const countEl = document.getElementById("syncedInvitesCount");
+      if (!box || !listEl) return;
+
+      if (!syncedContactInvites.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      if (countEl) countEl.textContent = String(syncedContactInvites.length);
+
+      listEl.innerHTML = syncedContactInvites.map((item) => {
+        const isEmail = item.type === "email" || String(item.contact || "").includes("@");
+        const matchedMember = registeredCommunityMembers.find((m) =>
+          (isEmail && m.email && m.email.toLowerCase() === item.contact.toLowerCase()) ||
+          (!isEmail && m.phone && m.phone.replace(/\D/g, "").endsWith(item.contact.replace(/\D/g, "").slice(-8)))
+        );
+        const statusBadge = matchedMember
+          ? `<span style="font-size:10.5px; font-weight:800; color:#166534; background:#dcfce7; padding:2px 7px; border-radius:999px;">✅ Joined (${escapeHtml(matchedMember.name)})</span>`
+          : `<span style="font-size:10.5px; font-weight:700; color:var(--brand-primary); background:var(--brand-soft); padding:2px 7px; border-radius:999px;">📨 Invite Sent (${escapeHtml(item.channelLabel || (isEmail ? "Email" : "SMS"))})</span>`;
+
+        const actionBtns = matchedMember
+          ? `<button type="button" class="btn-sm primary" style="padding:4px 9px; font-size:11.5px;" onclick="document.getElementById('findFriendsModal').classList.remove('open'); openChat('${escapeJs(matchedMember.name)}')">💬 Chat</button>`
+          : (isEmail
+              ? `<button type="button" class="btn-sm primary" style="padding:4px 9px; font-size:11.5px;" onclick="resendSyncedInvite('${escapeJs(item.id)}', 'email')">✉️ Email</button>`
+              : `<button type="button" class="btn-sm primary" style="padding:4px 9px; font-size:11.5px;" onclick="resendSyncedInvite('${escapeJs(item.id)}', 'sms')">📱 SMS</button>
+                 <button type="button" class="btn-sm" style="padding:4px 9px; font-size:11.5px;" onclick="resendSyncedInvite('${escapeJs(item.id)}', 'whatsapp')">💬 WA</button>`);
+
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border-color); border-radius:9px; margin-bottom:6px; background:var(--bg-body);">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name || item.contact)} ${statusBadge}</div>
+              <div style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isEmail ? "✉️" : "📱"} ${escapeHtml(item.contact)}</div>
+            </div>
+            <div style="display:flex; gap:4px; flex-shrink:0;">${actionBtns}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resendSyncedInvite(inviteId, channel) {
+      const item = syncedContactInvites.find((x) => String(x.id) === String(inviteId));
+      if (!item) return;
+      item.channelLabel = channel.toUpperCase();
+      item.sentAt = Date.now();
+      persistSyncedInvites();
+      renderSyncedInvitesQueue();
+      dispatchDirectSignupInvitation(item, channel);
+    }
+
+    async function synchronizeAndAutoInviteContact(rawContact, rawName = "", preferredChannel = "auto", autoTriggerSend = true) {
+      const cleanRaw = String(rawContact || "").trim();
+      if (!cleanRaw) return null;
+      const isEmail = cleanRaw.includes("@");
+      const normalizedContact = isEmail ? cleanRaw.toLowerCase() : normalizePhone(cleanRaw);
+      if (!normalizedContact || (!isEmail && normalizedContact.replace(/\D/g, "").length < 7)) return null;
+
+      const labelName = String(rawName || "").trim() || (isEmail ? normalizedContact.split("@")[0] : normalizedContact);
+      const chosenChannel = preferredChannel === "auto" ? (isEmail ? "Email" : "SMS") : preferredChannel.toUpperCase();
+
+      const existingIdx = syncedContactInvites.findIndex((x) => x.contact.toLowerCase() === normalizedContact.toLowerCase());
+      const entry = {
+        id: existingIdx !== -1 ? syncedContactInvites[existingIdx].id : ("inv-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+        name: labelName,
+        contact: normalizedContact,
+        type: isEmail ? "email" : "phone",
+        channelLabel: chosenChannel,
+        sentAt: Date.now()
+      };
+
+      if (existingIdx !== -1) syncedContactInvites.splice(existingIdx, 1);
+      syncedContactInvites.unshift(entry);
+      persistSyncedInvites();
+      renderSyncedInvitesQueue();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("member_directory").upsert({
+            contact_key: `invite_${normalizedContact.toLowerCase()}`,
+            full_name: labelName,
+            email: isEmail ? normalizedContact : null,
+            phone: isEmail ? null : normalizedContact,
+            bio: `Invited to LeafSocial by ${currentUser.name} 🌿`,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "contact_key" });
+        } catch (_e) {}
+      }
+
+      if (autoTriggerSend) {
+        dispatchDirectSignupInvitation(entry, preferredChannel);
+      }
+      return entry;
+    }
+
+    function parseContactsFromFileText(fileText) {
+      const found = [];
+      const seen = new Set();
+      const addFound = (contact, name = "") => {
+        const clean = String(contact || "").trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        found.push({ contact: clean, name: String(name || "").trim() });
+      };
+
+      const vcardBlocks = String(fileText || "").split(/BEGIN:VCARD/i);
+      if (vcardBlocks.length > 1) {
+        vcardBlocks.forEach((blk) => {
+          const fnMatch = blk.match(/^FN[^:]*:(.+)$/im);
+          const contactName = fnMatch ? fnMatch[1].trim() : "";
+          const emailMatches = blk.matchAll(/^EMAIL[^:]*:(.+)$/gim);
+          for (const m of emailMatches) addFound(m[1].trim(), contactName);
+          const telMatches = blk.matchAll(/^TEL[^:]*:(.+)$/gim);
+          for (const m of telMatches) addFound(m[1].trim(), contactName);
+        });
+      }
+
+      const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+      (String(fileText || "").match(emailRegex) || []).forEach((em) => addFound(em));
+
+      const phoneRegex = /(?:\+?\d[\d\s\-()]{7,16}\d)/g;
+      (String(fileText || "").match(phoneRegex) || []).forEach((ph) => {
+        if (ph.replace(/\D/g, "").length >= 8) addFound(ph);
+      });
+
+      return found;
     }
 
     // =========================================================================
@@ -2225,6 +2448,25 @@
       const isVipInvite = params.get("vip") === "1" || hash === "#vip-spotlight";
       const invitedCreatorName = (params.get("creator") || params.get("profile") || "").trim();
       const invitedRole = (params.get("role") || "Founding Creator").trim();
+      const prefillInviteeContact = (params.get("invitee") || "").trim();
+      const prefillInviteeName = (params.get("invitee_name") || "").trim();
+      const invitedBy = (params.get("invited_by") || "").trim();
+
+      if (prefillInviteeContact) {
+        const contactInp = document.getElementById("signupContact");
+        if (contactInp && !contactInp.value) contactInp.value = prefillInviteeContact;
+      }
+      if (prefillInviteeName) {
+        const parts = prefillInviteeName.split(/\s+/);
+        const fInp = document.getElementById("firstName");
+        const lInp = document.getElementById("lastName");
+        if (fInp && !fInp.value) fInp.value = parts[0] || "";
+        if (lInp && !lInp.value && parts.length > 1) lInp.value = parts.slice(1).join(" ");
+      }
+      if (invitedBy) {
+        const subEl = document.getElementById("signupModalSubtitle");
+        if (subEl) subEl.textContent = `🌿 ${invitedBy} invited you directly to join LeafSocial! Create your free account below.`;
+      }
 
       if (isVipInvite) {
         sessionStorage.setItem("leafsocial_pending_vip_invite", JSON.stringify({
@@ -2676,6 +2918,7 @@
         const byNameMap = new Map();
         const emailToNameKey = new Map();
         const addMember = (row) => {
+          if (String(row.contact_key || "").startsWith("invite_")) return;
           const name = (row.full_name || "").trim();
           if (!name || name === "Guest Explorer" || name === "LeafSocial Member") return;
           if (isSelfAccount(name, row.email, row.phone, row.contact_key) || isContactHidden(name) || isUserBlocked(name)) return;
@@ -2728,6 +2971,7 @@
         renderCommunityMembersGrid();
         renderSuggestions();
         renderMessengerInbox();
+        renderSyncedInvitesQueue();
       } catch (_e) {
         renderCommunityMembersGrid();
       }
@@ -2742,7 +2986,7 @@
       if (countBadge) countBadge.textContent = `${others.length} ${others.length === 1 ? "contact" : "contacts"}`;
 
       if (others.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1; font-size:12.5px; color:var(--text-secondary);">No other contacts found yet. Tap <strong>↻ Sync</strong> or invite friends to join!</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1; font-size:12.5px; color:var(--text-secondary);">No other contacts found yet. Tap <strong>📇 Sync &amp; Invite Contacts</strong> to sync phone numbers &amp; emails!</div>`;
         return;
       }
 
@@ -3708,6 +3952,7 @@
           supabaseClient.from("profiles").select("*").limit(120)
         ]);
         const matchRow = (rows) => (rows || []).find((r) => {
+          if (String(r.contact_key || "").startsWith("invite_")) return false;
           const rEmail = String(r.email || "").trim().toLowerCase();
           const rKey = String(r.contact_key || "").trim().toLowerCase();
           const rName = String(r.full_name || "").trim().toLowerCase();
@@ -3774,11 +4019,12 @@
               <button type="button" class="btn-sm primary" onclick="openChat('${escapeJs(s.name)}')">💬 Chat</button>
             </div>
           `).join("")
-        : `<p style="font-size:13px; color:var(--text-secondary);">Tap <strong>Search</strong> above to find members.</p>`;
+        : `<p style="font-size:13px; color:var(--text-secondary);">Tap <strong>Sync &amp; Invite</strong> above to invite friends via email or SMS.</p>`;
     }
 
     function openFindFriendsModal() {
       document.getElementById("findFriendsModal").classList.add("open");
+      renderSyncedInvitesQueue();
       renderFindFriendsResults();
       loadCommunityMembers();
     }
@@ -3804,7 +4050,7 @@
               <button type="button" class="btn-sm primary" onclick="document.getElementById('findFriendsModal').classList.remove('open'); openChat('${escapeJs(p.name)}')">💬 Message</button>
             </div>
           `).join("")
-        : `<div style="padding:14px; text-align:center; color:var(--text-secondary); font-size:13px;">No matching contacts found.</div>`;
+        : `<div style="padding:14px; text-align:center; color:var(--text-secondary); font-size:13px;">No matching members yet — enter their email or phone number above to send them a direct signup invite!</div>`;
     }
 
     function renderContacts() {
@@ -3824,7 +4070,7 @@
               </div>
             `;
           }).join("")
-        : `<div style="padding:10px 4px; text-align:center;"><button type="button" class="btn-sm primary" onclick="openFindFriendsModal()">📇 Find Contacts</button></div>`;
+        : `<div style="padding:10px 4px; text-align:center;"><button type="button" class="btn-sm primary" onclick="openFindFriendsModal()">📇 Sync &amp; Invite Contacts</button></div>`;
     }
 
     function renderMessengerInbox(filter = "") {
@@ -4949,6 +5195,82 @@
         });
         document.getElementById("editProfileModal").classList.remove("open");
         showToast("✅ Profile updated!");
+      });
+
+      // DIRECT EMAIL / PHONE CONTACT SYNC & AUTO SIGNUP INVITE HANDLERS
+      document.getElementById("syncDirectContactForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById("syncContactNameInput").value.trim();
+        const targetVal = document.getElementById("syncContactTargetInput").value.trim();
+        const channelVal = document.getElementById("syncInviteChannelSelect").value || "auto";
+        if (!targetVal) return;
+
+        const synced = await synchronizeAndAutoInviteContact(targetVal, nameVal, channelVal, true);
+        if (!synced) {
+          showToast("Enter a valid email address or phone number.");
+          return;
+        }
+        document.getElementById("syncContactNameInput").value = "";
+        document.getElementById("syncContactTargetInput").value = "";
+        showToast(`🚀 Synced ${synced.contact} & opened ${synced.channelLabel} signup invite!`);
+      });
+
+      document.getElementById("syncPhoneAddressBookBtn")?.addEventListener("click", async () => {
+        if ("contacts" in navigator && "select" in navigator.contacts) {
+          try {
+            const picked = await navigator.contacts.select(["name", "email", "tel"], { multiple: true });
+            if (!Array.isArray(picked) || !picked.length) return;
+            let count = 0;
+            let firstEntry = null;
+            for (const c of picked) {
+              const cName = Array.isArray(c.name) ? (c.name[0] || "") : (c.name || "");
+              const emails = Array.isArray(c.email) ? c.email : [];
+              const phones = Array.isArray(c.tel) ? c.tel : [];
+              for (const em of emails) {
+                const res = await synchronizeAndAutoInviteContact(em, cName, "email", false);
+                if (res) { count += 1; if (!firstEntry) firstEntry = res; }
+              }
+              for (const ph of phones) {
+                const res = await synchronizeAndAutoInviteContact(ph, cName, "sms", false);
+                if (res) { count += 1; if (!firstEntry) firstEntry = res; }
+              }
+            }
+            if (firstEntry) dispatchDirectSignupInvitation(firstEntry, "auto");
+            showToast(`📱 Synced ${count} phone contact(s) & launched signup invite!`);
+            return;
+          } catch (_e) {}
+        }
+        showToast("📱 Enter a phone number or email above, or import a .VCF / .CSV file from your phone!");
+        document.getElementById("syncContactTargetInput")?.focus();
+      });
+
+      document.getElementById("importContactsFileInput")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const text = await file.text();
+        const extracted = parseContactsFromFileText(text);
+        if (!extracted.length) {
+          showToast("No emails or phone numbers found in that file.");
+          return;
+        }
+        let syncedCount = 0;
+        let firstEntry = null;
+        for (const item of extracted.slice(0, 50)) {
+          const res = await synchronizeAndAutoInviteContact(item.contact, item.name, "auto", false);
+          if (res) {
+            syncedCount += 1;
+            if (!firstEntry) firstEntry = res;
+          }
+        }
+        if (firstEntry) dispatchDirectSignupInvitation(firstEntry, "auto");
+        showToast(`📂 Imported & synced ${syncedCount} contact(s) — tap SMS, WhatsApp, or Email below to send!`);
+        e.target.value = "";
+      });
+
+      document.getElementById("clearSyncedInvitesBtn")?.addEventListener("click", () => {
+        syncedContactInvites = [];
+        persistSyncedInvites();
+        renderSyncedInvitesQueue();
       });
 
       document.getElementById("searchFriendBtn")?.addEventListener("click", () => renderFindFriendsResults(document.getElementById("findFriendInput").value));
