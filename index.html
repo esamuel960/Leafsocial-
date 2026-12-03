@@ -228,6 +228,10 @@
     .anon-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand-primary); padding: 2px 8px; border-radius: 12px; margin-left: 6px; }
     .story-market-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 12px; border: none; background: #2bb666; color: #062013; font-size: 13.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
     .story-market-cta:hover { background: #34d399; }
+    .music-offer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 8px 10px; margin-top: 9px; font-size: 12.5px; }
+    .music-buy-btn { background: #34d399; color: #062013; border: none; border-radius: 16px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .music-buy-btn:hover { background: #6ee7b7; }
+    .payout-link-card { background: var(--brand-soft); border: 1px solid var(--brand-primary); border-radius: 10px; padding: 11px 12px; margin-bottom: 12px; font-size: 13px; }
 
     .contact-row { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-radius: var(--radius-md); cursor: pointer; gap: 8px; }
     .contact-row:hover { background: var(--bg-hover); }
@@ -429,6 +433,8 @@
         </div>
         <label class="field-label">Bio / Headline</label>
         <input type="text" id="editProfileBio" class="auth-input" />
+        <label class="field-label">💸 Creator Payout / Store Link (Paystack, Selar, Flutterwave, or Bank Info)</label>
+        <input type="text" id="editPayoutLink" class="auth-input" placeholder="e.g. https://paystack.com/pay/yourname or https://selar.co/yourstore" />
         <div class="form-row-2">
           <div><label class="field-label">City / Location</label><input type="text" id="editProfileLocation" class="auth-input" /></div>
           <div><label class="field-label">Favorite Topic</label><input type="text" id="editProfileInterest" class="auth-input" /></div>
@@ -607,7 +613,7 @@
     </div>
   </div>
 
-  <!-- CREATOR TIP MODAL -->
+  <!-- CREATOR TIP & REAL PAYOUT MODAL -->
   <div id="tipModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
@@ -617,6 +623,7 @@
         </div>
         <button type="button" class="modal-close" id="closeTipModalBtn">&times;</button>
       </div>
+      <div id="tipCreatorPayoutBox" class="payout-link-card hidden"></div>
       <div style="display:flex; gap:6px; margin-bottom:10px;">
         <button type="button" class="btn-sm primary" id="tipCurrencyNgnBtn" style="flex:1;" onclick="setTipCurrency('NGN')">🇳🇬 Naira (₦)</button>
         <button type="button" class="btn-sm" id="tipCurrencyUsdBtn" style="flex:1;" onclick="setTipCurrency('USD')">💵 USD ($)</button>
@@ -628,7 +635,10 @@
         <button type="button" class="tip-preset-btn" data-amount="5000">₦5,000</button>
       </div>
       <input type="number" id="tipCustomAmount" class="auth-input" value="500" min="1" />
-      <button type="button" class="btn btn-primary" id="confirmTipBtn">💸 Spray / Send Tip Now</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="confirmTipBtn" style="flex:1;">💸 Spray / Send Tip Now</button>
+        <button type="button" class="btn-sm" id="tipMessageCreatorBtn">💬 Message</button>
+      </div>
     </div>
   </div>
 
@@ -852,12 +862,16 @@
 
               <div id="musicAttachmentPanel" class="composer-panel hidden">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                  <strong style="font-size:13.5px;">🎵 Share Music Track</strong>
+                  <strong style="font-size:13.5px;">🎵 Share &amp; Monetize Music Track</strong>
                   <button type="button" class="btn-sm" id="closeMusicPanelBtn">&times;</button>
                 </div>
                 <div class="form-row-2" style="margin-bottom:8px;">
                   <input type="text" id="musicTitleInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Track title" />
                   <input type="text" id="musicArtistInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Artist name" />
+                </div>
+                <div class="form-row-2" style="margin-bottom:8px;">
+                  <input type="text" id="musicOfferLabelInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Offer / Price (e.g. Beat Lease ₦15,000 or Free Tip)" />
+                  <input type="url" id="musicBuyLinkInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Buy/Paystack/Selar URL (optional)" />
                 </div>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                   <input type="url" id="musicUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste MP3/audio URL or upload file..." />
@@ -954,6 +968,7 @@
               <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--text-secondary);">
                 <span id="profileLocationBadge">📍 Lagos, Nigeria</span>
                 <span id="profileInterestBadge">🌿 Nature &amp; Music</span>
+                <span id="profilePayoutBadge" class="hidden" style="color:var(--brand-primary); font-weight:700;"></span>
               </div>
               <div class="profile-tabs-bar" id="profileTabsBar">
                 <button type="button" class="profile-tab-btn active" data-tab="posts">Posts</button>
@@ -1062,6 +1077,7 @@
       avatarUrl: DEFAULT_AVATAR,
       coverUrl: DEFAULT_COVER,
       bio: "Outdoor explorer & LeafSocial creator 🌿",
+      payoutLink: "",
       location: "Lagos, Nigeria",
       interest: "Nature & Music"
     };
@@ -1872,6 +1888,7 @@
             avatarUrl: (row.avatar_url && row.avatar_url !== DEFAULT_AVATAR) ? row.avatar_url : (prev.avatarUrl || row.avatar_url || DEFAULT_AVATAR),
             coverUrl: row.cover_url || prev.coverUrl || DEFAULT_COVER,
             bio: row.bio || prev.bio || "LeafSocial member 🌿",
+            payoutLink: extractPayoutLinkFromBio(row.bio) || prev.payoutLink || "",
             location: row.location || prev.location || "Lagos, Nigeria",
             interest: row.interest || prev.interest || "Community"
           });
@@ -1881,6 +1898,7 @@
             avatarUrl: byNameMap.get(existingKey).avatarUrl,
             coverUrl: byNameMap.get(existingKey).coverUrl,
             bio: byNameMap.get(existingKey).bio,
+            payoutLink: byNameMap.get(existingKey).payoutLink,
             location: byNameMap.get(existingKey).location,
             interest: byNameMap.get(existingKey).interest,
             email: byNameMap.get(existingKey).email,
@@ -2002,6 +2020,20 @@
       return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
 
+    function extractPayoutLinkFromBio(bioText) {
+      const m = String(bioText || "").match(/https?:\/\/[^\s)]+/i);
+      return m ? m[0] : "";
+    }
+
+    function getUserPayoutLink(userName) {
+      if (isSelfAccount(userName)) {
+        return currentUser.payoutLink || extractPayoutLinkFromBio(currentUser.bio) || "";
+      }
+      const dir = directoryProfiles[userName] || {};
+      const reg = registeredCommunityMembers.find((m) => m.name.toLowerCase() === String(userName || "").toLowerCase());
+      return reg?.payoutLink || dir.payoutLink || extractPayoutLinkFromBio(reg?.bio || dir.bio) || "";
+    }
+
     function toggleDarkMode() {
       document.body.classList.toggle("dark");
       const isDark = document.body.classList.contains("dark");
@@ -2061,7 +2093,7 @@
 
     function clearPendingMedia() {
       pendingMedia = { type: null, url: "", label: "", meta: {}, rawFile: null, uploadPromise: null };
-      ["photoUrlInput", "videoUrlInput", "musicUrlInput", "musicTitleInput", "musicArtistInput"].forEach((id) => {
+      ["photoUrlInput", "videoUrlInput", "musicUrlInput", "musicTitleInput", "musicArtistInput", "musicOfferLabelInput", "musicBuyLinkInput"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
@@ -2433,6 +2465,20 @@
       showToast(`💬 Ready to message ${seller} about their Story!`);
     }
 
+    function inquireAboutMusicTrack(authorName, trackTitle) {
+      if (isSelfAccount(authorName)) {
+        openEditProfileModal();
+        showToast("💡 Add your Paystack, Selar, or Flutterwave link in Edit Profile so buyers can pay you directly!");
+        return;
+      }
+      openChat(authorName);
+      const chatInput = document.getElementById("miniChatInput");
+      if (chatInput) {
+        chatInput.value = `Hi ${authorName}! 🎵 I listened to "${trackTitle}" on LeafSocial — how can I license/buy or support this track?`;
+        chatInput.focus();
+      }
+    }
+
     function renderPostMedia(post) {
       if (!post.mediaType) return "";
       const hasUrl = Boolean(post.mediaUrl && post.mediaUrl.trim());
@@ -2445,11 +2491,20 @@
       }
       if (post.mediaType === "music") {
         const meta = post.mediaMeta || {};
+        const trackTitle = meta.title || "Original Music Track";
+        const offerLabel = meta.offerLabel || "";
+        const buyLink = meta.buyLink || getUserPayoutLink(post.author);
         const playerHtml = hasUrl
           ? `<audio controls preload="metadata" playsinline src="${escapeHtml(post.mediaUrl)}" onerror="this.nextElementSibling.classList.remove('hidden')"></audio>
              <div class="hidden" style="font-size:12px; color:#fecaca; margin-top:6px;">⚠️ Audio link expired or unsupported format. Try uploading MP3/M4A/WAV or pasting a direct audio URL.</div>`
           : `<div style="font-size:12px; color:#fde68a;">⚠️ Audio file did not finish uploading. Re-upload track to play across all devices.</div>`;
-        return `<div class="music-card"><div class="music-card-header"><div class="music-disc">🎵</div><div><div style="font-weight:700; font-size:15px;">${escapeHtml(meta.title || "Original Music Track")}</div><div style="font-size:12.5px; opacity:0.88;">${escapeHtml(meta.artist || post.author)}</div></div></div>${playerHtml}</div>`;
+        const ctaHtml = buyLink
+          ? `<a class="music-buy-btn" href="${escapeHtml(buyLink)}" target="_blank" rel="noopener noreferrer">💳 Buy / Support Track &rarr;</a>`
+          : `<button type="button" class="music-buy-btn" onclick="inquireAboutMusicTrack('${escapeJs(post.author)}', '${escapeJs(trackTitle)}')">💬 License / Buy via DM</button>`;
+        const offerBarHtml = (offerLabel || buyLink || !post.isAnonymous)
+          ? `<div class="music-offer-bar"><span>🏷️ ${escapeHtml(offerLabel || "Available for Fan Tipping & Beat/Song Licensing")}</span>${ctaHtml}</div>`
+          : "";
+        return `<div class="music-card"><div class="music-card-header"><div class="music-disc">🎵</div><div><div style="font-weight:700; font-size:15px;">${escapeHtml(trackTitle)}</div><div style="font-size:12.5px; opacity:0.88;">${escapeHtml(meta.artist || post.author)}</div></div></div>${playerHtml}${offerBarHtml}</div>`;
       }
       if (post.mediaType === "voice") {
         const meta = post.mediaMeta || {};
@@ -2593,11 +2648,21 @@
       const isFriend = contacts.some((c) => c.toLowerCase() === userName.toLowerCase());
       const dirProfile = directoryProfiles[userName] || {};
       const registeredMatch = registeredCommunityMembers.find((m) => m.name.toLowerCase() === userName.toLowerCase());
+      const payoutUrl = getUserPayoutLink(userName);
       document.getElementById("profileDisplayName").textContent = userName;
       document.getElementById("profileStatsSummary").textContent = `${contacts.length} friends`;
       document.getElementById("profileBioText").textContent = isMe ? (currentUser.bio || "Outdoor explorer & LeafSocial creator 🌿") : (registeredMatch?.bio || dirProfile.bio || "LeafSocial member 🌿");
       document.getElementById("profileLocationBadge").textContent = `📍 ${isMe ? (currentUser.location || "Lagos, Nigeria") : (registeredMatch?.location || dirProfile.location || "Lagos, Nigeria")}`;
       document.getElementById("profileInterestBadge").textContent = `🌿 ${isMe ? (currentUser.interest || "Nature & Music") : (registeredMatch?.interest || dirProfile.interest || "Community")}`;
+      const payoutBadge = document.getElementById("profilePayoutBadge");
+      if (payoutBadge) {
+        if (payoutUrl) {
+          payoutBadge.innerHTML = `💸 <a href="${escapeHtml(payoutUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-primary); text-decoration:underline;">Support / Store Link</a>`;
+          payoutBadge.classList.remove("hidden");
+        } else {
+          payoutBadge.classList.add("hidden");
+        }
+      }
       document.getElementById("profileAvatarImg").src = isMe ? (currentUser.avatarUrl || DEFAULT_AVATAR) : (registeredMatch?.avatarUrl || dirProfile.avatarUrl || DEFAULT_AVATAR);
       document.getElementById("profileCoverImg").src = isMe ? (currentUser.coverUrl || DEFAULT_COVER) : (registeredMatch?.coverUrl || dirProfile.coverUrl || DEFAULT_COVER);
       document.getElementById("profileAvatarUploadBadge").classList.toggle("hidden", !isMe);
@@ -2605,8 +2670,8 @@
 
       const actionArea = document.getElementById("profileActionButtons");
       actionArea.innerHTML = isMe
-        ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openTrafficModal()">📊 Traffic Monitor</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile</button>`
-        : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
+        ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openTrafficModal()">📊 Traffic Monitor</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile &amp; Payout Link</button>`
+        : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button><button type="button" class="profile-fb-btn" onclick="openTipModal('${escapeJs(userName)}')">💸 Tip / Buy</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
       renderProfileTabBody();
     }
 
@@ -2716,6 +2781,7 @@
         avatarUrl: currentUser.avatarUrl,
         coverUrl: currentUser.coverUrl,
         bio: currentUser.bio,
+        payoutLink: currentUser.payoutLink,
         location: currentUser.location,
         interest: currentUser.interest
       });
@@ -2727,6 +2793,7 @@
         avatarUrl: currentUser.avatarUrl || DEFAULT_AVATAR,
         coverUrl: currentUser.coverUrl || DEFAULT_COVER,
         bio: currentUser.bio || "",
+        payoutLink: currentUser.payoutLink || "",
         location: currentUser.location || "Lagos, Nigeria",
         interest: currentUser.interest || "Nature & Music",
         email: currentUser.email || "",
@@ -2759,6 +2826,8 @@
 
       if (supabaseClient && currentUser.name !== "Guest Explorer") {
         const contactKey = (currentUser.email || currentUser.phone || currentUser.name).toLowerCase();
+        const cleanBaseBio = String(currentUser.bio || "LeafSocial member 🌿").replace(/\s*\|\s*💸\s*https?:\/\/\S+/gi, "").trim();
+        const syncedBio = currentUser.payoutLink ? `${cleanBaseBio} | 💸 ${currentUser.payoutLink}` : cleanBaseBio;
         try {
           await supabaseClient.from("member_directory").upsert({
             contact_key: contactKey,
@@ -2767,7 +2836,7 @@
             phone: currentUser.phone || null,
             avatar_url: currentUser.avatarUrl || DEFAULT_AVATAR,
             cover_url: currentUser.coverUrl || DEFAULT_COVER,
-            bio: currentUser.bio || "LeafSocial member 🌿",
+            bio: syncedBio,
             location: currentUser.location || "Lagos, Nigeria",
             interest: currentUser.interest || "Nature & Music",
             updated_at: new Date().toISOString()
@@ -2782,7 +2851,7 @@
               phone: currentUser.phone || null,
               avatar_url: currentUser.avatarUrl || DEFAULT_AVATAR,
               cover_url: currentUser.coverUrl || DEFAULT_COVER,
-              bio: currentUser.bio || "LeafSocial member 🌿",
+              bio: syncedBio,
               location: currentUser.location || "Lagos, Nigeria",
               interest: currentUser.interest || "Nature & Music",
               updated_at: new Date().toISOString()
@@ -2820,6 +2889,7 @@
           avatarUrl: found.avatar_url || DEFAULT_AVATAR,
           coverUrl: found.cover_url || DEFAULT_COVER,
           bio: found.bio || "Outdoor explorer & LeafSocial creator 🌿",
+          payoutLink: extractPayoutLinkFromBio(found.bio),
           location: found.location || "Lagos, Nigeria",
           interest: found.interest || "Nature & Music"
         };
@@ -2833,6 +2903,7 @@
       document.getElementById("editProfileEmail").value = currentUser.email || "";
       document.getElementById("editProfilePhone").value = currentUser.phone || "";
       document.getElementById("editProfileBio").value = currentUser.bio || "";
+      document.getElementById("editPayoutLink").value = currentUser.payoutLink || extractPayoutLinkFromBio(currentUser.bio) || "";
       document.getElementById("editProfileLocation").value = currentUser.location || "";
       document.getElementById("editProfileInterest").value = currentUser.interest || "";
       document.getElementById("editAvatarUrl").value = currentUser.avatarUrl || "";
@@ -3112,6 +3183,27 @@
     function openTipModal(recipientName) {
       currentTipRecipient = recipientName;
       document.getElementById("tipRecipientLabel").textContent = `Spray Naira or tip to support ${recipientName}`;
+      const payoutUrl = getUserPayoutLink(recipientName);
+      const payoutBox = document.getElementById("tipCreatorPayoutBox");
+      if (payoutBox) {
+        if (payoutUrl) {
+          payoutBox.innerHTML = `
+            <div style="font-weight:800; color:var(--brand-primary); margin-bottom:4px;">💳 Direct Payment / Store Link Available</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Pay ${escapeHtml(recipientName)} directly via their Paystack / Selar / Flutterwave checkout:</div>
+            <a href="${escapeHtml(payoutUrl)}" target="_blank" rel="noopener noreferrer" class="btn-sm primary" style="text-decoration:none;">Open ${escapeHtml(recipientName)}'s Payment Page &rarr;</a>
+          `;
+          payoutBox.classList.remove("hidden");
+        } else if (isSelfAccount(recipientName)) {
+          payoutBox.innerHTML = `
+            <div style="font-weight:800; color:var(--brand-primary); margin-bottom:4px;">💡 Add Your Paystack / Selar Link to Get Paid</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Paste your Paystack, Selar, or Flutterwave link in Edit Profile so fans can send real money to your account.</div>
+            <button type="button" class="btn-sm primary" onclick="document.getElementById('tipModal').classList.remove('open'); openEditProfileModal();">➕ Add Payout Link Now</button>
+          `;
+          payoutBox.classList.remove("hidden");
+        } else {
+          payoutBox.classList.add("hidden");
+        }
+      }
       setTipCurrency(currentTipCurrency);
       document.getElementById("tipModal").classList.add("open");
     }
@@ -3402,13 +3494,15 @@
         if (!file) return;
         const title = document.getElementById("musicTitleInput").value.trim() || file.name.replace(/\.[^/.]+$/, "");
         const artist = document.getElementById("musicArtistInput").value.trim() || currentUser.name;
+        const offerLabel = document.getElementById("musicOfferLabelInput")?.value.trim() || "";
+        const buyLink = document.getElementById("musicBuyLinkInput")?.value.trim() || "";
         const localPreview = URL.createObjectURL(file);
         const upPromise = uploadMediaFileToCloud(file, "music", "audio");
         pendingMedia = {
           type: "music",
           url: localPreview,
           label: `🎵 Track: ${title} (Uploading...)`,
-          meta: { title, artist },
+          meta: { title, artist, offerLabel, buyLink },
           rawFile: file,
           uploadPromise: upPromise
         };
@@ -3428,7 +3522,9 @@
         if (v) {
           const title = document.getElementById("musicTitleInput").value.trim() || "Original Music Track";
           const artist = document.getElementById("musicArtistInput").value.trim() || currentUser.name;
-          pendingMedia = { type: "music", url: v, label: `🎵 Track: ${title}`, meta: { title, artist }, rawFile: null, uploadPromise: null };
+          const offerLabel = document.getElementById("musicOfferLabelInput")?.value.trim() || "";
+          const buyLink = document.getElementById("musicBuyLinkInput")?.value.trim() || "";
+          pendingMedia = { type: "music", url: v, label: `🎵 Track: ${title}`, meta: { title, artist, offerLabel, buyLink }, rawFile: null, uploadPromise: null };
           renderAttachmentBadge();
         }
       });
@@ -3531,6 +3627,7 @@
         const newEmail = document.getElementById("editProfileEmail").value.trim();
         const newPhone = document.getElementById("editProfilePhone").value.trim();
         const newBio = document.getElementById("editProfileBio").value.trim();
+        const newPayoutLink = document.getElementById("editPayoutLink").value.trim();
         const newLoc = document.getElementById("editProfileLocation").value.trim();
         const newInt = document.getElementById("editProfileInterest").value.trim();
         const newAvatar = document.getElementById("editAvatarUrl").value.trim() || currentUser.avatarUrl;
@@ -3542,13 +3639,14 @@
           email: newEmail || currentUser.email,
           phone: newPhone || currentUser.phone,
           bio: newBio,
+          payoutLink: newPayoutLink,
           location: newLoc || "Lagos, Nigeria",
           interest: newInt || "Nature & Music",
           avatarUrl: newAvatar,
           coverUrl: newCover
         });
         document.getElementById("editProfileModal").classList.remove("open");
-        showToast("✅ Profile & photos saved!");
+        showToast("✅ Profile & payout details saved!");
       });
 
       // Story photo/video/text inputs & preview
@@ -3687,11 +3785,22 @@
       document.getElementById("findFriendInput").addEventListener("input", (e) => renderFindFriendsResults(e.target.value));
       document.getElementById("showAllMembersBtn").addEventListener("click", async () => { document.getElementById("findFriendInput").value = ""; await loadCommunityMembers(); renderFindFriendsResults(""); });
       document.getElementById("closeTipModalBtn").addEventListener("click", () => document.getElementById("tipModal").classList.remove("open"));
+      document.getElementById("tipMessageCreatorBtn")?.addEventListener("click", () => {
+        const target = currentTipRecipient;
+        document.getElementById("tipModal").classList.remove("open");
+        if (target && !isSelfAccount(target)) openChat(target);
+      });
       document.getElementById("confirmTipBtn").addEventListener("click", () => {
         const amt = Number(document.getElementById("tipCustomAmount").value || 500).toLocaleString();
         const symbol = currentTipCurrency === "NGN" ? "₦" : "$";
+        const payoutUrl = getUserPayoutLink(currentTipRecipient);
         document.getElementById("tipModal").classList.remove("open");
-        showToast(`💸 Sprayed ${symbol}${amt} to ${currentTipRecipient}!`);
+        if (payoutUrl) {
+          window.open(payoutUrl, "_blank", "noopener,noreferrer");
+          showToast(`💸 Opening ${currentTipRecipient}'s payment page for ${symbol}${amt}!`);
+        } else {
+          showToast(`💸 Sprayed ${symbol}${amt} to ${currentTipRecipient}!`);
+        }
       });
 
       document.getElementById("passwordResetForm").addEventListener("submit", async (e) => {
@@ -3857,8 +3966,12 @@
         if (mediaType === "music") {
           const typedTitle = document.getElementById("musicTitleInput")?.value.trim();
           const typedArtist = document.getElementById("musicArtistInput")?.value.trim();
+          const typedOffer = document.getElementById("musicOfferLabelInput")?.value.trim();
+          const typedBuyLink = document.getElementById("musicBuyLinkInput")?.value.trim();
           if (typedTitle) mediaMeta.title = typedTitle;
           if (typedArtist) mediaMeta.artist = typedArtist;
+          if (typedOffer) mediaMeta.offerLabel = typedOffer;
+          if (typedBuyLink) mediaMeta.buyLink = typedBuyLink;
         }
 
         if (pendingMedia.uploadPromise) {
