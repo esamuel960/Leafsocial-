@@ -262,6 +262,10 @@
     .voice-reply-btn.recording { background: #dc2626; color: #ffffff; border-color: #dc2626; }
     .comment-voice-audio { width: 100%; height: 32px; margin-top: 5px; }
     .anon-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand-primary); padding: 2px 8px; border-radius: 12px; margin-left: 6px; }
+    .vip-creator-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+    .vip-spotlight-banner { background: linear-gradient(135deg, #0f3d26 0%, #1b6e41 55%, #238b52 100%); color: #ffffff; border-radius: var(--radius-lg); padding: 14px; margin-bottom: 14px; box-shadow: var(--shadow-card); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .vip-spotlight-chip { display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+    .vip-spotlight-chip:hover { background: rgba(255, 255, 255, 0.24); transform: translateY(-1px); }
     .story-market-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 12px; border: none; background: #2bb666; color: #062013; font-size: 13.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
     .story-market-cta:hover { background: #34d399; }
     .music-offer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 8px 10px; margin-top: 9px; font-size: 12.5px; }
@@ -403,10 +407,11 @@
       <div class="modal-header">
         <div>
           <h2 style="font-size: 21px;">Create a New Account</h2>
-          <p style="font-size: 13px; color: var(--text-secondary);">Instant signup — start posting &amp; connecting right away.</p>
+          <p id="signupModalSubtitle" style="font-size: 13px; color: var(--text-secondary);">Instant signup — start posting &amp; connecting right away.</p>
         </div>
         <button type="button" class="modal-close" id="closeSignupModalBtn">&times;</button>
       </div>
+      <div id="vipInviteBanner" class="status-banner success hidden" style="font-weight:700;">🏅 VIP Founding Creator Spotlight Invite Activated! Your profile will automatically receive the Founding Creator badge &amp; top feed feature.</div>
       <div id="signupStatus" class="status-banner hidden"></div>
       <form id="signupForm">
         <div class="form-row-2">
@@ -822,6 +827,7 @@
         </div>
       </div>
       <button type="button" class="fb-menu-item" id="menuShareAppBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">↗️</span><span>Share LeafSocial White Poster</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item" id="menuCopyVipCreatorLinkBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🏅</span><span>Generate VIP Creator Spotlight Link</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenTrafficBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📊</span><span>Traffic &amp; Referral Monitor</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSettingsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">⚙️</span><span>Settings &amp; Privacy</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSoundsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔔</span><span>Notification Sounds &amp; Tunes (40)</span></span><span>›</span></button>
@@ -1011,10 +1017,25 @@
           <!-- QUICK SHARE WITH WHITE POSTER BAR -->
           <div class="social-share-bar">
             <div style="font-size:12.5px; line-height:1.35;">
-              <strong style="color:var(--brand-primary);">🖼️ White Launch Poster Attached:</strong>
-              <span>Share the white LeafSocial poster image + signup link to WhatsApp, Facebook, X &amp; Telegram.</span>
+              <strong style="color:var(--brand-primary);">🖼️ White Launch Poster &amp; VIP Creator Links:</strong>
+              <span>Share your poster or generate a VIP Founding Creator link for musicians &amp; skit makers.</span>
             </div>
-            <button type="button" class="btn-sm primary" onclick="openShareModalForApp()">↗️ Share Poster</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-sm" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="openVipCreatorInviteGenerator()">🏅 VIP Creator Link</button>
+              <button type="button" class="btn-sm primary" onclick="openShareModalForApp()">↗️ Share Poster</button>
+            </div>
+          </div>
+
+          <!-- VIP FOUNDING CREATOR SPOTLIGHT SHOWCASE -->
+          <div id="vipSpotlightShowcase" class="vip-spotlight-banner hidden">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+              <div style="font-size:13.5px; font-weight:800; display:flex; align-items:center; gap:6px;">
+                <span>🏅 VIP Founding Creator Spotlight</span>
+                <span style="font-size:11px; background:rgba(251,191,36,0.22); border:1px solid rgba(251,191,36,0.5); color:#fde68a; padding:2px 8px; border-radius:999px;">Featured Creators</span>
+              </div>
+              <button type="button" class="btn-sm" style="background:#fde68a; color:#78350f; border:none; font-size:11.5px;" onclick="openVipCreatorInviteGenerator()">+ Invite Creator</button>
+            </div>
+            <div id="vipSpotlightCreatorsList" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
           </div>
 
           <!-- REGISTERED COMMUNITY MEMBERS & CONTACTS CARD -->
@@ -1158,6 +1179,46 @@
 
   <div id="toastPopup" class="toast-popup hidden"></div>
 
+  <!-- VIP CREATOR SPOTLIGHT LINK GENERATOR MODAL -->
+  <div id="vipCreatorModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 470px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 19px;">🏅 VIP Founding Creator Link</h2>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">Create a custom VIP spotlight link for any musician, comedian, or skit maker.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeVipCreatorModalBtn">&times;</button>
+      </div>
+
+      <label class="field-label">Creator / Stage Name (Optional — personalizes their welcome &amp; profile)</label>
+      <input type="text" id="vipCreatorTargetNameInput" class="auth-input" placeholder="e.g. Sabinus, Blaqbonez, or leave blank for general VIP link" />
+
+      <label class="field-label">Creator Category</label>
+      <select id="vipCreatorCategorySelect" class="auth-input" style="padding:11px;">
+        <option value="Musician & Producer">🎵 Musician / Beatmaker</option>
+        <option value="Comedian & Skit Maker">😂 Comedian / Skit Maker</option>
+        <option value="Content Creator & Influencer">🎥 Content Creator / Influencer</option>
+      </select>
+
+      <label class="field-label">Your VIP Spotlight Invite Link</label>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="vipGeneratedLinkOutput" class="auth-input" style="margin-bottom:0; font-size:12.5px; padding:9px;" readonly />
+        <button type="button" class="btn-sm primary" id="copyVipGeneratedLinkBtn">📋 Copy Link</button>
+      </div>
+
+      <div style="background:var(--brand-soft); border:1px solid var(--border-color); border-radius:10px; padding:10px; font-size:12.5px; margin-bottom:12px; line-height:1.45;">
+        <strong>✨ What happens when they tap this link:</strong><br/>
+        1. Opens LeafSocial with a <strong>VIP Founding Creator</strong> welcome banner.<br/>
+        2. Awards them the gold <strong>🏅 Founding Creator</strong> badge &amp; pins them in the <strong>VIP Spotlight Showcase</strong>.<br/>
+        3. Gives them a direct shareable profile link (<code>?profile=TheirName&amp;vip=1</code>).
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-primary" id="shareVipLinkWhatsappBtn" style="flex:1;">💬 Send VIP Invite on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
@@ -1181,7 +1242,7 @@
     const CHAT_LOGS_STORAGE_KEY = "leafsocial_chat_logs_v1";
     const TRAFFIC_VISITS_KEY = "leafsocial_traffic_visits_v1";
     const VISITOR_ID_KEY = "leafsocial_visitor_id_v1";
-
+    const VIP_CREATORS_KEY = "leafsocial_vip_creators_v1";
     const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80";
     const DEFAULT_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
 
@@ -1300,6 +1361,7 @@
     let initialPosts = loadJson(POSTS_STORAGE_KEY, []);
     let incomingFriendRequests = loadJson(FRIEND_REQS_STORAGE_KEY, []);
     let trafficVisitsLog = loadJson(TRAFFIC_VISITS_KEY, []);
+    let vipCreatorsList = loadJson(VIP_CREATORS_KEY, []);
     const unreadCounts = {};
     const chatLogs = loadJson(CHAT_LOGS_STORAGE_KEY, {});
     const seenCloudMessageIds = new Set();
@@ -1321,107 +1383,131 @@
     }
 
     // =========================================================================
-    // EMOJI PICKER HELPERS (COMPOSER, PHOTO, VIDEO, MUSIC, STORIES, COMMENTS & CHAT)
+    // VIP FOUNDING CREATOR SPOTLIGHT LINKS & BADGES
     // =========================================================================
-    let lastFocusedEmojiTarget = null;
-
-    function insertTextAtCursor(inputEl, snippet) {
-      if (!inputEl) return;
-      const start = inputEl.selectionStart ?? inputEl.value.length;
-      const end = inputEl.selectionEnd ?? inputEl.value.length;
-      const before = inputEl.value.slice(0, start);
-      const after = inputEl.value.slice(end);
-      inputEl.value = before + snippet + after;
-      const newPos = start + snippet.length;
-      inputEl.focus();
-      try { inputEl.setSelectionRange(newPos, newPos); } catch (_e) {}
-      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+    function getBaseAppOrigin() {
+      return (window.location.origin && window.location.origin.startsWith("http") && !window.location.origin.includes("localhost"))
+        ? window.location.origin
+        : "https://leafsocial-lilac.vercel.app";
     }
 
-    function insertEmojiIntoComposerTarget(emoji) {
-      const validIds = [
-        "postInput",
-        "musicTitleInput",
-        "musicArtistInput",
-        "musicOfferLabelInput",
-        "storyCaption",
-        "editDisplayName",
-        "editProfileBio"
-      ];
-      let target = (lastFocusedEmojiTarget && document.body.contains(lastFocusedEmojiTarget) && !lastFocusedEmojiTarget.closest(".hidden"))
-        ? lastFocusedEmojiTarget
-        : document.getElementById("postInput");
-      if (!target || !validIds.includes(target.id)) {
-        target = document.getElementById("postInput");
+    function buildVipCreatorSpotlightUrl(creatorName = "", category = "Founding Creator") {
+      const url = new URL("/", getBaseAppOrigin());
+      url.searchParams.set("vip", "1");
+      url.searchParams.set("utm_source", "vip_creator_invite");
+      if (creatorName && creatorName.trim()) {
+        url.searchParams.set("creator", creatorName.trim());
+        url.searchParams.set("profile", creatorName.trim());
+      } else {
+        url.searchParams.set("signup", "1");
       }
-      insertTextAtCursor(target, emoji);
+      if (category) url.searchParams.set("role", category);
+      url.hash = creatorName && creatorName.trim() ? "vip-spotlight" : "signup";
+      return url.toString();
     }
 
-    function insertEmojiForMedia(mediaKind, emoji) {
-      if (mediaKind === "music") {
-        const musicTitle = document.getElementById("musicTitleInput");
-        const musicOffer = document.getElementById("musicOfferLabelInput");
-        const postBox = document.getElementById("postInput");
-        if (lastFocusedEmojiTarget && [musicTitle, musicOffer, postBox].includes(lastFocusedEmojiTarget)) {
-          insertTextAtCursor(lastFocusedEmojiTarget, emoji);
-          return;
+    function buildUserProfileShareUrl(userName) {
+      const url = new URL("/", getBaseAppOrigin());
+      url.searchParams.set("profile", String(userName || "").trim());
+      if (isVipCreator(userName)) url.searchParams.set("vip", "1");
+      url.searchParams.set("utm_source", "profile_spotlight");
+      return url.toString();
+    }
+
+    function isVipCreator(userName) {
+      const clean = String(userName || "").trim().toLowerCase();
+      if (!clean) return false;
+      if (isSelfAccount(userName) && currentUser.isVipCreator) return true;
+      if (vipCreatorsList.some((v) => String(v.name || "").trim().toLowerCase() === clean)) return true;
+      const dir = directoryProfiles[userName] || {};
+      return Boolean(dir.isVipCreator || String(dir.bio || "").includes("🏅"));
+    }
+
+    function markUserAsVipCreator(userName, roleLabel = "Founding Creator") {
+      const clean = String(userName || "").trim();
+      if (!clean || clean === "Guest Explorer") return;
+      const lower = clean.toLowerCase();
+      if (!vipCreatorsList.some((v) => String(v.name || "").trim().toLowerCase() === lower)) {
+        vipCreatorsList.unshift({ name: clean, role: roleLabel, addedAt: Date.now() });
+        saveJson(VIP_CREATORS_KEY, vipCreatorsList.slice(0, 50));
+      }
+      if (directoryProfiles[clean]) {
+        directoryProfiles[clean].isVipCreator = true;
+        persistDirectory();
+      }
+      if (isSelfAccount(clean)) {
+        currentUser.isVipCreator = true;
+        saveActiveSession(currentUser);
+      }
+      renderVipSpotlightShowcase();
+      renderPosts();
+    }
+
+    function renderVipSpotlightShowcase() {
+      const box = document.getElementById("vipSpotlightShowcase");
+      const listEl = document.getElementById("vipSpotlightCreatorsList");
+      if (!box || !listEl) return;
+
+      const allVips = [];
+      const seen = new Set();
+      if (currentUser.isVipCreator && currentUser.name && currentUser.name !== "Guest Explorer") {
+        seen.add(currentUser.name.toLowerCase());
+        allVips.push({ name: currentUser.name, role: "Founder / VIP" });
+      }
+      vipCreatorsList.forEach((v) => {
+        const lower = String(v.name || "").trim().toLowerCase();
+        if (lower && !seen.has(lower) && !isUserBlocked(v.name)) {
+          seen.add(lower);
+          allVips.push(v);
         }
-        if (musicTitle && !musicTitle.value.trim()) {
-          insertTextAtCursor(musicTitle, emoji);
-          return;
-        }
-      }
-      insertTextAtCursor(document.getElementById("postInput"), emoji);
-    }
-
-    function renderEmojiPickers() {
-      const postGrid = document.getElementById("postEmojiGrid");
-      if (postGrid) {
-        postGrid.innerHTML = QUICK_EMOJIS.map((em) =>
-          `<button type="button" class="emoji-cell-btn" onmousedown="event.preventDefault()" onclick="insertEmojiIntoComposerTarget('${em}')">${em}</button>`
-        ).join("");
-      }
-
-      const mediaEmojiSets = {
-        photo: ["📸", "🔥", "😍", "✨", "🌿", "💚", "🛍️", "💯", "🙌", "🥳"],
-        video: ["🎥", "🎬", "🔥", "😂", "🤩", "👏", "💯", "🚀", "⚽", "🎶"],
-        music: ["🎵", "🎶", "🔥", "🎧", "🎤", "🎹", "🥁", "💯", "❤️", "🇳🇬"],
-        voice: ["🎙️", "🗣️", "😂", "🔥", "💯", "🙌", "💚", "📢", "✨", "👏"]
-      };
-      document.querySelectorAll("[data-media-emoji-strip]").forEach((strip) => {
-        const kind = strip.getAttribute("data-media-emoji-strip") || "photo";
-        const list = mediaEmojiSets[kind] || QUICK_EMOJIS.slice(0, 10);
-        strip.innerHTML = `<span class="media-emoji-label">Add Emoji:</span>` + list.map((em) =>
-          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertEmojiForMedia('${kind}', '${em}')">${em}</button>`
-        ).join("");
       });
 
-      const storyBar = document.getElementById("storyEmojiQuickBar");
-      if (storyBar) {
-        storyBar.innerHTML = QUICK_EMOJIS.slice(0, 14).map((em) =>
-          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertTextAtCursor(document.getElementById('storyCaption'), '${em}')">${em}</button>`
-        ).join("");
+      if (!allVips.length) {
+        box.classList.add("hidden");
+        return;
       }
-      const chatTray = document.getElementById("chatEmojiTray");
-      if (chatTray) {
-        chatTray.innerHTML = QUICK_EMOJIS.slice(0, 18).map((em) =>
-          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertTextAtCursor(document.getElementById('miniChatInput'), '${em}')">${em}</button>`
-        ).join("");
-      }
+      box.classList.remove("hidden");
+      listEl.innerHTML = allVips.map((v) => {
+        const prof = isSelfAccount(v.name) ? currentUser : (directoryProfiles[v.name] || {});
+        return `
+          <button type="button" class="vip-spotlight-chip" onclick="openProfilePage('${escapeJs(v.name)}')">
+            <img src="${escapeHtml(prof.avatarUrl || DEFAULT_AVATAR)}" alt="" style="width:22px; height:22px; border-radius:50%; object-fit:cover; border:1.5px solid #fde68a;" />
+            <span>🏅 ${escapeHtml(v.name)}</span>
+          </button>
+        `;
+      }).join("");
     }
 
-    function insertCommentEmoji(postId, emoji) {
-      const input = document.getElementById(`comment-input-${postId}`);
-      if (input) insertTextAtCursor(input, emoji);
+    function updateGeneratedVipLinkPreview() {
+      const targetName = document.getElementById("vipCreatorTargetNameInput")?.value.trim() || "";
+      const roleCat = document.getElementById("vipCreatorCategorySelect")?.value || "Founding Creator";
+      const out = document.getElementById("vipGeneratedLinkOutput");
+      if (out) out.value = buildVipCreatorSpotlightUrl(targetName, roleCat);
+    }
+
+    function openVipCreatorInviteGenerator(prefillName = "") {
+      const nameInp = document.getElementById("vipCreatorTargetNameInput");
+      if (nameInp) nameInp.value = prefillName;
+      updateGeneratedVipLinkPreview();
+      document.getElementById("vipCreatorModal").classList.add("open");
+    }
+
+    function copyProfileSpotlightLink(userName) {
+      const link = buildUserProfileShareUrl(userName);
+      const ta = document.createElement("textarea");
+      ta.value = link;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(`🏅 Copied ${userName}'s VIP Profile Spotlight Link!`);
     }
 
     // =========================================================================
     // SOCIAL VIDEO LINK PARSER (YOUTUBE, FACEBOOK, INSTAGRAM, X, TIKTOK, WHATSAPP)
     // =========================================================================
     function getAppShareUrl(sourceTag = "direct_share") {
-      const baseOrigin = (window.location.origin && window.location.origin.startsWith("http") && !window.location.origin.includes("localhost"))
-        ? window.location.origin
-        : "https://leafsocial-lilac.vercel.app";
+      const baseOrigin = getBaseAppOrigin();
       const url = new URL("/", baseOrigin);
       url.searchParams.set("utm_source", sourceTag);
       url.searchParams.set("utm_medium", "social_share");
@@ -2057,7 +2143,33 @@
     function handleDirectSignupLinkTarget() {
       const params = new URLSearchParams(window.location.search);
       const hash = (window.location.hash || "").toLowerCase();
+      const isVipInvite = params.get("vip") === "1" || hash === "#vip-spotlight";
+      const invitedCreatorName = (params.get("creator") || params.get("profile") || "").trim();
+      const invitedRole = (params.get("role") || "Founding Creator").trim();
+
+      if (isVipInvite) {
+        sessionStorage.setItem("leafsocial_pending_vip_invite", JSON.stringify({
+          creatorName: invitedCreatorName,
+          role: invitedRole
+        }));
+        const vipBanner = document.getElementById("vipInviteBanner");
+        if (vipBanner) {
+          vipBanner.textContent = invitedCreatorName
+            ? `🏅 VIP Founding Creator Spotlight reserved for ${invitedCreatorName} (${invitedRole})! Create your account below to claim your badge.`
+            : `🏅 VIP Founding Creator Spotlight Invite Activated! Create your account below to claim your gold badge & top feed feature.`;
+          vipBanner.classList.remove("hidden");
+        }
+        if (invitedCreatorName) {
+          const parts = invitedCreatorName.split(/\s+/);
+          const fInp = document.getElementById("firstName");
+          const lInp = document.getElementById("lastName");
+          if (fInp && !fInp.value) fInp.value = parts[0] || "";
+          if (lInp && !lInp.value) lInp.value = parts.slice(1).join(" ") || "Creator";
+        }
+      }
+
       const wantsSignup =
+        isVipInvite ||
         params.get("signup") === "1" ||
         params.get("action") === "signup" ||
         params.has("utm_source") ||
@@ -3153,6 +3265,7 @@
       const isAnonPost = Boolean(post.isAnonymous);
       const authorClickAttr = isAnonPost ? "" : `style="cursor:pointer;" onclick="openProfilePage('${escapeJs(post.author)}')"`;
       const anonBadgeHtml = isAnonPost ? `<span class="anon-badge">🎭 Anonymous Gist</span>` : "";
+      const vipBadgeHtml = (!isAnonPost && isVipCreator(post.author)) ? `<span class="vip-creator-badge">🏅 Founding Creator</span>` : "";
       const deleteBtnHtml = (isSelfAccount(post.author) || (isAnonPost && post.ownerName && isSelfAccount(post.ownerName)))
         ? `<button type="button" class="btn-sm" onclick="deletePost('${escapeJs(post.id)}')">🗑️</button>`
         : "";
@@ -3168,7 +3281,7 @@
             <div class="post-author-info">
               <img class="avatar-img" ${authorClickAttr} src="${escapeHtml(post.avatarUrl || DEFAULT_AVATAR)}" alt="${escapeHtml(post.author)}" />
               <div>
-                <div class="post-author" ${authorClickAttr}>${escapeHtml(post.author)}${anonBadgeHtml}</div>
+                <div class="post-author" ${authorClickAttr}>${escapeHtml(post.author)}${anonBadgeHtml}${vipBadgeHtml}</div>
                 <div class="post-meta">${escapeHtml(post.time)} · Public</div>
               </div>
             </div>
@@ -3278,7 +3391,8 @@
       const dirProfile = directoryProfiles[userName] || {};
       const registeredMatch = registeredCommunityMembers.find((m) => m.name.toLowerCase() === userName.toLowerCase());
       const payoutUrl = getUserPayoutLink(userName);
-      document.getElementById("profileDisplayName").textContent = userName;
+      const isVip = isVipCreator(userName);
+      document.getElementById("profileDisplayName").innerHTML = `${escapeHtml(userName)}${isVip ? `<span class="vip-creator-badge">🏅 VIP Founding Creator</span>` : ""}`;
       document.getElementById("profileStatsSummary").textContent = `${contacts.length} friends`;
       document.getElementById("profileBioText").textContent = isMe ? (currentUser.bio || "Outdoor explorer & LeafSocial creator 🌿") : (registeredMatch?.bio || dirProfile.bio || "LeafSocial member 🌿");
       document.getElementById("profileLocationBadge").textContent = `📍 ${isMe ? (currentUser.location || "Lagos, Nigeria") : (registeredMatch?.location || dirProfile.location || "Lagos, Nigeria")}`;
@@ -3299,8 +3413,8 @@
 
       const actionArea = document.getElementById("profileActionButtons");
       actionArea.innerHTML = isMe
-        ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openShareModalForApp()">↗️ Share Poster</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile &amp; Payout Link</button>`
-        : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button><button type="button" class="profile-fb-btn" onclick="openTipModal('${escapeJs(userName)}')">💸 Tip / Buy</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
+        ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="copyProfileSpotlightLink('${escapeJs(userName)}')">🏅 Copy My VIP Profile Link</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile</button>`
+        : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button><button type="button" class="profile-fb-btn" onclick="openTipModal('${escapeJs(userName)}')">💸 Tip / Buy</button><button type="button" class="profile-fb-btn" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="markUserAsVipCreator('${escapeJs(userName)}'); copyProfileSpotlightLink('${escapeJs(userName)}');">🏅 Feature &amp; Copy VIP Link</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
       renderProfileTabBody();
     }
 
@@ -3929,6 +4043,15 @@
         saveActiveSession(currentUser);
       }
 
+      const pendingVipRaw = sessionStorage.getItem("leafsocial_pending_vip_invite");
+      if (pendingVipRaw && currentUser.name && currentUser.name !== "Guest Explorer") {
+        try {
+          const vipMeta = JSON.parse(pendingVipRaw);
+          markUserAsVipCreator(currentUser.name, vipMeta.role || "Founding Creator");
+          sessionStorage.removeItem("leafsocial_pending_vip_invite");
+        } catch (_e) {}
+      }
+
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("feedView").classList.remove("hidden");
 
@@ -3937,6 +4060,7 @@
       syncUserChrome();
       renderNotifications();
       renderStories();
+      renderVipSpotlightShowcase();
       renderTrafficDashboard();
       renderFriendRequests();
       renderSuggestions();
@@ -3944,6 +4068,13 @@
       renderMessengerInbox();
       openFeedView();
       handleIncomingSharedContentFromUrl();
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedProfile = (params.get("profile") || params.get("creator") || "").trim();
+      if (requestedProfile && !isSelfAccount(requestedProfile)) {
+        if (params.get("vip") === "1") markUserAsVipCreator(requestedProfile, params.get("role") || "Founding Creator");
+        openProfilePage(requestedProfile);
+      }
 
       if (supabaseClient) {
         await loadCommunityMembers();
@@ -4003,6 +4134,28 @@
       document.getElementById("storyViewerPrevZone")?.addEventListener("click", () => stepStoryViewer(-1));
       document.getElementById("storyViewerNextZone")?.addEventListener("click", () => stepStoryViewer(1));
       document.getElementById("closeShareModalBtn")?.addEventListener("click", () => document.getElementById("shareTargetModal").classList.remove("open"));
+      document.getElementById("closeVipCreatorModalBtn")?.addEventListener("click", () => document.getElementById("vipCreatorModal").classList.remove("open"));
+      document.getElementById("vipCreatorTargetNameInput")?.addEventListener("input", updateGeneratedVipLinkPreview);
+      document.getElementById("vipCreatorCategorySelect")?.addEventListener("change", updateGeneratedVipLinkPreview);
+      document.getElementById("copyVipGeneratedLinkBtn")?.addEventListener("click", () => {
+        const targetName = document.getElementById("vipCreatorTargetNameInput")?.value.trim() || "";
+        const roleCat = document.getElementById("vipCreatorCategorySelect")?.value || "Founding Creator";
+        if (targetName) markUserAsVipCreator(targetName, roleCat);
+        const inp = document.getElementById("vipGeneratedLinkOutput");
+        if (!inp) return;
+        inp.select();
+        document.execCommand("copy");
+        showToast("🏅 VIP Creator Spotlight Link copied!");
+      });
+      document.getElementById("shareVipLinkWhatsappBtn")?.addEventListener("click", () => {
+        const targetName = document.getElementById("vipCreatorTargetNameInput")?.value.trim() || "";
+        const roleCat = document.getElementById("vipCreatorCategorySelect")?.value || "Founding Creator";
+        if (targetName) markUserAsVipCreator(targetName, roleCat);
+        const vipUrl = document.getElementById("vipGeneratedLinkOutput")?.value || buildVipCreatorSpotlightUrl(targetName, roleCat);
+        const greeting = targetName ? `Yo ${targetName}! 🔥` : "Hey Boss! 🔥";
+        const msg = `${greeting} You've been selected for a *VIP Founding Creator Spotlight* on *LeafSocial* (${roleCat})! 🏅\n\nPost your tracks, skits, or YouTube/TikTok links, get live voice-note reactions, and let fans spray Naira tips (₦) directly to you.\n\n👉 Claim your VIP Founding Creator badge here:\n${vipUrl}`;
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      });
       document.getElementById("closeTrafficModalBtn")?.addEventListener("click", () => document.getElementById("trafficAnalyticsModal").classList.remove("open"));
       document.getElementById("refreshTrafficStatsBtn")?.addEventListener("click", syncTrafficFromCloud);
       document.getElementById("closeFindFriendsBtn")?.addEventListener("click", () => document.getElementById("findFriendsModal").classList.remove("open"));
@@ -4157,6 +4310,10 @@
       document.getElementById("menuShareAppBtn")?.addEventListener("click", () => {
         document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
         openShareModalForApp();
+      });
+      document.getElementById("menuCopyVipCreatorLinkBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openVipCreatorInviteGenerator();
       });
       document.getElementById("menuOpenTrafficBtn")?.addEventListener("click", () => {
         document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
