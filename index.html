@@ -69,7 +69,9 @@
     .btn { width: 100%; padding: 13px; border: none; border-radius: var(--radius-md); font-size: 16px; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--brand-primary); color: #ffffff; }
     .btn-primary:hover { background: var(--brand-hover); }
-    .btn-accent { background: var(--accent); color: #ffffff; width: auto; padding: 12px 24px; display: block; margin: 0 auto; }
+    .btn-accent { background: var(--accent); color: #ffffff; width: auto; padding: 12px 24px; display: block; margin: 0 auto; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .btn-accent.signup-highlight { animation: pulseSignupBtn 1.5s ease-in-out infinite; box-shadow: 0 0 0 6px rgba(43, 182, 102, 0.28); }
+    @keyframes pulseSignupBtn { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
     .auth-links-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13.5px; }
     .link-action { background: none; border: none; color: var(--brand-primary); font-weight: 600; cursor: pointer; font-size: 13.5px; }
     .divider { border: 0; border-top: 1px solid var(--border-color); margin: 16px 0; }
@@ -557,7 +559,7 @@
       </div>
 
       <div style="background:var(--brand-soft); border:1px solid var(--border-color); border-radius:10px; padding:12px;">
-        <div style="font-size:12.5px; font-weight:800; color:var(--brand-primary); margin-bottom:6px;">🔗 Copy Tracked Invite Links (Auto-Detects App Source)</div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--brand-primary); margin-bottom:6px;">🔗 Copy Direct Signup Invite Links (Opens Signup Form Automatically)</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-sm primary" onclick="copyTrackedInviteLink('facebook')">📘 Copy Facebook Link</button>
           <button type="button" class="btn-sm primary" onclick="copyTrackedInviteLink('whatsapp')">💬 Copy WhatsApp Link</button>
@@ -1277,14 +1279,40 @@
       const base = window.location.origin && window.location.origin.startsWith("http")
         ? window.location.origin + window.location.pathname
         : "https://leafsocial-lilac.vercel.app/";
-      const trackedUrl = `${base}?utm_source=${encodeURIComponent(platform)}&utm_medium=social_share`;
+      const trackedUrl = `${base}?signup=1&utm_source=${encodeURIComponent(platform)}&utm_medium=social_share#signup`;
       const ta = document.createElement("textarea");
       ta.value = trackedUrl;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      showToast(`🔗 Copied ${platform.toUpperCase()} tracked link!`);
+      showToast(`🔗 Copied ${platform.toUpperCase()} signup link! Opens signup form automatically.`);
+    }
+
+    // Automatically open & focus the Create New Account modal when visitors arrive via invite/signup link
+    function handleDirectSignupLinkTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const hash = (window.location.hash || "").toLowerCase();
+      const wantsSignup =
+        params.get("signup") === "1" ||
+        params.get("action") === "signup" ||
+        params.has("utm_source") ||
+        params.has("ref") ||
+        hash === "#signup" ||
+        hash === "#register";
+
+      if (!wantsSignup) return;
+
+      const signupBtn = document.getElementById("openSignupModalBtn");
+      const signupModal = document.getElementById("signupModal");
+      if (signupBtn) {
+        signupBtn.classList.add("signup-highlight");
+        signupBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (signupModal) {
+        signupModal.classList.add("open");
+        setTimeout(() => document.getElementById("firstName")?.focus(), 180);
+      }
     }
 
     function showAuthBanner(elId, msg, isError = true) {
@@ -1400,7 +1428,6 @@
     function persistPosts() { saveJson(POSTS_STORAGE_KEY, initialPosts.slice(0, 40)); }
     function persistStories() {
       purgeExpiredStories(false);
-      // Save up to 20 stories safely; if localStorage quota is tight, trim oldest stories so new product images never fail to save
       let listToSave = userStories.slice(0, 20);
       while (listToSave.length > 0 && !saveJson(STORIES_STORAGE_KEY, listToSave)) {
         listToSave.pop();
@@ -2073,7 +2100,6 @@
       document.getElementById("storyVideoUrl").value = "";
       document.getElementById("storyCaption").value = "";
       selectStoryTheme("emerald");
-      // Default to Picture / Goods tab so product images display immediately when selected
       setStoryComposerMode("photo");
       document.getElementById("storyModal").classList.add("open");
     }
@@ -2183,7 +2209,7 @@
       document.getElementById("storyViewerModal").classList.add("open");
 
       let elapsed = 0;
-      const durationMs = 7500; // Slower 7.5-second viewer duration so viewers can inspect product photos comfortably
+      const durationMs = 7500;
       storyViewerTimer = setInterval(() => {
         elapsed += 100;
         const pct = Math.min(100, (elapsed / durationMs) * 100);
@@ -2387,7 +2413,6 @@
         : `<div class="card" style="text-align:center; color:var(--text-secondary);">No posts from ${escapeHtml(activeProfileUser)} yet.</div>`;
     }
 
-    // Universal image reader/converter supporting JPG, PNG, WEBP, GIF, BMP, SVG, AVIF, HEIC + safe compression
     function readAnyImageFileAsDataUrl(file, maxDim = 900, quality = 0.8) {
       return new Promise((resolve) => {
         if (!file) { resolve(""); return; }
@@ -2895,16 +2920,16 @@
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
 
-      // Log current visit & referral source immediately
       recordCurrentPageVisit();
 
-      // Auto-purge expired stories every 60 seconds
       setInterval(() => purgeExpiredStories(true), 60000);
 
       const savedSession = loadJson(ACTIVE_SESSION_KEY, null);
       if (savedSession && savedSession.name && savedSession.name !== "Guest Explorer") {
         const latestAccount = findExistingAccount(savedSession.email || savedSession.phone || savedSession.name) || savedSession;
         enterFeed({ ...savedSession, ...latestAccount });
+      } else {
+        handleDirectSignupLinkTarget();
       }
 
       document.getElementById("toggleLoginPwd")?.addEventListener("click", () => {
@@ -2958,7 +2983,10 @@
       document.getElementById("quickMuteNotifBtn").addEventListener("click", () => { userSettings.muteAll = !userSettings.muteAll; persistUserSettings(); renderNotifications(); });
       document.getElementById("notifSettingsShortcutBtn").addEventListener("click", () => { document.getElementById("notificationsDropdown").classList.add("hidden"); openSettingsModal("notifications"); });
 
-      document.getElementById("openSignupModalBtn").addEventListener("click", () => document.getElementById("signupModal").classList.add("open"));
+      document.getElementById("openSignupModalBtn").addEventListener("click", () => {
+        document.getElementById("openSignupModalBtn").classList.remove("signup-highlight");
+        document.getElementById("signupModal").classList.add("open");
+      });
       document.getElementById("closeSignupModalBtn").addEventListener("click", () => document.getElementById("signupModal").classList.remove("open"));
       document.getElementById("openPasswordModalBtn").addEventListener("click", () => document.getElementById("passwordModal").classList.add("open"));
       document.getElementById("closePasswordModalBtn").addEventListener("click", () => document.getElementById("passwordModal").classList.remove("open"));
