@@ -210,7 +210,7 @@
     .music-card { background: linear-gradient(135deg, #1b4332, #238b52); color: #ffffff; border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px; }
     .music-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .music-disc { width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-    .music-card audio, .voice-card audio { width: 100%; height: 36px; }
+    .music-card audio, .voice-card audio { width: 100%; height: 38px; border-radius: 8px; }
     .voice-card { background: var(--brand-soft); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px; }
     .voice-card-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--brand-primary); margin-bottom: 8px; }
     .post-stats { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
@@ -860,8 +860,8 @@
                   <input type="text" id="musicArtistInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Artist name" />
                 </div>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <input type="url" id="musicUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste MP3 URL or upload audio..." />
-                  <label class="btn-sm primary" style="margin:0;">Upload MP3<input type="file" id="musicFileInput" accept="audio/*" class="hidden" /></label>
+                  <input type="url" id="musicUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste MP3/audio URL or upload file..." />
+                  <label class="btn-sm primary" style="margin:0;">Upload Audio<input type="file" id="musicFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" class="hidden" /></label>
                 </div>
               </div>
 
@@ -885,7 +885,7 @@
                   <button type="button" class="media-chip" id="toggleVoicePanelBtn">🎙️ Voice Note</button>
                   <button type="button" class="media-chip" id="toggleAnonPostBtn" title="Post anonymously without showing your name or photo">🎭 Anonymous</button>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:auto; padding:9px 22px;">Post</button>
+                <button type="submit" class="btn btn-primary" id="postSubmitBtn" style="width:auto; padding:9px 22px;">Post</button>
               </div>
             </form>
           </div>
@@ -1033,7 +1033,7 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
     const STORAGE_BUCKET = "leafsocial-media";
     const STORY_TTL_MS = 24 * 60 * 60 * 1000;
-    const STORIES_AUTO_SLIDE_INTERVAL_MS = 5800; // Slower, comfortable reading pace
+    const STORIES_AUTO_SLIDE_INTERVAL_MS = 5800;
     let supabaseClient = null;
 
     const ACCOUNTS_KEY = "leafsocial_accounts_v2";
@@ -1094,7 +1094,7 @@
     let registeredCommunityMembers = [];
 
     // Composer media attachment state
-    let pendingMedia = { type: null, url: "", label: "", meta: {} };
+    let pendingMedia = { type: null, url: "", label: "", meta: {}, rawFile: null, uploadPromise: null };
     let mediaRecorder = null;
     let recordedChunks = [];
     let recordSeconds = 0;
@@ -1113,7 +1113,6 @@
     // 40 NOTIFICATION TUNES LIBRARY (5 CATEGORIES x 8 TUNES)
     // =========================================================================
     const NOTIFICATION_TUNES_40 = [
-      // 1. NATURE (8)
       { id: "leaf-pop", icon: "🌿", name: "Leaf Pop", cat: "Nature", notes: [{ f: 587.33, o: 0, d: 0.13, t: "sine" }, { f: 880, o: 0.11, d: 0.22, t: "sine" }] },
       { id: "morning-dew", icon: "💧", name: "Morning Dew", cat: "Nature", notes: [{ f: 1046.5, o: 0, d: 0.12, t: "sine" }, { f: 1318.5, o: 0.08, d: 0.18, t: "sine" }, { f: 1568, o: 0.16, d: 0.28, t: "sine" }] },
       { id: "forest-breeze", icon: "🍃", name: "Forest Breeze", cat: "Nature", notes: [{ f: 392, o: 0, d: 0.22, t: "triangle" }, { f: 493.88, o: 0.12, d: 0.24, t: "triangle" }, { f: 587.33, o: 0.24, d: 0.34, t: "sine" }] },
@@ -1123,7 +1122,6 @@
       { id: "river-pebble", icon: "🏞️", name: "River Pebble", cat: "Nature", notes: [{ f: 659.25, o: 0, d: 0.11, t: "sine" }, { f: 880, o: 0.1, d: 0.14, t: "sine" }, { f: 1318.5, o: 0.2, d: 0.25, t: "sine" }] },
       { id: "zen-garden", icon: "🪷", name: "Zen Garden", cat: "Nature", notes: [{ f: 432, o: 0, d: 0.28, t: "sine" }, { f: 648, o: 0.16, d: 0.36, t: "sine" }] },
 
-      // 2. CHIMES (8)
       { id: "crystal-chime", icon: "✨", name: "Crystal Chime", cat: "Chimes", notes: [{ f: 880, o: 0, d: 0.2, t: "sine" }, { f: 1108.73, o: 0.09, d: 0.24, t: "sine" }, { f: 1318.51, o: 0.18, d: 0.32, t: "sine" }] },
       { id: "starlight-harp", icon: "🌟", name: "Starlight Harp", cat: "Chimes", notes: [{ f: 523.25, o: 0, d: 0.16, t: "sine" }, { f: 659.25, o: 0.06, d: 0.16, t: "sine" }, { f: 783.99, o: 0.12, d: 0.18, t: "sine" }, { f: 1046.5, o: 0.18, d: 0.28, t: "sine" }] },
       { id: "aurora-bell", icon: "🌌", name: "Aurora Bell", cat: "Chimes", notes: [{ f: 740, o: 0, d: 0.22, t: "sine" }, { f: 987.77, o: 0.11, d: 0.28, t: "sine" }, { f: 1480, o: 0.22, d: 0.35, t: "sine" }] },
@@ -1133,7 +1131,6 @@
       { id: "angel-dust", icon: "🪄", name: "Angel Dust", cat: "Chimes", notes: [{ f: 987.77, o: 0, d: 0.1, t: "sine" }, { f: 1174.66, o: 0.07, d: 0.1, t: "sine" }, { f: 1318.5, o: 0.14, d: 0.1, t: "sine" }, { f: 1760, o: 0.21, d: 0.26, t: "sine" }] },
       { id: "silver-echo", icon: "🪞", name: "Silver Echo", cat: "Chimes", notes: [{ f: 1046.5, o: 0, d: 0.16, t: "sine" }, { f: 1046.5, o: 0.18, d: 0.24, t: "sine" }] },
 
-      // 3. AFRO & PERCUSSION (8)
       { id: "marimba-breeze", icon: "🪘", name: "Marimba Breeze", cat: "Afro & Perc", notes: [{ f: 523.25, o: 0, d: 0.16, t: "triangle" }, { f: 659.25, o: 0.1, d: 0.16, t: "triangle" }, { f: 783.99, o: 0.2, d: 0.24, t: "triangle" }] },
       { id: "lagos-kalimba", icon: "🎶", name: "Lagos Kalimba", cat: "Afro & Perc", notes: [{ f: 440, o: 0, d: 0.14, t: "triangle" }, { f: 587.33, o: 0.09, d: 0.14, t: "triangle" }, { f: 659.25, o: 0.18, d: 0.14, t: "triangle" }, { f: 880, o: 0.27, d: 0.24, t: "sine" }] },
       { id: "talking-drum", icon: "🥁", name: "Talking Drum", cat: "Afro & Perc", notes: [{ f: 196, o: 0, d: 0.11, t: "triangle" }, { f: 293.66, o: 0.09, d: 0.14, t: "triangle" }, { f: 220, o: 0.21, d: 0.12, t: "triangle" }, { f: 329.63, o: 0.31, d: 0.2, t: "triangle" }] },
@@ -1143,7 +1140,6 @@
       { id: "woodblock-duo", icon: "🪵", name: "Woodblock Duo", cat: "Afro & Perc", notes: [{ f: 783.99, o: 0, d: 0.07, t: "triangle" }, { f: 1046.5, o: 0.11, d: 0.09, t: "triangle" }] },
       { id: "bongo-bounce", icon: "🌴", name: "Bongo Bounce", cat: "Afro & Perc", notes: [{ f: 261.63, o: 0, d: 0.08, t: "sine" }, { f: 392, o: 0.08, d: 0.09, t: "sine" }, { f: 523.25, o: 0.17, d: 0.14, t: "triangle" }] },
 
-      // 4. SYNTH & POP (8)
       { id: "neon-pulse", icon: "⚡", name: "Neon Pulse", cat: "Synth & Pop", notes: [{ f: 440, o: 0, d: 0.1, t: "sawtooth" }, { f: 659.25, o: 0.09, d: 0.12, t: "sine" }, { f: 880, o: 0.18, d: 0.22, t: "sine" }] },
       { id: "bubble-pop", icon: "🫧", name: "Bubble Pop", cat: "Synth & Pop", notes: [{ f: 480, o: 0, d: 0.07, t: "sine" }, { f: 720, o: 0.06, d: 0.08, t: "sine" }, { f: 1080, o: 0.12, d: 0.12, t: "sine" }] },
       { id: "cyber-blip", icon: "🤖", name: "Cyber Blip", cat: "Synth & Pop", notes: [{ f: 880, o: 0, d: 0.06, t: "square" }, { f: 1318.5, o: 0.07, d: 0.06, t: "square" }, { f: 1760, o: 0.14, d: 0.12, t: "sine" }] },
@@ -1153,7 +1149,6 @@
       { id: "pixel-hop", icon: "👾", name: "Pixel Hop", cat: "Synth & Pop", notes: [{ f: 587.33, o: 0, d: 0.07, t: "square" }, { f: 880, o: 0.08, d: 0.07, t: "square" }, { f: 1174.66, o: 0.16, d: 0.14, t: "square" }] },
       { id: "smooth-glide", icon: "🎧", name: "Smooth Glide", cat: "Synth & Pop", notes: [{ f: 349.23, o: 0, d: 0.18, t: "sine" }, { f: 440, o: 0.11, d: 0.2, t: "sine" }, { f: 523.25, o: 0.22, d: 0.28, t: "sine" }] },
 
-      // 5. CLASSIC (8)
       { id: "classic-ding", icon: "🔔", name: "Classic Ding", cat: "Classic", notes: [{ f: 1046.5, o: 0, d: 0.32, t: "sine" }] },
       { id: "double-bell", icon: "🛎️", name: "Double Bell", cat: "Classic", notes: [{ f: 987.77, o: 0, d: 0.14, t: "sine" }, { f: 987.77, o: 0.15, d: 0.22, t: "sine" }] },
       { id: "tri-tone", icon: "🎵", name: "Tri-Tone Alert", cat: "Classic", notes: [{ f: 783.99, o: 0, d: 0.12, t: "sine" }, { f: 1046.5, o: 0.11, d: 0.12, t: "sine" }, { f: 1318.5, o: 0.22, d: 0.22, t: "sine" }] },
@@ -1187,6 +1182,64 @@
       } catch (_e) {
         return false;
       }
+    }
+
+    // =========================================================================
+    // CLOUD UPLOAD FOR AUDIO, MUSIC, VOICE NOTES & VIDEOS (FIXES BROKEN PLAYBACK)
+    // =========================================================================
+    function getAudioMimeType(file) {
+      if (file?.type && file.type.startsWith("audio/")) return file.type;
+      const name = String(file?.name || "").toLowerCase();
+      if (name.endsWith(".mp3")) return "audio/mpeg";
+      if (name.endsWith(".wav")) return "audio/wav";
+      if (name.endsWith(".ogg")) return "audio/ogg";
+      if (name.endsWith(".m4a") || name.endsWith(".mp4")) return "audio/mp4";
+      if (name.endsWith(".aac")) return "audio/aac";
+      if (name.endsWith(".flac")) return "audio/flac";
+      if (name.endsWith(".webm")) return "audio/webm";
+      return "audio/mpeg";
+    }
+
+    function getVideoMimeType(file) {
+      if (file?.type && file.type.startsWith("video/")) return file.type;
+      const name = String(file?.name || "").toLowerCase();
+      if (name.endsWith(".webm")) return "video/webm";
+      if (name.endsWith(".mov")) return "video/quicktime";
+      return "video/mp4";
+    }
+
+    function readSmallFileAsDataUrl(file) {
+      return new Promise((resolve) => {
+        if (!file || file.size > 4.5 * 1024 * 1024) { resolve(""); return; }
+        const reader = new FileReader();
+        reader.onerror = () => resolve("");
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadMediaFileToCloud(file, folder = "music", kind = "audio") {
+      if (!file) return "";
+      const contentType = kind === "video" ? getVideoMimeType(file) : getAudioMimeType(file);
+      if (supabaseClient) {
+        try {
+          const safeUser = (currentUser.name || "member").toLowerCase().replace(/[^a-z0-9]/g, "_");
+          const rawExt = (file.name && file.name.includes(".")) ? file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+          const ext = rawExt || (kind === "video" ? "mp4" : "mp3");
+          const path = `${folder}/${safeUser}_${Date.now()}.${ext}`;
+          const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(path, file, {
+            upsert: true,
+            contentType
+          });
+          if (!error) {
+            const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+            if (data?.publicUrl) return data.publicUrl;
+          }
+        } catch (_e) {}
+      }
+      // Fallback for offline/small files so it still plays after refresh
+      const dataUrl = await readSmallFileAsDataUrl(file);
+      return dataUrl || URL.createObjectURL(file);
     }
 
     // =========================================================================
@@ -1371,7 +1424,6 @@
       showToast(`🔗 Copied ${platform.toUpperCase()} signup link! Opens signup form automatically.`);
     }
 
-    // Automatically open & focus the Create New Account modal when visitors arrive via invite/signup link
     function handleDirectSignupLinkTarget() {
       const params = new URLSearchParams(window.location.search);
       const hash = (window.location.hash || "").toLowerCase();
@@ -1507,7 +1559,10 @@
       showToast(`✅ Added ${clean} to Friends!`);
     }
     function persistDirectory() { saveJson(DIRECTORY_STORAGE_KEY, directoryProfiles); }
-    function persistPosts() { saveJson(POSTS_STORAGE_KEY, initialPosts.slice(0, 40)); }
+    function persistPosts() {
+      const safeToCache = initialPosts.slice(0, 40).filter((p) => !String(p.mediaUrl || "").startsWith("blob:"));
+      saveJson(POSTS_STORAGE_KEY, safeToCache);
+    }
     function persistStories() {
       purgeExpiredStories(false);
       let listToSave = userStories.slice(0, 20);
@@ -1635,7 +1690,7 @@
       });
 
       listEl.innerHTML = filtered.length
-        ? filtered.map((t, idx) => {
+        ? filtered.map((t) => {
             const isSel = t.id === userSettings.selectedTune;
             const globalNum = NOTIFICATION_TUNES_40.findIndex((x) => x.id === t.id) + 1;
             return `
@@ -1990,16 +2045,22 @@
         slot.innerHTML = "";
         return;
       }
+      const previewAudio = (pendingMedia.type === "music" || pendingMedia.type === "voice")
+        ? `<audio controls preload="metadata" src="${escapeHtml(pendingMedia.url)}" style="width:100%; height:34px; margin-top:6px;"></audio>`
+        : "";
       slot.innerHTML = `
-        <div class="attachment-preview-badge">
-          <span>${escapeHtml(pendingMedia.label || "Media attached")}</span>
-          <button type="button" class="btn-sm" style="padding:2px 8px; font-size:11px;" onclick="clearPendingMedia()">Remove &times;</button>
+        <div style="margin-top:8px;">
+          <div class="attachment-preview-badge">
+            <span>${escapeHtml(pendingMedia.label || "Media attached")}</span>
+            <button type="button" class="btn-sm" style="padding:2px 8px; font-size:11px;" onclick="clearPendingMedia()">Remove &times;</button>
+          </div>
+          ${previewAudio}
         </div>
       `;
     }
 
     function clearPendingMedia() {
-      pendingMedia = { type: null, url: "", label: "", meta: {} };
+      pendingMedia = { type: null, url: "", label: "", meta: {}, rawFile: null, uploadPromise: null };
       ["photoUrlInput", "videoUrlInput", "musicUrlInput", "musicTitleInput", "musicArtistInput"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = "";
@@ -2373,16 +2434,29 @@
     }
 
     function renderPostMedia(post) {
-      if (!post.mediaType || !post.mediaUrl) return "";
-      if (post.mediaType === "photo") return `<img class="post-media-photo" src="${escapeHtml(post.mediaUrl)}" alt="Post image" />`;
-      if (post.mediaType === "video") return `<video class="post-media-video" controls preload="metadata" src="${escapeHtml(post.mediaUrl)}"></video>`;
+      if (!post.mediaType) return "";
+      const hasUrl = Boolean(post.mediaUrl && post.mediaUrl.trim());
+      if (post.mediaType === "photo" && hasUrl) {
+        return `<img class="post-media-photo" src="${escapeHtml(post.mediaUrl)}" alt="Post image" />`;
+      }
+      if (post.mediaType === "video") {
+        if (!hasUrl) return `<div class="voice-card"><div class="voice-card-top"><span>🎥 Video clip unavailable (re-upload to cloud)</span></div></div>`;
+        return `<video class="post-media-video" controls playsinline preload="metadata" src="${escapeHtml(post.mediaUrl)}"></video>`;
+      }
       if (post.mediaType === "music") {
         const meta = post.mediaMeta || {};
-        return `<div class="music-card"><div class="music-card-header"><div class="music-disc">🎵</div><div><div style="font-weight:700; font-size:15px;">${escapeHtml(meta.title || "Original Music Track")}</div><div style="font-size:12.5px; opacity:0.88;">${escapeHtml(meta.artist || post.author)}</div></div></div><audio controls preload="metadata" src="${escapeHtml(post.mediaUrl)}"></audio></div>`;
+        const playerHtml = hasUrl
+          ? `<audio controls preload="metadata" playsinline src="${escapeHtml(post.mediaUrl)}" onerror="this.nextElementSibling.classList.remove('hidden')"></audio>
+             <div class="hidden" style="font-size:12px; color:#fecaca; margin-top:6px;">⚠️ Audio link expired or unsupported format. Try uploading MP3/M4A/WAV or pasting a direct audio URL.</div>`
+          : `<div style="font-size:12px; color:#fde68a;">⚠️ Audio file did not finish uploading. Re-upload track to play across all devices.</div>`;
+        return `<div class="music-card"><div class="music-card-header"><div class="music-disc">🎵</div><div><div style="font-weight:700; font-size:15px;">${escapeHtml(meta.title || "Original Music Track")}</div><div style="font-size:12.5px; opacity:0.88;">${escapeHtml(meta.artist || post.author)}</div></div></div>${playerHtml}</div>`;
       }
       if (post.mediaType === "voice") {
         const meta = post.mediaMeta || {};
-        return `<div class="voice-card"><div class="voice-card-top"><span>🎙️ Voice Note · ${escapeHtml(post.author)}</span><span>${escapeHtml(meta.duration || "00:05")}</span></div><audio controls preload="metadata" src="${escapeHtml(post.mediaUrl)}"></audio></div>`;
+        const playerHtml = hasUrl
+          ? `<audio controls preload="metadata" playsinline src="${escapeHtml(post.mediaUrl)}"></audio>`
+          : `<div style="font-size:12px; color:var(--text-secondary);">⚠️ Voice note audio unavailable.</div>`;
+        return `<div class="voice-card"><div class="voice-card-top"><span>🎙️ Voice Note · ${escapeHtml(post.author)}</span><span>${escapeHtml(meta.duration || "00:05")}</span></div>${playerHtml}</div>`;
       }
       return "";
     }
@@ -2967,7 +3041,8 @@
           const elapsedSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
           const durLabel = formatDuration(elapsedSec);
           const blob = new Blob(chunks, { type: "audio/webm" });
-          const voiceUrl = URL.createObjectURL(blob);
+          const voiceFile = new File([blob], `voice_reply_${Date.now()}.webm`, { type: "audio/webm" });
+          const voiceUrl = await uploadMediaFileToCloud(voiceFile, "voice", "audio");
           activeCommentVoicePostId = null;
           activeCommentVoiceRecorder = null;
 
@@ -3296,25 +3371,30 @@
         const file = e.target.files?.[0];
         if (!file) return;
         const url = await uploadImageAssetToCloudOrDataUrl(file, "posts", 1080);
-        pendingMedia = { type: "photo", url, label: `📷 Photo: ${file.name}`, meta: {} };
+        pendingMedia = { type: "photo", url, label: `📷 Photo: ${file.name}`, meta: {}, rawFile: null, uploadPromise: null };
         renderAttachmentBadge();
         showToast("📷 Photo attached to post!");
       });
       document.getElementById("photoUrlInput")?.addEventListener("input", (e) => {
         const v = e.target.value.trim();
-        if (v) { pendingMedia = { type: "photo", url: v, label: "📷 Photo URL attached", meta: {} }; renderAttachmentBadge(); }
+        if (v) { pendingMedia = { type: "photo", url: v, label: "📷 Photo URL attached", meta: {}, rawFile: null, uploadPromise: null }; renderAttachmentBadge(); }
       });
 
       document.getElementById("videoFileInput")?.addEventListener("change", (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        pendingMedia = { type: "video", url: URL.createObjectURL(file), label: `🎥 Video: ${file.name}`, meta: {} };
+        const localPreview = URL.createObjectURL(file);
+        const upPromise = uploadMediaFileToCloud(file, "videos", "video");
+        pendingMedia = { type: "video", url: localPreview, label: `🎥 Video: ${file.name}`, meta: {}, rawFile: file, uploadPromise: upPromise };
+        upPromise.then((cloudUrl) => {
+          if (cloudUrl && pendingMedia.rawFile === file) pendingMedia.url = cloudUrl;
+        });
         renderAttachmentBadge();
-        showToast("🎥 Video attached to post!");
+        showToast("🎥 Video attached & uploading...");
       });
       document.getElementById("videoUrlInput")?.addEventListener("input", (e) => {
         const v = e.target.value.trim();
-        if (v) { pendingMedia = { type: "video", url: v, label: "🎥 Video URL attached", meta: {} }; renderAttachmentBadge(); }
+        if (v) { pendingMedia = { type: "video", url: v, label: "🎥 Video URL attached", meta: {}, rawFile: null, uploadPromise: null }; renderAttachmentBadge(); }
       });
 
       document.getElementById("musicFileInput")?.addEventListener("change", (e) => {
@@ -3322,16 +3402,33 @@
         if (!file) return;
         const title = document.getElementById("musicTitleInput").value.trim() || file.name.replace(/\.[^/.]+$/, "");
         const artist = document.getElementById("musicArtistInput").value.trim() || currentUser.name;
-        pendingMedia = { type: "music", url: URL.createObjectURL(file), label: `🎵 Track: ${title}`, meta: { title, artist } };
+        const localPreview = URL.createObjectURL(file);
+        const upPromise = uploadMediaFileToCloud(file, "music", "audio");
+        pendingMedia = {
+          type: "music",
+          url: localPreview,
+          label: `🎵 Track: ${title} (Uploading...)`,
+          meta: { title, artist },
+          rawFile: file,
+          uploadPromise: upPromise
+        };
         renderAttachmentBadge();
-        showToast("🎵 Audio track attached!");
+        showToast("🎵 Uploading music track so everyone can play it...");
+        upPromise.then((cloudUrl) => {
+          if (cloudUrl && pendingMedia.rawFile === file) {
+            pendingMedia.url = cloudUrl;
+            pendingMedia.label = `🎵 Track: ${title} (Ready)`;
+            renderAttachmentBadge();
+            showToast("✅ Music track ready to post!");
+          }
+        });
       });
       document.getElementById("musicUrlInput")?.addEventListener("input", (e) => {
         const v = e.target.value.trim();
         if (v) {
           const title = document.getElementById("musicTitleInput").value.trim() || "Original Music Track";
           const artist = document.getElementById("musicArtistInput").value.trim() || currentUser.name;
-          pendingMedia = { type: "music", url: v, label: `🎵 Track: ${title}`, meta: { title, artist } };
+          pendingMedia = { type: "music", url: v, label: `🎵 Track: ${title}`, meta: { title, artist }, rawFile: null, uploadPromise: null };
           renderAttachmentBadge();
         }
       });
@@ -3347,8 +3444,21 @@
             stream.getTracks().forEach((t) => t.stop());
             clearInterval(recordTimerInterval);
             const blob = new Blob(recordedChunks, { type: "audio/webm" });
+            const voiceFile = new File([blob], `voicenote_${Date.now()}.webm`, { type: "audio/webm" });
             const durLabel = formatDuration(recordSeconds);
-            pendingMedia = { type: "voice", url: URL.createObjectURL(blob), label: `🎙️ Voice Note (${durLabel})`, meta: { duration: durLabel } };
+            const localPreview = URL.createObjectURL(blob);
+            const upPromise = uploadMediaFileToCloud(voiceFile, "voice", "audio");
+            pendingMedia = {
+              type: "voice",
+              url: localPreview,
+              label: `🎙️ Voice Note (${durLabel})`,
+              meta: { duration: durLabel },
+              rawFile: voiceFile,
+              uploadPromise: upPromise
+            };
+            upPromise.then((cloudUrl) => {
+              if (cloudUrl && pendingMedia.rawFile === voiceFile) pendingMedia.url = cloudUrl;
+            });
             renderAttachmentBadge();
             document.getElementById("startRecordBtn").classList.remove("hidden");
             document.getElementById("stopRecordBtn").classList.add("hidden");
@@ -3506,9 +3616,10 @@
           if (urlVal && (urlVal.startsWith("http") || urlVal.startsWith("data:image/"))) finalImg = urlVal;
         }
 
-        if (!finalImg && (draftStoryVideo || draftStoryComposerMode === "video")) {
+        if (!finalImg && (draftStoryVideoFile || draftStoryVideo || draftStoryComposerMode === "video")) {
           const vidUrl = document.getElementById("storyVideoUrl").value.trim();
-          if (draftStoryVideo) finalVid = draftStoryVideo;
+          if (draftStoryVideoFile) finalVid = await uploadMediaFileToCloud(draftStoryVideoFile, "stories", "video");
+          else if (draftStoryVideo) finalVid = draftStoryVideo;
           else if (vidUrl && vidUrl.startsWith("http")) finalVid = vidUrl;
         }
 
@@ -3735,11 +3846,32 @@
 
       document.getElementById("postForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const submitBtn = document.getElementById("postSubmitBtn");
         const text = document.getElementById("postInput").value.trim();
         const mediaType = pendingMedia.type || null;
-        const mediaUrl = pendingMedia.url || "";
-        const mediaMeta = pendingMedia.meta || {};
-        if (!text && !mediaUrl) return;
+        let mediaUrl = pendingMedia.url || "";
+        const mediaMeta = { ...(pendingMedia.meta || {}) };
+
+        if (!text && !mediaUrl && !pendingMedia.rawFile) return;
+
+        if (mediaType === "music") {
+          const typedTitle = document.getElementById("musicTitleInput")?.value.trim();
+          const typedArtist = document.getElementById("musicArtistInput")?.value.trim();
+          if (typedTitle) mediaMeta.title = typedTitle;
+          if (typedArtist) mediaMeta.artist = typedArtist;
+        }
+
+        if (pendingMedia.uploadPromise) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Uploading...";
+          try {
+            const resolvedCloudUrl = await pendingMedia.uploadPromise;
+            if (resolvedCloudUrl) mediaUrl = resolvedCloudUrl;
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Post";
+          }
+        }
 
         const cityShort = (currentUser.location || "Lagos").split(",")[0].trim() || "Lagos";
         const displayAuthor = isAnonymousPostMode ? `Anonymous (${cityShort})` : currentUser.name;
@@ -3771,14 +3903,18 @@
         openFeedView();
         if (supabaseClient) {
           try {
-            await supabaseClient.from("posts").insert({
+            const { data } = await supabaseClient.from("posts").insert({
               author_name: displayAuthor,
               author_avatar: displayAvatar,
               content: text,
               media_type: mediaType,
               media_url: mediaUrl.startsWith("blob:") ? null : mediaUrl,
               media_meta: { ...mediaMeta, isAnonymous: isAnonymousPostMode }
-            });
+            }).select().maybeSingle();
+            if (data?.id) {
+              newPost.id = String(data.id);
+              persistPosts();
+            }
           } catch (_e) {}
         }
       });
