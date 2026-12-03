@@ -210,10 +210,13 @@
     .composer-panel, .photo-studio-box { margin-top: 10px; padding: 12px; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: var(--radius-md); }
     .attachment-preview-badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: var(--brand-soft); color: var(--brand-primary); font-size: 12.5px; font-weight: 700; }
 
-    /* EMOJI PICKER POPOVER */
+    /* EMOJI PICKER POPOVER & MEDIA EMOJI STRIPS */
     .emoji-picker-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-height: 175px; overflow-y: auto; padding-top: 6px; }
     .emoji-cell-btn { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; font-size: 20px; padding: 6px 2px; cursor: pointer; text-align: center; transition: transform 0.12s, background 0.12s; }
     .emoji-cell-btn:hover { transform: scale(1.14); background: var(--brand-soft); border-color: var(--brand-primary); }
+    .media-emoji-strip { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding-top: 8px; margin-top: 8px; border-top: 1px dashed var(--border-color); scrollbar-width: none; }
+    .media-emoji-strip::-webkit-scrollbar { display: none; }
+    .media-emoji-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; }
 
     /* SOCIAL SHARE TARGET BAR & WHITE POSTER PREVIEW MODAL */
     .social-share-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; background: var(--brand-soft); border: 1px solid var(--border-color); border-radius: var(--radius-lg); margin-bottom: 14px; }
@@ -918,7 +921,7 @@
               <!-- EMOJI PICKER PANEL -->
               <div id="emojiPickerPanel" class="composer-panel hidden">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <strong style="font-size:13px;">😊 Tap any emoji to add to your post</strong>
+                  <strong style="font-size:13px;">😊 Tap any emoji to add to your post, photo, video, or song</strong>
                   <button type="button" class="btn-sm" id="closeEmojiPanelBtn">&times;</button>
                 </div>
                 <div class="emoji-picker-grid" id="postEmojiGrid"></div>
@@ -933,6 +936,7 @@
                   </div>
                 </div>
                 <input type="url" id="photoUrlInput" class="auth-input" style="font-size:13px; padding:8px 10px; margin-bottom:0;" placeholder="Or paste image URL (https://...)" />
+                <div class="media-emoji-strip" data-media-emoji-strip="photo"></div>
               </div>
 
               <div id="videoAttachmentPanel" class="composer-panel hidden">
@@ -954,6 +958,7 @@
                   <label class="btn-sm primary" style="margin:0;">Choose Video<input type="file" id="videoFileInput" accept="video/*" class="hidden" /></label>
                 </div>
                 <div id="socialVideoLivePreview" class="hidden" style="margin-top:10px;"></div>
+                <div class="media-emoji-strip" data-media-emoji-strip="video"></div>
               </div>
 
               <div id="musicAttachmentPanel" class="composer-panel hidden">
@@ -973,6 +978,7 @@
                   <input type="url" id="musicUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste MP3/audio URL or upload file..." />
                   <label class="btn-sm primary" style="margin:0;">Upload Audio<input type="file" id="musicFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" class="hidden" /></label>
                 </div>
+                <div class="media-emoji-strip" data-media-emoji-strip="music"></div>
               </div>
 
               <div id="voiceAttachmentPanel" class="composer-panel hidden">
@@ -985,6 +991,7 @@
                   <button type="button" class="btn-sm hidden" id="stopRecordBtn" style="background:#dc2626; color:#fff; border-color:#dc2626;">■ Stop Recording</button>
                   <span id="recordTimerLabel" style="font-size:13px; font-weight:700; color:var(--brand-primary);">Ready (00:00)</span>
                 </div>
+                <div class="media-emoji-strip" data-media-emoji-strip="voice"></div>
               </div>
 
               <div class="composer-toolbar">
@@ -1314,7 +1321,7 @@
     }
 
     // =========================================================================
-    // EMOJI PICKER HELPERS (COMPOSER, MUSIC, STORIES, COMMENTS & CHAT)
+    // EMOJI PICKER HELPERS (COMPOSER, PHOTO, VIDEO, MUSIC, STORIES, COMMENTS & CHAT)
     // =========================================================================
     let lastFocusedEmojiTarget = null;
 
@@ -1332,33 +1339,73 @@
     }
 
     function insertEmojiIntoComposerTarget(emoji) {
-      const validIds = ["postInput", "musicTitleInput", "musicArtistInput", "musicOfferLabelInput", "storyCaption"];
+      const validIds = [
+        "postInput",
+        "musicTitleInput",
+        "musicArtistInput",
+        "musicOfferLabelInput",
+        "storyCaption",
+        "editDisplayName",
+        "editProfileBio"
+      ];
       let target = (lastFocusedEmojiTarget && document.body.contains(lastFocusedEmojiTarget) && !lastFocusedEmojiTarget.closest(".hidden"))
         ? lastFocusedEmojiTarget
         : document.getElementById("postInput");
-      if (target && !validIds.includes(target.id)) {
+      if (!target || !validIds.includes(target.id)) {
         target = document.getElementById("postInput");
       }
       insertTextAtCursor(target, emoji);
+    }
+
+    function insertEmojiForMedia(mediaKind, emoji) {
+      if (mediaKind === "music") {
+        const musicTitle = document.getElementById("musicTitleInput");
+        const musicOffer = document.getElementById("musicOfferLabelInput");
+        const postBox = document.getElementById("postInput");
+        if (lastFocusedEmojiTarget && [musicTitle, musicOffer, postBox].includes(lastFocusedEmojiTarget)) {
+          insertTextAtCursor(lastFocusedEmojiTarget, emoji);
+          return;
+        }
+        if (musicTitle && !musicTitle.value.trim()) {
+          insertTextAtCursor(musicTitle, emoji);
+          return;
+        }
+      }
+      insertTextAtCursor(document.getElementById("postInput"), emoji);
     }
 
     function renderEmojiPickers() {
       const postGrid = document.getElementById("postEmojiGrid");
       if (postGrid) {
         postGrid.innerHTML = QUICK_EMOJIS.map((em) =>
-          `<button type="button" class="emoji-cell-btn" onclick="insertEmojiIntoComposerTarget('${em}')">${em}</button>`
+          `<button type="button" class="emoji-cell-btn" onmousedown="event.preventDefault()" onclick="insertEmojiIntoComposerTarget('${em}')">${em}</button>`
         ).join("");
       }
+
+      const mediaEmojiSets = {
+        photo: ["📸", "🔥", "😍", "✨", "🌿", "💚", "🛍️", "💯", "🙌", "🥳"],
+        video: ["🎥", "🎬", "🔥", "😂", "🤩", "👏", "💯", "🚀", "⚽", "🎶"],
+        music: ["🎵", "🎶", "🔥", "🎧", "🎤", "🎹", "🥁", "💯", "❤️", "🇳🇬"],
+        voice: ["🎙️", "🗣️", "😂", "🔥", "💯", "🙌", "💚", "📢", "✨", "👏"]
+      };
+      document.querySelectorAll("[data-media-emoji-strip]").forEach((strip) => {
+        const kind = strip.getAttribute("data-media-emoji-strip") || "photo";
+        const list = mediaEmojiSets[kind] || QUICK_EMOJIS.slice(0, 10);
+        strip.innerHTML = `<span class="media-emoji-label">Add Emoji:</span>` + list.map((em) =>
+          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertEmojiForMedia('${kind}', '${em}')">${em}</button>`
+        ).join("");
+      });
+
       const storyBar = document.getElementById("storyEmojiQuickBar");
       if (storyBar) {
         storyBar.innerHTML = QUICK_EMOJIS.slice(0, 14).map((em) =>
-          `<button type="button" class="chat-emoji-chip" onclick="insertTextAtCursor(document.getElementById('storyCaption'), '${em}')">${em}</button>`
+          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertTextAtCursor(document.getElementById('storyCaption'), '${em}')">${em}</button>`
         ).join("");
       }
       const chatTray = document.getElementById("chatEmojiTray");
       if (chatTray) {
         chatTray.innerHTML = QUICK_EMOJIS.slice(0, 18).map((em) =>
-          `<button type="button" class="chat-emoji-chip" onclick="insertTextAtCursor(document.getElementById('miniChatInput'), '${em}')">${em}</button>`
+          `<button type="button" class="chat-emoji-chip" onmousedown="event.preventDefault()" onclick="insertTextAtCursor(document.getElementById('miniChatInput'), '${em}')">${em}</button>`
         ).join("");
       }
     }
@@ -1400,7 +1447,6 @@
       const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
       const path = parsed.pathname;
 
-      // YouTube (youtube.com/watch?v=, youtu.be/, youtube.com/shorts/, youtube.com/embed/)
       if (host.includes("youtube.com") || host === "youtu.be") {
         let videoId = "";
         if (host === "youtu.be") {
@@ -1425,7 +1471,6 @@
         }
       }
 
-      // Facebook (facebook.com/watch, fb.watch, facebook.com/reel, facebook.com/*/videos/)
       if (host.includes("facebook.com") || host === "fb.watch" || host === "m.facebook.com") {
         const isReel = path.includes("/reel");
         return {
@@ -1438,7 +1483,6 @@
         };
       }
 
-      // TikTok (tiktok.com/@user/video/ID or vm.tiktok.com)
       if (host.includes("tiktok.com")) {
         const matchId = path.match(/\/video\/(\d+)/);
         return {
@@ -1451,7 +1495,6 @@
         };
       }
 
-      // Instagram (instagram.com/reel/CODE or instagram.com/p/CODE)
       if (host.includes("instagram.com")) {
         const matchCode = path.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
         return {
@@ -1464,7 +1507,6 @@
         };
       }
 
-      // X / Twitter
       if (host === "x.com" || host === "twitter.com" || host === "mobile.twitter.com") {
         return {
           isSocial: true,
@@ -1476,7 +1518,6 @@
         };
       }
 
-      // WhatsApp link
       if (host.includes("whatsapp.com") || host === "wa.me") {
         return {
           isSocial: true,
@@ -1559,18 +1600,15 @@
       canvas.height = 1350;
       const ctx = canvas.getContext("2d");
 
-      // Crisp White Background
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, 1080, 1350);
 
-      // Emerald Border Frame
       ctx.strokeStyle = "#238b52";
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.roundRect(36, 36, 1008, 1278, 36);
       ctx.stroke();
 
-      // LeafSocial Logo Badge
       ctx.fillStyle = "#238b52";
       ctx.beginPath();
       ctx.roundRect(76, 82, 86, 86, 22);
@@ -1593,7 +1631,6 @@
       ctx.font = "800 20px Inter, Arial, sans-serif";
       ctx.fillText("SOCIAL · MEDIA · COMMUNITY", 184, 160);
 
-      // Now Live Pill
       ctx.fillStyle = "#eef9f2";
       ctx.strokeStyle = "#b7e1c7";
       ctx.lineWidth = 2;
@@ -1605,7 +1642,6 @@
       ctx.font = "800 20px Inter, Arial, sans-serif";
       ctx.fillText("● NOW LIVE", 838, 129);
 
-      // Hero Headline
       ctx.fillStyle = "#238b52";
       ctx.font = "800 24px Inter, Arial, sans-serif";
       ctx.fillText("🌿 YOUR FRESH SPACE ONLINE", 76, 272);
@@ -1621,7 +1657,6 @@
       ctx.fillText("Post photos, videos, original music tracks, and live", 76, 606);
       ctx.fillText("voice notes. Chat in real time & support creators.", 76, 648);
 
-      // 4 Feature Cards
       const features = [
         { icon: "📷", title: "Photos & Videos", sub: "Built-in media studio" },
         { icon: "🎙️", title: "Music & Voice", sub: "Record & share audio" },
@@ -1653,7 +1688,6 @@
         ctx.fillText(f.sub, x + 98, y + 112);
       });
 
-      // Bottom CTA Card
       ctx.fillStyle = "#f4faf6";
       ctx.strokeStyle = "#238b52";
       ctx.lineWidth = 3;
@@ -3157,8 +3191,8 @@
             <div>${commentsHtml}</div>
             <form class="comment-form" onsubmit="submitComment(event, '${escapeJs(post.id)}')">
               <input type="text" id="comment-input-${escapeHtml(post.id)}" class="comment-input" placeholder="Write a comment..." required />
-              <button type="button" class="voice-reply-btn" onclick="insertCommentEmoji('${escapeJs(post.id)}', '🔥')" title="Add 🔥">🔥</button>
-              <button type="button" class="voice-reply-btn" onclick="insertCommentEmoji('${escapeJs(post.id)}', '😂')" title="Add 😂">😂</button>
+              <button type="button" class="voice-reply-btn" onmousedown="event.preventDefault()" onclick="insertCommentEmoji('${escapeJs(post.id)}', '🔥')" title="Add 🔥">🔥</button>
+              <button type="button" class="voice-reply-btn" onmousedown="event.preventDefault()" onclick="insertCommentEmoji('${escapeJs(post.id)}', '😂')" title="Add 😂">😂</button>
               <button type="button" class="voice-reply-btn ${isRecThisPost ? "recording" : ""}" onclick="toggleVoiceCommentReply('${escapeJs(post.id)}')" title="Record a voice reply">${isRecThisPost ? "■ Stop" : "🎙️"}</button>
               <button type="submit" class="btn-sm primary">Send</button>
             </form>
@@ -3924,7 +3958,7 @@
     document.addEventListener("DOMContentLoaded", async () => {
       populateDob();
       renderEmojiPickers();
-      ["postInput", "musicTitleInput", "musicArtistInput", "musicOfferLabelInput", "storyCaption"].forEach((id) => {
+      ["postInput", "musicTitleInput", "musicArtistInput", "musicOfferLabelInput", "storyCaption", "editDisplayName", "editProfileBio"].forEach((id) => {
         document.getElementById(id)?.addEventListener("focus", (e) => {
           lastFocusedEmojiTarget = e.target;
         });
@@ -4094,7 +4128,6 @@
         setTimeout(() => document.getElementById("passwordModal").classList.remove("open"), 1200);
       });
 
-      // Account menu & top navbar dropdowns
       document.getElementById("navAccountMenuBtn")?.addEventListener("click", (e) => {
         e.stopPropagation();
         document.getElementById("fbAccountMenuDropdown").classList.toggle("hidden");
@@ -4187,7 +4220,6 @@
         btn.addEventListener("click", () => switchSettingsTab(btn.dataset.settingsTab));
       });
 
-      // Sidebar menu filters
       document.querySelectorAll("#sidebarFilterMenu li").forEach((item) => {
         item.addEventListener("click", () => {
           const filter = item.dataset.filter;
@@ -4218,7 +4250,6 @@
         });
       });
 
-      // Composer toggles & attachments
       document.getElementById("toggleEmojiPanelBtn")?.addEventListener("click", () => toggleComposerPanel("emojiPickerPanel", "toggleEmojiPanelBtn"));
       document.getElementById("closeEmojiPanelBtn")?.addEventListener("click", () => toggleComposerPanel("emojiPickerPanel", "toggleEmojiPanelBtn"));
       document.getElementById("togglePhotoStudioBtn")?.addEventListener("click", () => toggleComposerPanel("photoStudioPanel", "togglePhotoStudioBtn"));
@@ -4362,7 +4393,6 @@
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
       });
 
-      // Publish post
       document.getElementById("postForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const text = document.getElementById("postInput").value.trim();
@@ -4436,7 +4466,6 @@
         showToast("🌿 Published to LeafSocial!");
       });
 
-      // Story file inputs & submission
       document.getElementById("storyImageFile")?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -4528,7 +4557,6 @@
         showToast("📖 Shared to 24-Hour Stories!");
       });
 
-      // Profile edit & direct avatar/cover uploads
       document.getElementById("editAvatarFile")?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -4573,7 +4601,6 @@
         showToast("✅ Profile updated!");
       });
 
-      // Find friends & community refresh
       document.getElementById("searchFriendBtn")?.addEventListener("click", () => renderFindFriendsResults(document.getElementById("findFriendInput").value));
       document.getElementById("findFriendInput")?.addEventListener("input", (e) => renderFindFriendsResults(e.target.value));
       document.getElementById("showAllMembersBtn")?.addEventListener("click", () => {
@@ -4585,7 +4612,6 @@
         showToast("🌍 Community contacts synced!");
       });
 
-      // Tip modal
       document.getElementById("confirmTipBtn")?.addEventListener("click", () => {
         const amt = Number(document.getElementById("tipCustomAmount").value) || 500;
         const sym = currentTipCurrency === "NGN" ? "₦" : "$";
@@ -4597,7 +4623,6 @@
         if (currentTipRecipient && !isSelfAccount(currentTipRecipient)) openChat(currentTipRecipient);
       });
 
-      // Messenger chat dock
       document.getElementById("minimizeChatBtn")?.addEventListener("click", () => document.getElementById("miniChatBox").classList.toggle("minimized"));
       document.getElementById("closeChatBtn")?.addEventListener("click", () => {
         document.getElementById("miniChatBox").classList.add("hidden");
@@ -4618,7 +4643,6 @@
         await sendChatMessageToCloud(activeChatUser, text);
       });
 
-      // Close dropdowns on outside click
       document.addEventListener("click", (e) => {
         if (!e.target.closest("#fbAccountMenuDropdown") && !e.target.closest("#navAccountMenuBtn")) {
           document.getElementById("fbAccountMenuDropdown")?.classList.add("hidden");
@@ -4631,7 +4655,6 @@
         }
       });
 
-      // Restore saved login session or highlight signup from invite link
       const savedSession = loadJson(ACTIVE_SESSION_KEY, null);
       if (savedSession && savedSession.name && savedSession.name !== "Guest Explorer") {
         await enterFeed(savedSession);
