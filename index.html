@@ -1116,6 +1116,108 @@
               </div>
               <button type="button" class="btn-sm" onclick="openFeedView()">&larr; Feed</button>
             </div>
+            <input type="text" id="friendsPageSearchInput" class="auth-input" style="padding:9px 12px; font-size:13.5px;" placeholder="Filter your friends..." />
+            <div id="friendsPageGrid"></div>
+          </div>
+        </div>
+
+        <!-- PROFILE PAGE VIEW -->
+        <div id="profilePageSection" class="hidden">
+          <div class="card" style="padding:0; overflow:hidden;">
+            <div class="profile-cover-wrap">
+              <img id="profileCoverImg" class="profile-cover-img hidden" src="" alt="Cover" />
+              <label id="profileCoverUploadLabel" class="profile-edit-cover-btn hidden">
+                📷 Edit Cover
+                <input type="file" id="directCoverUploadInput" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <div class="profile-header-body">
+              <div class="profile-top-row">
+                <div class="profile-avatar-identity">
+                  <div class="profile-avatar-ring">
+                    <img id="profileAvatarImg" class="profile-large-avatar" src="" alt="Profile" />
+                    <label id="profileAvatarUploadBadge" class="profile-avatar-cam-btn hidden" title="Change profile photo">
+                      📷
+                      <input type="file" id="directAvatarUploadInput" accept="image/*" class="hidden" />
+                    </label>
+                  </div>
+                  <div>
+                    <h2 id="profileDisplayName" style="font-size:21px; font-weight:800;">Member</h2>
+                    <div id="profileStatsSummary" style="font-size:13px; color:var(--text-secondary); font-weight:600;">0 friends</div>
+                  </div>
+                </div>
+                <div class="profile-fb-actions" id="profileActionButtons"></div>
+              </div>
+              <p id="profileBioText" style="font-size:14px; margin-bottom:8px;"></p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:12.5px; color:var(--text-secondary);">
+                <span id="profileLocationBadge">📍 Lagos, Nigeria</span>
+                <span id="profileInterestBadge">🌿 Nature &amp; Music</span>
+                <span id="profilePayoutBadge" class="hidden"></span>
+              </div>
+              <div class="profile-tabs-bar" id="profileTabsBar">
+                <button type="button" class="profile-tab-btn active" data-tab="posts">Posts</button>
+                <button type="button" class="profile-tab-btn" data-tab="about">About</button>
+                <button type="button" class="btn-sm" style="margin-left:auto;" id="backToFeedBtn">&larr; Back to Feed</button>
+              </div>
+            </div>
+          </div>
+          <div id="profileTabContent"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="right-sidebar">
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <strong style="font-size:14px;">📈 Feedback &amp; Growth</strong>
+            <button type="button" class="btn-sm primary" onclick="openFeedbackAnalyticsModal()">Open Tool</button>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.4; margin-bottom:8px;">Collect user ratings, track bugs &amp; feature requests, and get smart product decisions.</p>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sm" style="flex:1;" onclick="openUserFeedbackModal()">📝 Give Feedback</button>
+            <button type="button" class="btn-sm" style="flex:1;" onclick="openTrafficModal()">📊 Traffic</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <strong style="font-size:14px;">💬 Active Contacts</strong>
+            <button type="button" class="link-action" style="font-size:12px;" onclick="openFindFriendsModal()">+ Sync</button>
+          </div>
+          <div id="contactsList"></div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:14px; display:block; margin-bottom:8px;">✨ People You May Know</strong>
+          <div id="suggestionsList"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MINI MESSENGER CHAT BOX -->
+  <div id="miniChatBox" class="chat-box hidden">
+    <div class="chat-header">
+      <div class="chat-header-user" onclick="if(activeChatUser) openProfilePage(activeChatUser)">
+        <img id="chatHeaderAvatar" class="avatar-img sm" src="" alt="" style="border:1.5px solid #fff;" />
+        <span id="chatWithTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Chat</span>
+      </div>
+      <div class="chat-header-actions">
+        <button type="button" class="chat-icon-btn" id="toggleChatEmojiBtn" title="Emojis">😊</button>
+        <button type="button" class="chat-icon-btn" id="minimizeChatBtn" title="Minimize">–</button>
+        <button type="button" class="chat-icon-btn" id="closeChatBtn" title="Close">&times;</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-emoji-tray hidden" id="chatEmojiTray"></div>
+    <form class="chat-input-bar" id="miniChatForm">
+      <input type="text" id="miniChatInput" placeholder="Write a message..." autocomplete="off" />
+      <button type="submit" class="chat-send-btn">Send</button>
+    </form>
+  </div>
+
+  <div id="toastPopup" class="toast-popup hidden"></div>
+
   <!-- USER FEEDBACK SUBMISSION MODAL -->
   <div id="userFeedbackModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card" style="max-width: 470px;">
