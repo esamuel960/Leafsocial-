@@ -202,6 +202,16 @@
     .traffic-bar-track { width: 100%; height: 9px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); overflow: hidden; }
     .traffic-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1b7c46, #2bb666); transition: width 0.4s ease; }
 
+    /* USER FEEDBACK & ANALYTICS STUDIO */
+    .feedback-stars-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .feedback-star-btn { flex: 1; padding: 10px 6px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; transition: all 0.15s; }
+    .feedback-star-btn.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; transform: translateY(-1px); }
+    .feedback-decision-card { background: var(--brand-soft); border-left: 4px solid var(--brand-primary); border-radius: 10px; padding: 11px 12px; margin-bottom: 10px; font-size: 13px; line-height: 1.45; }
+    .feedback-sentiment-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .feedback-sentiment-pill.positive { background: #dcfce7; color: #166534; }
+    .feedback-sentiment-pill.neutral { background: #fef3c7; color: #92400e; }
+    .feedback-sentiment-pill.negative { background: #fee2e2; color: #991b1b; }
+
     .composer-input { width: 100%; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); border-radius: var(--radius-md); padding: 12px; font-size: 15px; resize: vertical; min-height: 76px; outline: none; }
     .composer-input:focus { border-color: var(--brand-primary); }
     .composer-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -834,6 +844,7 @@
 
       <div class="nav-actions">
         <button type="button" class="messenger-nav-btn" title="Share LeafSocial White Poster" onclick="openShareModalForApp()">↗️</button>
+        <button type="button" class="messenger-nav-btn" title="Give Feedback on LeafSocial" onclick="openUserFeedbackModal()">📝</button>
         <button type="button" class="messenger-nav-btn" id="openTrafficNavBtn" title="Traffic &amp; Referral Analytics" onclick="openTrafficModal()">📊</button>
         <button type="button" class="messenger-nav-btn" id="openNotificationsDropdownBtn" title="Notifications">
           🔔<span class="messenger-badge hidden" id="notificationsUnreadBadge">0</span>
@@ -860,6 +871,8 @@
       </div>
       <button type="button" class="fb-menu-item" id="menuShareAppBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">↗️</span><span>Share LeafSocial White Poster</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuCopyVipCreatorLinkBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🏅</span><span>Generate VIP Creator Spotlight Link</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item" id="menuGiveFeedbackBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📝</span><span>Give Feedback / Suggest Feature</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item" id="menuFeedbackAnalyticsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📈</span><span>Feedback Analysis &amp; Decisions</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenTrafficBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📊</span><span>Traffic &amp; Referral Monitor</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSettingsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">⚙️</span><span>Settings &amp; Privacy</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSoundsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔔</span><span>Notification Sounds &amp; Tunes (40)</span></span><span>›</span></button>
@@ -872,6 +885,8 @@
 
     <div class="mobile-quick-bar" id="mobileQuickBar">
       <button type="button" class="media-chip" onclick="openFeedView()">🏠 Feed</button>
+      <button type="button" class="media-chip" onclick="openUserFeedbackModal()">📝 Feedback</button>
+      <button type="button" class="media-chip" onclick="openFeedbackAnalyticsModal()">📈 Insights</button>
       <button type="button" class="media-chip" onclick="openShareModalForApp()">↗️ White Poster</button>
       <button type="button" class="media-chip" onclick="openTrafficModal()">📊 Traffic</button>
       <button type="button" class="media-chip" onclick="openFriendsListView()">👥 Friends (<span id="mobileFriendsCount">0</span>)</button>
@@ -917,6 +932,8 @@
           <ul class="sidebar-menu" id="sidebarFilterMenu">
             <li class="active" data-filter="all">🏠 Home Feed</li>
             <li data-filter="my-profile">👤 My Profile</li>
+            <li data-filter="give-feedback">📝 Give Feedback</li>
+            <li data-filter="feedback-insights">📈 Feedback Analysis</li>
             <li data-filter="share-app">↗️ Share White Poster</li>
             <li data-filter="traffic-monitor">📊 Traffic &amp; Referrals</li>
             <li data-filter="friends-list">👥 Friends List (<span id="sidebarFriendsCount">0</span>)</li>
@@ -1049,10 +1066,11 @@
           <!-- QUICK SHARE WITH WHITE POSTER BAR -->
           <div class="social-share-bar">
             <div style="font-size:12.5px; line-height:1.35;">
-              <strong style="color:var(--brand-primary);">🖼️ White Launch Poster &amp; VIP Creator Links:</strong>
-              <span>Share your poster or generate a VIP Founding Creator link for musicians &amp; skit makers.</span>
+              <strong style="color:var(--brand-primary);">🖼️ White Launch Poster, VIP Links &amp; Feedback:</strong>
+              <span>Share your poster, invite creators, or collect user feedback to guide updates.</span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-sm" onclick="openUserFeedbackModal()">📝 Give Feedback</button>
               <button type="button" class="btn-sm" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="openVipCreatorInviteGenerator()">🏅 VIP Creator Link</button>
               <button type="button" class="btn-sm primary" onclick="openShareModalForApp()">↗️ Share Poster</button>
             </div>
@@ -1098,118 +1116,118 @@
               </div>
               <button type="button" class="btn-sm" onclick="openFeedView()">&larr; Feed</button>
             </div>
-            <input type="text" id="friendsPageSearchInput" class="auth-input" placeholder="Search your friends..." />
-            <div id="friendsPageGrid"></div>
-          </div>
+  <!-- USER FEEDBACK SUBMISSION MODAL -->
+  <div id="userFeedbackModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 470px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 19px;">📝 Share Your Feedback</h2>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">Help improve LeafSocial! Tell us what you love, what needs fixing, or features you want next.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeUserFeedbackModalBtn">&times;</button>
+      </div>
+      <form id="userFeedbackForm">
+        <label class="field-label">1. How is your LeafSocial experience so far?</label>
+        <div class="feedback-stars-row" id="feedbackStarsRow">
+          <button type="button" class="feedback-star-btn" data-rating="1">1 ★</button>
+          <button type="button" class="feedback-star-btn" data-rating="2">2 ★</button>
+          <button type="button" class="feedback-star-btn" data-rating="3">3 ★</button>
+          <button type="button" class="feedback-star-btn" data-rating="4">4 ★</button>
+          <button type="button" class="feedback-star-btn active" data-rating="5">5 ★</button>
         </div>
 
-        <!-- PROFILE PAGE VIEW -->
-        <div id="profilePageSection" class="hidden">
-          <div class="card" style="padding:0; overflow:visible;">
-            <div class="profile-cover-wrap">
-              <img id="profileCoverImg" class="profile-cover-img hidden" src="" alt="Cover" />
-              <label id="profileCoverUploadLabel" class="profile-edit-cover-btn hidden">
-                <span>📷 Edit Cover Photo</span>
-                <input type="file" id="directCoverUploadInput" accept="image/*,.heic,.heif,.webp,.gif,.png,.jpg,.jpeg,.bmp,.svg,.avif" class="hidden" />
-              </label>
-            </div>
-            <div class="profile-header-body">
-              <div class="profile-top-row">
-                <div class="profile-avatar-identity">
-                  <div class="profile-avatar-ring">
-                    <img id="profileAvatarImg" class="profile-large-avatar" src="" alt="Avatar" />
-                    <label id="profileAvatarUploadBadge" class="profile-avatar-cam-btn hidden">
-                      <span>📷</span>
-                      <input type="file" id="directAvatarUploadInput" accept="image/*,.heic,.heif,.webp,.gif,.png,.jpg,.jpeg,.bmp,.svg,.avif" class="hidden" />
-                    </label>
-                  </div>
-                  <div style="padding-bottom:4px;">
-                    <h2 id="profileDisplayName" style="font-size:23px; font-weight:800; line-height:1.15;">User</h2>
-                    <div id="profileStatsSummary" style="font-size:13px; font-weight:700; color:var(--text-secondary); margin-top:3px;">0 friends</div>
-                    <p id="profileBioText" style="font-size:13.5px; color:var(--text-secondary); margin-top:4px;"></p>
-                  </div>
-                </div>
-                <div class="profile-fb-actions" id="profileActionButtons"></div>
-              </div>
-              <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--text-secondary);">
-                <span id="profileLocationBadge">📍 Lagos, Nigeria</span>
-                <span id="profileInterestBadge">🌿 Nature &amp; Music</span>
-                <span id="profilePayoutBadge" class="hidden" style="color:var(--brand-primary); font-weight:700;"></span>
-              </div>
-              <div class="profile-tabs-bar" id="profileTabsBar">
-                <button type="button" class="profile-tab-btn active" data-tab="posts">Posts</button>
-                <button type="button" class="profile-tab-btn" data-tab="about">About</button>
-              </div>
-            </div>
-          </div>
-          <div style="margin-bottom:12px;">
-            <button type="button" class="btn-sm" id="backToFeedBtn">&larr; Back to Home Feed</button>
-          </div>
-          <div id="profileTabContent"></div>
-        </div>
-      </section>
+        <label class="field-label">2. Feedback Category</label>
+        <select id="feedbackCategorySelect" class="auth-input" style="padding:11px;">
+          <option value="Feature Request">💡 Feature Request / New Idea</option>
+          <option value="Bug / Technical Issue">🐞 Bug / Technical Issue</option>
+          <option value="Music, Video & Media">🎵 Music, Video &amp; Media Experience</option>
+          <option value="Creator Monetization & Tips">💸 Creator Monetization &amp; Tipping</option>
+          <option value="Speed & Design">⚡ Speed, Layout &amp; Mobile Design</option>
+          <option value="General Appreciation">💚 General Praise &amp; Experience</option>
+        </select>
 
-      <!-- RIGHT SIDEBAR -->
-      <aside class="right-sidebar">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:14px; font-weight:700; color:var(--text-secondary);">📊 Top Traffic Source</span>
-            <button type="button" class="link-action" style="font-size:12px;" onclick="openTrafficModal()">Details</button>
-          </div>
-          <div id="sidebarTrafficSummary" style="font-size:13px; color:var(--text-primary); line-height:1.45;"></div>
-        </div>
+        <label class="field-label">3. Your Detailed Feedback or Suggestion</label>
+        <textarea id="feedbackMessageInput" class="composer-input" style="min-height:95px; margin-bottom:12px;" placeholder="Share your thoughts, ideas, or any issue you noticed..." required></textarea>
 
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span style="font-size:14px; font-weight:700; color:var(--text-secondary);">Incoming Friend Requests</span>
-          </div>
-          <div id="friendRequestsList"></div>
+        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
+          <button type="button" class="btn-sm" onclick="document.getElementById('userFeedbackModal').classList.remove('open'); openFeedbackAnalyticsModal();">📈 View Insights Dashboard</button>
+          <button type="submit" class="btn btn-primary" style="width:auto; padding:11px 22px;">🚀 Submit Feedback</button>
         </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span style="font-size:14px; font-weight:700; color:var(--text-secondary);">People You May Know</span>
-            <button type="button" class="link-action" style="font-size:12px;" onclick="openFindFriendsModal()">Sync &amp; Invite</button>
-          </div>
-          <div id="suggestionsList"></div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:14px; font-weight:700; color:var(--text-secondary);">Friends &amp; Messenger</span>
-            <span style="font-size:12px; color:var(--brand-primary); font-weight:700;">Tap to chat</span>
-          </div>
-          <div id="contactsList"></div>
-        </div>
-      </aside>
+      </form>
     </div>
   </div>
 
-  <!-- MESSENGER DOCK -->
-  <div id="miniChatBox" class="chat-box hidden">
-    <div class="chat-header">
-      <div class="chat-header-user">
-        <img id="chatHeaderAvatar" class="avatar-img sm" src="" alt="Chat user" />
-        <div style="min-width:0;">
-          <div id="chatWithTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Chat</div>
-          <div style="font-size:10.5px; opacity:0.88; font-weight:500;">Active now</div>
+  <!-- FEEDBACK DATA ANALYSIS & DECISION-MAKING DASHBOARD MODAL -->
+  <div id="feedbackAnalyticsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 640px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 19px;">📈 Feedback Data Analysis &amp; Decision Tool</h2>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">Real-time sentiment analysis, category breakdown, and automated product recommendations.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeFeedbackAnalyticsModalBtn">&times;</button>
+      </div>
+
+      <!-- EXECUTIVE KPI GRID -->
+      <div class="traffic-stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="traffic-kpi-box">
+          <div class="traffic-kpi-num" id="fbKpiTotal">0</div>
+          <div class="traffic-kpi-label">Total Feedback</div>
+        </div>
+        <div class="traffic-kpi-box">
+          <div class="traffic-kpi-num" id="fbKpiAvgRating">0.0 ★</div>
+          <div class="traffic-kpi-label">Avg Rating</div>
+        </div>
+        <div class="traffic-kpi-box">
+          <div class="traffic-kpi-num" id="fbKpiSatisfaction">0%</div>
+          <div class="traffic-kpi-label">Satisfaction (4-5★)</div>
+        </div>
+        <div class="traffic-kpi-box">
+          <div class="traffic-kpi-num" id="fbKpiOpenIssues" style="color:#dc2626;">0</div>
+          <div class="traffic-kpi-label">Needs Action</div>
         </div>
       </div>
-      <div class="chat-header-actions">
-        <button type="button" class="chat-icon-btn" id="minimizeChatBtn">_</button>
-        <button type="button" class="chat-icon-btn" id="closeChatBtn">&times;</button>
+
+      <!-- AUTOMATED DECISION ENGINE -->
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:13.5px; color:var(--brand-primary);">🧠 Smart Decision Recommendations</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sm" id="exportFeedbackCsvBtn">⬇️ Export CSV</button>
+            <button type="button" class="btn-sm" id="refreshFeedbackAnalyticsBtn">↻ Sync</button>
+          </div>
+        </div>
+        <div id="fbDecisionInsightsBox"></div>
+      </div>
+
+      <!-- CATEGORY & SENTIMENT BREAKDOWN -->
+      <div class="form-row-2" style="margin-bottom:14px;">
+        <div style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:10px; padding:10px;">
+          <strong style="font-size:12.5px; display:block; margin-bottom:8px;">📊 Breakdown by Category</strong>
+          <div id="fbCategoryBarsList"></div>
+        </div>
+        <div style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:10px; padding:10px;">
+          <strong style="font-size:12.5px; display:block; margin-bottom:8px;">💬 Sentiment &amp; Trending Topics</strong>
+          <div id="fbSentimentSummaryBox"></div>
+        </div>
+      </div>
+
+      <!-- FILTERABLE FEEDBACK LOG & STATUS TRACKER -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <strong style="font-size:13.5px;">📋 User Feedback Log &amp; Action Status</strong>
+          <select id="fbFilterStatusSelect" class="auth-input" style="margin-bottom:0; width:auto; font-size:12px; padding:6px 10px;">
+            <option value="all">All Feedback</option>
+            <option value="new">🆕 Unreviewed / New</option>
+            <option value="planned">📌 Planned</option>
+            <option value="resolved">✅ Resolved</option>
+            <option value="low-rating">⚠️ Low Rating (1-3★)</option>
+          </select>
+        </div>
+        <div id="fbEntriesList" style="max-height:240px; overflow-y:auto;"></div>
       </div>
     </div>
-    <div class="chat-messages" id="chatMessages"></div>
-    <div class="chat-emoji-tray hidden" id="chatEmojiTray"></div>
-    <form id="miniChatForm" class="chat-input-bar">
-      <button type="button" class="btn-sm" id="toggleChatEmojiBtn" style="padding:5px 8px; font-size:14px;" title="Insert emoji">😊</button>
-      <input type="text" id="miniChatInput" placeholder="Write a message..." required />
-      <button type="submit" class="chat-send-btn">Send</button>
-    </form>
   </div>
-
-  <div id="toastPopup" class="toast-popup hidden"></div>
 
   <!-- VIP CREATOR SPOTLIGHT LINK GENERATOR MODAL -->
   <div id="vipCreatorModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1276,6 +1294,7 @@
     const VISITOR_ID_KEY = "leafsocial_visitor_id_v1";
     const VIP_CREATORS_KEY = "leafsocial_vip_creators_v1";
     const SYNCED_INVITES_KEY = "leafsocial_synced_invites_v1";
+    const USER_FEEDBACK_KEY = "leafsocial_user_feedback_v1";
     const LEGACY_LEAFSOCIAL_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80";
     const LEGACY_LEAFSOCIAL_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23e6f4ec'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23238b52'/%3E%3Cpath d='M24 106c4-20 18-32 36-32s32 12 36 32' fill='%23238b52'/%3E%3C/svg%3E";
@@ -1475,6 +1494,8 @@
     let trafficVisitsLog = loadJson(TRAFFIC_VISITS_KEY, []);
     let vipCreatorsList = loadJson(VIP_CREATORS_KEY, []);
     let syncedContactInvites = loadJson(SYNCED_INVITES_KEY, []);
+    let userFeedbackList = loadJson(USER_FEEDBACK_KEY, []);
+    let selectedFeedbackRating = 5;
     const unreadCounts = {};
     const chatLogs = loadJson(CHAT_LOGS_STORAGE_KEY, {});
     const seenCloudMessageIds = new Set();
@@ -1803,6 +1824,266 @@
       });
 
       return found;
+    }
+
+    // =========================================================================
+    // USER FEEDBACK COLLECTION & DATA ANALYSIS / DECISION ENGINE
+    // =========================================================================
+    function persistUserFeedback() {
+      saveJson(USER_FEEDBACK_KEY, userFeedbackList.slice(0, 300));
+    }
+
+    function openUserFeedbackModal() {
+      selectedFeedbackRating = 5;
+      document.querySelectorAll("#feedbackStarsRow .feedback-star-btn").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.rating) === 5);
+      });
+      const msgInp = document.getElementById("feedbackMessageInput");
+      if (msgInp) msgInp.value = "";
+      document.getElementById("userFeedbackModal").classList.add("open");
+    }
+
+    function classifyFeedbackSentiment(item) {
+      const rating = Number(item.rating) || 3;
+      const text = String(item.message || "").toLowerCase();
+      const negWords = ["bug", "broken", "error", "slow", "can't", "cannot", "fail", "crash", "bad", "wrong", "issue", "problem", "hard"];
+      const posWords = ["love", "great", "awesome", "fast", "clean", "nice", "good", "amazing", "best", "smooth", "helpful"];
+      const hasNeg = negWords.some((w) => text.includes(w));
+      const hasPos = posWords.some((w) => text.includes(w));
+      if (rating <= 2 || (rating === 3 && hasNeg)) return "negative";
+      if (rating >= 4 && !hasNeg) return "positive";
+      if (hasPos && !hasNeg) return "positive";
+      return "neutral";
+    }
+
+    function extractTopFeedbackKeywords(items) {
+      const stopWords = new Set(["the", "and", "for", "that", "this", "with", "you", "your", "are", "have", "from", "can", "more", "very", "just", "like", "app", "leafsocial", "please", "would", "make", "when", "they", "what", "about"]);
+      const freq = {};
+      items.forEach((it) => {
+        const words = String(it.message || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
+        words.forEach((w) => {
+          if (w.length >= 4 && !stopWords.has(w)) {
+            freq[w] = (freq[w] || 0) + 1;
+          }
+        });
+      });
+      return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    }
+
+    function generateDecisionRecommendations(items) {
+      if (!items.length) {
+        return [
+          "📢 <strong>Collect Baseline Feedback:</strong> Encourage your first 10–20 active users to tap <strong>📝 Give Feedback</strong> after posting or chatting so you have real user data to guide your next update."
+        ];
+      }
+
+      const recommendations = [];
+      const total = items.length;
+      const avgRating = items.reduce((sum, x) => sum + (Number(x.rating) || 0), 0) / total;
+      const openBugs = items.filter((x) => x.category === "Bug / Technical Issue" && x.status !== "resolved");
+      const featureReqs = items.filter((x) => x.category === "Feature Request" && x.status !== "resolved");
+      const mediaReqs = items.filter((x) => x.category === "Music, Video & Media");
+      const moneyReqs = items.filter((x) => x.category === "Creator Monetization & Tips");
+
+      if (openBugs.length > 0) {
+        recommendations.push(`🚨 <strong>Priority 1 — Fix ${openBugs.length} Open Bug Report(s):</strong> Resolving technical friction first prevents user drop-off. Latest issue: <em>"${escapeHtml(openBugs[0].message.slice(0, 85))}"</em>.`);
+      }
+      if (featureReqs.length >= 1) {
+        recommendations.push(`💡 <strong>Priority 2 — High-Demand Feature Opportunity (${featureReqs.length} request${featureReqs.length > 1 ? "s" : ""}):</strong> Users are actively requesting improvements. Review top suggestions and mark high-impact items as <strong>Planned</strong>.`);
+      }
+      if (mediaReqs.length >= 2) {
+        recommendations.push(`🎵 <strong>Media &amp; Creator Engagement Trend:</strong> ${Math.round((mediaReqs.length / total) * 100)}% of feedback discusses Music, Video, or Media—keep spotlighting audio/video posts to boost retention.`);
+      }
+      if (moneyReqs.length >= 1) {
+        recommendations.push(`💸 <strong>Monetization Demand Detected:</strong> Creators are asking about tipping/payouts. Highlight the Paystack/Selar link setup in onboarding to attract more Nigerian musicians and skit makers.`);
+      }
+      if (avgRating >= 4.2 && openBugs.length === 0) {
+        recommendations.push(`🚀 <strong>Strong Product-Market Fit (${avgRating.toFixed(1)}★ Avg):</strong> User satisfaction is high! Double down on growth using your <strong>White Launch Poster</strong> and <strong>VIP Creator Links</strong>.`);
+      } else if (avgRating < 3.5) {
+        recommendations.push(`⚠️ <strong>Retention Alert (${avgRating.toFixed(1)}★ Avg):</strong> Average satisfaction is below 3.5★. Reach out directly via Messenger to users who left 1–3★ ratings to understand their pain points.`);
+      }
+      return recommendations;
+    }
+
+    function updateFeedbackStatus(feedbackId, newStatus) {
+      const target = userFeedbackList.find((f) => String(f.id) === String(feedbackId));
+      if (!target) return;
+      target.status = newStatus;
+      persistUserFeedback();
+      renderFeedbackAnalyticsDashboard();
+      if (supabaseClient && !String(feedbackId).startsWith("fb-")) {
+        supabaseClient.from("user_feedback").update({ status: newStatus }).eq("id", feedbackId).then(() => {}).catch(() => {});
+      }
+      showToast(`✅ Feedback marked as ${newStatus.toUpperCase()}`);
+    }
+
+    function exportFeedbackToCsv() {
+      if (!userFeedbackList.length) {
+        showToast("No feedback entries to export yet.");
+        return;
+      }
+      const headers = ["Date", "User", "Rating", "Category", "Sentiment", "Status", "Message"];
+      const rows = userFeedbackList.map((f) => [
+        new Date(f.createdAt || Date.now()).toISOString(),
+        `"${String(f.author || "Member").replace(/"/g, '""')}"`,
+        f.rating || 5,
+        `"${String(f.category || "General").replace(/"/g, '""')}"`,
+        classifyFeedbackSentiment(f),
+        f.status || "new",
+        `"${String(f.message || "").replace(/"/g, '""')}"`
+      ].join(","));
+      const csvContent = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `LeafSocial-Feedback-Report-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast("⬇️ Feedback CSV report downloaded!");
+    }
+
+    function renderFeedbackAnalyticsDashboard() {
+      const total = userFeedbackList.length;
+      const avgRating = total ? (userFeedbackList.reduce((s, x) => s + (Number(x.rating) || 0), 0) / total) : 0;
+      const satisfiedCount = userFeedbackList.filter((x) => (Number(x.rating) || 0) >= 4).length;
+      const satPct = total ? Math.round((satisfiedCount / total) * 100) : 0;
+      const needsActionCount = userFeedbackList.filter((x) => (x.status || "new") !== "resolved" && ((Number(x.rating) || 5) <= 3 || x.category === "Bug / Technical Issue")).length;
+
+      const kpiTotal = document.getElementById("fbKpiTotal");
+      const kpiAvg = document.getElementById("fbKpiAvgRating");
+      const kpiSat = document.getElementById("fbKpiSatisfaction");
+      const kpiOpen = document.getElementById("fbKpiOpenIssues");
+      if (kpiTotal) kpiTotal.textContent = String(total);
+      if (kpiAvg) kpiAvg.textContent = `${avgRating.toFixed(1)} ★`;
+      if (kpiSat) kpiSat.textContent = `${satPct}%`;
+      if (kpiOpen) kpiOpen.textContent = String(needsActionCount);
+
+      const decisionsBox = document.getElementById("fbDecisionInsightsBox");
+      if (decisionsBox) {
+        const recs = generateDecisionRecommendations(userFeedbackList);
+        decisionsBox.innerHTML = recs.map((r) => `<div class="feedback-decision-card">${r}</div>`).join("");
+      }
+
+      const catBarsEl = document.getElementById("fbCategoryBarsList");
+      if (catBarsEl) {
+        const catCounts = {};
+        userFeedbackList.forEach((f) => {
+          const cat = f.category || "General Appreciation";
+          catCounts[cat] = (catCounts[cat] || 0) + 1;
+        });
+        const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+        catBarsEl.innerHTML = sortedCats.length
+          ? sortedCats.map(([cat, cnt]) => {
+              const pct = Math.round((cnt / total) * 100);
+              return `
+                <div style="margin-bottom:7px;">
+                  <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:3px;">
+                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:72%;">${escapeHtml(cat)}</span>
+                    <span style="color:var(--brand-primary);">${cnt} (${pct}%)</span>
+                  </div>
+                  <div class="traffic-bar-track" style="height:6px;">
+                    <div class="traffic-bar-fill" style="width:${Math.max(8, pct)}%;"></div>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div style="font-size:12px; color:var(--text-secondary);">No category data yet.</div>`;
+      }
+
+      const sentBox = document.getElementById("fbSentimentSummaryBox");
+      if (sentBox) {
+        let pos = 0, neu = 0, neg = 0;
+        userFeedbackList.forEach((f) => {
+          const s = classifyFeedbackSentiment(f);
+          if (s === "positive") pos++;
+          else if (s === "negative") neg++;
+          else neu++;
+        });
+        const keywords = extractTopFeedbackKeywords(userFeedbackList);
+        const kwHtml = keywords.length
+          ? `<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:4px;">${keywords.map(([w, c]) => `<span class="platform-mini-tag">#${escapeHtml(w)} (${c})</span>`).join("")}</div>`
+          : `<div style="font-size:11.5px; color:var(--text-secondary); margin-top:6px;">Keywords appear as feedback grows.</div>`;
+        sentBox.innerHTML = `
+          <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:11.5px; font-weight:700;">
+            <span class="feedback-sentiment-pill positive">😊 Positive: ${pos}</span>
+            <span class="feedback-sentiment-pill neutral">😐 Neutral: ${neu}</span>
+            <span class="feedback-sentiment-pill negative">⚠️ Critical: ${neg}</span>
+          </div>
+          ${kwHtml}
+        `;
+      }
+
+      const entriesEl = document.getElementById("fbEntriesList");
+      if (entriesEl) {
+        const filterVal = document.getElementById("fbFilterStatusSelect")?.value || "all";
+        const filtered = userFeedbackList.filter((f) => {
+          const st = f.status || "new";
+          if (filterVal === "new") return st === "new";
+          if (filterVal === "planned") return st === "planned";
+          if (filterVal === "resolved") return st === "resolved";
+          if (filterVal === "low-rating") return (Number(f.rating) || 5) <= 3;
+          return true;
+        });
+
+        entriesEl.innerHTML = filtered.length
+          ? filtered.map((f) => {
+              const sent = classifyFeedbackSentiment(f);
+              const status = f.status || "new";
+              return `
+                <div style="border:1px solid var(--border-color); border-radius:10px; padding:10px; margin-bottom:8px; background:var(--bg-body);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+                    <div style="font-size:12.5px; font-weight:800;">
+                      ${escapeHtml(f.author || "Member")} · <span style="color:#d97706;">${"★".repeat(Number(f.rating) || 5)}</span>
+                      <span class="feedback-sentiment-pill ${sent}">${escapeHtml(f.category || "General")}</span>
+                    </div>
+                    <select onchange="updateFeedbackStatus('${escapeJs(f.id)}', this.value)" style="font-size:11px; font-weight:700; padding:3px 7px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-surface); color:var(--text-primary);">
+                      <option value="new" ${status === "new" ? "selected" : ""}>🆕 New</option>
+                      <option value="planned" ${status === "planned" ? "selected" : ""}>📌 Planned</option>
+                      <option value="resolved" ${status === "resolved" ? "selected" : ""}>✅ Resolved</option>
+                    </select>
+                  </div>
+                  <div style="font-size:13px; line-height:1.4; margin-bottom:4px;">${escapeHtml(f.message)}</div>
+                  <div style="font-size:11px; color:var(--text-secondary);">${escapeHtml(f.timeLabel || "Recently")}</div>
+                </div>
+              `;
+            }).join("")
+          : `<div style="padding:18px; text-align:center; color:var(--text-secondary); font-size:13px;">No feedback entries in this filter yet.</div>`;
+      }
+    }
+
+    async function syncUserFeedbackFromCloud() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient
+          .from("user_feedback")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(200);
+        if (Array.isArray(data) && data.length) {
+          const cloudItems = data.map((row) => ({
+            id: String(row.id),
+            author: row.author_name || "Member",
+            rating: Number(row.rating) || 5,
+            category: row.category || "General Appreciation",
+            message: row.message || "",
+            status: row.status || "new",
+            createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+            timeLabel: row.created_at ? new Date(row.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "Just now"
+          }));
+          const cloudIds = new Set(cloudItems.map((x) => x.id));
+          const localOnly = userFeedbackList.filter((x) => String(x.id).startsWith("fb-") && !cloudIds.has(String(x.id)));
+          userFeedbackList = [...localOnly, ...cloudItems];
+          persistUserFeedback();
+        }
+      } catch (_e) {}
+      renderFeedbackAnalyticsDashboard();
+    }
+
+    function openFeedbackAnalyticsModal() {
+      renderFeedbackAnalyticsDashboard();
+      document.getElementById("feedbackAnalyticsModal").classList.add("open");
+      syncUserFeedbackFromCloud();
     }
 
     // =========================================================================
@@ -4680,6 +4961,14 @@
         document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
         openVipCreatorInviteGenerator();
       });
+      document.getElementById("menuGiveFeedbackBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openUserFeedbackModal();
+      });
+      document.getElementById("menuFeedbackAnalyticsBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openFeedbackAnalyticsModal();
+      });
       document.getElementById("menuOpenTrafficBtn")?.addEventListener("click", () => {
         document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
         openTrafficModal();
@@ -4713,6 +5002,8 @@
         li.addEventListener("click", () => {
           const f = li.dataset.filter;
           if (f === "my-profile") { openProfilePage(currentUser.name); return; }
+          if (f === "give-feedback") { openUserFeedbackModal(); return; }
+          if (f === "feedback-insights") { openFeedbackAnalyticsModal(); return; }
           if (f === "share-app") { openShareModalForApp(); return; }
           if (f === "traffic-monitor") { openTrafficModal(); return; }
           if (f === "friends-list") { openFriendsListView(); return; }
@@ -4750,6 +5041,61 @@
       document.getElementById("closeTipModalBtn")?.addEventListener("click", () => document.getElementById("tipModal").classList.remove("open"));
       document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => document.getElementById("settingsModal").classList.remove("open"));
       document.getElementById("closeVipCreatorModalBtn")?.addEventListener("click", () => document.getElementById("vipCreatorModal").classList.remove("open"));
+      document.getElementById("closeUserFeedbackModalBtn")?.addEventListener("click", () => document.getElementById("userFeedbackModal").classList.remove("open"));
+      document.getElementById("closeFeedbackAnalyticsModalBtn")?.addEventListener("click", () => document.getElementById("feedbackAnalyticsModal").classList.remove("open"));
+
+      // USER FEEDBACK FORM & ANALYTICS CONTROLS
+      document.querySelectorAll("#feedbackStarsRow .feedback-star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedFeedbackRating = Number(btn.dataset.rating) || 5;
+          document.querySelectorAll("#feedbackStarsRow .feedback-star-btn").forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.rating) === selectedFeedbackRating);
+          });
+        });
+      });
+
+      document.getElementById("userFeedbackForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const category = document.getElementById("feedbackCategorySelect").value || "Feature Request";
+        const message = document.getElementById("feedbackMessageInput").value.trim();
+        if (!message) return;
+
+        const entry = {
+          id: "fb-" + Date.now(),
+          author: currentUser.name || "Member",
+          rating: selectedFeedbackRating,
+          category,
+          message,
+          status: "new",
+          createdAt: Date.now(),
+          timeLabel: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+        };
+
+        userFeedbackList.unshift(entry);
+        persistUserFeedback();
+        document.getElementById("userFeedbackModal").classList.remove("open");
+        showToast("🙏 Thank you! Your feedback has been recorded for LeafSocial improvements.");
+
+        if (supabaseClient) {
+          try {
+            const { data } = await supabaseClient.from("user_feedback").insert({
+              author_name: entry.author,
+              rating: entry.rating,
+              category: entry.category,
+              message: entry.message,
+              status: "new"
+            }).select().maybeSingle();
+            if (data?.id) {
+              entry.id = String(data.id);
+              persistUserFeedback();
+            }
+          } catch (_e) {}
+        }
+      });
+
+      document.getElementById("fbFilterStatusSelect")?.addEventListener("change", renderFeedbackAnalyticsDashboard);
+      document.getElementById("refreshFeedbackAnalyticsBtn")?.addEventListener("click", syncUserFeedbackFromCloud);
+      document.getElementById("exportFeedbackCsvBtn")?.addEventListener("click", exportFeedbackToCsv);
 
       // VIP LINK GENERATOR & SHARE MODAL CONTROLS
       document.getElementById("vipCreatorTargetNameInput")?.addEventListener("input", updateGeneratedVipLinkPreview);
