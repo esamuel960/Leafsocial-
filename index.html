@@ -13,6 +13,7 @@
   <meta property="og:url" content="https://leafsocial-lilac.vercel.app/" />
   <meta property="og:image" content="https://leafsocial-lilac.vercel.app/leafsocial-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22LeafSocial%22%2C%22short_name%22%3A%22LeafSocial%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23238b52%22%2C%22theme_color%22%3A%22%23238b52%22%2C%22share_target%22%3A%7B%22action%22%3A%22.%2F%22%2C%22method%22%3A%22GET%22%2C%22params%22%3A%7B%22title%22%3A%22title%22%2C%22text%22%3A%22text%22%2C%22url%22%3A%22url%22%7D%7D%7D" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23238b52'/%3E%3Cpath d='M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z' fill='%23ffffff'/%3E%3Cpath d='M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5' stroke='%23166F3C' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -124,7 +125,7 @@
     .sidebar-menu li { padding: 10px 12px; border-radius: var(--radius-md); cursor: pointer; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 10px; }
     .sidebar-menu li:hover, .sidebar-menu li.active { background: var(--brand-soft); color: var(--brand-primary); }
 
-    /* STORIES FIELD (SLOW & SMOOTH TRANSITIONS) */
+    /* STORIES FIELD */
     .stories-header-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 2px; gap: 8px; }
     .stories-header-title { font-size: 14px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .stories-count-pill { font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand-primary); padding: 2px 8px; border-radius: 12px; }
@@ -201,6 +202,17 @@
     .composer-panel, .photo-studio-box { margin-top: 10px; padding: 12px; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: var(--radius-md); }
     .attachment-preview-badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: var(--brand-soft); color: var(--brand-primary); font-size: 12.5px; font-weight: 700; }
 
+    /* EMOJI PICKER POPOVER */
+    .emoji-picker-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-height: 175px; overflow-y: auto; padding-top: 6px; }
+    .emoji-cell-btn { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; font-size: 20px; padding: 6px 2px; cursor: pointer; text-align: center; transition: transform 0.12s, background 0.12s; }
+    .emoji-cell-btn:hover { transform: scale(1.14); background: var(--brand-soft); border-color: var(--brand-primary); }
+
+    /* SOCIAL SHARE TARGET BAR & MODAL */
+    .social-share-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; background: var(--brand-soft); border: 1px solid var(--border-color); border-radius: var(--radius-lg); margin-bottom: 14px; }
+    .share-grid-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 10px; }
+    .share-platform-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .share-platform-btn:hover { background: var(--brand-soft); border-color: var(--brand-primary); }
+
     .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
     .post-author-info { display: flex; align-items: center; gap: 10px; }
     .post-author { font-weight: 700; font-size: 15px; cursor: pointer; }
@@ -230,8 +242,8 @@
     .action-btn.liked { color: var(--brand-primary); }
     .comments-section { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
     .comment-bubble { background: var(--bg-body); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; margin-bottom: 6px; }
-    .comment-form { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
-    .comment-input { flex: 1; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); border-radius: 18px; padding: 7px 12px; font-size: 13.5px; outline: none; }
+    .comment-form { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+    .comment-input { flex: 1; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); border-radius: 18px; padding: 7px 12px; font-size: 13.5px; outline: none; min-width: 0; }
     .voice-reply-btn { background: var(--brand-soft); color: var(--brand-primary); border: 1px solid var(--border-color); border-radius: 18px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .voice-reply-btn.recording { background: #dc2626; color: #ffffff; border-color: #dc2626; }
     .comment-voice-audio { width: 100%; height: 32px; margin-top: 5px; }
@@ -274,7 +286,7 @@
     .chat-header-actions { display: flex; align-items: center; gap: 6px; }
     .chat-icon-btn { background: rgba(255, 255, 255, 0.16); border: none; color: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; }
     .chat-messages { height: 255px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .chat-box.minimized .chat-messages, .chat-box.minimized .chat-input-bar { display: none !important; }
+    .chat-box.minimized .chat-messages, .chat-box.minimized .chat-input-bar, .chat-box.minimized .chat-emoji-tray { display: none !important; }
     .chat-msg-row { display: flex; flex-direction: column; max-width: 84%; }
     .chat-msg-row.me { align-self: flex-end; align-items: flex-end; }
     .chat-msg-row.them { align-self: flex-start; align-items: flex-start; }
@@ -282,6 +294,9 @@
     .chat-msg.them { background: var(--bg-body); color: var(--text-primary); }
     .chat-msg.me { background: var(--brand-primary); color: #ffffff; }
     .chat-msg-meta { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--text-secondary); margin-top: 2px; }
+    .chat-emoji-tray { display: flex; gap: 5px; overflow-x: auto; padding: 6px 8px; border-top: 1px solid var(--border-color); background: var(--bg-body); scrollbar-width: none; }
+    .chat-emoji-tray::-webkit-scrollbar { display: none; }
+    .chat-emoji-chip { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 4px 7px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
     .chat-input-bar { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--border-color); padding: 7px 8px; background: var(--bg-surface); }
     .chat-input-bar input { flex: 1; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); border-radius: 18px; padding: 7px 11px; font-size: 13px; outline: none; min-width: 0; }
     .chat-send-btn { background: var(--brand-primary); color: #ffffff; border: none; border-radius: 16px; padding: 7px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
@@ -554,6 +569,33 @@
     </div>
   </div>
 
+  <!-- SHARE POST / APP TO SOCIAL MEDIA MODAL -->
+  <div id="shareTargetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="shareModalTitle" style="font-size: 18px;">↗️ Share to Social Apps</h2>
+          <p id="shareModalSubtitle" style="font-size: 12.5px; color: var(--text-secondary);">Send directly to WhatsApp, Facebook, X, Telegram, or any app on your phone.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeShareModalBtn">&times;</button>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="nativeDeviceShareBtn" style="margin-bottom:10px;">📲 Share via Phone Apps (WhatsApp, Facebook, IG, X...)</button>
+
+      <div class="share-grid-btns">
+        <a id="shareWhatsappLink" class="share-platform-btn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+        <a id="shareFacebookLink" class="share-platform-btn" href="#" target="_blank" rel="noopener noreferrer">📘 Facebook</a>
+        <a id="shareTwitterLink" class="share-platform-btn" href="#" target="_blank" rel="noopener noreferrer">🐦 X / Twitter</a>
+        <a id="shareTelegramLink" class="share-platform-btn" href="#" target="_blank" rel="noopener noreferrer">✈️ Telegram</a>
+      </div>
+
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-color); display:flex; gap:8px;">
+        <input type="text" id="shareCopyUrlInput" class="auth-input" style="margin-bottom:0; font-size:12.5px; padding:9px;" readonly />
+        <button type="button" class="btn-sm primary" id="copyShareUrlBtn">📋 Copy</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TRAFFIC & APP REFERRAL ANALYTICS MODAL -->
   <div id="trafficAnalyticsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card" style="max-width: 540px;">
@@ -730,6 +772,7 @@
       </div>
 
       <div class="nav-actions">
+        <button type="button" class="messenger-nav-btn" title="Share LeafSocial to WhatsApp, Facebook, X &amp; more" onclick="openShareModalForApp()">↗️</button>
         <button type="button" class="messenger-nav-btn" id="openTrafficNavBtn" title="Traffic &amp; Referral Analytics" onclick="openTrafficModal()">📊</button>
         <button type="button" class="messenger-nav-btn" id="openNotificationsDropdownBtn" title="Notifications">
           🔔<span class="messenger-badge hidden" id="notificationsUnreadBadge">0</span>
@@ -754,6 +797,7 @@
           <div style="font-size:12px; color:var(--brand-primary); font-weight:600;">See your profile</div>
         </div>
       </div>
+      <button type="button" class="fb-menu-item" id="menuShareAppBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">↗️</span><span>Share LeafSocial to Apps</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenTrafficBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📊</span><span>Traffic &amp; Referral Monitor</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSettingsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">⚙️</span><span>Settings &amp; Privacy</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSoundsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔔</span><span>Notification Sounds &amp; Tunes (40)</span></span><span>›</span></button>
@@ -766,6 +810,7 @@
 
     <div class="mobile-quick-bar" id="mobileQuickBar">
       <button type="button" class="media-chip" onclick="openFeedView()">🏠 Feed</button>
+      <button type="button" class="media-chip" onclick="openShareModalForApp()">↗️ Share App</button>
       <button type="button" class="media-chip" onclick="openTrafficModal()">📊 Traffic</button>
       <button type="button" class="media-chip" onclick="openFriendsListView()">👥 Friends (<span id="mobileFriendsCount">0</span>)</button>
       <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Contacts</button>
@@ -810,6 +855,7 @@
           <ul class="sidebar-menu" id="sidebarFilterMenu">
             <li class="active" data-filter="all">🏠 Home Feed</li>
             <li data-filter="my-profile">👤 My Profile</li>
+            <li data-filter="share-app">↗️ Share to Social Apps</li>
             <li data-filter="traffic-monitor">📊 Traffic &amp; Referrals</li>
             <li data-filter="friends-list">👥 Friends List (<span id="sidebarFriendsCount">0</span>)</li>
             <li data-filter="find-friends">📇 Find / Sync Contacts</li>
@@ -845,8 +891,17 @@
           <!-- COMPOSER -->
           <div class="card">
             <form id="postForm">
-              <textarea id="postInput" class="composer-input" placeholder="What's on your mind? Share a photo, product, video, music track, or voice note..."></textarea>
+              <textarea id="postInput" class="composer-input" placeholder="What's on your mind? Share a photo, product, YouTube/Facebook video link, music track, or voice note..."></textarea>
               <div id="attachmentBadgeSlot"></div>
+
+              <!-- EMOJI PICKER PANEL -->
+              <div id="emojiPickerPanel" class="composer-panel hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <strong style="font-size:13px;">😊 Tap any emoji to add to your post</strong>
+                  <button type="button" class="btn-sm" id="closeEmojiPanelBtn">&times;</button>
+                </div>
+                <div class="emoji-picker-grid" id="postEmojiGrid"></div>
+              </div>
 
               <div id="photoStudioPanel" class="photo-studio-box hidden">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
@@ -878,11 +933,6 @@
                   <label class="btn-sm primary" style="margin:0;">Choose Video<input type="file" id="videoFileInput" accept="video/*" class="hidden" /></label>
                 </div>
                 <div id="socialVideoLivePreview" class="hidden" style="margin-top:10px;"></div>
-              </div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <input type="url" id="videoUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste video URL (.mp4) or upload..." />
-                  <label class="btn-sm primary" style="margin:0;">Choose Video<input type="file" id="videoFileInput" accept="video/*" class="hidden" /></label>
-                </div>
               </div>
 
               <div id="musicAttachmentPanel" class="composer-panel hidden">
@@ -918,6 +968,7 @@
 
               <div class="composer-toolbar">
                 <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <button type="button" class="media-chip" id="toggleEmojiPanelBtn">😊 Emoji</button>
                   <button type="button" class="media-chip" id="togglePhotoStudioBtn">📷 Photo</button>
                   <button type="button" class="media-chip" id="toggleVideoPanelBtn">🎥 Video / Social Link</button>
                   <button type="button" class="media-chip" id="toggleMusicPanelBtn">🎵 Music</button>
@@ -927,6 +978,15 @@
                 <button type="submit" class="btn btn-primary" id="postSubmitBtn" style="width:auto; padding:9px 22px;">Post</button>
               </div>
             </form>
+          </div>
+
+          <!-- QUICK SHARE & HOW YOUTUBE/FACEBOOK SHARING WORKS BAR -->
+          <div class="social-share-bar">
+            <div style="font-size:12.5px; line-height:1.35;">
+              <strong style="color:var(--brand-primary);">↗️ Share Across Apps:</strong>
+              <span>Copy any YouTube/Facebook link &amp; paste above, or share LeafSocial directly to WhatsApp, Facebook &amp; X.</span>
+            </div>
+            <button type="button" class="btn-sm primary" onclick="openShareModalForApp()">↗️ Share Now</button>
           </div>
 
           <!-- REGISTERED COMMUNITY MEMBERS & CONTACTS CARD -->
@@ -1060,7 +1120,9 @@
       </div>
     </div>
     <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-emoji-tray hidden" id="chatEmojiTray"></div>
     <form id="miniChatForm" class="chat-input-bar">
+      <button type="button" class="btn-sm" id="toggleChatEmojiBtn" style="padding:5px 8px; font-size:14px;" title="Insert emoji">😊</button>
       <input type="text" id="miniChatInput" placeholder="Write a message..." required />
       <button type="submit" class="chat-send-btn">Send</button>
     </form>
@@ -1095,6 +1157,13 @@
     const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80";
     const DEFAULT_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
 
+    const QUICK_EMOJIS = [
+      "😀", "😂", "🤣", "😍", "🥰", "😎", "🤩", "🥳",
+      "😭", "😤", "🙏", "🙌", "👏", "🔥", "💯", "❤️",
+      "💚", "💛", "🌿", "🍃", "🎵", "🎶", "🎙️", "📸",
+      "🎥", "💸", "🇳🇬", "⚽", "🚀", "✨", "👍", "🤝"
+    ];
+
     let currentUser = {
       name: "Guest Explorer",
       email: "guest@leafsocial.app",
@@ -1112,7 +1181,6 @@
     let activeProfileUser = null;
     let activeProfileTab = "posts";
 
-    // Story Composer & Viewer state
     let editingStoryId = null;
     let draftStoryComposerMode = "photo";
     let draftStoryTheme = "emerald";
@@ -1133,8 +1201,8 @@
     let activeCommentVoicePostId = null;
     let messagesChannel = null;
     let registeredCommunityMembers = [];
+    let currentSharePayload = { title: "LeafSocial", text: "", url: "" };
 
-    // Composer media attachment state
     let pendingMedia = { type: null, url: "", label: "", meta: {}, rawFile: null, uploadPromise: null };
     let mediaRecorder = null;
     let recordedChunks = [];
@@ -1150,9 +1218,6 @@
     let activeTuneCategory = "All";
     let tuneSearchQuery = "";
 
-    // =========================================================================
-    // 40 NOTIFICATION TUNES LIBRARY (5 CATEGORIES x 8 TUNES)
-    // =========================================================================
     const NOTIFICATION_TUNES_40 = [
       { id: "leaf-pop", icon: "🌿", name: "Leaf Pop", cat: "Nature", notes: [{ f: 587.33, o: 0, d: 0.13, t: "sine" }, { f: 880, o: 0.11, d: 0.22, t: "sine" }] },
       { id: "morning-dew", icon: "💧", name: "Morning Dew", cat: "Nature", notes: [{ f: 1046.5, o: 0, d: 0.12, t: "sine" }, { f: 1318.5, o: 0.08, d: 0.18, t: "sine" }, { f: 1568, o: 0.16, d: 0.28, t: "sine" }] },
@@ -1226,7 +1291,95 @@
     }
 
     // =========================================================================
-    // CLOUD UPLOAD FOR AUDIO, MUSIC, VOICE NOTES & VIDEOS (FIXES BROKEN PLAYBACK)
+    // EMOJI PICKER HELPERS (COMPOSER, COMMENTS & MESSENGER)
+    // =========================================================================
+    function insertTextAtCursor(inputEl, snippet) {
+      if (!inputEl) return;
+      const start = inputEl.selectionStart ?? inputEl.value.length;
+      const end = inputEl.selectionEnd ?? inputEl.value.length;
+      const before = inputEl.value.slice(0, start);
+      const after = inputEl.value.slice(end);
+      inputEl.value = before + snippet + after;
+      const newPos = start + snippet.length;
+      inputEl.focus();
+      try { inputEl.setSelectionRange(newPos, newPos); } catch (_e) {}
+    }
+
+    function renderEmojiPickers() {
+      const postGrid = document.getElementById("postEmojiGrid");
+      if (postGrid) {
+        postGrid.innerHTML = QUICK_EMOJIS.map((em) =>
+          `<button type="button" class="emoji-cell-btn" onclick="insertTextAtCursor(document.getElementById('postInput'), '${em}')">${em}</button>`
+        ).join("");
+      }
+      const chatTray = document.getElementById("chatEmojiTray");
+      if (chatTray) {
+        chatTray.innerHTML = QUICK_EMOJIS.slice(0, 18).map((em) =>
+          `<button type="button" class="chat-emoji-chip" onclick="insertTextAtCursor(document.getElementById('miniChatInput'), '${em}')">${em}</button>`
+        ).join("");
+      }
+    }
+
+    function insertCommentEmoji(postId, emoji) {
+      const inp = document.getElementById(`comment-input-${postId}`);
+      insertTextAtCursor(inp, emoji);
+    }
+
+    // =========================================================================
+    // CROSS-APP SHARE SHEET & INCOMING SHARED URL HANDLER
+    // =========================================================================
+    function getAppShareUrl(utmSource = "leafsocial_share") {
+      const base = window.location.origin && window.location.origin.startsWith("http")
+        ? window.location.origin + window.location.pathname
+        : "https://leafsocial-lilac.vercel.app/";
+      return `${base}?signup=1&utm_source=${encodeURIComponent(utmSource)}&utm_medium=social_share#signup`;
+    }
+
+    function openShareModalWithPayload({ title, text, url }) {
+      currentSharePayload = { title: title || "LeafSocial", text: text || "", url: url || getAppShareUrl() };
+      const encodedUrl = encodeURIComponent(currentSharePayload.url);
+      const encodedFullText = encodeURIComponent(`${currentSharePayload.text}\n${currentSharePayload.url}`);
+      const encodedTextOnly = encodeURIComponent(currentSharePayload.text);
+
+      document.getElementById("shareModalTitle").textContent = currentSharePayload.title;
+      document.getElementById("shareWhatsappLink").href = `https://api.whatsapp.com/send?text=${encodedFullText}`;
+      document.getElementById("shareFacebookLink").href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedTextOnly}`;
+      document.getElementById("shareTwitterLink").href = `https://twitter.com/intent/tweet?text=${encodedTextOnly}&url=${encodedUrl}`;
+      document.getElementById("shareTelegramLink").href = `https://t.me/share/url?url=${encodedUrl}&text=${encodedTextOnly}`;
+      document.getElementById("shareCopyUrlInput").value = currentSharePayload.url;
+      document.getElementById("shareTargetModal").classList.add("open");
+    }
+
+    function openShareModalForApp() {
+      openShareModalWithPayload({
+        title: "↗️ Invite & Share LeafSocial",
+        text: "🌿 Join me on LeafSocial! Share photos, YouTube & Facebook videos, music tracks, and live voice notes with friends:",
+        url: getAppShareUrl("app_share_button")
+      });
+    }
+
+    function handleIncomingSharedContentFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const sharedUrl = params.get("url") || "";
+      const sharedText = params.get("text") || "";
+      const sharedTitle = params.get("title") || "";
+      const extracted = extractFirstUrlFromText(`${sharedUrl} ${sharedText}`);
+      if (!extracted && !sharedText) return;
+
+      const postBox = document.getElementById("postInput");
+      const cleanCaption = sharedText.replace(extracted, "").trim() || sharedTitle;
+      if (postBox && cleanCaption) postBox.value = cleanCaption;
+      if (extracted) {
+        const videoInp = document.getElementById("videoUrlInput");
+        if (videoInp) videoInp.value = extracted;
+        toggleComposerPanel("videoAttachmentPanel", "toggleVideoPanelBtn");
+        handleSocialOrDirectVideoUrl(extracted);
+      }
+      showToast("🎥 Shared link loaded into your post composer!");
+    }
+
+    // =========================================================================
+    // CLOUD UPLOAD FOR AUDIO, MUSIC, VOICE NOTES & VIDEOS
     // =========================================================================
     function getAudioMimeType(file) {
       if (file?.type && file.type.startsWith("audio/")) return file.type;
@@ -1278,7 +1431,6 @@
           }
         } catch (_e) {}
       }
-      // Fallback for offline/small files so it still plays after refresh
       const dataUrl = await readSmallFileAsDataUrl(file);
       return dataUrl || URL.createObjectURL(file);
     }
@@ -1452,10 +1604,7 @@
     }
 
     function copyTrackedInviteLink(platform) {
-      const base = window.location.origin && window.location.origin.startsWith("http")
-        ? window.location.origin + window.location.pathname
-        : "https://leafsocial-lilac.vercel.app/";
-      const trackedUrl = `${base}?signup=1&utm_source=${encodeURIComponent(platform)}&utm_medium=social_share#signup`;
+      const trackedUrl = getAppShareUrl(platform);
       const ta = document.createElement("textarea");
       ta.value = trackedUrl;
       document.body.appendChild(ta);
@@ -2081,10 +2230,9 @@
       updateFriendsCountBadges();
     }
 
-    // Composer panel & media helpers
     function toggleComposerPanel(panelId, btnId) {
-      const panels = ["photoStudioPanel", "videoAttachmentPanel", "musicAttachmentPanel", "voiceAttachmentPanel"];
-      const btns = ["togglePhotoStudioBtn", "toggleVideoPanelBtn", "toggleMusicPanelBtn", "toggleVoicePanelBtn"];
+      const panels = ["emojiPickerPanel", "photoStudioPanel", "videoAttachmentPanel", "musicAttachmentPanel", "voiceAttachmentPanel"];
+      const btns = ["toggleEmojiPanelBtn", "togglePhotoStudioBtn", "toggleVideoPanelBtn", "toggleMusicPanelBtn", "toggleVoicePanelBtn"];
       const target = document.getElementById(panelId);
       const willOpen = target.classList.contains("hidden");
       panels.forEach((id) => document.getElementById(id)?.classList.add("hidden"));
@@ -2136,9 +2284,6 @@
       return `${m}:${s}`;
     }
 
-    // =========================================================================
-    // STORIES: RELIABLE PRODUCT/GOODS IMAGE DISPLAY, SLOW MOVEMENT & 24H EXPIRY
-    // =========================================================================
     function isStoryExpired(story) {
       if (!story) return true;
       const created = Number(story.createdAt) || 0;
@@ -2597,7 +2742,9 @@
           <div class="comments-section">
             <div>${commentsHtml}</div>
             <form class="comment-form" onsubmit="submitComment(event, '${escapeJs(post.id)}')">
-              <input type="text" id="comment-input-${escapeHtml(post.id)}" class="comment-input" placeholder="Write a comment or tap 🎙️ for voice banter..." required />
+              <input type="text" id="comment-input-${escapeHtml(post.id)}" class="comment-input" placeholder="Write a comment..." required />
+              <button type="button" class="voice-reply-btn" onclick="insertCommentEmoji('${escapeJs(post.id)}', '🔥')" title="Add 🔥">🔥</button>
+              <button type="button" class="voice-reply-btn" onclick="insertCommentEmoji('${escapeJs(post.id)}', '😂')" title="Add 😂">😂</button>
               <button type="button" class="voice-reply-btn ${isRecThisPost ? "recording" : ""}" onclick="toggleVoiceCommentReply('${escapeJs(post.id)}')" title="Record a voice reply">${isRecThisPost ? "■ Stop" : "🎙️"}</button>
               <button type="submit" class="btn-sm primary">Send</button>
             </form>
@@ -2622,7 +2769,7 @@
       });
       container.innerHTML = filtered.length
         ? filtered.map((post) => buildPostCardHtml(post)).join("")
-        : `<div class="card" style="text-align:center; color:var(--text-secondary);">No posts found yet. Share a photo, video, music track, or voice note above!</div>`;
+        : `<div class="card" style="text-align:center; color:var(--text-secondary);">No posts found yet. Share a photo, YouTube/Facebook video link, music track, or voice note above!</div>`;
     }
 
     function openFeedView() {
@@ -2704,7 +2851,7 @@
 
       const actionArea = document.getElementById("profileActionButtons");
       actionArea.innerHTML = isMe
-        ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openTrafficModal()">📊 Traffic Monitor</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile &amp; Payout Link</button>`
+        ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openShareModalForApp()">↗️ Share Profile</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile &amp; Payout Link</button>`
         : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button><button type="button" class="profile-fb-btn" onclick="openTipModal('${escapeJs(userName)}')">💸 Tip / Buy</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
       renderProfileTabBody();
     }
@@ -3188,7 +3335,15 @@
       post.shares += 1;
       persistPosts();
       renderPosts();
-      showToast(`Shared ${post.author}'s post!`);
+      const snippet = post.text ? `"${post.text.slice(0, 110)}"` : `Check out ${post.author}'s post on LeafSocial!`;
+      const shareUrl = post.mediaType === "video" && post.mediaUrl && post.mediaUrl.startsWith("http")
+        ? post.mediaUrl
+        : getAppShareUrl("post_share");
+      openShareModalWithPayload({
+        title: `↗️ Share ${post.author}'s Post`,
+        text: `${post.author} on LeafSocial: ${snippet}`,
+        url: shareUrl
+      });
     }
 
     function setTipCurrency(currency) {
@@ -3340,6 +3495,7 @@
       renderContacts();
       renderMessengerInbox();
       openFeedView();
+      handleIncomingSharedContentFromUrl();
 
       if (supabaseClient) {
         await loadCommunityMembers();
@@ -3353,6 +3509,7 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       populateDob();
+      renderEmojiPickers();
       if (window.supabase?.createClient) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
@@ -3368,6 +3525,38 @@
       } else {
         handleDirectSignupLinkTarget();
       }
+
+      // Share Modal bindings
+      document.getElementById("closeShareModalBtn")?.addEventListener("click", () => {
+        document.getElementById("shareTargetModal").classList.remove("open");
+      });
+      document.getElementById("nativeDeviceShareBtn")?.addEventListener("click", async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: currentSharePayload.title || "LeafSocial",
+              text: currentSharePayload.text,
+              url: currentSharePayload.url
+            });
+            document.getElementById("shareTargetModal").classList.remove("open");
+            return;
+          } catch (_err) {}
+        }
+        const inp = document.getElementById("shareCopyUrlInput");
+        if (inp) {
+          inp.select();
+          document.execCommand("copy");
+        }
+        showToast("📋 Link copied! Choose WhatsApp, Facebook, or X below to paste & share.");
+      });
+      document.getElementById("copyShareUrlBtn")?.addEventListener("click", () => {
+        const inp = document.getElementById("shareCopyUrlInput");
+        if (inp) {
+          inp.select();
+          document.execCommand("copy");
+          showToast("📋 Share link copied to clipboard!");
+        }
+      });
 
       document.getElementById("toggleLoginPwd")?.addEventListener("click", () => {
         const inp = document.getElementById("loginPassword");
@@ -3398,6 +3587,7 @@
         document.getElementById("fbAccountMenuDropdown").classList.toggle("hidden");
       });
       document.getElementById("menuGoToProfileBtn").addEventListener("click", () => { closeAccountMenu(); openProfilePage(currentUser.name); });
+      document.getElementById("menuShareAppBtn")?.addEventListener("click", () => { closeAccountMenu(); openShareModalForApp(); });
       document.getElementById("menuOpenTrafficBtn").addEventListener("click", () => { closeAccountMenu(); openTrafficModal(); });
       document.getElementById("menuOpenSettingsBtn").addEventListener("click", () => { closeAccountMenu(); openSettingsModal("account"); });
       document.getElementById("menuOpenSoundsBtn").addEventListener("click", () => { closeAccountMenu(); openSettingsModal("notifications"); });
@@ -3472,7 +3662,12 @@
       document.getElementById("friendsPageSearchInput").addEventListener("input", renderFriendsListPage);
       document.getElementById("closeEditProfileBtn").addEventListener("click", () => document.getElementById("editProfileModal").classList.remove("open"));
 
-      // Composer attachment panels
+      // Composer attachment & emoji panels
+      document.getElementById("toggleEmojiPanelBtn")?.addEventListener("click", () => toggleComposerPanel("emojiPickerPanel", "toggleEmojiPanelBtn"));
+      document.getElementById("closeEmojiPanelBtn")?.addEventListener("click", () => {
+        document.getElementById("emojiPickerPanel").classList.add("hidden");
+        document.getElementById("toggleEmojiPanelBtn")?.classList.remove("active");
+      });
       document.getElementById("togglePhotoStudioBtn")?.addEventListener("click", () => toggleComposerPanel("photoStudioPanel", "togglePhotoStudioBtn"));
       document.getElementById("closePhotoStudioBtn")?.addEventListener("click", () => document.getElementById("photoStudioPanel").classList.add("hidden"));
       document.getElementById("toggleVideoPanelBtn")?.addEventListener("click", () => toggleComposerPanel("videoAttachmentPanel", "toggleVideoPanelBtn"));
@@ -3489,7 +3684,7 @@
         btn.textContent = isAnonymousPostMode ? "🎭 Anonymous: ON" : "🎭 Anonymous";
         input.placeholder = isAnonymousPostMode
           ? "Share anonymous gist, confession, or campus/city advice (your identity stays hidden)..."
-          : "What's on your mind? Share a photo, product, video, music track, or voice note...";
+          : "What's on your mind? Share a photo, product, YouTube/Facebook video link, music track, or voice note...";
         showToast(isAnonymousPostMode ? "🎭 Anonymous Gist Mode ON — your name & photo will be hidden." : "👤 Public Mode ON — posting with your profile.");
       });
 
@@ -3540,6 +3735,49 @@
         }
       });
 
+      document.getElementById("musicFileInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const cleanTitle = document.getElementById("musicTitleInput")?.value.trim() || file.name.replace(/\.[^.]+$/, "");
+        const artistName = document.getElementById("musicArtistInput")?.value.trim() || currentUser.name;
+        const offerLabel = document.getElementById("musicOfferLabelInput")?.value.trim() || "";
+        const buyLink = document.getElementById("musicBuyLinkInput")?.value.trim() || "";
+        const localPreview = URL.createObjectURL(file);
+        const upPromise = uploadMediaFileToCloud(file, "music", "audio");
+        pendingMedia = {
+          type: "music",
+          url: localPreview,
+          label: `🎵 Music: ${cleanTitle}`,
+          meta: { title: cleanTitle, artist: artistName, offerLabel, buyLink },
+          rawFile: file,
+          uploadPromise: upPromise
+        };
+        upPromise.then((cloudUrl) => {
+          if (cloudUrl && pendingMedia.rawFile === file) pendingMedia.url = cloudUrl;
+        });
+        renderAttachmentBadge();
+        showToast("🎵 Audio track attached & uploading...");
+      });
+      document.getElementById("musicUrlInput")?.addEventListener("input", (e) => {
+        const v = e.target.value.trim();
+        if (v) {
+          pendingMedia = {
+            type: "music",
+            url: v,
+            label: `🎵 Music: ${document.getElementById("musicTitleInput")?.value.trim() || "Track"}`,
+            meta: {
+              title: document.getElementById("musicTitleInput")?.value.trim() || "Track",
+              artist: document.getElementById("musicArtistInput")?.value.trim() || currentUser.name,
+              offerLabel: document.getElementById("musicOfferLabelInput")?.value.trim() || "",
+              buyLink: document.getElementById("musicBuyLinkInput")?.value.trim() || ""
+            },
+            rawFile: null,
+            uploadPromise: null
+          };
+          renderAttachmentBadge();
+        }
+      });
+
       document.getElementById("startRecordBtn")?.addEventListener("click", async () => {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -3587,7 +3825,6 @@
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
       });
 
-      // Tip preset buttons
       document.querySelectorAll(".tip-preset-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tip-preset-btn").forEach((b) => b.classList.remove("selected"));
@@ -3660,7 +3897,6 @@
         showToast("✅ Profile & payout details saved!");
       });
 
-      // Story photo/video/text inputs & preview
       document.getElementById("storyImageFile").addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -3953,6 +4189,7 @@
         if (!li) return;
         const filterType = li.dataset.filter;
         if (filterType === "my-profile") { openProfilePage(currentUser.name); return; }
+        if (filterType === "share-app") { openShareModalForApp(); return; }
         if (filterType === "traffic-monitor") { openTrafficModal(); return; }
         if (filterType === "friends-list") { openFriendsListView(); return; }
         if (filterType === "find-friends") { openFindFriendsModal(); return; }
@@ -3972,7 +4209,6 @@
         let mediaUrl = pendingMedia.url || "";
         const mediaMeta = { ...(pendingMedia.meta || {}) };
 
-        // Auto-detect social video links pasted directly into the main text box
         if (!mediaUrl && text) {
           const urlMatch = text.match(/https?:\/\/[^\s]+/i);
           if (urlMatch) {
@@ -4067,6 +4303,9 @@
       document.getElementById("closeMessengerDropBtn").addEventListener("click", () => document.getElementById("messengerDropdown").classList.add("hidden"));
       document.getElementById("closeChatBtn").addEventListener("click", () => { document.getElementById("miniChatBox").classList.add("hidden"); activeChatUser = null; });
       document.getElementById("minimizeChatBtn").addEventListener("click", () => document.getElementById("miniChatBox").classList.toggle("minimized"));
+      document.getElementById("toggleChatEmojiBtn")?.addEventListener("click", () => {
+        document.getElementById("chatEmojiTray")?.classList.toggle("hidden");
+      });
       document.getElementById("miniChatForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!activeChatUser) return;
@@ -4103,7 +4342,6 @@
       const host = u.hostname.replace(/^www\./, "").toLowerCase();
       const path = u.pathname;
 
-      // 1. YouTube (watch, shorts, youtu.be, live, embed)
       if (host.includes("youtube.com") || host === "youtu.be") {
         let videoId = "";
         if (host === "youtu.be") {
@@ -4129,7 +4367,6 @@
         };
       }
 
-      // 2. Facebook (watch, reel, share/v, share/r, videos, fb.watch)
       if (host.includes("facebook.com") || host === "fb.watch" || host === "m.facebook.com") {
         const isReel = path.includes("/reel/");
         const embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cleanUrl)}&show_text=false&width=560`;
@@ -4144,7 +4381,6 @@
         };
       }
 
-      // 3. Instagram (reel, reels, p, tv)
       if (host.includes("instagram.com") || host === "instagr.am") {
         const match = path.match(/^\/(reel|reels|p|tv)\/([^/?#]+)/i);
         const typeSlug = match ? (match[1].toLowerCase() === "reels" ? "reel" : match[1].toLowerCase()) : "";
@@ -4161,7 +4397,6 @@
         };
       }
 
-      // 4. X / Twitter (x.com/.../status/ID or twitter.com/.../status/ID)
       if (host === "x.com" || host.endsWith(".x.com") || host.includes("twitter.com") || host === "t.co") {
         const statusMatch = path.match(/\/status\/(\d+)/i);
         const tweetId = statusMatch ? statusMatch[1] : "";
@@ -4177,7 +4412,6 @@
         };
       }
 
-      // 5. TikTok (tiktok.com/@user/video/ID or vm.tiktok.com / vt.tiktok.com)
       if (host.includes("tiktok.com")) {
         const vidMatch = path.match(/\/video\/(\d+)/i);
         const tiktokId = vidMatch ? vidMatch[1] : "";
@@ -4193,7 +4427,6 @@
         };
       }
 
-      // 6. WhatsApp (wa.me, chat.whatsapp.com, api.whatsapp.com, whatsapp.com/channel)
       if (host.includes("whatsapp.com") || host === "wa.me") {
         const isChannel = path.includes("/channel/");
         return {
