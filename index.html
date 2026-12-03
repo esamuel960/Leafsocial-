@@ -10,9 +10,17 @@
   <meta property="og:site_name" content="LeafSocial" />
   <meta property="og:title" content="LeafSocial — Connect, Share &amp; Grow Your Community" />
   <meta property="og:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time, make real friends, and support creators you love." />
-  <meta property="og:url" content="https://leafsocial-lilac.vercel.app/" />
+  <meta property="og:url" content="https://leafsocial-lilac.vercel.app/?signup=1#signup" />
   <meta property="og:image" content="https://leafsocial-lilac.vercel.app/leafsocial-preview.png" />
+  <meta property="og:image:secure_url" content="https://leafsocial-lilac.vercel.app/leafsocial-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="LeafSocial — Connect, Share & Grow Your Community Poster" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LeafSocial — Connect, Share &amp; Grow Your Community" />
+  <meta name="twitter:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time, make real friends, and support creators you love." />
+  <meta name="twitter:image" content="https://leafsocial-lilac.vercel.app/leafsocial-preview.png" />
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22LeafSocial%22%2C%22short_name%22%3A%22LeafSocial%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23238b52%22%2C%22theme_color%22%3A%22%23238b52%22%2C%22share_target%22%3A%7B%22action%22%3A%22.%2F%22%2C%22method%22%3A%22GET%22%2C%22params%22%3A%7B%22title%22%3A%22title%22%2C%22text%22%3A%22text%22%2C%22url%22%3A%22url%22%7D%7D%7D" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23238b52'/%3E%3Cpath d='M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z' fill='%23ffffff'/%3E%3Cpath d='M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5' stroke='%23166F3C' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -207,11 +215,14 @@
     .emoji-cell-btn { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; font-size: 20px; padding: 6px 2px; cursor: pointer; text-align: center; transition: transform 0.12s, background 0.12s; }
     .emoji-cell-btn:hover { transform: scale(1.14); background: var(--brand-soft); border-color: var(--brand-primary); }
 
-    /* SOCIAL SHARE TARGET BAR & MODAL */
+    /* SOCIAL SHARE TARGET BAR & POSTER PREVIEW MODAL */
     .social-share-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; background: var(--brand-soft); border: 1px solid var(--border-color); border-radius: var(--radius-lg); margin-bottom: 14px; }
     .share-grid-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 10px; }
     .share-platform-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
     .share-platform-btn:hover { background: var(--brand-soft); border-color: var(--brand-primary); }
+    .share-poster-showcase { border-radius: 14px; overflow: hidden; border: 1px solid rgba(52, 211, 153, 0.35); background: radial-gradient(circle at 15% 15%, #238b52 0%, #0f3d26 55%, #081f14 100%); color: #ffffff; padding: 14px; margin-bottom: 12px; box-shadow: 0 8px 22px rgba(8, 31, 20, 0.25); }
+    .share-poster-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+    .share-poster-pill { background: rgba(10, 26, 18, 0.55); border: 1px solid rgba(167, 243, 208, 0.22); border-radius: 9px; padding: 6px 8px; font-size: 11px; font-weight: 700; color: #ecfdf5; display: flex; align-items: center; gap: 5px; }
 
     .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
     .post-author-info { display: flex; align-items: center; gap: 10px; }
@@ -569,18 +580,59 @@
     </div>
   </div>
 
-  <!-- SHARE POST / APP TO SOCIAL MEDIA MODAL -->
+  <!-- SHARE POST / APP WITH OFFICIAL LAUNCH POSTER MODAL -->
   <div id="shareTargetModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card" style="max-width: 440px;">
+    <div class="modal-card" style="max-width: 460px;">
       <div class="modal-header">
         <div>
-          <h2 id="shareModalTitle" style="font-size: 18px;">↗️ Share to Social Apps</h2>
-          <p id="shareModalSubtitle" style="font-size: 12.5px; color: var(--text-secondary);">Send directly to WhatsApp, Facebook, X, Telegram, or any app on your phone.</p>
+          <h2 id="shareModalTitle" style="font-size: 18px;">↗️ Share with Official LeafSocial Poster</h2>
+          <p id="shareModalSubtitle" style="font-size: 12.5px; color: var(--text-secondary);">Every share link carries the LeafSocial Launch Poster card &amp; direct signup link.</p>
         </div>
         <button type="button" class="modal-close" id="closeShareModalBtn">&times;</button>
       </div>
 
-      <button type="button" class="btn btn-primary" id="nativeDeviceShareBtn" style="margin-bottom:10px;">📲 Share via Phone Apps (WhatsApp, Facebook, IG, X...)</button>
+      <!-- EMBEDDED LEAFSOCIAL LAUNCH POSTER CARD -->
+      <div class="share-poster-showcase" id="sharePosterCard">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <div style="width:36px; height:36px; border-radius:11px; background:linear-gradient(135deg,#34d399,#15803d); display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,0.28);">
+              <svg width="20" height="20" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#ffffff"/>
+                <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-size:16px; font-weight:900; letter-spacing:-0.3px; line-height:1;">LeafSocial</div>
+              <div style="font-size:9.5px; font-weight:700; color:#a7f3d0; letter-spacing:0.6px; margin-top:2px;">SOCIAL · MEDIA · COMMUNITY</div>
+            </div>
+          </div>
+          <span style="font-size:10px; font-weight:800; padding:3px 9px; border-radius:99px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); color:#a7f3d0;">● NOW LIVE</span>
+        </div>
+
+        <div style="font-size:17px; font-weight:900; line-height:1.2; margin-top:10px;">
+          Connect, Share &amp; Grow Your Community.
+        </div>
+        <div style="font-size:11.5px; color:rgba(236,253,245,0.88); margin-top:4px; line-height:1.35;">
+          Post photos, videos, original music tracks, and live voice notes. Chat in real time, make real friends &amp; support creators.
+        </div>
+
+        <div class="share-poster-grid">
+          <div class="share-poster-pill"><span>📷</span><span>Photos &amp; Videos</span></div>
+          <div class="share-poster-pill"><span>🎙️</span><span>Music &amp; Voice</span></div>
+          <div class="share-poster-pill"><span>💬</span><span>Real-Time Chat</span></div>
+          <div class="share-poster-pill"><span>💸</span><span>Creator Tips</span></div>
+        </div>
+
+        <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(167,243,208,0.22); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:11px; font-weight:800; color:#6ee7b7;">🌿 leafsocial-lilac.vercel.app</span>
+          <div style="display:flex; gap:6px;">
+            <a href="poster.html" target="_blank" rel="noopener noreferrer" class="btn-sm" style="background:rgba(255,255,255,0.14); color:#ffffff; border-color:rgba(255,255,255,0.28); font-size:11px; padding:4px 9px; text-decoration:none;">🖼️ Open Poster</a>
+            <button type="button" id="downloadPosterCardBtn" class="btn-sm" style="background:#34d399; color:#062013; border:none; font-size:11px; padding:4px 9px; font-weight:800;">⬇️ Save Poster</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="nativeDeviceShareBtn" style="margin-bottom:10px;">📲 Share Poster &amp; Link via Phone Apps</button>
 
       <div class="share-grid-btns">
         <a id="shareWhatsappLink" class="share-platform-btn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
@@ -591,7 +643,7 @@
 
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-color); display:flex; gap:8px;">
         <input type="text" id="shareCopyUrlInput" class="auth-input" style="margin-bottom:0; font-size:12.5px; padding:9px;" readonly />
-        <button type="button" class="btn-sm primary" id="copyShareUrlBtn">📋 Copy</button>
+        <button type="button" class="btn-sm primary" id="copyShareUrlBtn">📋 Copy Link</button>
       </div>
     </div>
   </div>
@@ -631,7 +683,7 @@
       </div>
 
       <div style="background:var(--brand-soft); border:1px solid var(--border-color); border-radius:10px; padding:12px;">
-        <div style="font-size:12.5px; font-weight:800; color:var(--brand-primary); margin-bottom:6px;">🔗 Copy Direct Signup Invite Links (Opens Signup Form Automatically)</div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--brand-primary); margin-bottom:6px;">🔗 Copy Poster-Attached Signup Invite Links (Opens Signup Form Automatically)</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-sm primary" onclick="copyTrackedInviteLink('facebook')">📘 Copy Facebook Link</button>
           <button type="button" class="btn-sm primary" onclick="copyTrackedInviteLink('whatsapp')">💬 Copy WhatsApp Link</button>
@@ -772,7 +824,7 @@
       </div>
 
       <div class="nav-actions">
-        <button type="button" class="messenger-nav-btn" title="Share LeafSocial to WhatsApp, Facebook, X &amp; more" onclick="openShareModalForApp()">↗️</button>
+        <button type="button" class="messenger-nav-btn" title="Share LeafSocial Poster to WhatsApp, Facebook, X &amp; more" onclick="openShareModalForApp()">↗️</button>
         <button type="button" class="messenger-nav-btn" id="openTrafficNavBtn" title="Traffic &amp; Referral Analytics" onclick="openTrafficModal()">📊</button>
         <button type="button" class="messenger-nav-btn" id="openNotificationsDropdownBtn" title="Notifications">
           🔔<span class="messenger-badge hidden" id="notificationsUnreadBadge">0</span>
@@ -797,7 +849,7 @@
           <div style="font-size:12px; color:var(--brand-primary); font-weight:600;">See your profile</div>
         </div>
       </div>
-      <button type="button" class="fb-menu-item" id="menuShareAppBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">↗️</span><span>Share LeafSocial to Apps</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item" id="menuShareAppBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">↗️</span><span>Share LeafSocial &amp; Poster</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenTrafficBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📊</span><span>Traffic &amp; Referral Monitor</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSettingsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">⚙️</span><span>Settings &amp; Privacy</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSoundsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔔</span><span>Notification Sounds &amp; Tunes (40)</span></span><span>›</span></button>
@@ -810,7 +862,7 @@
 
     <div class="mobile-quick-bar" id="mobileQuickBar">
       <button type="button" class="media-chip" onclick="openFeedView()">🏠 Feed</button>
-      <button type="button" class="media-chip" onclick="openShareModalForApp()">↗️ Share App</button>
+      <button type="button" class="media-chip" onclick="openShareModalForApp()">↗️ Share Poster</button>
       <button type="button" class="media-chip" onclick="openTrafficModal()">📊 Traffic</button>
       <button type="button" class="media-chip" onclick="openFriendsListView()">👥 Friends (<span id="mobileFriendsCount">0</span>)</button>
       <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Contacts</button>
@@ -855,7 +907,7 @@
           <ul class="sidebar-menu" id="sidebarFilterMenu">
             <li class="active" data-filter="all">🏠 Home Feed</li>
             <li data-filter="my-profile">👤 My Profile</li>
-            <li data-filter="share-app">↗️ Share to Social Apps</li>
+            <li data-filter="share-app">↗️ Share App &amp; Poster</li>
             <li data-filter="traffic-monitor">📊 Traffic &amp; Referrals</li>
             <li data-filter="friends-list">👥 Friends List (<span id="sidebarFriendsCount">0</span>)</li>
             <li data-filter="find-friends">📇 Find / Sync Contacts</li>
@@ -980,13 +1032,13 @@
             </form>
           </div>
 
-          <!-- QUICK SHARE & HOW YOUTUBE/FACEBOOK SHARING WORKS BAR -->
+          <!-- QUICK SHARE WITH OFFICIAL POSTER BAR -->
           <div class="social-share-bar">
             <div style="font-size:12.5px; line-height:1.35;">
-              <strong style="color:var(--brand-primary);">↗️ Share Across Apps:</strong>
-              <span>Copy any YouTube/Facebook link &amp; paste above, or share LeafSocial directly to WhatsApp, Facebook &amp; X.</span>
+              <strong style="color:var(--brand-primary);">🖼️ Official Launch Poster Attached:</strong>
+              <span>Share LeafSocial &amp; your posts with the official poster card to WhatsApp, Facebook &amp; X.</span>
             </div>
-            <button type="button" class="btn-sm primary" onclick="openShareModalForApp()">↗️ Share Now</button>
+            <button type="button" class="btn-sm primary" onclick="openShareModalForApp()">↗️ Share Poster &amp; Link</button>
           </div>
 
           <!-- REGISTERED COMMUNITY MEMBERS & CONTACTS CARD -->
@@ -1326,34 +1378,189 @@
     }
 
     // =========================================================================
-    // CROSS-APP SHARE SHEET & INCOMING SHARED URL HANDLER
+    // OFFICIAL LAUNCH POSTER GENERATOR & CROSS-APP SHARE LINKS
     // =========================================================================
-    function getAppShareUrl(utmSource = "leafsocial_share") {
-      const base = window.location.origin && window.location.origin.startsWith("http")
+    function getBaseOriginUrl() {
+      return window.location.origin && window.location.origin.startsWith("http")
         ? window.location.origin + window.location.pathname
         : "https://leafsocial-lilac.vercel.app/";
-      return `${base}?signup=1&utm_source=${encodeURIComponent(utmSource)}&utm_medium=social_share#signup`;
+    }
+
+    function getPosterPageUrl() {
+      const base = getBaseOriginUrl();
+      return base.endsWith("/") ? `${base}poster.html` : base.replace(/[^/]+$/, "poster.html");
+    }
+
+    function getAppShareUrl(utmSource = "leafsocial_share") {
+      const base = getBaseOriginUrl();
+      return `${base}?signup=1&poster=1&utm_source=${encodeURIComponent(utmSource)}&utm_medium=social_share#signup`;
+    }
+
+    function generateOfficialPosterBlob() {
+      return new Promise((resolve) => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 1080;
+          canvas.height = 1350;
+          const ctx = canvas.getContext("2d");
+
+          // Emerald Glow Background
+          const bg = ctx.createRadialGradient(180, 200, 60, 540, 675, 1100);
+          bg.addColorStop(0, "#238b52");
+          bg.addColorStop(0.5, "#0f3d26");
+          bg.addColorStop(1, "#081f14");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, 1080, 1350);
+
+          // Decorative Ambient Orbs
+          ctx.fillStyle = "rgba(52, 211, 153, 0.16)";
+          ctx.beginPath();
+          ctx.arc(930, 160, 240, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(45, 212, 191, 0.12)";
+          ctx.beginPath();
+          ctx.arc(140, 1210, 250, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Top Brand Badge
+          ctx.fillStyle = "#22a058";
+          ctx.beginPath();
+          ctx.roundRect(72, 76, 86, 86, 22);
+          ctx.fill();
+
+          // White Leaf Icon
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(136, 94);
+          ctx.bezierCurveTo(108, 94, 90, 108, 86, 134);
+          ctx.bezierCurveTo(85, 141, 87, 147, 91, 150);
+          ctx.bezierCurveTo(116, 149, 134, 131, 136, 106);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 48px Inter, Arial, sans-serif";
+          ctx.fillText("LeafSocial", 180, 124);
+
+          ctx.fillStyle = "#a7f3d0";
+          ctx.font = "700 20px Inter, Arial, sans-serif";
+          ctx.fillText("SOCIAL · MEDIA · COMMUNITY", 180, 154);
+
+          // Now Live Pill
+          ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+          ctx.beginPath();
+          ctx.roundRect(810, 92, 198, 48, 24);
+          ctx.fill();
+          ctx.fillStyle = "#a7f3d0";
+          ctx.font = "800 20px Inter, Arial, sans-serif";
+          ctx.fillText("● NOW LIVE", 844, 123);
+
+          // Hero Headline
+          ctx.fillStyle = "#34d399";
+          ctx.font = "800 24px Inter, Arial, sans-serif";
+          ctx.fillText("🌿 YOUR FRESH SPACE ONLINE", 72, 268);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 74px Inter, Arial, sans-serif";
+          ctx.fillText("Connect, Share", 72, 362);
+          ctx.fillText("& Grow Your", 72, 446);
+          ctx.fillText("Community.", 72, 530);
+
+          ctx.fillStyle = "rgba(236, 253, 245, 0.88)";
+          ctx.font = "500 30px Inter, Arial, sans-serif";
+          ctx.fillText("Post photos, videos, original music tracks, and live", 72, 602);
+          ctx.fillText("voice notes. Chat in real time & support creators.", 72, 644);
+
+          // 4 Feature Glass Cards
+          const features = [
+            { icon: "📷", title: "Photos & Videos", sub: "Built-in media studio" },
+            { icon: "🎙️", title: "Music & Voice", sub: "Record & share audio" },
+            { icon: "💬", title: "Real-Time Chat", sub: "Messenger & 24h stories" },
+            { icon: "💸", title: "Creator Tips", sub: "Direct fan support" }
+          ];
+          features.forEach((f, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const x = 72 + col * 480;
+            const y = 710 + row * 185;
+            ctx.fillStyle = "rgba(10, 26, 18, 0.62)";
+            ctx.strokeStyle = "rgba(167, 243, 208, 0.26)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, 456, 160, 26);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = "44px Arial, sans-serif";
+            ctx.fillText(f.icon, x + 28, y + 88);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 28px Inter, Arial, sans-serif";
+            ctx.fillText(f.title, x + 98, y + 74);
+
+            ctx.fillStyle = "#a7f3d0";
+            ctx.font = "500 22px Inter, Arial, sans-serif";
+            ctx.fillText(f.sub, x + 98, y + 112);
+          });
+
+          // Bottom CTA Card
+          ctx.fillStyle = "rgba(10, 26, 18, 0.72)";
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(72, 1110, 936, 168, 28);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#6ee7b7";
+          ctx.font = "800 22px Inter, Arial, sans-serif";
+          ctx.fillText("JOIN FREE TODAY · CREATE YOUR ACCOUNT", 108, 1164);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 38px Inter, Arial, sans-serif";
+          ctx.fillText("leafsocial-lilac.vercel.app", 108, 1218);
+
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath();
+          ctx.roundRect(695, 1154, 276, 78, 20);
+          ctx.fill();
+
+          ctx.fillStyle = "#062013";
+          ctx.font = "900 26px Inter, Arial, sans-serif";
+          ctx.fillText("Join Free Now →", 726, 1202);
+
+          canvas.toBlob((blob) => resolve(blob), "image/png");
+        } catch (_e) {
+          resolve(null);
+        }
+      });
     }
 
     function openShareModalWithPayload({ title, text, url }) {
-      currentSharePayload = { title: title || "LeafSocial", text: text || "", url: url || getAppShareUrl() };
-      const encodedUrl = encodeURIComponent(currentSharePayload.url);
-      const encodedFullText = encodeURIComponent(`${currentSharePayload.text}\n${currentSharePayload.url}`);
-      const encodedTextOnly = encodeURIComponent(currentSharePayload.text);
+      const targetUrl = url || getAppShareUrl("leafsocial_share");
+      const posterPage = getPosterPageUrl();
+      const baseText = text || "🌿 Join me on LeafSocial! Connect, Share & Grow Your Community — Photos, Videos, Music Tracks & Live Voice Notes:";
+      const shareMessageWithPoster = `${baseText}\n🖼️ Official Poster: ${posterPage}`;
+      currentSharePayload = { title: title || "LeafSocial", text: shareMessageWithPoster, url: targetUrl };
+
+      const encodedUrl = encodeURIComponent(targetUrl);
+      const encodedFullText = encodeURIComponent(`${shareMessageWithPoster}\n👉 Join here: ${targetUrl}`);
+      const encodedTextOnly = encodeURIComponent(shareMessageWithPoster);
 
       document.getElementById("shareModalTitle").textContent = currentSharePayload.title;
       document.getElementById("shareWhatsappLink").href = `https://api.whatsapp.com/send?text=${encodedFullText}`;
       document.getElementById("shareFacebookLink").href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedTextOnly}`;
       document.getElementById("shareTwitterLink").href = `https://twitter.com/intent/tweet?text=${encodedTextOnly}&url=${encodedUrl}`;
       document.getElementById("shareTelegramLink").href = `https://t.me/share/url?url=${encodedUrl}&text=${encodedTextOnly}`;
-      document.getElementById("shareCopyUrlInput").value = currentSharePayload.url;
+      document.getElementById("shareCopyUrlInput").value = targetUrl;
       document.getElementById("shareTargetModal").classList.add("open");
     }
 
     function openShareModalForApp() {
       openShareModalWithPayload({
-        title: "↗️ Invite & Share LeafSocial",
-        text: "🌿 Join me on LeafSocial! Share photos, YouTube & Facebook videos, music tracks, and live voice notes with friends:",
+        title: "↗️ Share LeafSocial & Launch Poster",
+        text: "🌿 Join me on LeafSocial! Connect, Share & Grow Your Community — post photos, videos, original music tracks & live voice notes:",
         url: getAppShareUrl("app_share_button")
       });
     }
@@ -1611,7 +1818,7 @@
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      showToast(`🔗 Copied ${platform.toUpperCase()} signup link! Opens signup form automatically.`);
+      showToast(`🔗 Copied ${platform.toUpperCase()} poster invite link! Opens signup form automatically.`);
     }
 
     function handleDirectSignupLinkTarget() {
@@ -2851,7 +3058,7 @@
 
       const actionArea = document.getElementById("profileActionButtons");
       actionArea.innerHTML = isMe
-        ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openShareModalForApp()">↗️ Share Profile</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile &amp; Payout Link</button>`
+        ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" onclick="openShareModalForApp()">↗️ Share Profile &amp; Poster</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile &amp; Payout Link</button>`
         : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button><button type="button" class="profile-fb-btn" onclick="openTipModal('${escapeJs(userName)}')">💸 Tip / Buy</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
       renderProfileTabBody();
     }
@@ -3340,7 +3547,7 @@
         ? post.mediaUrl
         : getAppShareUrl("post_share");
       openShareModalWithPayload({
-        title: `↗️ Share ${post.author}'s Post`,
+        title: `↗️ Share ${post.author}'s Post + LeafSocial Poster`,
         text: `${post.author} on LeafSocial: ${snippet}`,
         url: shareUrl
       });
@@ -3526,13 +3733,47 @@
         handleDirectSignupLinkTarget();
       }
 
-      // Share Modal bindings
+      // Share Modal bindings (with official LeafSocial Launch Poster)
       document.getElementById("closeShareModalBtn")?.addEventListener("click", () => {
         document.getElementById("shareTargetModal").classList.remove("open");
+      });
+      document.getElementById("downloadPosterCardBtn")?.addEventListener("click", async () => {
+        const btn = document.getElementById("downloadPosterCardBtn");
+        const orig = btn.textContent;
+        btn.textContent = "⏳ Saving...";
+        btn.disabled = true;
+        try {
+          const blob = await generateOfficialPosterBlob();
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "LeafSocial-Official-Poster.png";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast("🎉 Official LeafSocial Poster saved to your device!");
+          } else {
+            window.open(getPosterPageUrl(), "_blank", "noopener,noreferrer");
+          }
+        } finally {
+          btn.textContent = orig;
+          btn.disabled = false;
+        }
       });
       document.getElementById("nativeDeviceShareBtn")?.addEventListener("click", async () => {
         if (navigator.share) {
           try {
+            const posterBlob = await generateOfficialPosterBlob();
+            const posterFile = posterBlob ? new File([posterBlob], "LeafSocial-Official-Poster.png", { type: "image/png" }) : null;
+            if (posterFile && navigator.canShare && navigator.canShare({ files: [posterFile] })) {
+              await navigator.share({
+                title: currentSharePayload.title || "LeafSocial",
+                text: `${currentSharePayload.text}\n👉 Join here: ${currentSharePayload.url}`,
+                files: [posterFile]
+              });
+              document.getElementById("shareTargetModal").classList.remove("open");
+              return;
+            }
             await navigator.share({
               title: currentSharePayload.title || "LeafSocial",
               text: currentSharePayload.text,
@@ -3547,15 +3788,17 @@
           inp.select();
           document.execCommand("copy");
         }
-        showToast("📋 Link copied! Choose WhatsApp, Facebook, or X below to paste & share.");
+        showToast("📋 Poster link copied! Choose WhatsApp, Facebook, or X below to share.");
       });
       document.getElementById("copyShareUrlBtn")?.addEventListener("click", () => {
-        const inp = document.getElementById("shareCopyUrlInput");
-        if (inp) {
-          inp.select();
-          document.execCommand("copy");
-          showToast("📋 Share link copied to clipboard!");
-        }
+        const fullInvite = `${currentSharePayload.text}\n👉 Join here: ${currentSharePayload.url}`;
+        const ta = document.createElement("textarea");
+        ta.value = fullInvite;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("📋 Poster link & invite message copied to clipboard!");
       });
 
       document.getElementById("toggleLoginPwd")?.addEventListener("click", () => {
