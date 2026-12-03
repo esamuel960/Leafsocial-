@@ -876,7 +876,7 @@
       <aside class="left-sidebar">
         <div class="card">
           <div id="sidebarProfileCard" style="display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-color); margin-bottom:10px; cursor:pointer;">
-            <img id="sidebarAvatarImg" class="avatar-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Profile" />
+            <img id="sidebarAvatarImg" class="avatar-img" src="" alt="Profile" />
             <div>
               <div id="sidebarUserName" style="font-weight:700; font-size:15px;">Guest</div>
               <div style="font-size:12px; color:var(--brand-primary);">View my profile</div>
@@ -1075,7 +1075,7 @@
         <div id="profilePageSection" class="hidden">
           <div class="card" style="padding:0; overflow:visible;">
             <div class="profile-cover-wrap">
-              <img id="profileCoverImg" class="profile-cover-img" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80" alt="Cover" />
+              <img id="profileCoverImg" class="profile-cover-img hidden" src="" alt="Cover" />
               <label id="profileCoverUploadLabel" class="profile-edit-cover-btn hidden">
                 <span>📷 Edit Cover Photo</span>
                 <input type="file" id="directCoverUploadInput" accept="image/*,.heic,.heif,.webp,.gif,.png,.jpg,.jpeg,.bmp,.svg,.avif" class="hidden" />
@@ -1085,7 +1085,7 @@
               <div class="profile-top-row">
                 <div class="profile-avatar-identity">
                   <div class="profile-avatar-ring">
-                    <img id="profileAvatarImg" class="profile-large-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Avatar" />
+                    <img id="profileAvatarImg" class="profile-large-avatar" src="" alt="Avatar" />
                     <label id="profileAvatarUploadBadge" class="profile-avatar-cam-btn hidden">
                       <span>📷</span>
                       <input type="file" id="directAvatarUploadInput" accept="image/*,.heic,.heif,.webp,.gif,.png,.jpg,.jpeg,.bmp,.svg,.avif" class="hidden" />
@@ -1157,7 +1157,7 @@
   <div id="miniChatBox" class="chat-box hidden">
     <div class="chat-header">
       <div class="chat-header-user">
-        <img id="chatHeaderAvatar" class="avatar-img sm" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Chat user" />
+        <img id="chatHeaderAvatar" class="avatar-img sm" src="" alt="Chat user" />
         <div style="min-width:0;">
           <div id="chatWithTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Chat</div>
           <div style="font-size:10.5px; opacity:0.88; font-weight:500;">Active now</div>
@@ -1243,8 +1243,22 @@
     const TRAFFIC_VISITS_KEY = "leafsocial_traffic_visits_v1";
     const VISITOR_ID_KEY = "leafsocial_visitor_id_v1";
     const VIP_CREATORS_KEY = "leafsocial_vip_creators_v1";
-    const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80";
-    const DEFAULT_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
+    const LEGACY_LEAFSOCIAL_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80";
+    const LEGACY_LEAFSOCIAL_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
+    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23e6f4ec'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23238b52'/%3E%3Cpath d='M24 106c4-20 18-32 36-32s32 12 36 32' fill='%23238b52'/%3E%3C/svg%3E";
+    const DEFAULT_COVER = "";
+
+    function sanitizeUserAvatar(url) {
+      const clean = String(url || "").trim();
+      if (!clean || clean === LEGACY_LEAFSOCIAL_AVATAR || clean.includes("photo-1507003211169-0a1dd7228f2d")) return DEFAULT_AVATAR;
+      return clean;
+    }
+
+    function sanitizeUserCover(url) {
+      const clean = String(url || "").trim();
+      if (!clean || clean === LEGACY_LEAFSOCIAL_COVER || clean.includes("photo-1441974231531-c6227db76b6e")) return "";
+      return clean;
+    }
 
     const QUICK_EMOJIS = [
       "😀", "😂", "🤣", "😍", "🥰", "😎", "🤩", "🥳",
@@ -1536,7 +1550,7 @@
         const prof = isSelfAccount(v.name) ? currentUser : (directoryProfiles[v.name] || {});
         return `
           <button type="button" class="vip-spotlight-chip" onclick="openProfilePage('${escapeJs(v.name)}')">
-            <img src="${escapeHtml(prof.avatarUrl || DEFAULT_AVATAR)}" alt="" style="width:22px; height:22px; border-radius:50%; object-fit:cover; border:1.5px solid #fde68a;" />
+            <img src="${escapeHtml(sanitizeUserAvatar(prof.avatarUrl))}" alt="" style="width:22px; height:22px; border-radius:50%; object-fit:cover; border:1.5px solid #fde68a;" />
             <span>🏅 ${escapeHtml(v.name)}</span>
           </button>
         `;
@@ -2676,8 +2690,8 @@
             name: chosenName,
             email: cleanEmail || prev.email || "",
             phone: row.phone || prev.phone || "",
-            avatarUrl: (row.avatar_url && row.avatar_url !== DEFAULT_AVATAR) ? row.avatar_url : (prev.avatarUrl || row.avatar_url || DEFAULT_AVATAR),
-            coverUrl: row.cover_url || prev.coverUrl || DEFAULT_COVER,
+            avatarUrl: sanitizeUserAvatar(row.avatar_url) !== DEFAULT_AVATAR ? sanitizeUserAvatar(row.avatar_url) : (prev.avatarUrl || sanitizeUserAvatar(row.avatar_url)),
+            coverUrl: sanitizeUserCover(row.cover_url) || prev.coverUrl || "",
             bio: row.bio || prev.bio || "LeafSocial member 🌿",
             payoutLink: extractPayoutLinkFromBio(row.bio) || prev.payoutLink || "",
             location: row.location || prev.location || "Lagos, Nigeria",
@@ -2686,8 +2700,8 @@
           if (cleanEmail) emailToNameKey.set(cleanEmail, existingKey);
 
           directoryProfiles[chosenName] = {
-            avatarUrl: byNameMap.get(existingKey).avatarUrl,
-            coverUrl: byNameMap.get(existingKey).coverUrl,
+            avatarUrl: sanitizeUserAvatar(byNameMap.get(existingKey).avatarUrl),
+            coverUrl: sanitizeUserCover(byNameMap.get(existingKey).coverUrl),
             bio: byNameMap.get(existingKey).bio,
             payoutLink: byNameMap.get(existingKey).payoutLink,
             location: byNameMap.get(existingKey).location,
@@ -2837,7 +2851,7 @@
     }
 
     function syncUserChrome() {
-      const avatar = currentUser.avatarUrl || DEFAULT_AVATAR;
+      const avatar = sanitizeUserAvatar(currentUser.avatarUrl);
       document.getElementById("navUserBadge").textContent = currentUser.name;
       document.getElementById("navAvatarImg").src = avatar;
       document.getElementById("menuDropdownAvatarImg").src = avatar;
@@ -2988,7 +3002,7 @@
         row.innerHTML += `
           <div class="story-card ${idx === activeStoryCardIdx ? "active-story-highlight" : ""}" data-story-idx="${idx}" onclick="openStoryViewer(${idx})">
             ${mediaHtml}
-            <img class="story-avatar-ring" src="${escapeHtml(st.avatarUrl || DEFAULT_AVATAR)}" alt="" />
+            <img class="story-avatar-ring" src="${escapeHtml(sanitizeUserAvatar(st.avatarUrl))}" alt="" />
             ${ownerActionsHtml}
             <div class="story-overlay-footer">
               <div class="story-name">${escapeHtml(st.author)}</div>
@@ -3208,7 +3222,7 @@
         stage.innerHTML = `<div class="story-viewer-text-stage ${themeClass}">${escapeHtml(st.caption || `${st.author}'s Story ✨`)}</div>`;
       }
 
-      document.getElementById("storyViewerAvatar").src = st.avatarUrl || DEFAULT_AVATAR;
+      document.getElementById("storyViewerAvatar").src = sanitizeUserAvatar(st.avatarUrl);
       document.getElementById("storyViewerName").textContent = st.author;
       document.getElementById("storyViewerTime").textContent = `${st.time || "Just now"} · ⏳ ${getStoryTimeRemainingLabel(st)}`;
       document.getElementById("storyViewerCaption").textContent = st.caption || "";
@@ -3344,7 +3358,7 @@
         <article class="card">
           <div class="post-header">
             <div class="post-author-info">
-              <img class="avatar-img" ${authorClickAttr} src="${escapeHtml(post.avatarUrl || DEFAULT_AVATAR)}" alt="${escapeHtml(post.author)}" />
+              <img class="avatar-img" ${authorClickAttr} src="${escapeHtml(sanitizeUserAvatar(post.avatarUrl))}" alt="${escapeHtml(post.author)}" />
               <div>
                 <div class="post-author" ${authorClickAttr}>${escapeHtml(post.author)}${anonBadgeHtml}${vipBadgeHtml}</div>
                 <div class="post-meta">${escapeHtml(post.time)} · Public</div>
@@ -3426,7 +3440,7 @@
             return `
               <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; margin-bottom:8px; background:var(--bg-body);">
                 <div style="display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer;" onclick="openProfilePage('${escapeJs(name)}')">
-                  <img class="avatar-img" src="${escapeHtml(prof.avatarUrl || DEFAULT_AVATAR)}" alt="${escapeHtml(name)}" />
+                  <img class="avatar-img" src="${escapeHtml(sanitizeUserAvatar(prof.avatarUrl))}" alt="${escapeHtml(name)}" />
                   <div style="min-width:0;">
                     <div style="font-weight:700; font-size:14.5px;">${escapeHtml(name)}</div>
                     <div style="font-size:12px; color:var(--text-secondary);">${escapeHtml(prof.contact || prof.bio || "LeafSocial Friend 🌿")}</div>
@@ -3471,8 +3485,19 @@
           payoutBadge.classList.add("hidden");
         }
       }
-      document.getElementById("profileAvatarImg").src = isMe ? (currentUser.avatarUrl || DEFAULT_AVATAR) : (registeredMatch?.avatarUrl || dirProfile.avatarUrl || DEFAULT_AVATAR);
-      document.getElementById("profileCoverImg").src = isMe ? (currentUser.coverUrl || DEFAULT_COVER) : (registeredMatch?.coverUrl || dirProfile.coverUrl || DEFAULT_COVER);
+      const resolvedAvatar = isMe ? sanitizeUserAvatar(currentUser.avatarUrl) : sanitizeUserAvatar(registeredMatch?.avatarUrl || dirProfile.avatarUrl);
+      const resolvedCover = isMe ? sanitizeUserCover(currentUser.coverUrl) : sanitizeUserCover(registeredMatch?.coverUrl || dirProfile.coverUrl);
+      document.getElementById("profileAvatarImg").src = resolvedAvatar;
+      const coverEl = document.getElementById("profileCoverImg");
+      if (coverEl) {
+        if (resolvedCover) {
+          coverEl.src = resolvedCover;
+          coverEl.classList.remove("hidden");
+        } else {
+          coverEl.removeAttribute("src");
+          coverEl.classList.add("hidden");
+        }
+      }
       document.getElementById("profileAvatarUploadBadge").classList.toggle("hidden", !isMe);
       document.getElementById("profileCoverUploadLabel").classList.toggle("hidden", !isMe);
 
@@ -3573,9 +3598,13 @@
 
     async function syncCurrentUserProfileEverywhere(updates = {}) {
       const prevName = currentUser.name;
+      const cleanAvatar = updates.avatarUrl !== undefined ? sanitizeUserAvatar(updates.avatarUrl) : sanitizeUserAvatar(currentUser.avatarUrl);
+      const cleanCover = updates.coverUrl !== undefined ? sanitizeUserCover(updates.coverUrl) : sanitizeUserCover(currentUser.coverUrl);
       currentUser = {
         ...currentUser,
         ...updates,
+        avatarUrl: cleanAvatar,
+        coverUrl: cleanCover,
         name: (updates.name || updates.fullName || currentUser.name || "Member").trim(),
         fullName: (updates.fullName || updates.name || currentUser.fullName || currentUser.name || "Member").trim()
       };
@@ -3598,8 +3627,8 @@
         delete directoryProfiles[prevName];
       }
       directoryProfiles[currentUser.name] = {
-        avatarUrl: currentUser.avatarUrl || DEFAULT_AVATAR,
-        coverUrl: currentUser.coverUrl || DEFAULT_COVER,
+        avatarUrl: currentUser.avatarUrl,
+        coverUrl: currentUser.coverUrl,
         bio: currentUser.bio || "",
         payoutLink: currentUser.payoutLink || "",
         location: currentUser.location || "Lagos, Nigeria",
@@ -3612,7 +3641,7 @@
       initialPosts.forEach((p) => {
         if (isSelfAccount(p.author)) {
           p.author = currentUser.name;
-          p.avatarUrl = currentUser.avatarUrl || DEFAULT_AVATAR;
+          p.avatarUrl = currentUser.avatarUrl;
         }
       });
       persistPosts();
@@ -3620,7 +3649,7 @@
       userStories.forEach((st) => {
         if (isSelfAccount(st.author)) {
           st.author = currentUser.name;
-          st.avatarUrl = currentUser.avatarUrl || DEFAULT_AVATAR;
+          st.avatarUrl = currentUser.avatarUrl;
         }
       });
       persistStories();
@@ -3642,8 +3671,8 @@
             full_name: currentUser.name,
             email: currentUser.email || null,
             phone: currentUser.phone || null,
-            avatar_url: currentUser.avatarUrl || DEFAULT_AVATAR,
-            cover_url: currentUser.coverUrl || DEFAULT_COVER,
+            avatar_url: currentUser.avatarUrl,
+            cover_url: currentUser.coverUrl || "",
             bio: syncedBio,
             location: currentUser.location || "Lagos, Nigeria",
             interest: currentUser.interest || "Nature & Music",
@@ -3657,8 +3686,8 @@
               full_name: currentUser.name,
               email: currentUser.email || null,
               phone: currentUser.phone || null,
-              avatar_url: currentUser.avatarUrl || DEFAULT_AVATAR,
-              cover_url: currentUser.coverUrl || DEFAULT_COVER,
+              avatar_url: currentUser.avatarUrl,
+              cover_url: currentUser.coverUrl || "",
               bio: syncedBio,
               location: currentUser.location || "Lagos, Nigeria",
               interest: currentUser.interest || "Nature & Music",
@@ -3694,8 +3723,8 @@
           fullName: found.full_name,
           email: found.email || (clean.includes("@") ? clean : ""),
           phone: found.phone || "",
-          avatarUrl: found.avatar_url || DEFAULT_AVATAR,
-          coverUrl: found.cover_url || DEFAULT_COVER,
+          avatarUrl: sanitizeUserAvatar(found.avatar_url),
+          coverUrl: sanitizeUserCover(found.cover_url),
           bio: found.bio || "Outdoor explorer & LeafSocial creator 🌿",
           payoutLink: extractPayoutLinkFromBio(found.bio),
           location: found.location || "Lagos, Nigeria",
@@ -3714,8 +3743,9 @@
       document.getElementById("editPayoutLink").value = currentUser.payoutLink || extractPayoutLinkFromBio(currentUser.bio) || "";
       document.getElementById("editProfileLocation").value = currentUser.location || "";
       document.getElementById("editProfileInterest").value = currentUser.interest || "";
-      document.getElementById("editAvatarUrl").value = currentUser.avatarUrl || "";
-      document.getElementById("editCoverUrl").value = currentUser.coverUrl || "";
+      const currentAvatar = sanitizeUserAvatar(currentUser.avatarUrl);
+      document.getElementById("editAvatarUrl").value = currentAvatar === DEFAULT_AVATAR ? "" : currentAvatar;
+      document.getElementById("editCoverUrl").value = sanitizeUserCover(currentUser.coverUrl);
       document.getElementById("editProfileModal").classList.add("open");
     }
 
@@ -3787,7 +3817,7 @@
             return `
               <div class="contact-row" onclick="openChat('${escapeJs(name)}')">
                 <div class="contact-left">
-                  <img class="avatar-img sm" src="${escapeHtml(prof.avatarUrl || DEFAULT_AVATAR)}" alt="" />
+                  <img class="avatar-img sm" src="${escapeHtml(sanitizeUserAvatar(prof.avatarUrl))}" alt="" />
                   <span style="font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(name)}</span>
                 </div>
                 <span class="online-dot"></span>
@@ -3816,7 +3846,7 @@
             const preview = last ? (last.from === "me" ? `You: ${last.text}` : last.text) : "Tap to say hi 👋";
             return `
               <div class="messenger-thread-item" onclick="document.getElementById('messengerDropdown').classList.add('hidden'); openChat('${escapeJs(name)}')">
-                <img class="avatar-img" src="${escapeHtml(prof.avatarUrl || DEFAULT_AVATAR)}" alt="" />
+                <img class="avatar-img" src="${escapeHtml(sanitizeUserAvatar(prof.avatarUrl))}" alt="" />
                 <div style="flex:1; min-width:0;">
                   <strong style="font-size:14px;">${escapeHtml(name)}</strong>
                   <div style="font-size:12.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(preview)}</div>
@@ -3833,7 +3863,7 @@
       unreadCounts[userName] = 0;
       const prof = directoryProfiles[userName] || {};
       document.getElementById("chatWithTitle").textContent = userName;
-      document.getElementById("chatHeaderAvatar").src = prof.avatarUrl || DEFAULT_AVATAR;
+      document.getElementById("chatHeaderAvatar").src = sanitizeUserAvatar(prof.avatarUrl);
       document.getElementById("miniChatBox").classList.remove("hidden");
       document.getElementById("miniChatBox").classList.remove("minimized");
       renderChatMessages();
@@ -4104,676 +4134,29 @@
 
     async function enterFeed(userAccount) {
       if (userAccount) {
-        currentUser = { ...currentUser, ...userAccount, name: userAccount.fullName || userAccount.name || currentUser.name };
+        currentUser = {
+          ...currentUser,
+          ...userAccount,
+          avatarUrl: sanitizeUserAvatar(userAccount.avatarUrl),
+          coverUrl: sanitizeUserCover(userAccount.coverUrl),
+          name: userAccount.fullName || userAccount.name || currentUser.name
+        };
         saveActiveSession(currentUser);
+      } else {
+        currentUser.avatarUrl = sanitizeUserAvatar(currentUser.avatarUrl);
+        currentUser.coverUrl = sanitizeUserCover(currentUser.coverUrl);
       }
 
-      const pendingVipRaw = sessionStorage.getItem("leafsocial_pending_vip_invite");
-      if (pendingVipRaw && currentUser.name && currentUser.name !== "Guest Explorer") {
-        try {
-          const vipMeta = JSON.parse(pendingVipRaw);
-          markUserAsVipCreator(currentUser.name, vipMeta.role || "Founding Creator");
-          sessionStorage.removeItem("leafsocial_pending_vip_invite");
-        } catch (_e) {}
-      }
-
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("feedView").classList.remove("hidden");
-
-      purgeExpiredStories(false);
-      persistFriends();
-      syncUserChrome();
-      renderNotifications();
-      renderStories();
-      renderVipSpotlightShowcase();
-      renderTrafficDashboard();
-      renderFriendRequests();
-      renderSuggestions();
-      renderContacts();
-      renderMessengerInbox();
-      openFeedView();
-      handleIncomingSharedContentFromUrl();
-
-      const params = new URLSearchParams(window.location.search);
-      const requestedProfile = (params.get("profile") || params.get("creator") || "").trim();
-      if (requestedProfile && !isSelfAccount(requestedProfile)) {
-        if (params.get("vip") === "1") markUserAsVipCreator(requestedProfile, params.get("role") || "Founding Creator");
-        openProfilePage(requestedProfile);
-      }
-
-      if (supabaseClient) {
-        await loadCommunityMembers();
-        await syncAllCloudMessages();
-        await syncStoriesFromCloud();
-        await syncPostsFromCloud();
-        await syncTrafficFromCloud();
-        subscribeMessagesRealtime();
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", async () => {
-      populateDob();
-      renderEmojiPickers();
-      ["postInput", "musicTitleInput", "musicArtistInput", "musicOfferLabelInput", "storyCaption", "editDisplayName", "editProfileBio"].forEach((id) => {
-        document.getElementById(id)?.addEventListener("focus", (e) => {
-          lastFocusedEmojiTarget = e.target;
-        });
+      Object.keys(directoryProfiles).forEach((k) => {
+        directoryProfiles[k].avatarUrl = sanitizeUserAvatar(directoryProfiles[k].avatarUrl);
+        directoryProfiles[k].coverUrl = sanitizeUserCover(directoryProfiles[k].coverUrl);
       });
+      persistDirectory();
 
-      if (window.supabase?.createClient) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-
-      recordCurrentPageVisit();
-      setInterval(() => purgeExpiredStories(true), 60000);
-
-      document.getElementById("themeToggleLogin")?.addEventListener("click", toggleDarkMode);
-      document.getElementById("menuToggleDarkBtn")?.addEventListener("click", toggleDarkMode);
-      document.getElementById("settingDarkModeToggle")?.addEventListener("change", toggleDarkMode);
-
-      document.getElementById("toggleLoginPwd")?.addEventListener("click", () => {
-        const inp = document.getElementById("loginPassword");
-        const btn = document.getElementById("toggleLoginPwd");
-        const show = inp.type === "password";
-        inp.type = show ? "text" : "password";
-        btn.textContent = show ? "Hide" : "Show";
-      });
-
-      document.getElementById("toggleSignupPwd")?.addEventListener("click", () => {
-        const inp = document.getElementById("signupPassword");
-        const btn = document.getElementById("toggleSignupPwd");
-        const show = inp.type === "password";
-        inp.type = show ? "text" : "password";
-        btn.textContent = show ? "Hide" : "Show";
-      });
-
-      document.getElementById("openSignupModalBtn")?.addEventListener("click", () => document.getElementById("signupModal").classList.add("open"));
-      document.getElementById("closeSignupModalBtn")?.addEventListener("click", () => document.getElementById("signupModal").classList.remove("open"));
-      document.getElementById("openPasswordModalBtn")?.addEventListener("click", () => document.getElementById("passwordModal").classList.add("open"));
-      document.getElementById("closePasswordModalBtn")?.addEventListener("click", () => document.getElementById("passwordModal").classList.remove("open"));
-      document.getElementById("closeEditProfileBtn")?.addEventListener("click", () => document.getElementById("editProfileModal").classList.remove("open"));
-      document.getElementById("closeStoryModalBtn")?.addEventListener("click", () => document.getElementById("storyModal").classList.remove("open"));
-      document.getElementById("closeStoryViewerBtn")?.addEventListener("click", closeStoryViewer);
-      document.getElementById("storyViewerPrevBtn")?.addEventListener("click", () => stepStoryViewer(-1));
-      document.getElementById("storyViewerNextBtn")?.addEventListener("click", () => stepStoryViewer(1));
-      document.getElementById("storyViewerPrevZone")?.addEventListener("click", () => stepStoryViewer(-1));
-      document.getElementById("storyViewerNextZone")?.addEventListener("click", () => stepStoryViewer(1));
-      document.getElementById("closeShareModalBtn")?.addEventListener("click", () => document.getElementById("shareTargetModal").classList.remove("open"));
-      document.getElementById("closeVipCreatorModalBtn")?.addEventListener("click", () => document.getElementById("vipCreatorModal").classList.remove("open"));
-      document.getElementById("vipCreatorTargetNameInput")?.addEventListener("input", updateGeneratedVipLinkPreview);
-      document.getElementById("vipCreatorCategorySelect")?.addEventListener("change", updateGeneratedVipLinkPreview);
-      document.getElementById("copyVipGeneratedLinkBtn")?.addEventListener("click", () => {
-        const targetName = document.getElementById("vipCreatorTargetNameInput")?.value.trim() || "";
-        const roleCat = document.getElementById("vipCreatorCategorySelect")?.value || "Founding Creator";
-        if (targetName) markUserAsVipCreator(targetName, roleCat);
-        const inp = document.getElementById("vipGeneratedLinkOutput");
-        if (!inp) return;
-        inp.select();
-        document.execCommand("copy");
-        showToast("🏅 VIP Creator Spotlight Link copied!");
-      });
-      document.getElementById("shareVipLinkWhatsappBtn")?.addEventListener("click", () => {
-        const targetName = document.getElementById("vipCreatorTargetNameInput")?.value.trim() || "";
-        const roleCat = document.getElementById("vipCreatorCategorySelect")?.value || "Founding Creator";
-        if (targetName) markUserAsVipCreator(targetName, roleCat);
-        const vipUrl = document.getElementById("vipGeneratedLinkOutput")?.value || buildVipCreatorSpotlightUrl(targetName, roleCat);
-        const greeting = targetName ? `Yo ${targetName}! 🔥` : "Hey Boss! 🔥";
-        const msg = `${greeting} You've been selected for a *VIP Founding Creator Spotlight* on *LeafSocial* (${roleCat})! 🏅\n\nPost your tracks, skits, or YouTube/TikTok links, get live voice-note reactions, and let fans spray Naira tips (₦) directly to you.\n\n👉 Claim your VIP Founding Creator badge here:\n${vipUrl}`;
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-      });
-      document.getElementById("closeTrafficModalBtn")?.addEventListener("click", () => document.getElementById("trafficAnalyticsModal").classList.remove("open"));
-      document.getElementById("refreshTrafficStatsBtn")?.addEventListener("click", syncTrafficFromCloud);
-      document.getElementById("closeFindFriendsBtn")?.addEventListener("click", () => document.getElementById("findFriendsModal").classList.remove("open"));
-      document.getElementById("closeTipModalBtn")?.addEventListener("click", () => document.getElementById("tipModal").classList.remove("open"));
-      document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => document.getElementById("settingsModal").classList.remove("open"));
-
-      document.getElementById("storiesPrevArrow")?.addEventListener("click", () => scrollStoriesCarousel(-1));
-      document.getElementById("storiesNextArrow")?.addEventListener("click", () => scrollStoriesCarousel(1));
-      const storiesCarouselWrap = document.querySelector(".stories-carousel-wrap");
-      storiesCarouselWrap?.addEventListener("mouseenter", () => { storiesCarouselPaused = true; });
-      storiesCarouselWrap?.addEventListener("mouseleave", () => { storiesCarouselPaused = false; });
-
-      document.getElementById("downloadPosterCardBtn")?.addEventListener("click", async () => {
-        const { dataUrl } = await ensureWhitePosterAssets();
-        if (!dataUrl) return;
-        const a = document.createElement("a");
-        a.href = dataUrl;
-        a.download = "LeafSocial-White-Poster.png";
-        a.click();
-        showToast("🖼️ White Launch Poster saved!");
-      });
-
-      document.getElementById("nativeDeviceShareBtn")?.addEventListener("click", () => sharePosterToPlatform("whatsapp"));
-
-      document.getElementById("copyShareUrlBtn")?.addEventListener("click", () => {
-        const inp = document.getElementById("shareCopyUrlInput");
-        if (!inp) return;
-        inp.select();
-        document.execCommand("copy");
-        showToast("📋 Signup link copied!");
-      });
-
-      document.getElementById("guestEnterBtn")?.addEventListener("click", () => enterFeed(null));
-
-      document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const identifier = document.getElementById("loginIdentifier").value.trim();
-        const pwd = document.getElementById("loginPassword").value;
-        const localAcc = findExistingAccount(identifier);
-        if (localAcc && (!localAcc.password || localAcc.password === pwd)) {
-          await enterFeed(localAcc);
-          return;
-        }
-        const cloudAcc = await hydrateCloudAccountProfile(identifier);
-        if (cloudAcc) {
-          saveAccount(identifier, { ...cloudAcc, password: pwd }, true);
-          await enterFeed(cloudAcc);
-          return;
-        }
-        if (supabaseClient && identifier.includes("@")) {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({ email: identifier, password: pwd });
-          if (!error && data?.user) {
-            const fullName = data.user.user_metadata?.full_name || identifier.split("@")[0];
-            const acc = saveAccount(identifier, { fullName, email: identifier, password: pwd }, true);
-            await enterFeed(acc);
-            return;
-          }
-        }
-        showAuthBanner("loginStatus", "Account not found or password incorrect. Tap 'Create new account' or reset your password.");
-      });
-
-      document.getElementById("signupForm")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const first = document.getElementById("firstName").value.trim();
-        const last = document.getElementById("lastName").value.trim();
-        const contact = document.getElementById("signupContact").value.trim();
-        const pwd = document.getElementById("signupPassword").value;
-        const location = document.getElementById("signupLocation").value.trim() || "Lagos, Nigeria";
-        const fullName = `${first} ${last}`.trim();
-        const isEmail = contact.includes("@");
-        const email = isEmail ? contact.toLowerCase() : "";
-        const phone = isEmail ? "" : normalizePhone(contact);
-
-        const newAcc = saveAccount(contact, {
-          fullName,
-          email,
-          phone,
-          password: pwd,
-          avatarUrl: DEFAULT_AVATAR,
-          coverUrl: DEFAULT_COVER,
-          bio: "Outdoor explorer & LeafSocial creator 🌿",
-          location,
-          interest: "Nature & Music"
-        });
-
-        if (supabaseClient && isEmail) {
-          try {
-            await supabaseClient.auth.signUp({
-              email,
-              password: pwd,
-              options: { data: { full_name: fullName, phone, location } }
-            });
-          } catch (_err) {}
-        }
-
-        document.getElementById("signupModal").classList.remove("open");
-        await enterFeed(newAcc);
-        await syncCurrentUserProfileEverywhere(newAcc);
-        showToast(`🌿 Welcome to LeafSocial, ${fullName}!`);
-      });
-
-      document.getElementById("passwordResetForm")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const identifier = document.getElementById("resetEmail").value.trim();
-        const newPwd = document.getElementById("resetNewPassword").value;
-        const confirmPwd = document.getElementById("resetConfirmPassword").value;
-        if (newPwd !== confirmPwd) {
-          showAuthBanner("passwordStatus", "Passwords do not match.");
-          return;
-        }
-        const existing = findExistingAccount(identifier);
-        if (!existing) {
-          saveAccount(identifier, {
-            fullName: identifier.includes("@") ? identifier.split("@")[0] : identifier,
-            email: identifier.includes("@") ? identifier.toLowerCase() : "",
-            phone: identifier.includes("@") ? "" : normalizePhone(identifier),
-            password: newPwd
-          });
-        } else {
-          saveAccount(identifier, { ...existing, password: newPwd });
-        }
-        showAuthBanner("passwordStatus", "✅ Password updated! You can now log in.", false);
-        setTimeout(() => document.getElementById("passwordModal").classList.remove("open"), 1200);
-      });
-
-      document.getElementById("navAccountMenuBtn")?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        document.getElementById("fbAccountMenuDropdown").classList.toggle("hidden");
-        document.getElementById("notificationsDropdown").classList.add("hidden");
-        document.getElementById("messengerDropdown").classList.add("hidden");
-      });
-      document.getElementById("openNotificationsDropdownBtn")?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        document.getElementById("notificationsDropdown").classList.toggle("hidden");
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        document.getElementById("messengerDropdown").classList.add("hidden");
-      });
-      document.getElementById("closeNotificationsDropBtn")?.addEventListener("click", () => document.getElementById("notificationsDropdown").classList.add("hidden"));
-      document.getElementById("openMessengerDropdownBtn")?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        document.getElementById("messengerDropdown").classList.toggle("hidden");
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        document.getElementById("notificationsDropdown").classList.add("hidden");
-      });
-      document.getElementById("closeMessengerDropBtn")?.addEventListener("click", () => document.getElementById("messengerDropdown").classList.add("hidden"));
-
-      document.getElementById("menuGoToProfileBtn")?.addEventListener("click", () => {
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        openProfilePage(currentUser.name);
-      });
-      document.getElementById("sidebarProfileCard")?.addEventListener("click", () => openProfilePage(currentUser.name));
-      document.getElementById("menuShareAppBtn")?.addEventListener("click", () => {
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        openShareModalForApp();
-      });
-      document.getElementById("menuCopyVipCreatorLinkBtn")?.addEventListener("click", () => {
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        openVipCreatorInviteGenerator();
-      });
-      document.getElementById("menuOpenTrafficBtn")?.addEventListener("click", () => {
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        openTrafficModal();
-      });
-      document.getElementById("menuOpenSettingsBtn")?.addEventListener("click", () => {
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        openSettingsModal("account");
-      });
-      document.getElementById("menuOpenSoundsBtn")?.addEventListener("click", () => {
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        openSettingsModal("notifications");
-      });
-      document.getElementById("menuOpenBlockingBtn")?.addEventListener("click", () => {
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        openSettingsModal("blocking");
-      });
-      document.getElementById("menuOpenPasswordBtn")?.addEventListener("click", () => {
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        document.getElementById("passwordModal").classList.add("open");
-      });
-      document.getElementById("logoutBtn")?.addEventListener("click", () => {
-        clearActiveSession();
-        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
-        document.getElementById("feedView").classList.add("hidden");
-        document.getElementById("loginView").classList.remove("hidden");
-      });
-
-      document.getElementById("quickMuteNotifBtn")?.addEventListener("click", () => {
-        userSettings.muteAll = !userSettings.muteAll;
-        persistUserSettings();
-        renderNotifications();
-      });
-      document.getElementById("notifSettingsShortcutBtn")?.addEventListener("click", () => {
-        document.getElementById("notificationsDropdown").classList.add("hidden");
-        openSettingsModal("notifications");
-      });
-      document.getElementById("settingMuteAllToggle")?.addEventListener("change", (e) => {
-        userSettings.muteAll = e.target.checked;
-        persistUserSettings();
-        renderNotifications();
-      });
-      document.getElementById("settingSoundVolume")?.addEventListener("input", (e) => {
-        userSettings.soundVolume = Number(e.target.value) || 80;
-        document.getElementById("settingVolumeLabel").textContent = `${userSettings.soundVolume}%`;
-        persistUserSettings();
-      });
-      document.getElementById("tuneSearchInput")?.addEventListener("input", (e) => {
-        tuneSearchQuery = e.target.value;
-        renderTunesCatalog();
-      });
-      document.querySelectorAll("#tuneCategoryBar .tune-cat-pill").forEach((pill) => {
-        pill.addEventListener("click", () => {
-          document.querySelectorAll("#tuneCategoryBar .tune-cat-pill").forEach((p) => p.classList.remove("active"));
-          pill.classList.add("active");
-          activeTuneCategory = pill.dataset.tuneCat || "All";
-          renderTunesCatalog();
-        });
-      });
-      document.querySelectorAll(".settings-tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => switchSettingsTab(btn.dataset.settingsTab));
-      });
-
-      document.querySelectorAll("#sidebarFilterMenu li").forEach((item) => {
-        item.addEventListener("click", () => {
-          const filter = item.dataset.filter;
-          if (filter === "my-profile") { openProfilePage(currentUser.name); return; }
-          if (filter === "share-app") { openShareModalForApp(); return; }
-          if (filter === "traffic-monitor") { openTrafficModal(); return; }
-          if (filter === "friends-list") { openFriendsListView(); return; }
-          if (filter === "find-friends") { openFindFriendsModal(); return; }
-          if (filter === "messenger") {
-            document.getElementById("messengerDropdown").classList.remove("hidden");
-            return;
-          }
-          document.querySelectorAll("#sidebarFilterMenu li").forEach((li) => li.classList.remove("active"));
-          item.classList.add("active");
-          activeFilter = filter || "all";
-          openFeedView();
-        });
-      });
-
-      document.getElementById("searchInput")?.addEventListener("input", renderPosts);
-      document.getElementById("friendsPageSearchInput")?.addEventListener("input", renderFriendsListPage);
-      document.getElementById("messengerSearchInput")?.addEventListener("input", (e) => renderMessengerInbox(e.target.value));
-      document.getElementById("backToFeedBtn")?.addEventListener("click", openFeedView);
-      document.querySelectorAll("#profileTabsBar .profile-tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeProfileTab = btn.dataset.tab;
-          renderProfileTabBody();
-        });
-      });
-
-      document.getElementById("toggleEmojiPanelBtn")?.addEventListener("click", () => toggleComposerPanel("emojiPickerPanel", "toggleEmojiPanelBtn"));
-      document.getElementById("closeEmojiPanelBtn")?.addEventListener("click", () => toggleComposerPanel("emojiPickerPanel", "toggleEmojiPanelBtn"));
-      document.getElementById("togglePhotoStudioBtn")?.addEventListener("click", () => toggleComposerPanel("photoStudioPanel", "togglePhotoStudioBtn"));
-      document.getElementById("closePhotoStudioBtn")?.addEventListener("click", () => toggleComposerPanel("photoStudioPanel", "togglePhotoStudioBtn"));
-      document.getElementById("toggleVideoPanelBtn")?.addEventListener("click", () => toggleComposerPanel("videoAttachmentPanel", "toggleVideoPanelBtn"));
-      document.getElementById("closeVideoPanelBtn")?.addEventListener("click", () => toggleComposerPanel("videoAttachmentPanel", "toggleVideoPanelBtn"));
-      document.getElementById("toggleMusicPanelBtn")?.addEventListener("click", () => toggleComposerPanel("musicAttachmentPanel", "toggleMusicPanelBtn"));
-      document.getElementById("closeMusicPanelBtn")?.addEventListener("click", () => toggleComposerPanel("musicAttachmentPanel", "toggleMusicPanelBtn"));
-      document.getElementById("toggleVoicePanelBtn")?.addEventListener("click", () => toggleComposerPanel("voiceAttachmentPanel", "toggleVoicePanelBtn"));
-      document.getElementById("closeVoicePanelBtn")?.addEventListener("click", () => toggleComposerPanel("voiceAttachmentPanel", "toggleVoicePanelBtn"));
-
-      document.getElementById("toggleAnonPostBtn")?.addEventListener("click", () => {
-        isAnonymousPostMode = !isAnonymousPostMode;
-        document.getElementById("toggleAnonPostBtn").classList.toggle("active", isAnonymousPostMode);
-        showToast(isAnonymousPostMode ? "🎭 Anonymous Gist mode ON" : "👤 Posting with your profile");
-      });
-
-      document.getElementById("photoUrlInput")?.addEventListener("input", (e) => {
-        const val = e.target.value.trim();
-        if (val) {
-          pendingMedia = { type: "photo", url: val, label: "📷 Photo URL Attached", meta: {}, rawFile: null, uploadPromise: null };
-          renderAttachmentBadge();
-        }
-      });
-
-      document.getElementById("photoFileInput")?.addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const url = await uploadImageAssetToCloudOrDataUrl(file, "posts", 1200);
-        pendingMedia = { type: "photo", url, label: `📷 ${file.name}`, meta: {}, rawFile: null, uploadPromise: null };
-        renderAttachmentBadge();
-      });
-
-      document.getElementById("videoUrlInput")?.addEventListener("input", (e) => handleSocialOrDirectVideoUrl(e.target.value));
-      document.getElementById("pasteVideoUrlBtn")?.addEventListener("click", async () => {
-        try {
-          const clipText = await navigator.clipboard.readText();
-          const extracted = extractFirstUrlFromText(clipText) || clipText.trim();
-          if (extracted) {
-            document.getElementById("videoUrlInput").value = extracted;
-            handleSocialOrDirectVideoUrl(extracted);
-            showToast("📋 Video link pasted!");
-          }
-        } catch (_e) {
-          showToast("Paste your copied video link directly into the box.");
-        }
-      });
-
-      document.getElementById("videoFileInput")?.addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const localUrl = URL.createObjectURL(file);
-        const uploadPromise = uploadMediaFileToCloud(file, "videos", "video");
-        pendingMedia = { type: "video", url: localUrl, label: `🎥 ${file.name}`, meta: {}, rawFile: file, uploadPromise };
-        renderAttachmentBadge();
-      });
-
-      document.getElementById("musicUrlInput")?.addEventListener("input", (e) => {
-        const val = e.target.value.trim();
-        if (val) {
-          pendingMedia = {
-            type: "music",
-            url: val,
-            label: `🎵 ${document.getElementById("musicTitleInput")?.value.trim() || "Music Track"}`,
-            meta: {
-              title: document.getElementById("musicTitleInput")?.value.trim() || "Original Music Track",
-              artist: document.getElementById("musicArtistInput")?.value.trim() || currentUser.name,
-              offerLabel: document.getElementById("musicOfferLabelInput")?.value.trim() || "",
-              buyLink: document.getElementById("musicBuyLinkInput")?.value.trim() || ""
-            },
-            rawFile: null,
-            uploadPromise: null
-          };
-          renderAttachmentBadge();
-        }
-      });
-
-      document.getElementById("musicFileInput")?.addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const localUrl = URL.createObjectURL(file);
-        const uploadPromise = uploadMediaFileToCloud(file, "music", "audio");
-        const title = document.getElementById("musicTitleInput")?.value.trim() || file.name.replace(/\.[^/.]+$/, "");
-        pendingMedia = {
-          type: "music",
-          url: localUrl,
-          label: `🎵 ${title}`,
-          meta: {
-            title,
-            artist: document.getElementById("musicArtistInput")?.value.trim() || currentUser.name,
-            offerLabel: document.getElementById("musicOfferLabelInput")?.value.trim() || "",
-            buyLink: document.getElementById("musicBuyLinkInput")?.value.trim() || ""
-          },
-          rawFile: file,
-          uploadPromise
-        };
-        renderAttachmentBadge();
-      });
-
-      document.getElementById("startRecordBtn")?.addEventListener("click", async () => {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          recordedChunks = [];
-          recordSeconds = 0;
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) recordedChunks.push(ev.data); };
-          mediaRecorder.onstop = () => {
-            stream.getTracks().forEach((t) => t.stop());
-            clearInterval(recordTimerInterval);
-            const durLabel = formatDuration(Math.max(1, recordSeconds));
-            const blob = new Blob(recordedChunks, { type: "audio/webm" });
-            const file = new File([blob], `voice_${Date.now()}.webm`, { type: "audio/webm" });
-            const localUrl = URL.createObjectURL(file);
-            const uploadPromise = uploadMediaFileToCloud(file, "voice", "audio");
-            pendingMedia = {
-              type: "voice",
-              url: localUrl,
-              label: `🎙️ Voice Note (${durLabel})`,
-              meta: { duration: durLabel },
-              rawFile: file,
-              uploadPromise
-            };
-            renderAttachmentBadge();
-            document.getElementById("startRecordBtn").classList.remove("hidden");
-            document.getElementById("stopRecordBtn").classList.add("hidden");
-            document.getElementById("recordTimerLabel").textContent = `Recorded (${durLabel})`;
-          };
-          mediaRecorder.start();
-          document.getElementById("startRecordBtn").classList.add("hidden");
-          document.getElementById("stopRecordBtn").classList.remove("hidden");
-          recordTimerInterval = setInterval(() => {
-            recordSeconds += 1;
-            document.getElementById("recordTimerLabel").textContent = `Recording... ${formatDuration(recordSeconds)}`;
-          }, 1000);
-        } catch (_err) {
-          showToast("Microphone access is required to record a voice note.");
-        }
-      });
-
-      document.getElementById("stopRecordBtn")?.addEventListener("click", () => {
-        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-      });
-
-      document.getElementById("postForm")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const text = document.getElementById("postInput").value.trim();
-        if (!text && !pendingMedia.url) return;
-
-        const submitBtn = document.getElementById("postSubmitBtn");
-        if (submitBtn) submitBtn.disabled = true;
-
-        let finalMediaUrl = pendingMedia.url;
-        if (pendingMedia.uploadPromise) {
-          try { finalMediaUrl = await pendingMedia.uploadPromise; } catch (_err) {}
-        }
-
-        const finalMeta = { ...pendingMedia.meta };
-        if (pendingMedia.type === "music") {
-          finalMeta.title = document.getElementById("musicTitleInput")?.value.trim() || finalMeta.title || "Original Music Track";
-          finalMeta.artist = document.getElementById("musicArtistInput")?.value.trim() || finalMeta.artist || currentUser.name;
-          finalMeta.offerLabel = document.getElementById("musicOfferLabelInput")?.value.trim() || finalMeta.offerLabel || "";
-          finalMeta.buyLink = document.getElementById("musicBuyLinkInput")?.value.trim() || finalMeta.buyLink || "";
-        }
-
-        const authorName = isAnonymousPostMode ? "Anonymous LeafMember" : currentUser.name;
-        const authorAvatar = isAnonymousPostMode ? DEFAULT_AVATAR : (currentUser.avatarUrl || DEFAULT_AVATAR);
-
-        const newPost = {
-          id: "post-" + Date.now(),
-          author: authorName,
-          ownerName: currentUser.name,
-          isAnonymous: isAnonymousPostMode,
-          avatarUrl: authorAvatar,
-          time: "Just now",
-          text,
-          mediaType: pendingMedia.type,
-          mediaUrl: finalMediaUrl,
-          mediaMeta: finalMeta,
-          likes: 0,
-          liked: false,
-          saved: false,
-          shares: 0,
-          comments: []
-        };
-
-        initialPosts.unshift(newPost);
-        persistPosts();
-        renderPosts();
-
-        document.getElementById("postInput").value = "";
-        clearPendingMedia();
-        ["emojiPickerPanel", "photoStudioPanel", "videoAttachmentPanel", "musicAttachmentPanel", "voiceAttachmentPanel"].forEach((id) => document.getElementById(id)?.classList.add("hidden"));
-        ["toggleEmojiPanelBtn", "togglePhotoStudioBtn", "toggleVideoPanelBtn", "toggleMusicPanelBtn", "toggleVoicePanelBtn"].forEach((id) => document.getElementById(id)?.classList.remove("active"));
-
-        if (supabaseClient) {
-          try {
-            const { data } = await supabaseClient.from("posts").insert({
-              author_name: authorName,
-              author_avatar: authorAvatar,
-              content: text || (newPost.mediaType ? `Shared ${newPost.mediaType}` : ""),
-              media_type: newPost.mediaType,
-              media_url: finalMediaUrl || null,
-              media_meta: finalMeta
-            }).select().maybeSingle();
-            if (data?.id) {
-              newPost.id = data.id;
-              persistPosts();
-              renderPosts();
-            }
-          } catch (_err) {}
-        }
-
-        if (submitBtn) submitBtn.disabled = false;
-        showToast("🌿 Published to LeafSocial!");
-      });
-
-      document.getElementById("storyImageFile")?.addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        draftStoryFile = file;
-        draftStoryImage = await uploadImageAssetToCloudOrDataUrl(file, "stories", 1080);
-        document.getElementById("storyImageUrl").value = file.name;
-        updateStoryModalPreview();
-      });
-
-      document.getElementById("storyImageUrl")?.addEventListener("input", (e) => {
-        const val = e.target.value.trim();
-        if (val && val !== "Uploaded picture attached") {
-          draftStoryImage = val;
-          updateStoryModalPreview();
-        }
-      });
-
-      document.getElementById("storyVideoFile")?.addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        draftStoryVideoFile = file;
-        draftStoryVideo = await uploadMediaFileToCloud(file, "stories", "video");
-        document.getElementById("storyVideoUrl").value = file.name;
-        updateStoryModalPreview();
-      });
-
-      document.getElementById("storyCaption")?.addEventListener("input", updateStoryModalPreview);
-
-      document.getElementById("storyForm")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const caption = document.getElementById("storyCaption").value.trim();
-        const imgUrlInput = document.getElementById("storyImageUrl").value.trim();
-        const vidUrlInput = document.getElementById("storyVideoUrl").value.trim();
-
-        const finalImg = draftStoryComposerMode === "photo"
-          ? (draftStoryImage || (imgUrlInput && imgUrlInput !== "Uploaded picture attached" ? imgUrlInput : ""))
-          : "";
-        const finalVid = draftStoryComposerMode === "video"
-          ? (draftStoryVideo || (vidUrlInput && vidUrlInput !== "Uploaded video attached" ? vidUrlInput : ""))
-          : "";
-
-        if (!finalImg && !finalVid && !caption) {
-          showToast("Add a picture, video, or text for your 24h story.");
-          return;
-        }
-
-        if (editingStoryId) {
-          const idx = userStories.findIndex((s) => String(s.id) === editingStoryId);
-          if (idx !== -1) {
-            userStories[idx] = {
-              ...userStories[idx],
-              storyImage: finalImg,
-              storyVideo: finalVid,
-              theme: draftStoryTheme,
-              caption
-            };
-          }
-          editingStoryId = null;
-        } else {
-          const newStory = {
-            id: "story-" + Date.now(),
-            author: currentUser.name,
-            avatarUrl: currentUser.avatarUrl || DEFAULT_AVATAR,
-            storyImage: finalImg,
-            storyVideo: finalVid,
-            theme: draftStoryTheme,
-            caption,
-            createdAt: Date.now(),
-            time: "Just now"
-          };
-          userStories.unshift(newStory);
-          if (supabaseClient) {
-            try {
-              const cloudPayloadImg = finalVid ? `video::${finalVid}` : (finalImg || `theme::${draftStoryTheme}`);
-              const { data } = await supabaseClient.from("stories").insert({
-                author_name: currentUser.name,
-                author_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
-                image_url: cloudPayloadImg,
-                caption
-              }).select().maybeSingle();
-              if (data?.id) newStory.id = String(data.id);
-            } catch (_err) {}
-          }
-        }
-
-        persistStories();
+      initialPosts.forEach((p) => { p.avatarUrl = sanitizeUserAvatar(p.avatarUrl); });
+      persistPosts();
+      userStories.forEach((st) => { st.avatarUrl = sanitizeUserAvatar(st.avatarUrl); });
+      persistStories();
         renderStories();
         document.getElementById("storyModal").classList.remove("open");
         showToast("📖 Shared to 24-Hour Stories!");
@@ -4816,8 +4199,8 @@
           payoutLink: document.getElementById("editPayoutLink").value.trim(),
           location: document.getElementById("editProfileLocation").value.trim(),
           interest: document.getElementById("editProfileInterest").value.trim(),
-          avatarUrl: document.getElementById("editAvatarUrl").value.trim() || currentUser.avatarUrl,
-          coverUrl: document.getElementById("editCoverUrl").value.trim() || currentUser.coverUrl
+          avatarUrl: document.getElementById("editAvatarUrl").value.trim(),
+          coverUrl: document.getElementById("editCoverUrl").value.trim()
         });
         document.getElementById("editProfileModal").classList.remove("open");
         showToast("✅ Profile updated!");
