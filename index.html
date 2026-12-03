@@ -282,8 +282,15 @@
     .switch-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: 0.2s; border-radius: 50%; }
     .switch-toggle input:checked + .switch-slider { background-color: var(--brand-primary); }
     .switch-toggle input:checked + .switch-slider:before { transform: translateX(20px); }
-    .tune-option-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-body); margin-bottom: 8px; cursor: pointer; }
+    .tune-filter-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .tune-filter-bar::-webkit-scrollbar { display: none; }
+    .tune-cat-pill { padding: 4px 10px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .tune-cat-pill.active { background: var(--brand-primary); color: #ffffff; border-color: var(--brand-primary); }
+    .tunes-scroll-list { max-height: 270px; overflow-y: auto; padding-right: 4px; }
+    .tune-option-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-body); margin-bottom: 7px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .tune-option-card:hover { border-color: var(--brand-primary); }
     .tune-option-card.selected { border-color: var(--brand-primary); background: var(--brand-soft); }
+    .tune-cat-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border-color); }
 
     @media (max-width: 1040px) {
       .main-grid { grid-template-columns: 220px minmax(0, 1fr); }
@@ -616,17 +623,17 @@
 
   <!-- SETTINGS & PRIVACY MODAL -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card" style="max-width: 520px;">
+    <div class="modal-card" style="max-width: 540px;">
       <div class="modal-header">
         <div>
           <h2 style="font-size: 19px;">⚙️ Settings &amp; Privacy</h2>
-          <p style="font-size: 12.5px; color: var(--text-secondary);">Manage your account, sounds, and blocked users.</p>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">Manage your account, 40 notification tunes, and blocked users.</p>
         </div>
         <button type="button" class="modal-close" id="closeSettingsModalBtn">&times;</button>
       </div>
       <div class="settings-tabs">
         <button type="button" class="settings-tab-btn active" data-settings-tab="account">👤 Account &amp; Privacy</button>
-        <button type="button" class="settings-tab-btn" data-settings-tab="notifications">🔔 Sounds &amp; Alerts</button>
+        <button type="button" class="settings-tab-btn" data-settings-tab="notifications">🔔 Sounds &amp; Tunes (40)</button>
         <button type="button" class="settings-tab-btn" data-settings-tab="blocking">🚫 Blocked Users</button>
       </div>
 
@@ -652,19 +659,20 @@
           <input type="range" id="settingSoundVolume" min="10" max="100" value="80" style="width:130px; accent-color:var(--brand-primary);" />
         </div>
         <div style="margin-top:12px;">
-          <label class="field-label" style="margin-bottom:8px;">🎵 Notification Tunes</label>
-          <div class="tune-option-card selected" data-tune="leaf-pop">
-            <div style="display:flex; align-items:center; gap:8px;"><input type="radio" name="notifTuneRadio" value="leaf-pop" checked /><span style="font-weight:700; font-size:13.5px;">🌿 Leaf Pop</span></div>
-            <button type="button" class="btn-sm primary" onclick="event.stopPropagation(); previewNotificationTune('leaf-pop');">▶ Test</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label class="field-label" style="margin-bottom:0;">🎵 40 Notification Tunes — Tap any to select &amp; preview</label>
+            <span id="selectedTuneBadge" style="font-size:11px; font-weight:700; color:var(--brand-primary);">🌿 Leaf Pop</span>
           </div>
-          <div class="tune-option-card" data-tune="crystal-chime">
-            <div style="display:flex; align-items:center; gap:8px;"><input type="radio" name="notifTuneRadio" value="crystal-chime" /><span style="font-weight:700; font-size:13.5px;">✨ Crystal Chime</span></div>
-            <button type="button" class="btn-sm primary" onclick="event.stopPropagation(); previewNotificationTune('crystal-chime');">▶ Test</button>
+          <input type="text" id="tuneSearchInput" class="auth-input" style="padding:8px 12px; font-size:13px; margin-bottom:8px;" placeholder="Search 40 tunes by name or vibe (e.g. Chime, Afro, Zen, Bell)..." />
+          <div class="tune-filter-bar" id="tuneCategoryBar">
+            <button type="button" class="tune-cat-pill active" data-tune-cat="All">All (40)</button>
+            <button type="button" class="tune-cat-pill" data-tune-cat="Nature">🌿 Nature (8)</button>
+            <button type="button" class="tune-cat-pill" data-tune-cat="Chimes">✨ Chimes (8)</button>
+            <button type="button" class="tune-cat-pill" data-tune-cat="Afro & Perc">🪘 Afro &amp; Perc (8)</button>
+            <button type="button" class="tune-cat-pill" data-tune-cat="Synth & Pop">🎹 Synth &amp; Pop (8)</button>
+            <button type="button" class="tune-cat-pill" data-tune-cat="Classic">🔔 Classic (8)</button>
           </div>
-          <div class="tune-option-card" data-tune="marimba-breeze">
-            <div style="display:flex; align-items:center; gap:8px;"><input type="radio" name="notifTuneRadio" value="marimba-breeze" /><span style="font-weight:700; font-size:13.5px;">🪘 Marimba Breeze</span></div>
-            <button type="button" class="btn-sm primary" onclick="event.stopPropagation(); previewNotificationTune('marimba-breeze');">▶ Test</button>
-          </div>
+          <div class="tunes-scroll-list" id="tunesCatalogList"></div>
         </div>
       </div>
 
@@ -717,7 +725,7 @@
       </div>
       <button type="button" class="fb-menu-item" id="menuOpenTrafficBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📊</span><span>Traffic &amp; Referral Monitor</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenSettingsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">⚙️</span><span>Settings &amp; Privacy</span></span><span>›</span></button>
-      <button type="button" class="fb-menu-item" id="menuOpenSoundsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔔</span><span>Notification Sounds &amp; Tunes</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item" id="menuOpenSoundsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔔</span><span>Notification Sounds &amp; Tunes (40)</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenBlockingBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🚫</span><span>Blocking &amp; Safety</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuToggleDarkBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🌙</span><span>Dark Mode</span></span><span style="font-size:11.5px; color:var(--text-secondary);" id="menuDarkModeState">Off</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenPasswordBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔑</span><span>Change Password</span></span><span>›</span></button>
@@ -1082,6 +1090,64 @@
     let blockedUsers = loadJson(BLOCKED_USERS_KEY, []);
     let notificationsList = loadJson(NOTIFICATIONS_KEY, [{ id: "welcome-1", icon: "🌿", text: "Welcome to LeafSocial!", time: "Just now", unread: true }]);
     let userSettings = { soundEnabled: true, muteAll: false, soundVolume: 80, selectedTune: "leaf-pop", ...loadJson(SETTINGS_PREFS_KEY, {}) };
+    let activeTuneCategory = "All";
+    let tuneSearchQuery = "";
+
+    // =========================================================================
+    // 40 NOTIFICATION TUNES LIBRARY (5 CATEGORIES x 8 TUNES)
+    // =========================================================================
+    const NOTIFICATION_TUNES_40 = [
+      // 1. NATURE (8)
+      { id: "leaf-pop", icon: "🌿", name: "Leaf Pop", cat: "Nature", notes: [{ f: 587.33, o: 0, d: 0.13, t: "sine" }, { f: 880, o: 0.11, d: 0.22, t: "sine" }] },
+      { id: "morning-dew", icon: "💧", name: "Morning Dew", cat: "Nature", notes: [{ f: 1046.5, o: 0, d: 0.12, t: "sine" }, { f: 1318.5, o: 0.08, d: 0.18, t: "sine" }, { f: 1568, o: 0.16, d: 0.28, t: "sine" }] },
+      { id: "forest-breeze", icon: "🍃", name: "Forest Breeze", cat: "Nature", notes: [{ f: 392, o: 0, d: 0.22, t: "triangle" }, { f: 493.88, o: 0.12, d: 0.24, t: "triangle" }, { f: 587.33, o: 0.24, d: 0.34, t: "sine" }] },
+      { id: "raindrop-tap", icon: "🌧️", name: "Raindrop Tap", cat: "Nature", notes: [{ f: 987.77, o: 0, d: 0.09, t: "sine" }, { f: 783.99, o: 0.09, d: 0.14, t: "sine" }, { f: 1174.66, o: 0.19, d: 0.22, t: "sine" }] },
+      { id: "bamboo-knock", icon: "🎋", name: "Bamboo Knock", cat: "Nature", notes: [{ f: 330, o: 0, d: 0.08, t: "triangle" }, { f: 440, o: 0.09, d: 0.11, t: "triangle" }, { f: 330, o: 0.18, d: 0.14, t: "triangle" }] },
+      { id: "songbird-chirp", icon: "🐦", name: "Songbird Chirp", cat: "Nature", notes: [{ f: 1318.5, o: 0, d: 0.07, t: "sine" }, { f: 1760, o: 0.06, d: 0.09, t: "sine" }, { f: 1568, o: 0.15, d: 0.08, t: "sine" }, { f: 2093, o: 0.22, d: 0.16, t: "sine" }] },
+      { id: "river-pebble", icon: "🏞️", name: "River Pebble", cat: "Nature", notes: [{ f: 659.25, o: 0, d: 0.11, t: "sine" }, { f: 880, o: 0.1, d: 0.14, t: "sine" }, { f: 1318.5, o: 0.2, d: 0.25, t: "sine" }] },
+      { id: "zen-garden", icon: "🪷", name: "Zen Garden", cat: "Nature", notes: [{ f: 432, o: 0, d: 0.28, t: "sine" }, { f: 648, o: 0.16, d: 0.36, t: "sine" }] },
+
+      // 2. CHIMES (8)
+      { id: "crystal-chime", icon: "✨", name: "Crystal Chime", cat: "Chimes", notes: [{ f: 880, o: 0, d: 0.2, t: "sine" }, { f: 1108.73, o: 0.09, d: 0.24, t: "sine" }, { f: 1318.51, o: 0.18, d: 0.32, t: "sine" }] },
+      { id: "starlight-harp", icon: "🌟", name: "Starlight Harp", cat: "Chimes", notes: [{ f: 523.25, o: 0, d: 0.16, t: "sine" }, { f: 659.25, o: 0.06, d: 0.16, t: "sine" }, { f: 783.99, o: 0.12, d: 0.18, t: "sine" }, { f: 1046.5, o: 0.18, d: 0.28, t: "sine" }] },
+      { id: "aurora-bell", icon: "🌌", name: "Aurora Bell", cat: "Chimes", notes: [{ f: 740, o: 0, d: 0.22, t: "sine" }, { f: 987.77, o: 0.11, d: 0.28, t: "sine" }, { f: 1480, o: 0.22, d: 0.35, t: "sine" }] },
+      { id: "glass-sparkle", icon: "💎", name: "Glass Sparkle", cat: "Chimes", notes: [{ f: 1568, o: 0, d: 0.09, t: "sine" }, { f: 1975.5, o: 0.07, d: 0.12, t: "sine" }, { f: 2349.3, o: 0.14, d: 0.22, t: "sine" }] },
+      { id: "velvet-chime", icon: "🎐", name: "Velvet Chime", cat: "Chimes", notes: [{ f: 493.88, o: 0, d: 0.2, t: "triangle" }, { f: 659.25, o: 0.12, d: 0.24, t: "sine" }, { f: 739.99, o: 0.24, d: 0.3, t: "sine" }] },
+      { id: "celestial-drop", icon: "🌙", name: "Celestial Drop", cat: "Chimes", notes: [{ f: 1174.66, o: 0, d: 0.14, t: "sine" }, { f: 880, o: 0.11, d: 0.18, t: "sine" }, { f: 1318.5, o: 0.22, d: 0.28, t: "sine" }] },
+      { id: "angel-dust", icon: "🪄", name: "Angel Dust", cat: "Chimes", notes: [{ f: 987.77, o: 0, d: 0.1, t: "sine" }, { f: 1174.66, o: 0.07, d: 0.1, t: "sine" }, { f: 1318.5, o: 0.14, d: 0.1, t: "sine" }, { f: 1760, o: 0.21, d: 0.26, t: "sine" }] },
+      { id: "silver-echo", icon: "🪞", name: "Silver Echo", cat: "Chimes", notes: [{ f: 1046.5, o: 0, d: 0.16, t: "sine" }, { f: 1046.5, o: 0.18, d: 0.24, t: "sine" }] },
+
+      // 3. AFRO & PERCUSSION (8)
+      { id: "marimba-breeze", icon: "🪘", name: "Marimba Breeze", cat: "Afro & Perc", notes: [{ f: 523.25, o: 0, d: 0.16, t: "triangle" }, { f: 659.25, o: 0.1, d: 0.16, t: "triangle" }, { f: 783.99, o: 0.2, d: 0.24, t: "triangle" }] },
+      { id: "lagos-kalimba", icon: "🎶", name: "Lagos Kalimba", cat: "Afro & Perc", notes: [{ f: 440, o: 0, d: 0.14, t: "triangle" }, { f: 587.33, o: 0.09, d: 0.14, t: "triangle" }, { f: 659.25, o: 0.18, d: 0.14, t: "triangle" }, { f: 880, o: 0.27, d: 0.24, t: "sine" }] },
+      { id: "talking-drum", icon: "🥁", name: "Talking Drum", cat: "Afro & Perc", notes: [{ f: 196, o: 0, d: 0.11, t: "triangle" }, { f: 293.66, o: 0.09, d: 0.14, t: "triangle" }, { f: 220, o: 0.21, d: 0.12, t: "triangle" }, { f: 329.63, o: 0.31, d: 0.2, t: "triangle" }] },
+      { id: "afro-groove", icon: "🔥", name: "Afro Groove", cat: "Afro & Perc", notes: [{ f: 392, o: 0, d: 0.09, t: "triangle" }, { f: 523.25, o: 0.11, d: 0.09, t: "triangle" }, { f: 659.25, o: 0.22, d: 0.11, t: "triangle" }, { f: 587.33, o: 0.31, d: 0.18, t: "triangle" }] },
+      { id: "balafon-sun", icon: "☀️", name: "Balafon Sun", cat: "Afro & Perc", notes: [{ f: 587.33, o: 0, d: 0.12, t: "triangle" }, { f: 739.99, o: 0.08, d: 0.12, t: "triangle" }, { f: 880, o: 0.16, d: 0.12, t: "triangle" }, { f: 1174.66, o: 0.24, d: 0.24, t: "triangle" }] },
+      { id: "island-steel", icon: "🏝️", name: "Island Steel", cat: "Afro & Perc", notes: [{ f: 659.25, o: 0, d: 0.14, t: "sine" }, { f: 830.61, o: 0.09, d: 0.14, t: "sine" }, { f: 987.77, o: 0.18, d: 0.24, t: "sine" }] },
+      { id: "woodblock-duo", icon: "🪵", name: "Woodblock Duo", cat: "Afro & Perc", notes: [{ f: 783.99, o: 0, d: 0.07, t: "triangle" }, { f: 1046.5, o: 0.11, d: 0.09, t: "triangle" }] },
+      { id: "bongo-bounce", icon: "🌴", name: "Bongo Bounce", cat: "Afro & Perc", notes: [{ f: 261.63, o: 0, d: 0.08, t: "sine" }, { f: 392, o: 0.08, d: 0.09, t: "sine" }, { f: 523.25, o: 0.17, d: 0.14, t: "triangle" }] },
+
+      // 4. SYNTH & POP (8)
+      { id: "neon-pulse", icon: "⚡", name: "Neon Pulse", cat: "Synth & Pop", notes: [{ f: 440, o: 0, d: 0.1, t: "sawtooth" }, { f: 659.25, o: 0.09, d: 0.12, t: "sine" }, { f: 880, o: 0.18, d: 0.22, t: "sine" }] },
+      { id: "bubble-pop", icon: "🫧", name: "Bubble Pop", cat: "Synth & Pop", notes: [{ f: 480, o: 0, d: 0.07, t: "sine" }, { f: 720, o: 0.06, d: 0.08, t: "sine" }, { f: 1080, o: 0.12, d: 0.12, t: "sine" }] },
+      { id: "cyber-blip", icon: "🤖", name: "Cyber Blip", cat: "Synth & Pop", notes: [{ f: 880, o: 0, d: 0.06, t: "square" }, { f: 1318.5, o: 0.07, d: 0.06, t: "square" }, { f: 1760, o: 0.14, d: 0.12, t: "sine" }] },
+      { id: "retro-coin", icon: "🪙", name: "Retro Coin", cat: "Synth & Pop", notes: [{ f: 987.77, o: 0, d: 0.08, t: "square" }, { f: 1318.51, o: 0.08, d: 0.26, t: "square" }] },
+      { id: "level-up", icon: "🎮", name: "Level Up", cat: "Synth & Pop", notes: [{ f: 523.25, o: 0, d: 0.08, t: "triangle" }, { f: 659.25, o: 0.07, d: 0.08, t: "triangle" }, { f: 783.99, o: 0.14, d: 0.08, t: "triangle" }, { f: 1046.5, o: 0.21, d: 0.2, t: "triangle" }] },
+      { id: "cosmic-wave", icon: "🚀", name: "Cosmic Wave", cat: "Synth & Pop", notes: [{ f: 329.63, o: 0, d: 0.18, t: "sine" }, { f: 493.88, o: 0.09, d: 0.2, t: "triangle" }, { f: 739.99, o: 0.18, d: 0.28, t: "sine" }] },
+      { id: "pixel-hop", icon: "👾", name: "Pixel Hop", cat: "Synth & Pop", notes: [{ f: 587.33, o: 0, d: 0.07, t: "square" }, { f: 880, o: 0.08, d: 0.07, t: "square" }, { f: 1174.66, o: 0.16, d: 0.14, t: "square" }] },
+      { id: "smooth-glide", icon: "🎧", name: "Smooth Glide", cat: "Synth & Pop", notes: [{ f: 349.23, o: 0, d: 0.18, t: "sine" }, { f: 440, o: 0.11, d: 0.2, t: "sine" }, { f: 523.25, o: 0.22, d: 0.28, t: "sine" }] },
+
+      // 5. CLASSIC (8)
+      { id: "classic-ding", icon: "🔔", name: "Classic Ding", cat: "Classic", notes: [{ f: 1046.5, o: 0, d: 0.32, t: "sine" }] },
+      { id: "double-bell", icon: "🛎️", name: "Double Bell", cat: "Classic", notes: [{ f: 987.77, o: 0, d: 0.14, t: "sine" }, { f: 987.77, o: 0.15, d: 0.22, t: "sine" }] },
+      { id: "tri-tone", icon: "🎵", name: "Tri-Tone Alert", cat: "Classic", notes: [{ f: 783.99, o: 0, d: 0.12, t: "sine" }, { f: 1046.5, o: 0.11, d: 0.12, t: "sine" }, { f: 1318.5, o: 0.22, d: 0.22, t: "sine" }] },
+      { id: "gentle-knock", icon: "🚪", name: "Gentle Knock", cat: "Classic", notes: [{ f: 240, o: 0, d: 0.08, t: "triangle" }, { f: 200, o: 0.11, d: 0.1, t: "triangle" }] },
+      { id: "piano-chord", icon: "🎹", name: "Piano Chord", cat: "Classic", notes: [{ f: 523.25, o: 0, d: 0.3, t: "triangle" }, { f: 659.25, o: 0.02, d: 0.3, t: "triangle" }, { f: 783.99, o: 0.04, d: 0.32, t: "triangle" }] },
+      { id: "soft-ping", icon: "📍", name: "Soft Ping", cat: "Classic", notes: [{ f: 1318.5, o: 0, d: 0.24, t: "sine" }] },
+      { id: "horizon-call", icon: "📣", name: "Horizon Call", cat: "Classic", notes: [{ f: 440, o: 0, d: 0.14, t: "triangle" }, { f: 554.37, o: 0.12, d: 0.14, t: "triangle" }, { f: 659.25, o: 0.24, d: 0.24, t: "triangle" }] },
+      { id: "golden-hour", icon: "🌅", name: "Golden Hour", cat: "Classic", notes: [{ f: 392, o: 0, d: 0.22, t: "sine" }, { f: 493.88, o: 0.1, d: 0.22, t: "sine" }, { f: 587.33, o: 0.2, d: 0.24, t: "sine" }, { f: 783.99, o: 0.3, d: 0.32, t: "sine" }] }
+    ];
+
     let deletedStoryIds = loadJson(DELETED_STORY_IDS_KEY, []);
     let userStories = loadJson(STORIES_STORAGE_KEY, []);
     let initialPosts = loadJson(POSTS_STORAGE_KEY, []);
@@ -1510,9 +1576,13 @@
       document.getElementById("notificationsDropdown").classList.add("hidden");
     }
 
+    function getTuneById(tuneId) {
+      return NOTIFICATION_TUNES_40.find((t) => t.id === tuneId) || NOTIFICATION_TUNES_40[0];
+    }
+
     function playNotificationTune(overrideTune = null, forcePlay = false) {
       if (!forcePlay && (userSettings.muteAll || !userSettings.soundEnabled)) return;
-      const tune = overrideTune || userSettings.selectedTune || "leaf-pop";
+      const tuneObj = getTuneById(overrideTune || userSettings.selectedTune || "leaf-pop");
       const vol = Math.max(0.05, Math.min(1, (Number(userSettings.soundVolume) || 80) / 100)) * 0.25;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1530,21 +1600,47 @@
           osc.connect(gain); gain.connect(ctx.destination);
           osc.start(now + offset); osc.stop(now + offset + dur + 0.02);
         };
-        if (tune === "crystal-chime") { note(880, 0, 0.2); note(1108.73, 0.09, 0.24); note(1318.51, 0.18, 0.32); }
-        else if (tune === "marimba-breeze") { note(523.25, 0, 0.16, "triangle"); note(659.25, 0.1, 0.16, "triangle"); note(783.99, 0.2, 0.24, "triangle"); }
-        else { note(587.33, 0, 0.13); note(880, 0.11, 0.22); }
+        tuneObj.notes.forEach((n) => note(n.f, n.o, n.d, n.t || "sine"));
       } catch (_e) {}
+    }
+
+    function renderTunesCatalog() {
+      const listEl = document.getElementById("tunesCatalogList");
+      const badgeEl = document.getElementById("selectedTuneBadge");
+      const currentTune = getTuneById(userSettings.selectedTune);
+      if (badgeEl) badgeEl.textContent = `${currentTune.icon} ${currentTune.name}`;
+      if (!listEl) return;
+
+      const q = tuneSearchQuery.trim().toLowerCase();
+      const filtered = NOTIFICATION_TUNES_40.filter((t) => {
+        const catOk = activeTuneCategory === "All" || t.cat === activeTuneCategory;
+        const qOk = !q || t.name.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      listEl.innerHTML = filtered.length
+        ? filtered.map((t, idx) => {
+            const isSel = t.id === userSettings.selectedTune;
+            const globalNum = NOTIFICATION_TUNES_40.findIndex((x) => x.id === t.id) + 1;
+            return `
+              <div class="tune-option-card ${isSel ? "selected" : ""}" data-tune="${escapeHtml(t.id)}" onclick="previewNotificationTune('${escapeJs(t.id)}')">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <input type="radio" name="notifTuneRadio" value="${escapeHtml(t.id)}" ${isSel ? "checked" : ""} />
+                  <span style="font-size:11px; color:var(--text-secondary); font-weight:700; min-width:22px;">#${globalNum}</span>
+                  <span style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.icon} ${escapeHtml(t.name)}</span>
+                  <span class="tune-cat-badge">${escapeHtml(t.cat)}</span>
+                </div>
+                <button type="button" class="btn-sm primary" style="padding:4px 10px; font-size:11.5px;" onclick="event.stopPropagation(); previewNotificationTune('${escapeJs(t.id)}');">▶ Play</button>
+              </div>
+            `;
+          }).join("")
+        : `<div style="padding:16px; text-align:center; font-size:12.5px; color:var(--text-secondary);">No tunes match "${escapeHtml(tuneSearchQuery)}".</div>`;
     }
 
     function previewNotificationTune(tuneId) {
       userSettings.selectedTune = tuneId;
       persistUserSettings();
-      document.querySelectorAll(".tune-option-card").forEach((card) => {
-        const match = card.dataset.tune === tuneId;
-        card.classList.toggle("selected", match);
-        const r = card.querySelector("input[type='radio']");
-        if (r) r.checked = match;
-      });
+      renderTunesCatalog();
       playNotificationTune(tuneId, true);
     }
 
@@ -1553,6 +1649,7 @@
       document.getElementById("settingMuteAllToggle").checked = Boolean(userSettings.muteAll);
       document.getElementById("settingSoundVolume").value = userSettings.soundVolume || 80;
       document.getElementById("settingVolumeLabel").textContent = `${userSettings.soundVolume || 80}%`;
+      renderTunesCatalog();
       renderBlockedUsersList();
       switchSettingsTab(tab);
       document.getElementById("settingsModal").classList.add("open");
@@ -2971,7 +3068,28 @@
       document.getElementById("closeTrafficModalBtn").addEventListener("click", () => document.getElementById("trafficAnalyticsModal").classList.remove("open"));
       document.getElementById("refreshTrafficStatsBtn").addEventListener("click", async () => { await syncTrafficFromCloud(); showToast("📊 Traffic stats updated!"); });
       document.querySelectorAll(".settings-tab-btn").forEach((btn) => btn.addEventListener("click", () => switchSettingsTab(btn.dataset.settingsTab)));
-      document.querySelectorAll(".tune-option-card").forEach((card) => card.addEventListener("click", () => previewNotificationTune(card.dataset.tune)));
+      document.getElementById("tuneSearchInput")?.addEventListener("input", (e) => {
+        tuneSearchQuery = e.target.value;
+        renderTunesCatalog();
+      });
+      document.getElementById("tuneCategoryBar")?.addEventListener("click", (e) => {
+        const pill = e.target.closest(".tune-cat-pill");
+        if (!pill) return;
+        activeTuneCategory = pill.dataset.tuneCat || "All";
+        document.querySelectorAll(".tune-cat-pill").forEach((p) => p.classList.toggle("active", p === pill));
+        renderTunesCatalog();
+      });
+      document.getElementById("settingMuteAllToggle")?.addEventListener("change", (e) => {
+        userSettings.muteAll = e.target.checked;
+        persistUserSettings();
+        renderNotifications();
+      });
+      document.getElementById("settingSoundVolume")?.addEventListener("input", (e) => {
+        userSettings.soundVolume = Number(e.target.value) || 80;
+        document.getElementById("settingVolumeLabel").textContent = `${userSettings.soundVolume}%`;
+        persistUserSettings();
+      });
+      document.getElementById("settingDarkModeToggle")?.addEventListener("change", toggleDarkMode);
 
       document.getElementById("openNotificationsDropdownBtn").addEventListener("click", () => {
         document.getElementById("messengerDropdown").classList.add("hidden");
