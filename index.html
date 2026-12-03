@@ -220,8 +220,14 @@
     .action-btn.liked { color: var(--brand-primary); }
     .comments-section { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
     .comment-bubble { background: var(--bg-body); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; margin-bottom: 6px; }
-    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
     .comment-input { flex: 1; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); border-radius: 18px; padding: 7px 12px; font-size: 13.5px; outline: none; }
+    .voice-reply-btn { background: var(--brand-soft); color: var(--brand-primary); border: 1px solid var(--border-color); border-radius: 18px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .voice-reply-btn.recording { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .comment-voice-audio { width: 100%; height: 32px; margin-top: 5px; }
+    .anon-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand-primary); padding: 2px 8px; border-radius: 12px; margin-left: 6px; }
+    .story-market-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 12px; border: none; background: #2bb666; color: #062013; font-size: 13.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+    .story-market-cta:hover { background: #34d399; }
 
     .contact-row { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-radius: var(--radius-md); cursor: pointer; gap: 8px; }
     .contact-row:hover { background: var(--bg-hover); }
@@ -527,6 +533,7 @@
       </div>
       <div class="story-viewer-bottom">
         <p id="storyViewerCaption" style="font-size:14.5px; line-height:1.4;"></p>
+        <button type="button" id="storyViewerAskPriceBtn" class="story-market-cta hidden">💬 Ask Price / Buy via Messenger</button>
       </div>
     </div>
   </div>
@@ -605,19 +612,23 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h2 style="font-size: 19px;">💸 Support Creator</h2>
-          <p id="tipRecipientLabel" style="font-size: 13px; color: var(--text-secondary);">Send a tip to support their work</p>
+          <h2 style="font-size: 19px;">💸 Support / Spray Creator</h2>
+          <p id="tipRecipientLabel" style="font-size: 13px; color: var(--text-secondary);">Send a tip or spray Naira to support their work</p>
         </div>
         <button type="button" class="modal-close" id="closeTipModalBtn">&times;</button>
       </div>
-      <div class="tip-presets">
-        <button type="button" class="tip-preset-btn selected" data-amount="2">$2</button>
-        <button type="button" class="tip-preset-btn" data-amount="5">$5</button>
-        <button type="button" class="tip-preset-btn" data-amount="10">$10</button>
-        <button type="button" class="tip-preset-btn" data-amount="25">$25</button>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <button type="button" class="btn-sm primary" id="tipCurrencyNgnBtn" style="flex:1;" onclick="setTipCurrency('NGN')">🇳🇬 Naira (₦)</button>
+        <button type="button" class="btn-sm" id="tipCurrencyUsdBtn" style="flex:1;" onclick="setTipCurrency('USD')">💵 USD ($)</button>
       </div>
-      <input type="number" id="tipCustomAmount" class="auth-input" value="2" min="1" />
-      <button type="button" class="btn btn-primary" id="confirmTipBtn">Send Tip Now</button>
+      <div class="tip-presets" id="tipPresetsGrid">
+        <button type="button" class="tip-preset-btn selected" data-amount="500">₦500</button>
+        <button type="button" class="tip-preset-btn" data-amount="1000">₦1,000</button>
+        <button type="button" class="tip-preset-btn" data-amount="2000">₦2,000</button>
+        <button type="button" class="tip-preset-btn" data-amount="5000">₦5,000</button>
+      </div>
+      <input type="number" id="tipCustomAmount" class="auth-input" value="500" min="1" />
+      <button type="button" class="btn btn-primary" id="confirmTipBtn">💸 Spray / Send Tip Now</button>
     </div>
   </div>
 
@@ -867,11 +878,12 @@
               </div>
 
               <div class="composer-toolbar">
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                   <button type="button" class="media-chip" id="togglePhotoStudioBtn">📷 Photo</button>
                   <button type="button" class="media-chip" id="toggleVideoPanelBtn">🎥 Video</button>
                   <button type="button" class="media-chip" id="toggleMusicPanelBtn">🎵 Music</button>
                   <button type="button" class="media-chip" id="toggleVoicePanelBtn">🎙️ Voice Note</button>
+                  <button type="button" class="media-chip" id="toggleAnonPostBtn" title="Post anonymously without showing your name or photo">🎭 Anonymous</button>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:auto; padding:9px 22px;">Post</button>
               </div>
@@ -1074,6 +1086,10 @@
     let activeStoryCardIdx = 0;
 
     let currentTipRecipient = "";
+    let currentTipCurrency = "NGN";
+    let isAnonymousPostMode = false;
+    let activeCommentVoiceRecorder = null;
+    let activeCommentVoicePostId = null;
     let messagesChannel = null;
     let registeredCommunityMembers = [];
 
@@ -2303,6 +2319,16 @@
       document.getElementById("storyViewerName").textContent = st.author;
       document.getElementById("storyViewerTime").textContent = `${st.time || "Just now"} · ⏳ ${getStoryTimeRemainingLabel(st)}`;
       document.getElementById("storyViewerCaption").textContent = st.caption || "";
+
+      const askPriceBtn = document.getElementById("storyViewerAskPriceBtn");
+      if (askPriceBtn) {
+        askPriceBtn.classList.toggle("hidden", isOwner);
+        askPriceBtn.onclick = (e) => {
+          e.stopPropagation();
+          inquireAboutStoryProduct(st);
+        };
+      }
+
       document.getElementById("storyViewerModal").classList.add("open");
 
       let elapsed = 0;
@@ -2332,6 +2358,20 @@
       else openStoryViewer(nextIdx);
     }
 
+    function inquireAboutStoryProduct(story) {
+      if (!story || isSelfAccount(story.author)) return;
+      const seller = story.author;
+      const itemLabel = story.caption ? `"${story.caption}"` : "the item on your 24h Story";
+      closeStoryViewer();
+      openChat(seller);
+      const chatInput = document.getElementById("miniChatInput");
+      if (chatInput) {
+        chatInput.value = `Hi ${seller}! 👋 I saw ${itemLabel} on your Story — is it available and how much?`;
+        chatInput.focus();
+      }
+      showToast(`💬 Ready to message ${seller} about their Story!`);
+    }
+
     function renderPostMedia(post) {
       if (!post.mediaType || !post.mediaUrl) return "";
       if (post.mediaType === "photo") return `<img class="post-media-photo" src="${escapeHtml(post.mediaUrl)}" alt="Post image" />`;
@@ -2348,20 +2388,36 @@
     }
 
     function buildPostCardHtml(post) {
-      const commentsHtml = post.comments.map((c) => `<div class="comment-bubble"><strong style="cursor:pointer;" onclick="openProfilePage('${escapeJs(c.user)}')">${escapeHtml(c.user)}:</strong> ${escapeHtml(c.text)}</div>`).join("");
-      const deleteBtnHtml = isSelfAccount(post.author) ? `<button type="button" class="btn-sm" onclick="deletePost('${escapeJs(post.id)}')">🗑️</button>` : "";
+      const commentsHtml = post.comments.map((c) => {
+        const voiceHtml = c.voiceUrl
+          ? `<div style="font-size:11.5px; color:var(--brand-primary); font-weight:700; margin-top:3px;">🎙️ Voice Reply (${escapeHtml(c.voiceDuration || "00:05")})</div><audio class="comment-voice-audio" controls preload="metadata" src="${escapeHtml(c.voiceUrl)}"></audio>`
+          : "";
+        return `<div class="comment-bubble"><strong style="cursor:pointer;" onclick="openProfilePage('${escapeJs(c.user)}')">${escapeHtml(c.user)}:</strong> ${escapeHtml(c.text)}${voiceHtml}</div>`;
+      }).join("");
+      const isAnonPost = Boolean(post.isAnonymous);
+      const authorClickAttr = isAnonPost ? "" : `style="cursor:pointer;" onclick="openProfilePage('${escapeJs(post.author)}')"`;
+      const anonBadgeHtml = isAnonPost ? `<span class="anon-badge">🎭 Anonymous Gist</span>` : "";
+      const deleteBtnHtml = (isSelfAccount(post.author) || (isAnonPost && post.ownerName && isSelfAccount(post.ownerName)))
+        ? `<button type="button" class="btn-sm" onclick="deletePost('${escapeJs(post.id)}')">🗑️</button>`
+        : "";
+      const tipBtnHtml = isAnonPost ? "" : `<button type="button" class="btn-sm" onclick="openTipModal('${escapeJs(post.author)}')">💸 Tip</button>`;
+      const supportActionHtml = isAnonPost
+        ? `<button type="button" class="action-btn" onclick="toggleVoiceCommentReply('${escapeJs(post.id)}')">🎙️ Voice Reply</button>`
+        : `<button type="button" class="action-btn" onclick="openTipModal('${escapeJs(post.author)}')">💸 Spray / Tip</button>`;
+      const isRecThisPost = activeCommentVoicePostId === String(post.id);
+
       return `
         <article class="card">
           <div class="post-header">
             <div class="post-author-info">
-              <img class="avatar-img" style="cursor:pointer;" onclick="openProfilePage('${escapeJs(post.author)}')" src="${escapeHtml(post.avatarUrl || DEFAULT_AVATAR)}" alt="${escapeHtml(post.author)}" />
+              <img class="avatar-img" ${authorClickAttr} src="${escapeHtml(post.avatarUrl || DEFAULT_AVATAR)}" alt="${escapeHtml(post.author)}" />
               <div>
-                <div class="post-author" onclick="openProfilePage('${escapeJs(post.author)}')">${escapeHtml(post.author)}</div>
+                <div class="post-author" ${authorClickAttr}>${escapeHtml(post.author)}${anonBadgeHtml}</div>
                 <div class="post-meta">${escapeHtml(post.time)} · Public</div>
               </div>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
-              <button type="button" class="btn-sm" onclick="openTipModal('${escapeJs(post.author)}')">💸 Tip</button>
+              ${tipBtnHtml}
               <button type="button" class="btn-sm ${post.saved ? "primary" : ""}" onclick="toggleSave('${escapeJs(post.id)}')">${post.saved ? "Saved" : "Save"}</button>
               ${deleteBtnHtml}
             </div>
@@ -2373,12 +2429,13 @@
             <button type="button" class="action-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${escapeJs(post.id)}')">👍 ${post.liked ? "Liked" : "Like"}</button>
             <button type="button" class="action-btn" onclick="focusCommentInput('${escapeJs(post.id)}')">💬 Comment</button>
             <button type="button" class="action-btn" onclick="sharePost('${escapeJs(post.id)}')">↗️ Share</button>
-            <button type="button" class="action-btn" onclick="openTipModal('${escapeJs(post.author)}')">💸 Support</button>
+            ${supportActionHtml}
           </div>
           <div class="comments-section">
             <div>${commentsHtml}</div>
             <form class="comment-form" onsubmit="submitComment(event, '${escapeJs(post.id)}')">
-              <input type="text" id="comment-input-${escapeHtml(post.id)}" class="comment-input" placeholder="Write a comment..." required />
+              <input type="text" id="comment-input-${escapeHtml(post.id)}" class="comment-input" placeholder="Write a comment or tap 🎙️ for voice banter..." required />
+              <button type="button" class="voice-reply-btn ${isRecThisPost ? "recording" : ""}" onclick="toggleVoiceCommentReply('${escapeJs(post.id)}')" title="Record a voice reply">${isRecThisPost ? "■ Stop" : "🎙️"}</button>
               <button type="submit" class="btn-sm primary">Send</button>
             </form>
           </div>
@@ -2887,6 +2944,64 @@
       }
     }
 
+    async function toggleVoiceCommentReply(postId) {
+      const targetId = String(postId);
+      if (activeCommentVoiceRecorder && activeCommentVoiceRecorder.state !== "inactive") {
+        activeCommentVoiceRecorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        const startedAt = Date.now();
+        activeCommentVoicePostId = targetId;
+        activeCommentVoiceRecorder = new MediaRecorder(stream);
+        renderPosts();
+        showToast("🎙️ Recording voice reply... Tap ■ Stop when done.");
+
+        activeCommentVoiceRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        activeCommentVoiceRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const elapsedSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+          const durLabel = formatDuration(elapsedSec);
+          const blob = new Blob(chunks, { type: "audio/webm" });
+          const voiceUrl = URL.createObjectURL(blob);
+          activeCommentVoicePostId = null;
+          activeCommentVoiceRecorder = null;
+
+          const post = initialPosts.find((p) => String(p.id) === targetId);
+          if (post) {
+            post.comments.push({
+              user: currentUser.name,
+              text: "",
+              voiceUrl,
+              voiceDuration: durLabel
+            });
+            persistPosts();
+            renderPosts();
+            showToast(`🎙️ Voice reply (${durLabel}) posted!`);
+            if (supabaseClient) {
+              try {
+                await supabaseClient.from("post_comments").insert({
+                  post_id: targetId,
+                  author_name: currentUser.name,
+                  author_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+                  content: `🎙️ Voice Reply (${durLabel})`
+                });
+              } catch (_e) {}
+            }
+          }
+        };
+        activeCommentVoiceRecorder.start();
+      } catch (_err) {
+        activeCommentVoicePostId = null;
+        activeCommentVoiceRecorder = null;
+        showToast("Microphone permission needed to record a voice reply.");
+      }
+    }
+
     function sharePost(postId) {
       const post = initialPosts.find((p) => String(p.id) === String(postId));
       if (!post) return;
@@ -2896,9 +3011,33 @@
       showToast(`Shared ${post.author}'s post!`);
     }
 
+    function setTipCurrency(currency) {
+      currentTipCurrency = currency === "USD" ? "USD" : "NGN";
+      document.getElementById("tipCurrencyNgnBtn").className = currentTipCurrency === "NGN" ? "btn-sm primary" : "btn-sm";
+      document.getElementById("tipCurrencyUsdBtn").className = currentTipCurrency === "USD" ? "btn-sm primary" : "btn-sm";
+
+      const presets = currentTipCurrency === "NGN" ? [500, 1000, 2000, 5000] : [2, 5, 10, 25];
+      const symbol = currentTipCurrency === "NGN" ? "₦" : "$";
+      const grid = document.getElementById("tipPresetsGrid");
+      if (grid) {
+        grid.innerHTML = presets.map((amt, i) => `
+          <button type="button" class="tip-preset-btn ${i === 0 ? "selected" : ""}" data-amount="${amt}">${symbol}${amt.toLocaleString()}</button>
+        `).join("");
+        grid.querySelectorAll(".tip-preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            grid.querySelectorAll(".tip-preset-btn").forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            document.getElementById("tipCustomAmount").value = btn.dataset.amount;
+          });
+        });
+      }
+      document.getElementById("tipCustomAmount").value = String(presets[0]);
+    }
+
     function openTipModal(recipientName) {
       currentTipRecipient = recipientName;
-      document.getElementById("tipRecipientLabel").textContent = `Send a tip to support ${recipientName}`;
+      document.getElementById("tipRecipientLabel").textContent = `Spray Naira or tip to support ${recipientName}`;
+      setTipCurrency(currentTipCurrency);
       document.getElementById("tipModal").classList.add("open");
     }
 
@@ -3141,6 +3280,17 @@
       document.getElementById("closeMusicPanelBtn")?.addEventListener("click", () => document.getElementById("musicAttachmentPanel").classList.add("hidden"));
       document.getElementById("toggleVoicePanelBtn")?.addEventListener("click", () => toggleComposerPanel("voiceAttachmentPanel", "toggleVoicePanelBtn"));
       document.getElementById("closeVoicePanelBtn")?.addEventListener("click", () => document.getElementById("voiceAttachmentPanel").classList.add("hidden"));
+      document.getElementById("toggleAnonPostBtn")?.addEventListener("click", () => {
+        isAnonymousPostMode = !isAnonymousPostMode;
+        const btn = document.getElementById("toggleAnonPostBtn");
+        const input = document.getElementById("postInput");
+        btn.classList.toggle("active", isAnonymousPostMode);
+        btn.textContent = isAnonymousPostMode ? "🎭 Anonymous: ON" : "🎭 Anonymous";
+        input.placeholder = isAnonymousPostMode
+          ? "Share anonymous gist, confession, or campus/city advice (your identity stays hidden)..."
+          : "What's on your mind? Share a photo, product, video, music track, or voice note...";
+        showToast(isAnonymousPostMode ? "🎭 Anonymous Gist Mode ON — your name & photo will be hidden." : "👤 Public Mode ON — posting with your profile.");
+      });
 
       document.getElementById("photoFileInput")?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
@@ -3427,9 +3577,10 @@
       document.getElementById("showAllMembersBtn").addEventListener("click", async () => { document.getElementById("findFriendInput").value = ""; await loadCommunityMembers(); renderFindFriendsResults(""); });
       document.getElementById("closeTipModalBtn").addEventListener("click", () => document.getElementById("tipModal").classList.remove("open"));
       document.getElementById("confirmTipBtn").addEventListener("click", () => {
-        const amt = document.getElementById("tipCustomAmount").value || "2";
+        const amt = Number(document.getElementById("tipCustomAmount").value || 500).toLocaleString();
+        const symbol = currentTipCurrency === "NGN" ? "₦" : "$";
         document.getElementById("tipModal").classList.remove("open");
-        showToast(`💸 Sent $${amt} tip to ${currentTipRecipient}!`);
+        showToast(`💸 Sprayed ${symbol}${amt} to ${currentTipRecipient}!`);
       });
 
       document.getElementById("passwordResetForm").addEventListener("submit", async (e) => {
@@ -3590,10 +3741,18 @@
         const mediaMeta = pendingMedia.meta || {};
         if (!text && !mediaUrl) return;
 
+        const cityShort = (currentUser.location || "Lagos").split(",")[0].trim() || "Lagos";
+        const displayAuthor = isAnonymousPostMode ? `Anonymous (${cityShort})` : currentUser.name;
+        const displayAvatar = isAnonymousPostMode
+          ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231b4332'/%3E%3Ctext x='32' y='41' font-size='30' text-anchor='middle'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E"
+          : (currentUser.avatarUrl || DEFAULT_AVATAR);
+
         const newPost = {
           id: "local-" + Date.now(),
-          author: currentUser.name,
-          avatarUrl: currentUser.avatarUrl || DEFAULT_AVATAR,
+          author: displayAuthor,
+          ownerName: currentUser.name,
+          isAnonymous: isAnonymousPostMode,
+          avatarUrl: displayAvatar,
           time: "Just now",
           text,
           mediaType,
@@ -3613,12 +3772,12 @@
         if (supabaseClient) {
           try {
             await supabaseClient.from("posts").insert({
-              author_name: currentUser.name,
-              author_avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+              author_name: displayAuthor,
+              author_avatar: displayAvatar,
               content: text,
               media_type: mediaType,
               media_url: mediaUrl.startsWith("blob:") ? null : mediaUrl,
-              media_meta: mediaMeta
+              media_meta: { ...mediaMeta, isAnonymous: isAnonymousPostMode }
             });
           } catch (_e) {}
         }
