@@ -810,7 +810,7 @@
           💬<span class="messenger-badge hidden" id="messengerUnreadBadge">0</span>
         </button>
         <button type="button" class="nav-profile-pill" id="navAccountMenuBtn" title="Account &amp; Settings Menu">
-          <img id="navAvatarImg" class="avatar-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Profile" />
+          <img id="navAvatarImg" class="avatar-img" src="" alt="Profile" />
           <span id="navUserBadge">Menu</span>
           <span style="font-size:10px; opacity:0.8;">▾</span>
         </button>
@@ -820,7 +820,7 @@
     <!-- ACCOUNT MENU DROPDOWN -->
     <div class="fb-menu-dropdown hidden" id="fbAccountMenuDropdown">
       <div class="fb-menu-profile-card" id="menuGoToProfileBtn">
-        <img id="menuDropdownAvatarImg" class="avatar-img" style="width:42px;height:42px;" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Profile" />
+        <img id="menuDropdownAvatarImg" class="avatar-img" style="width:42px;height:42px;" src="" alt="Profile" />
         <div style="min-width:0; flex:1;">
           <div id="menuDropdownUserName" style="font-weight:800; font-size:15px;">Member</div>
           <div style="font-size:12px; color:var(--brand-primary); font-weight:600;">See your profile</div>
@@ -4157,6 +4157,751 @@
       persistPosts();
       userStories.forEach((st) => { st.avatarUrl = sanitizeUserAvatar(st.avatarUrl); });
       persistStories();
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("signupModal").classList.remove("open");
+      document.getElementById("feedView").classList.remove("hidden");
+
+      syncUserChrome();
+      renderStories();
+      renderPosts();
+      renderContacts();
+      renderSuggestions();
+      renderFriendRequests();
+      renderNotifications();
+      renderMessengerInbox();
+      renderVipSpotlightShowcase();
+      handleIncomingSharedContentFromUrl();
+
+      const pendingVipRaw = sessionStorage.getItem("leafsocial_pending_vip_invite");
+      if (pendingVipRaw && currentUser.name !== "Guest Explorer") {
+        try {
+          const vipInfo = JSON.parse(pendingVipRaw);
+          sessionStorage.removeItem("leafsocial_pending_vip_invite");
+          markUserAsVipCreator(currentUser.name, vipInfo.role || "Founding Creator");
+          showToast(`🏅 Welcome ${currentUser.name}! Your VIP Founding Creator badge is live!`);
+        } catch (_e) {}
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const spotlightProfile = (params.get("profile") || "").trim();
+      if (spotlightProfile) {
+        if (params.get("vip") === "1") markUserAsVipCreator(spotlightProfile, params.get("role") || "Founding Creator");
+        openProfilePage(spotlightProfile);
+      }
+
+      await Promise.all([
+        syncCurrentUserProfileEverywhere(),
+        loadCommunityMembers(),
+        syncPostsFromCloud(),
+        syncStoriesFromCloud(),
+        syncAllCloudMessages()
+      ]);
+      subscribeMessagesRealtime();
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+
+      populateDob();
+      renderEmojiPickers();
+      recordCurrentPageVisit();
+
+      document.addEventListener("focusin", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+          lastFocusedEmojiTarget = e.target;
+        }
+      });
+
+      document.getElementById("themeToggleLogin")?.addEventListener("click", toggleDarkMode);
+      document.getElementById("menuToggleDarkBtn")?.addEventListener("click", toggleDarkMode);
+      document.getElementById("settingDarkModeToggle")?.addEventListener("change", toggleDarkMode);
+
+      document.getElementById("toggleLoginPwd")?.addEventListener("click", () => {
+        const inp = document.getElementById("loginPassword");
+        const btn = document.getElementById("toggleLoginPwd");
+        inp.type = inp.type === "password" ? "text" : "password";
+        btn.textContent = inp.type === "password" ? "Show" : "Hide";
+      });
+      document.getElementById("toggleSignupPwd")?.addEventListener("click", () => {
+        const inp = document.getElementById("signupPassword");
+        const btn = document.getElementById("toggleSignupPwd");
+        inp.type = inp.type === "password" ? "text" : "password";
+        btn.textContent = inp.type === "password" ? "Show" : "Hide";
+      });
+
+      document.getElementById("openSignupModalBtn")?.addEventListener("click", () => {
+        document.getElementById("signupModal").classList.add("open");
+      });
+      document.getElementById("closeSignupModalBtn")?.addEventListener("click", () => {
+        document.getElementById("signupModal").classList.remove("open");
+      });
+      document.getElementById("openPasswordModalBtn")?.addEventListener("click", () => {
+        document.getElementById("passwordModal").classList.add("open");
+      });
+      document.getElementById("closePasswordModalBtn")?.addEventListener("click", () => {
+        document.getElementById("passwordModal").classList.remove("open");
+      });
+
+      document.getElementById("guestEnterBtn")?.addEventListener("click", () => {
+        enterFeed({
+          name: "Guest Explorer",
+          fullName: "Guest Explorer",
+          email: "guest@leafsocial.app",
+          avatarUrl: DEFAULT_AVATAR,
+          bio: "Exploring LeafSocial 🌿"
+        });
+      });
+
+      // LOGIN FORM SUBMISSION
+      document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const identifier = document.getElementById("loginIdentifier").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const submitBtn = document.getElementById("loginSubmitBtn");
+        if (!identifier || !password) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Logging in...";
+        try {
+          const cleanId = identifier.toLowerCase();
+          const localAcc = findExistingAccount(cleanId);
+          if (localAcc) {
+            if (localAcc.password && localAcc.password !== password) {
+              showAuthBanner("loginStatus", "Incorrect password for this account. Tap 'Change / Reset password?' if you forgot it.");
+              return;
+            }
+            const cloudProfile = await hydrateCloudAccountProfile(cleanId);
+            await enterFeed({ ...localAcc, ...(cloudProfile || {}) });
+            showToast(`🌿 Welcome back, ${currentUser.name}!`);
+            return;
+          }
+
+          if (supabaseClient && cleanId.includes("@")) {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email: cleanId, password });
+            if (!error && data?.user) {
+              const cloudProfile = await hydrateCloudAccountProfile(cleanId);
+              const displayName = cloudProfile?.fullName || data.user.user_metadata?.full_name || cleanId.split("@")[0];
+              const savedAcc = saveAccount(cleanId, {
+                fullName: displayName,
+                email: cleanId,
+                password,
+                ...(cloudProfile || {})
+              });
+              await enterFeed(savedAcc);
+              showToast(`🌿 Welcome back, ${currentUser.name}!`);
+              return;
+            }
+          }
+
+          const cloudFallback = await hydrateCloudAccountProfile(cleanId);
+          if (cloudFallback) {
+            const savedAcc = saveAccount(cleanId, { ...cloudFallback, password });
+            await enterFeed(savedAcc);
+            showToast(`🌿 Welcome back, ${currentUser.name}!`);
+            return;
+          }
+
+          showAuthBanner("loginStatus", "No account found with that email or phone. Tap 'Create new account' below to join in 10 seconds!");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Log In";
+        }
+      });
+
+      // SIGNUP FORM SUBMISSION
+      document.getElementById("signupForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const first = document.getElementById("firstName").value.trim();
+        const last = document.getElementById("lastName").value.trim();
+        const contact = document.getElementById("signupContact").value.trim();
+        const password = document.getElementById("signupPassword").value;
+        const location = document.getElementById("signupLocation").value.trim() || "Lagos, Nigeria";
+        const submitBtn = document.getElementById("signupSubmitBtn");
+
+        if (!first || !contact || !password) return;
+        const fullName = `${first} ${last}`.trim();
+        const isEmail = contact.includes("@");
+        const email = isEmail ? contact.toLowerCase() : `${contact.replace(/\D/g, "")}@leafsocial.app`;
+        const phone = isEmail ? "" : normalizePhone(contact);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating account...";
+        try {
+          if (supabaseClient) {
+            try {
+              await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: fullName, phone, location } }
+              });
+            } catch (_e) {}
+          }
+
+          const newAccount = saveAccount(contact.toLowerCase(), {
+            fullName,
+            email,
+            phone,
+            password,
+            location,
+            avatarUrl: DEFAULT_AVATAR,
+            coverUrl: DEFAULT_COVER,
+            bio: "New on LeafSocial 🌿",
+            interest: "Music & Community"
+          });
+
+          await enterFeed(newAccount);
+          showToast(`🎉 Welcome to LeafSocial, ${fullName}!`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create Account & Enter";
+        }
+      });
+
+      // PASSWORD RESET FORM SUBMISSION
+      document.getElementById("passwordResetForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const identifier = document.getElementById("resetEmail").value.trim().toLowerCase();
+        const newPwd = document.getElementById("resetNewPassword").value;
+        const confirmPwd = document.getElementById("resetConfirmPassword").value;
+        if (newPwd !== confirmPwd) {
+          showAuthBanner("passwordStatus", "Passwords do not match. Please re-enter.");
+          return;
+        }
+        const existing = findExistingAccount(identifier) || (await hydrateCloudAccountProfile(identifier));
+        if (!existing) {
+          showAuthBanner("passwordStatus", "Account not found. Check your email/phone or create a new account.");
+          return;
+        }
+        saveAccount(identifier, { ...existing, password: newPwd });
+        if (supabaseClient) {
+          try { await supabaseClient.auth.updateUser({ password: newPwd }); } catch (_e) {}
+        }
+        showAuthBanner("passwordStatus", "✅ Password updated! You can now log in with your new password.", false);
+        setTimeout(() => document.getElementById("passwordModal").classList.remove("open"), 1300);
+      });
+
+      // NAVBAR & MENU DROPDOWN CONTROLS
+      document.getElementById("navAccountMenuBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.getElementById("fbAccountMenuDropdown").classList.toggle("hidden");
+        document.getElementById("notificationsDropdown").classList.add("hidden");
+        document.getElementById("messengerDropdown").classList.add("hidden");
+      });
+      document.getElementById("openNotificationsDropdownBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.getElementById("notificationsDropdown").classList.toggle("hidden");
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        document.getElementById("messengerDropdown").classList.add("hidden");
+      });
+      document.getElementById("openMessengerDropdownBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.getElementById("messengerDropdown").classList.toggle("hidden");
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        document.getElementById("notificationsDropdown").classList.add("hidden");
+      });
+      document.getElementById("closeNotificationsDropBtn")?.addEventListener("click", () => {
+        document.getElementById("notificationsDropdown").classList.add("hidden");
+      });
+      document.getElementById("closeMessengerDropBtn")?.addEventListener("click", () => {
+        document.getElementById("messengerDropdown").classList.add("hidden");
+      });
+      document.getElementById("messengerSearchInput")?.addEventListener("input", (e) => {
+        renderMessengerInbox(e.target.value);
+      });
+      document.getElementById("quickMuteNotifBtn")?.addEventListener("click", () => {
+        userSettings.muteAll = !userSettings.muteAll;
+        persistUserSettings();
+        renderNotifications();
+      });
+      document.getElementById("notifSettingsShortcutBtn")?.addEventListener("click", () => {
+        document.getElementById("notificationsDropdown").classList.add("hidden");
+        openSettingsModal("notifications");
+      });
+
+      document.getElementById("menuGoToProfileBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openProfilePage(currentUser.name);
+      });
+      document.getElementById("sidebarProfileCard")?.addEventListener("click", () => openProfilePage(currentUser.name));
+      document.getElementById("menuShareAppBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openShareModalForApp();
+      });
+      document.getElementById("menuCopyVipCreatorLinkBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openVipCreatorInviteGenerator();
+      });
+      document.getElementById("menuOpenTrafficBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openTrafficModal();
+      });
+      document.getElementById("menuOpenSettingsBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openSettingsModal("account");
+      });
+      document.getElementById("menuOpenSoundsBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openSettingsModal("notifications");
+      });
+      document.getElementById("menuOpenBlockingBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openSettingsModal("blocking");
+      });
+      document.getElementById("menuOpenPasswordBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        document.getElementById("passwordModal").classList.add("open");
+      });
+      document.getElementById("logoutBtn")?.addEventListener("click", () => {
+        clearActiveSession();
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        document.getElementById("feedView").classList.add("hidden");
+        document.getElementById("loginView").classList.remove("hidden");
+        showToast("👋 Logged out.");
+      });
+
+      // SIDEBAR NAVIGATION
+      document.querySelectorAll("#sidebarFilterMenu li").forEach((li) => {
+        li.addEventListener("click", () => {
+          const f = li.dataset.filter;
+          if (f === "my-profile") { openProfilePage(currentUser.name); return; }
+          if (f === "share-app") { openShareModalForApp(); return; }
+          if (f === "traffic-monitor") { openTrafficModal(); return; }
+          if (f === "friends-list") { openFriendsListView(); return; }
+          if (f === "find-friends") { openFindFriendsModal(); return; }
+          if (f === "messenger") { document.getElementById("messengerDropdown").classList.remove("hidden"); return; }
+
+          document.querySelectorAll("#sidebarFilterMenu li").forEach((el) => el.classList.remove("active"));
+          li.classList.add("active");
+          activeFilter = f || "all";
+          openFeedView();
+        });
+      });
+
+      document.getElementById("searchInput")?.addEventListener("input", renderPosts);
+      document.getElementById("friendsPageSearchInput")?.addEventListener("input", renderFriendsListPage);
+      document.getElementById("backToFeedBtn")?.addEventListener("click", openFeedView);
+      document.querySelectorAll("#profileTabsBar .profile-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeProfileTab = btn.dataset.tab || "posts";
+          renderProfileTabBody();
+        });
+      });
+
+      // MODAL CLOSE BUTTONS
+      document.getElementById("closeEditProfileBtn")?.addEventListener("click", () => document.getElementById("editProfileModal").classList.remove("open"));
+      document.getElementById("closeStoryModalBtn")?.addEventListener("click", () => document.getElementById("storyModal").classList.remove("open"));
+      document.getElementById("closeStoryViewerBtn")?.addEventListener("click", closeStoryViewer);
+      document.getElementById("storyViewerPrevBtn")?.addEventListener("click", () => stepStoryViewer(-1));
+      document.getElementById("storyViewerNextBtn")?.addEventListener("click", () => stepStoryViewer(1));
+      document.getElementById("storyViewerPrevZone")?.addEventListener("click", () => stepStoryViewer(-1));
+      document.getElementById("storyViewerNextZone")?.addEventListener("click", () => stepStoryViewer(1));
+      document.getElementById("closeShareModalBtn")?.addEventListener("click", () => document.getElementById("shareTargetModal").classList.remove("open"));
+      document.getElementById("closeTrafficModalBtn")?.addEventListener("click", () => document.getElementById("trafficAnalyticsModal").classList.remove("open"));
+      document.getElementById("closeFindFriendsBtn")?.addEventListener("click", () => document.getElementById("findFriendsModal").classList.remove("open"));
+      document.getElementById("closeTipModalBtn")?.addEventListener("click", () => document.getElementById("tipModal").classList.remove("open"));
+      document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => document.getElementById("settingsModal").classList.remove("open"));
+      document.getElementById("closeVipCreatorModalBtn")?.addEventListener("click", () => document.getElementById("vipCreatorModal").classList.remove("open"));
+
+      // VIP LINK GENERATOR & SHARE MODAL CONTROLS
+      document.getElementById("vipCreatorTargetNameInput")?.addEventListener("input", updateGeneratedVipLinkPreview);
+      document.getElementById("vipCreatorCategorySelect")?.addEventListener("change", updateGeneratedVipLinkPreview);
+      document.getElementById("copyVipGeneratedLinkBtn")?.addEventListener("click", () => {
+        const out = document.getElementById("vipGeneratedLinkOutput");
+        if (!out) return;
+        out.select();
+        document.execCommand("copy");
+        const targetName = document.getElementById("vipCreatorTargetNameInput")?.value.trim();
+        if (targetName) markUserAsVipCreator(targetName, document.getElementById("vipCreatorCategorySelect")?.value || "Founding Creator");
+        showToast("🏅 VIP Founding Creator link copied!");
+      });
+      document.getElementById("shareVipLinkWhatsappBtn")?.addEventListener("click", () => {
+        const link = document.getElementById("vipGeneratedLinkOutput")?.value || buildVipCreatorSpotlightUrl();
+        const targetName = document.getElementById("vipCreatorTargetNameInput")?.value.trim();
+        if (targetName) markUserAsVipCreator(targetName, document.getElementById("vipCreatorCategorySelect")?.value || "Founding Creator");
+        const msg = `🏅 Yo${targetName ? " " + targetName : ""}! You've been selected as a VIP Founding Creator on LeafSocial — upload your tracks/skits, get live voice-note reactions & receive Naira tips (₦) directly:\n👉 ${link}`;
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      });
+
+      document.getElementById("downloadPosterCardBtn")?.addEventListener("click", async () => {
+        const { blob } = await ensureWhitePosterAssets();
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "LeafSocial-White-Poster.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast("⬇️ Saved LeafSocial-White-Poster.png!");
+      });
+      document.getElementById("nativeDeviceShareBtn")?.addEventListener("click", () => sharePosterToPlatform("whatsapp"));
+      document.getElementById("copyShareUrlBtn")?.addEventListener("click", () => {
+        const inp = document.getElementById("shareCopyUrlInput");
+        if (!inp) return;
+        inp.select();
+        document.execCommand("copy");
+        showToast("📋 Signup invite link copied!");
+      });
+      document.getElementById("refreshTrafficStatsBtn")?.addEventListener("click", syncTrafficFromCloud);
+
+      // SETTINGS TABS & TUNES
+      document.querySelectorAll(".settings-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchSettingsTab(btn.dataset.settingsTab));
+      });
+      document.getElementById("settingMuteAllToggle")?.addEventListener("change", (e) => {
+        userSettings.muteAll = e.target.checked;
+        persistUserSettings();
+        renderNotifications();
+      });
+      document.getElementById("settingSoundVolume")?.addEventListener("input", (e) => {
+        userSettings.soundVolume = Number(e.target.value) || 80;
+        document.getElementById("settingVolumeLabel").textContent = `${userSettings.soundVolume}%`;
+        persistUserSettings();
+      });
+      document.getElementById("tuneSearchInput")?.addEventListener("input", (e) => {
+        tuneSearchQuery = e.target.value;
+        renderTunesCatalog();
+      });
+      document.querySelectorAll("#tuneCategoryBar .tune-cat-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll("#tuneCategoryBar .tune-cat-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          activeTuneCategory = pill.dataset.tuneCat || "All";
+          renderTunesCatalog();
+        });
+      });
+
+      // COMPOSER TOOLBAR & ATTACHMENTS
+      document.getElementById("toggleEmojiPanelBtn")?.addEventListener("click", () => toggleComposerPanel("emojiPickerPanel", "toggleEmojiPanelBtn"));
+      document.getElementById("closeEmojiPanelBtn")?.addEventListener("click", () => document.getElementById("emojiPickerPanel").classList.add("hidden"));
+      document.getElementById("togglePhotoStudioBtn")?.addEventListener("click", () => toggleComposerPanel("photoStudioPanel", "togglePhotoStudioBtn"));
+      document.getElementById("closePhotoStudioBtn")?.addEventListener("click", () => document.getElementById("photoStudioPanel").classList.add("hidden"));
+      document.getElementById("toggleVideoPanelBtn")?.addEventListener("click", () => toggleComposerPanel("videoAttachmentPanel", "toggleVideoPanelBtn"));
+      document.getElementById("closeVideoPanelBtn")?.addEventListener("click", () => document.getElementById("videoAttachmentPanel").classList.add("hidden"));
+      document.getElementById("toggleMusicPanelBtn")?.addEventListener("click", () => toggleComposerPanel("musicAttachmentPanel", "toggleMusicPanelBtn"));
+      document.getElementById("closeMusicPanelBtn")?.addEventListener("click", () => document.getElementById("musicAttachmentPanel").classList.add("hidden"));
+      document.getElementById("toggleVoicePanelBtn")?.addEventListener("click", () => toggleComposerPanel("voiceAttachmentPanel", "toggleVoicePanelBtn"));
+      document.getElementById("closeVoicePanelBtn")?.addEventListener("click", () => document.getElementById("voiceAttachmentPanel").classList.add("hidden"));
+
+      document.getElementById("toggleAnonPostBtn")?.addEventListener("click", () => {
+        isAnonymousPostMode = !isAnonymousPostMode;
+        document.getElementById("toggleAnonPostBtn").classList.toggle("active", isAnonymousPostMode);
+        showToast(isAnonymousPostMode ? "🎭 Anonymous Gist mode ON — your name & photo will be hidden." : "👤 Public profile mode restored.");
+      });
+
+      document.getElementById("photoFileInput")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const previewDataUrl = await readAnyImageFileAsDataUrl(file, 1080, 0.85);
+        const upPromise = uploadImageAssetToCloudOrDataUrl(file, "posts", 1080);
+        pendingMedia = { type: "photo", url: previewDataUrl, label: `📷 ${file.name}`, meta: {}, rawFile: file, uploadPromise: upPromise };
+        renderAttachmentBadge();
+      });
+      document.getElementById("photoUrlInput")?.addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        if (val) {
+          pendingMedia = { type: "photo", url: val, label: "📷 Photo URL Attached", meta: {}, rawFile: null, uploadPromise: null };
+          renderAttachmentBadge();
+        }
+      });
+
+      document.getElementById("videoUrlInput")?.addEventListener("input", (e) => handleSocialOrDirectVideoUrl(e.target.value));
+      document.getElementById("pasteVideoUrlBtn")?.addEventListener("click", async () => {
+        try {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText) {
+            document.getElementById("videoUrlInput").value = clipText.trim();
+            handleSocialOrDirectVideoUrl(clipText.trim());
+          }
+        } catch (_e) {
+          showToast("Paste your copied link into the video box.");
+        }
+      });
+      document.getElementById("videoFileInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const localBlobUrl = URL.createObjectURL(file);
+        const upPromise = uploadMediaFileToCloud(file, "videos", "video");
+        pendingMedia = { type: "video", url: localBlobUrl, label: `🎥 ${file.name}`, meta: {}, rawFile: file, uploadPromise: upPromise };
+        renderAttachmentBadge();
+      });
+
+      const updateMusicPendingMeta = () => {
+        if (pendingMedia.type === "music") {
+          pendingMedia.meta = {
+            title: document.getElementById("musicTitleInput").value.trim() || pendingMedia.meta.title || "Original Music Track",
+            artist: document.getElementById("musicArtistInput").value.trim() || currentUser.name,
+            offerLabel: document.getElementById("musicOfferLabelInput").value.trim(),
+            buyLink: document.getElementById("musicBuyLinkInput").value.trim()
+          };
+          renderAttachmentBadge();
+        }
+      };
+      ["musicTitleInput", "musicArtistInput", "musicOfferLabelInput", "musicBuyLinkInput"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", updateMusicPendingMeta);
+      });
+      document.getElementById("musicFileInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const localBlobUrl = URL.createObjectURL(file);
+        const upPromise = uploadMediaFileToCloud(file, "music", "audio");
+        const cleanTitle = document.getElementById("musicTitleInput").value.trim() || file.name.replace(/\.[^.]+$/, "");
+        document.getElementById("musicTitleInput").value = cleanTitle;
+        pendingMedia = {
+          type: "music",
+          url: localBlobUrl,
+          label: `🎵 ${cleanTitle}`,
+          meta: {
+            title: cleanTitle,
+            artist: document.getElementById("musicArtistInput").value.trim() || currentUser.name,
+            offerLabel: document.getElementById("musicOfferLabelInput").value.trim(),
+            buyLink: document.getElementById("musicBuyLinkInput").value.trim()
+          },
+          rawFile: file,
+          uploadPromise: upPromise
+        };
+        renderAttachmentBadge();
+      });
+      document.getElementById("musicUrlInput")?.addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        if (!val) return;
+        const cleanTitle = document.getElementById("musicTitleInput").value.trim() || "Music Track";
+        pendingMedia = {
+          type: "music",
+          url: val,
+          label: `🎵 ${cleanTitle}`,
+          meta: {
+            title: cleanTitle,
+            artist: document.getElementById("musicArtistInput").value.trim() || currentUser.name,
+            offerLabel: document.getElementById("musicOfferLabelInput").value.trim(),
+            buyLink: document.getElementById("musicBuyLinkInput").value.trim()
+          },
+          rawFile: null,
+          uploadPromise: null
+        };
+        renderAttachmentBadge();
+      });
+
+      // LIVE VOICE NOTE RECORDER
+      document.getElementById("startRecordBtn")?.addEventListener("click", async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordedChunks = [];
+          recordSeconds = 0;
+          mediaRecorder = new MediaRecorder(stream);
+          document.getElementById("startRecordBtn").classList.add("hidden");
+          document.getElementById("stopRecordBtn").classList.remove("hidden");
+          document.getElementById("recordTimerLabel").textContent = "Recording (00:00)...";
+
+          recordTimerInterval = setInterval(() => {
+            recordSeconds += 1;
+            document.getElementById("recordTimerLabel").textContent = `Recording (${formatDuration(recordSeconds)})...`;
+          }, 1000);
+
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = () => {
+            clearInterval(recordTimerInterval);
+            stream.getTracks().forEach((t) => t.stop());
+            document.getElementById("startRecordBtn").classList.remove("hidden");
+            document.getElementById("stopRecordBtn").classList.add("hidden");
+            const durLabel = formatDuration(Math.max(1, recordSeconds));
+            document.getElementById("recordTimerLabel").textContent = `Recorded (${durLabel})`;
+            const blob = new Blob(recordedChunks, { type: "audio/webm" });
+            const voiceFile = new File([blob], `voice_note_${Date.now()}.webm`, { type: "audio/webm" });
+            const localUrl = URL.createObjectURL(blob);
+            const upPromise = uploadMediaFileToCloud(voiceFile, "voice", "audio");
+            pendingMedia = {
+              type: "voice",
+              url: localUrl,
+              label: `🎙️ Voice Note (${durLabel})`,
+              meta: { duration: durLabel },
+              rawFile: voiceFile,
+              uploadPromise: upPromise
+            };
+            renderAttachmentBadge();
+          };
+          mediaRecorder.start();
+        } catch (_err) {
+          showToast("Please allow microphone permission to record a voice note.");
+        }
+      });
+      document.getElementById("stopRecordBtn")?.addEventListener("click", () => {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      });
+
+      // POST FORM SUBMISSION
+      document.getElementById("postForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = document.getElementById("postInput").value.trim();
+        if (!text && !pendingMedia.url) {
+          showToast("Write something or attach a photo, video, song, or voice note first!");
+          return;
+        }
+
+        const submitBtn = document.getElementById("postSubmitBtn");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Posting...";
+        try {
+          let finalMediaUrl = pendingMedia.url;
+          if (pendingMedia.uploadPromise) {
+            try {
+              const cloudUrl = await pendingMedia.uploadPromise;
+              if (cloudUrl) finalMediaUrl = cloudUrl;
+            } catch (_e) {}
+          }
+
+          const authorDisplay = isAnonymousPostMode ? `Anonymous (${currentUser.location || "LeafSocial"})` : currentUser.name;
+          const authorAvatar = isAnonymousPostMode ? DEFAULT_AVATAR : sanitizeUserAvatar(currentUser.avatarUrl);
+          const newPost = {
+            id: "post-" + Date.now(),
+            author: authorDisplay,
+            ownerName: currentUser.name,
+            isAnonymous: isAnonymousPostMode,
+            avatarUrl: authorAvatar,
+            time: "Just now",
+            text,
+            mediaType: pendingMedia.type || null,
+            mediaUrl: finalMediaUrl || "",
+            mediaMeta: pendingMedia.meta || {},
+            likes: 0,
+            liked: false,
+            saved: false,
+            shares: 0,
+            comments: []
+          };
+
+          initialPosts.unshift(newPost);
+          persistPosts();
+          renderPosts();
+          if (activeProfileUser && isSelfAccount(activeProfileUser)) renderProfileTabBody();
+
+          document.getElementById("postInput").value = "";
+          clearPendingMedia();
+          ["photoStudioPanel", "videoAttachmentPanel", "musicAttachmentPanel", "voiceAttachmentPanel", "emojiPickerPanel"].forEach((id) => {
+            document.getElementById(id)?.classList.add("hidden");
+          });
+          showToast("🌿 Posted to LeafSocial!");
+
+          if (supabaseClient) {
+            try {
+              const { data: inserted } = await supabaseClient.from("posts").insert({
+                author_name: newPost.author,
+                author_avatar: newPost.avatarUrl,
+                content: newPost.text,
+                media_type: newPost.mediaType,
+                media_url: newPost.mediaUrl,
+                media_meta: newPost.mediaMeta
+              }).select().maybeSingle();
+              if (inserted?.id) {
+                newPost.id = inserted.id;
+                persistPosts();
+              }
+            } catch (_e) {}
+          }
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Post";
+        }
+      });
+
+      // STORIES CONTROLS & SUBMISSION
+      document.getElementById("storiesPrevArrow")?.addEventListener("click", () => scrollStoriesCarousel(-1));
+      document.getElementById("storiesNextArrow")?.addEventListener("click", () => scrollStoriesCarousel(1));
+      const storiesRowEl = document.getElementById("storiesRow");
+      storiesRowEl?.addEventListener("mouseenter", () => { storiesCarouselPaused = true; });
+      storiesRowEl?.addEventListener("mouseleave", () => { storiesCarouselPaused = false; });
+
+      document.getElementById("storyImageFile")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        draftStoryFile = file;
+        draftStoryImage = await readAnyImageFileAsDataUrl(file, 900, 0.82);
+        document.getElementById("storyImageUrl").value = file.name;
+        updateStoryModalPreview();
+      });
+      document.getElementById("storyImageUrl")?.addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        if (val && val !== "Uploaded picture attached") {
+          draftStoryImage = val;
+          draftStoryFile = null;
+          updateStoryModalPreview();
+        }
+      });
+      document.getElementById("storyVideoFile")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        draftStoryVideoFile = file;
+        draftStoryVideo = URL.createObjectURL(file);
+        document.getElementById("storyVideoUrl").value = file.name;
+        updateStoryModalPreview();
+      });
+      document.getElementById("storyVideoUrl")?.addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        if (val && val !== "Uploaded video attached") {
+          draftStoryVideo = val;
+          draftStoryVideoFile = null;
+          updateStoryModalPreview();
+        }
+      });
+      document.getElementById("storyCaption")?.addEventListener("input", updateStoryModalPreview);
+
+      document.getElementById("storyForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const caption = document.getElementById("storyCaption").value.trim();
+        let finalImg = draftStoryComposerMode === "photo" ? draftStoryImage : "";
+        let finalVid = draftStoryComposerMode === "video" ? draftStoryVideo : "";
+        if (draftStoryFile && draftStoryComposerMode === "photo") {
+          finalImg = await uploadImageAssetToCloudOrDataUrl(draftStoryFile, "stories", 900);
+        }
+        if (draftStoryVideoFile && draftStoryComposerMode === "video") {
+          finalVid = await uploadMediaFileToCloud(draftStoryVideoFile, "stories", "video");
+        }
+        if (!finalImg && !finalVid && !caption) {
+          showToast("Add a picture, video, or caption for your 24h Story!");
+          return;
+        }
+
+        if (editingStoryId) {
+          const target = userStories.find((s) => String(s.id) === String(editingStoryId));
+          if (target) {
+            target.storyImage = finalImg;
+            target.storyVideo = finalVid;
+            target.theme = draftStoryTheme;
+            target.caption = caption;
+          }
+          editingStoryId = null;
+        } else {
+          const newStory = {
+            id: "story-" + Date.now(),
+            author: currentUser.name,
+            avatarUrl: sanitizeUserAvatar(currentUser.avatarUrl),
+            storyImage: finalImg,
+            storyVideo: finalVid,
+            theme: draftStoryTheme,
+            caption,
+            createdAt: Date.now(),
+            time: "Just now"
+          };
+          userStories.unshift(newStory);
+          if (supabaseClient) {
+            try {
+              const encodedImg = finalVid ? `video::${finalVid}` : (finalImg || `theme::${draftStoryTheme}`);
+              const { data: ins } = await supabaseClient.from("stories").insert({
+                author_name: newStory.author,
+                author_avatar: newStory.avatarUrl,
+                image_url: encodedImg,
+                caption: newStory.caption
+              }).select().maybeSingle();
+              if (ins?.id) newStory.id = String(ins.id);
+            } catch (_e) {}
+          }
+        }
+
+        persistStories();
         renderStories();
         document.getElementById("storyModal").classList.remove("open");
         showToast("📖 Shared to 24-Hour Stories!");
