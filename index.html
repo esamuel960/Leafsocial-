@@ -249,6 +249,14 @@
     .social-embed-frame.landscape { aspect-ratio: 16 / 9; max-height: 420px; }
     .social-embed-frame.portrait { height: 470px; max-width: 100%; }
     .social-embed-fallback { padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .rich-link-card { display: block; text-decoration: none; color: inherit; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; background: var(--bg-body); margin-bottom: 10px; transition: border-color 0.2s, transform 0.15s; }
+    .rich-link-card:hover { border-color: var(--brand-primary); transform: translateY(-1px); }
+    .rich-link-banner { width: 100%; max-height: 230px; object-fit: cover; display: block; background: var(--brand-soft); }
+    .rich-link-body { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .rich-link-domain { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--brand-primary); margin-bottom: 3px; }
+    .rich-link-title { font-size: 14.5px; font-weight: 800; color: var(--text-primary); line-height: 1.3; }
+    .rich-link-desc { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; line-height: 1.35; }
+    .sponsored-tag-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
     .social-open-btn { background: var(--brand-primary); color: #ffffff; text-decoration: none; padding: 7px 13px; border-radius: 18px; font-size: 12.5px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
     .social-open-btn:hover { background: var(--brand-hover); }
     .platform-pill-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -941,6 +949,7 @@
             <li data-filter="messenger">💬 Messenger</li>
             <li data-filter="photo">📷 Photos</li>
             <li data-filter="video">🎥 Videos</li>
+            <li data-filter="link">🔗 Links &amp; Ads</li>
             <li data-filter="music">🎵 Music Tracks</li>
             <li data-filter="voice">🎙️ Voice Notes</li>
             <li data-filter="saved">🔖 Saved Posts</li>
@@ -970,7 +979,8 @@
           <!-- COMPOSER -->
           <div class="card">
             <form id="postForm">
-              <textarea id="postInput" class="composer-input" placeholder="What's on your mind? Share a photo, product, YouTube/Facebook video link, music track, or voice note..."></textarea>
+              <textarea id="postInput" class="composer-input" placeholder="What's on your mind? Paste any link/ad, YouTube/Facebook/TikTok video, photo, music track, or voice note..."></textarea>
+              <div id="composerAutoLinkPreview" class="hidden" style="margin-top:8px;"></div>
               <div id="attachmentBadgeSlot"></div>
 
               <!-- EMOJI PICKER PANEL -->
@@ -996,7 +1006,7 @@
 
               <div id="videoAttachmentPanel" class="composer-panel hidden">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                  <strong style="font-size:13.5px;">🎥 Share Video (YouTube, Facebook, Instagram, X, TikTok, WhatsApp or File)</strong>
+                  <strong style="font-size:13.5px;">🎥 Share Video or Link / Ad (YouTube, Facebook, Instagram, X, TikTok, WhatsApp, or Website)</strong>
                   <button type="button" class="btn-sm" id="closeVideoPanelBtn">&times;</button>
                 </div>
                 <div class="platform-pill-row">
@@ -1006,12 +1016,20 @@
                   <span class="platform-mini-tag">🐦 X / Twitter</span>
                   <span class="platform-mini-tag">🎵 TikTok</span>
                   <span class="platform-mini-tag">💬 WhatsApp</span>
+                  <span class="platform-mini-tag">🔗 Any Ad / Web Link</span>
                 </div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <input type="url" id="videoUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste YouTube, Facebook, Instagram, X, TikTok, WhatsApp, or MP4 link..." />
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+                  <input type="url" id="videoUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste YouTube, Facebook, TikTok, Instagram, Ad, or Website link..." />
                   <button type="button" class="btn-sm" id="pasteVideoUrlBtn" title="Paste copied link from clipboard">📋 Paste Link</button>
                   <label class="btn-sm primary" style="margin:0;">Choose Video<input type="file" id="videoFileInput" accept="video/*" class="hidden" /></label>
                 </div>
+                <div class="form-row-2" style="margin-bottom:6px;">
+                  <input type="text" id="linkCardTitleInput" class="auth-input" style="margin-bottom:0; font-size:12.5px; padding:8px 10px;" placeholder="Custom Link / Ad Headline (optional)" />
+                  <input type="url" id="linkCardImageInput" class="auth-input" style="margin-bottom:0; font-size:12.5px; padding:8px 10px;" placeholder="Banner / Ad Image URL (optional)" />
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--text-secondary); cursor:pointer;">
+                  <input type="checkbox" id="linkIsSponsoredCheck" /> 📢 Mark as Sponsored / Ad Card
+                </label>
                 <div id="socialVideoLivePreview" class="hidden" style="margin-top:10px;"></div>
                 <div class="media-emoji-strip" data-media-emoji-strip="video"></div>
               </div>
@@ -1053,7 +1071,7 @@
                 <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                   <button type="button" class="media-chip" id="toggleEmojiPanelBtn">😊 Emoji</button>
                   <button type="button" class="media-chip" id="togglePhotoStudioBtn">📷 Photo</button>
-                  <button type="button" class="media-chip" id="toggleVideoPanelBtn">🎥 Video / Social Link</button>
+                  <button type="button" class="media-chip" id="toggleVideoPanelBtn">🎥 Video / Link &amp; Ad</button>
                   <button type="button" class="media-chip" id="toggleMusicPanelBtn">🎵 Music</button>
                   <button type="button" class="media-chip" id="toggleVoicePanelBtn">🎙️ Voice Note</button>
                   <button type="button" class="media-chip" id="toggleAnonPostBtn" title="Post anonymously without showing your name or photo">🎭 Anonymous</button>
@@ -2189,7 +2207,7 @@
     }
 
     // =========================================================================
-    // SOCIAL VIDEO LINK PARSER (YOUTUBE, FACEBOOK, INSTAGRAM, X, TIKTOK, WHATSAPP)
+    // SOCIAL VIDEO, AD & UNIVERSAL LINK PARSER (YOUTUBE, FACEBOOK, INSTAGRAM, X, TIKTOK, WEB)
     // =========================================================================
     function getAppShareUrl(sourceTag = "direct_share") {
       const baseOrigin = getBaseAppOrigin();
@@ -2202,11 +2220,13 @@
     }
 
     function extractFirstUrlFromText(text) {
-      const m = String(text || "").match(/https?:\/\/[^\s<>"']+/i);
-      return m ? m[0] : "";
+      const m = String(text || "").match(/(?:https?:\/\/|www\.)[^\s<>"']+/i);
+      if (!m) return "";
+      const clean = m[0].replace(/[),.;!?]+$/, "");
+      return clean.startsWith("http") ? clean : `https://${clean}`;
     }
 
-    function parseSocialVideoLink(rawUrl) {
+    function parseSocialVideoLink(rawUrl, customMeta = {}) {
       const clean = String(rawUrl || "").trim();
       if (!clean) return null;
       let parsed;
@@ -2233,24 +2253,30 @@
           const isShort = path.startsWith("/shorts/");
           return {
             isSocial: true,
+            isLinkCard: false,
             platform: "YouTube",
             icon: "▶️",
             url: parsed.toString(),
             embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`,
-            orientation: isShort ? "portrait" : "landscape"
+            thumbnailUrl: `https://img.youtube.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`,
+            orientation: isShort ? "portrait" : "landscape",
+            ...customMeta
           };
         }
       }
 
       if (host.includes("facebook.com") || host === "fb.watch" || host === "m.facebook.com") {
+        const isVideo = path.includes("/watch") || path.includes("/videos") || path.includes("/reel") || host === "fb.watch";
         const isReel = path.includes("/reel");
         return {
-          isSocial: true,
+          isSocial: isVideo,
+          isLinkCard: !isVideo,
           platform: "Facebook",
           icon: "📘",
           url: parsed.toString(),
-          embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(parsed.toString())}&show_text=false&width=560`,
-          orientation: isReel ? "portrait" : "landscape"
+          embedUrl: isVideo ? `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(parsed.toString())}&show_text=false&width=560` : "",
+          orientation: isReel ? "portrait" : "landscape",
+          ...customMeta
         };
       }
 
@@ -2258,11 +2284,13 @@
         const matchId = path.match(/\/video\/(\d+)/);
         return {
           isSocial: true,
+          isLinkCard: false,
           platform: "TikTok",
           icon: "🎵",
           url: parsed.toString(),
           embedUrl: matchId ? `https://www.tiktok.com/embed/v2/${matchId[1]}` : "",
-          orientation: "portrait"
+          orientation: "portrait",
+          ...customMeta
         };
       }
 
@@ -2270,62 +2298,151 @@
         const matchCode = path.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
         return {
           isSocial: true,
+          isLinkCard: false,
           platform: "Instagram",
           icon: "📸",
           url: parsed.toString(),
           embedUrl: matchCode ? `https://www.instagram.com/${matchCode[1] === "reels" ? "reel" : matchCode[1]}/${matchCode[2]}/embed` : "",
-          orientation: "portrait"
+          orientation: "portrait",
+          ...customMeta
         };
       }
 
       if (host === "x.com" || host === "twitter.com" || host === "mobile.twitter.com") {
         return {
-          isSocial: true,
+          isSocial: false,
+          isLinkCard: true,
           platform: "X / Twitter",
           icon: "🐦",
           url: parsed.toString(),
           embedUrl: "",
-          orientation: "landscape"
+          orientation: "landscape",
+          ...customMeta
         };
       }
 
       if (host.includes("whatsapp.com") || host === "wa.me") {
         return {
-          isSocial: true,
+          isSocial: false,
+          isLinkCard: true,
           platform: "WhatsApp",
           icon: "💬",
           url: parsed.toString(),
           embedUrl: "",
-          orientation: "landscape"
+          orientation: "landscape",
+          ...customMeta
         };
       }
 
+      if (host.includes("audiomack.com")) {
+        return {
+          isSocial: false,
+          isLinkCard: true,
+          platform: "Audiomack",
+          icon: "🎶",
+          url: parsed.toString(),
+          embedUrl: "",
+          orientation: "landscape",
+          ...customMeta
+        };
+      }
+
+      if (host.includes("spotify.com")) {
+        const spotifyEmbed = parsed.toString().replace("open.spotify.com/", "open.spotify.com/embed/");
+        return {
+          isSocial: true,
+          isLinkCard: false,
+          platform: "Spotify",
+          icon: "🎧",
+          url: parsed.toString(),
+          embedUrl: spotifyEmbed,
+          orientation: "landscape",
+          ...customMeta
+        };
+      }
+
+      const isDirectVideoFile = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(path);
+      if (isDirectVideoFile) {
+        return {
+          isSocial: false,
+          isLinkCard: false,
+          platform: "Video",
+          icon: "🎥",
+          url: parsed.toString(),
+          embedUrl: "",
+          orientation: "landscape",
+          ...customMeta
+        };
+      }
+
+      const readableSlug = decodeURIComponent(path.split("/").filter(Boolean).pop() || "")
+        .replace(/[-_]+/g, " ")
+        .replace(/\.[a-z0-9]{2,5}$/i, "")
+        .trim();
+      const autoTitle = customMeta.title || (readableSlug ? readableSlug.replace(/\b\w/g, (c) => c.toUpperCase()) : host);
+
       return {
         isSocial: false,
-        platform: "Video",
-        icon: "🎥",
+        isLinkCard: true,
+        platform: host,
+        icon: customMeta.isSponsored ? "📢" : "🔗",
         url: parsed.toString(),
         embedUrl: "",
+        title: autoTitle,
+        description: customMeta.description || parsed.toString(),
+        bannerUrl: customMeta.bannerUrl || "",
+        isSponsored: Boolean(customMeta.isSponsored),
         orientation: "landscape"
       };
     }
 
+    function renderRichWebsiteLinkCard(info) {
+      if (!info || !info.url) return "";
+      let hostLabel = info.platform || "Website";
+      try {
+        hostLabel = new URL(info.url).hostname.replace(/^www\./, "");
+      } catch (_e) {}
+      const titleText = info.title || hostLabel;
+      const descText = info.description && info.description !== info.url ? info.description : info.url;
+      const bannerHtml = info.bannerUrl
+        ? `<img class="rich-link-banner" src="${escapeHtml(info.bannerUrl)}" alt="${escapeHtml(titleText)}" onerror="this.style.display='none'" />`
+        : "";
+      const sponsoredPill = info.isSponsored ? `<span class="sponsored-tag-pill">📢 Sponsored / Ad</span>` : "";
+
+      return `
+        <a class="rich-link-card" href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">
+          ${bannerHtml}
+          <div class="rich-link-body">
+            <div style="min-width:0; flex:1;">
+              <div class="rich-link-domain">${info.icon || "🔗"} ${escapeHtml(hostLabel)}${sponsoredPill}</div>
+              <div class="rich-link-title">${escapeHtml(titleText)}</div>
+              <div class="rich-link-desc" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(descText)}</div>
+            </div>
+            <span class="social-open-btn">${info.isSponsored ? "Learn More ↗" : "Visit Link ↗"}</span>
+          </div>
+        </a>
+      `;
+    }
+
     function renderSocialVideoEmbedCard(info) {
       if (!info) return "";
+      if (info.isLinkCard && !info.embedUrl) {
+        return renderRichWebsiteLinkCard(info);
+      }
       const playerBody = info.embedUrl
         ? `<iframe class="social-embed-frame ${info.orientation === "portrait" ? "portrait" : "landscape"}" src="${escapeHtml(info.embedUrl)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`
         : `<div class="social-embed-fallback">
             <div style="min-width:0; flex:1;">
-              <div style="font-weight:700; font-size:13.5px;">${info.icon} Shared ${escapeHtml(info.platform)} Video Link</div>
+              <div style="font-weight:700; font-size:13.5px;">${info.icon} Shared ${escapeHtml(info.platform)} Link</div>
               <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(info.url)}</div>
             </div>
-            <a class="social-open-btn" href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">Watch on ${escapeHtml(info.platform)} &rarr;</a>
+            <a class="social-open-btn" href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">Open on ${escapeHtml(info.platform)} &rarr;</a>
           </div>`;
 
       return `
         <div class="social-embed-card">
           <div class="social-embed-header">
-            <span>${info.icon} ${escapeHtml(info.platform)} Video</span>
+            <span>${info.icon} ${escapeHtml(info.platform)}</span>
             <a class="social-open-btn" style="padding:4px 10px; font-size:11.5px;" href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">Open Original ↗</a>
           </div>
           ${playerBody}
@@ -2343,11 +2460,19 @@
         }
         return;
       }
-      const parsed = parseSocialVideoLink(clean);
-      const label = parsed && parsed.isSocial ? `${parsed.icon} ${parsed.platform} Video Attached` : "🎥 Video URL Attached";
+      const customMeta = {
+        title: document.getElementById("linkCardTitleInput")?.value.trim() || "",
+        bannerUrl: document.getElementById("linkCardImageInput")?.value.trim() || "",
+        isSponsored: Boolean(document.getElementById("linkIsSponsoredCheck")?.checked)
+      };
+      const parsed = parseSocialVideoLink(clean, customMeta);
+      const isRichLink = parsed && parsed.isLinkCard && !parsed.isSocial;
+      const label = isRichLink
+        ? `${parsed.isSponsored ? "📢 Ad / Sponsored Link" : "🔗 Link"}: ${parsed.title || parsed.platform}`
+        : (parsed && parsed.isSocial ? `${parsed.icon} ${parsed.platform} Attached` : "🎥 Video URL Attached");
       pendingMedia = {
-        type: "video",
-        url: clean,
+        type: isRichLink ? "link" : "video",
+        url: parsed ? parsed.url : clean,
         label,
         meta: parsed || {},
         rawFile: null,
@@ -2355,11 +2480,50 @@
       };
       renderAttachmentBadge();
       if (previewBox) {
-        previewBox.innerHTML = parsed && parsed.isSocial
+        previewBox.innerHTML = parsed && (parsed.isSocial || parsed.isLinkCard)
           ? renderSocialVideoEmbedCard(parsed)
           : `<video class="post-media-video" controls playsinline preload="metadata" src="${escapeHtml(clean)}" style="margin-bottom:0;"></video>`;
         previewBox.classList.remove("hidden");
       }
+    }
+
+    function handleAutoLinkDetectionInComposerText(textValue) {
+      const autoBox = document.getElementById("composerAutoLinkPreview");
+      if (!autoBox) return;
+      if (pendingMedia.type && pendingMedia.url && !pendingMedia.meta?.autoDetectedFromText) {
+        autoBox.classList.add("hidden");
+        return;
+      }
+      const detectedUrl = extractFirstUrlFromText(textValue);
+      if (!detectedUrl) {
+        if (pendingMedia.meta?.autoDetectedFromText) {
+          pendingMedia = { type: null, url: "", label: "", meta: {}, rawFile: null, uploadPromise: null };
+          renderAttachmentBadge();
+        }
+        autoBox.innerHTML = "";
+        autoBox.classList.add("hidden");
+        return;
+      }
+
+      const customMeta = {
+        title: document.getElementById("linkCardTitleInput")?.value.trim() || "",
+        bannerUrl: document.getElementById("linkCardImageInput")?.value.trim() || "",
+        isSponsored: Boolean(document.getElementById("linkIsSponsoredCheck")?.checked),
+        autoDetectedFromText: true
+      };
+      const parsed = parseSocialVideoLink(detectedUrl, customMeta);
+      if (!parsed) return;
+      const isRichLink = parsed.isLinkCard && !parsed.isSocial;
+      pendingMedia = {
+        type: isRichLink ? "link" : "video",
+        url: parsed.url,
+        label: `${parsed.icon} ${parsed.title || parsed.platform} Preview`,
+        meta: parsed,
+        rawFile: null,
+        uploadPromise: null
+      };
+      autoBox.innerHTML = renderSocialVideoEmbedCard(parsed);
+      autoBox.classList.remove("hidden");
     }
 
     // =========================================================================
@@ -3532,10 +3696,17 @@
 
     function clearPendingMedia() {
       pendingMedia = { type: null, url: "", label: "", meta: {}, rawFile: null, uploadPromise: null };
-      ["photoUrlInput", "videoUrlInput", "musicUrlInput", "musicTitleInput", "musicArtistInput", "musicOfferLabelInput", "musicBuyLinkInput"].forEach((id) => {
+      ["photoUrlInput", "videoUrlInput", "linkCardTitleInput", "linkCardImageInput", "musicUrlInput", "musicTitleInput", "musicArtistInput", "musicOfferLabelInput", "musicBuyLinkInput"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
+      const sponsoredChk = document.getElementById("linkIsSponsoredCheck");
+      if (sponsoredChk) sponsoredChk.checked = false;
+      const autoBox = document.getElementById("composerAutoLinkPreview");
+      if (autoBox) {
+        autoBox.innerHTML = "";
+        autoBox.classList.add("hidden");
+      }
       const previewBox = document.getElementById("socialVideoLivePreview");
       if (previewBox) {
         previewBox.innerHTML = "";
@@ -3920,16 +4091,35 @@
       }
     }
 
+    function linkifyPostText(rawText) {
+      const escaped = escapeHtml(rawText || "");
+      return escaped.replace(/(https?:\/\/[^\s<]+)/gi, (match) => {
+        const cleanHref = match.replace(/&amp;/g, "&");
+        return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-primary); font-weight:700; text-decoration:underline; word-break:break-all;">${match}</a>`;
+      });
+    }
+
     function renderPostMedia(post) {
-      if (!post.mediaType) return "";
+      if (!post.mediaType) {
+        const fallbackUrl = extractFirstUrlFromText(post.text);
+        if (fallbackUrl) {
+          const parsedFallback = parseSocialVideoLink(fallbackUrl);
+          if (parsedFallback) return renderSocialVideoEmbedCard(parsedFallback);
+        }
+        return "";
+      }
       const hasUrl = Boolean(post.mediaUrl && post.mediaUrl.trim());
       if (post.mediaType === "photo" && hasUrl) {
         return `<img class="post-media-photo" src="${escapeHtml(post.mediaUrl)}" alt="Post image" />`;
       }
+      if (post.mediaType === "link" && hasUrl) {
+        const parsedLink = parseSocialVideoLink(post.mediaUrl, post.mediaMeta || {});
+        return renderSocialVideoEmbedCard(parsedLink || { isLinkCard: true, url: post.mediaUrl, platform: "Website", icon: "🔗", ...(post.mediaMeta || {}) });
+      }
       if (post.mediaType === "video") {
         if (!hasUrl) return `<div class="voice-card"><div class="voice-card-top"><span>🎥 Video clip unavailable (re-upload to cloud)</span></div></div>`;
-        const parsedSocial = parseSocialVideoLink(post.mediaUrl);
-        if (parsedSocial && parsedSocial.isSocial) {
+        const parsedSocial = parseSocialVideoLink(post.mediaUrl, post.mediaMeta || {});
+        if (parsedSocial && (parsedSocial.isSocial || parsedSocial.isLinkCard)) {
           return renderSocialVideoEmbedCard(parsedSocial);
         }
         return `<video class="post-media-video" controls playsinline preload="metadata" src="${escapeHtml(post.mediaUrl)}"></video>`;
@@ -3997,7 +4187,7 @@
               ${deleteBtnHtml}
             </div>
           </div>
-          ${post.text ? `<p class="post-text">${escapeHtml(post.text)}</p>` : ""}
+          ${post.text ? `<p class="post-text">${linkifyPostText(post.text)}</p>` : ""}
           ${renderPostMedia(post)}
           <div class="post-stats"><span>👍 ${post.likes} Likes</span><span>${post.comments.length} Comments · ${post.shares} Shares</span></div>
           <div class="post-actions">
@@ -4030,6 +4220,7 @@
         if (activeFilter === "saved") return post.saved;
         if (activeFilter === "photo") return post.mediaType === "photo";
         if (activeFilter === "video") return post.mediaType === "video";
+        if (activeFilter === "link") return post.mediaType === "link" || Boolean(extractFirstUrlFromText(post.text));
         if (activeFilter === "music") return post.mediaType === "music";
         if (activeFilter === "voice") return post.mediaType === "voice";
         return true;
@@ -4622,7 +4813,7 @@
       persistPosts();
       renderPosts();
       const snippet = post.text ? `"${post.text.slice(0, 110)}"` : `Check out ${post.author}'s post on LeafSocial!`;
-      const shareUrl = post.mediaType === "video" && post.mediaUrl && post.mediaUrl.startsWith("http")
+      const shareUrl = (post.mediaType === "video" || post.mediaType === "link") && post.mediaUrl && post.mediaUrl.startsWith("http")
         ? post.mediaUrl
         : getAppShareUrl("post_share");
       openShareModalWithPayload({
@@ -5268,6 +5459,9 @@
       });
 
       // COMPOSER TOOLBAR & ATTACHMENTS
+      document.getElementById("postInput")?.addEventListener("input", (e) => {
+        handleAutoLinkDetectionInComposerText(e.target.value);
+      });
       document.getElementById("toggleEmojiPanelBtn")?.addEventListener("click", () => toggleComposerPanel("emojiPickerPanel", "toggleEmojiPanelBtn"));
       document.getElementById("closeEmojiPanelBtn")?.addEventListener("click", () => document.getElementById("emojiPickerPanel").classList.add("hidden"));
       document.getElementById("togglePhotoStudioBtn")?.addEventListener("click", () => toggleComposerPanel("photoStudioPanel", "togglePhotoStudioBtn"));
@@ -5302,6 +5496,18 @@
       });
 
       document.getElementById("videoUrlInput")?.addEventListener("input", (e) => handleSocialOrDirectVideoUrl(e.target.value));
+      ["linkCardTitleInput", "linkCardImageInput", "linkIsSponsoredCheck"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", () => {
+          const urlVal = document.getElementById("videoUrlInput")?.value.trim();
+          if (urlVal) handleSocialOrDirectVideoUrl(urlVal);
+          else handleAutoLinkDetectionInComposerText(document.getElementById("postInput")?.value || "");
+        });
+        document.getElementById(id)?.addEventListener("change", () => {
+          const urlVal = document.getElementById("videoUrlInput")?.value.trim();
+          if (urlVal) handleSocialOrDirectVideoUrl(urlVal);
+          else handleAutoLinkDetectionInComposerText(document.getElementById("postInput")?.value || "");
+        });
+      });
       document.getElementById("pasteVideoUrlBtn")?.addEventListener("click", async () => {
         try {
           const clipText = await navigator.clipboard.readText();
@@ -5432,7 +5638,7 @@
         e.preventDefault();
         const text = document.getElementById("postInput").value.trim();
         if (!text && !pendingMedia.url) {
-          showToast("Write something or attach a photo, video, song, or voice note first!");
+          showToast("Write something or attach a photo, video, link, song, or voice note first!");
           return;
         }
 
@@ -5448,6 +5654,20 @@
             } catch (_e) {}
           }
 
+          let finalMediaType = pendingMedia.type || null;
+          let finalMediaMeta = pendingMedia.meta || {};
+          if (!finalMediaType && text) {
+            const detectedInText = extractFirstUrlFromText(text);
+            if (detectedInText) {
+              const parsed = parseSocialVideoLink(detectedInText);
+              if (parsed) {
+                finalMediaType = parsed.isLinkCard && !parsed.isSocial ? "link" : "video";
+                finalMediaUrl = parsed.url;
+                finalMediaMeta = parsed;
+              }
+            }
+          }
+
           const authorDisplay = isAnonymousPostMode ? `Anonymous (${currentUser.location || "LeafSocial"})` : currentUser.name;
           const authorAvatar = isAnonymousPostMode ? DEFAULT_AVATAR : sanitizeUserAvatar(currentUser.avatarUrl);
           const newPost = {
@@ -5458,9 +5678,9 @@
             avatarUrl: authorAvatar,
             time: "Just now",
             text,
-            mediaType: pendingMedia.type || null,
+            mediaType: finalMediaType,
             mediaUrl: finalMediaUrl || "",
-            mediaMeta: pendingMedia.meta || {},
+            mediaMeta: finalMediaMeta,
             likes: 0,
             liked: false,
             saved: false,
@@ -5482,11 +5702,12 @@
 
           if (supabaseClient) {
             try {
+              const cloudDbMediaType = newPost.mediaType === "link" ? "video" : newPost.mediaType;
               const { data: inserted } = await supabaseClient.from("posts").insert({
                 author_name: newPost.author,
                 author_avatar: newPost.avatarUrl,
                 content: newPost.text,
-                media_type: newPost.mediaType,
+                media_type: cloudDbMediaType,
                 media_url: newPost.mediaUrl,
                 media_meta: newPost.mediaMeta
               }).select().maybeSingle();
