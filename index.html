@@ -4,6 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https:; frame-src 'self' https://www.youtube.com https://www.facebook.com https://www.tiktok.com https://www.instagram.com https://open.spotify.com;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>LeafSocial — Connect, Share &amp; Grow Your Community</title>
   <meta name="description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time, make real friends, and support creators you love on LeafSocial." />
   <meta property="og:type" content="website" />
@@ -88,6 +90,17 @@
     .status-banner.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .status-banner.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
 
+    /* ANTI-PHISHING & SECURITY SHIELD STYLES */
+    .security-shield-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .security-threat-banner { background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%); color: #ffffff; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; font-weight: 700; border-bottom: 2px solid #fca5a5; z-index: 35; position: relative; }
+    .security-threat-banner button { background: #ffffff; color: #991b1b; border: none; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .security-warning-chip { display: inline-flex; align-items: center; gap: 5px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .threat-severity-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+    .threat-severity-pill.critical, .threat-severity-pill.high { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .threat-severity-pill.medium { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .pwd-strength-meter { height: 5px; border-radius: 999px; background: var(--border-color); overflow: hidden; margin: -6px 0 10px; }
+    .pwd-strength-fill { height: 100%; width: 0%; transition: width 0.25s, background 0.25s; }
+
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); width: 100%; max-width: 450px; padding: 22px; max-height: 90vh; overflow-y: auto; }
@@ -106,7 +119,7 @@
     .nav-actions { display: flex; align-items: center; gap: 8px; }
     .nav-profile-pill { display: flex; align-items: center; gap: 8px; background: var(--brand-soft); color: var(--brand-primary); border: 1px solid var(--border-color); border-radius: 22px; padding: 4px 10px 4px 5px; font-size: 13px; font-weight: 700; cursor: pointer; max-width: 155px; }
 
-    .fb-menu-dropdown { position: fixed; top: 56px; right: 12px; width: 320px; max-width: calc(100vw - 24px); background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-card); z-index: 56; padding: 10px; }
+    .fb-menu-dropdown { position: fixed; top: 56px; right: 12px; width: 320px; max-width: calc(100vw - 24px); background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-card); z-index: 56; padding: 10px; max-height: 85vh; overflow-y: auto; }
     .fb-menu-profile-card { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); border: 1px solid var(--border-color); background: var(--bg-surface); cursor: pointer; margin-bottom: 10px; }
     .fb-menu-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: none; background: none; color: var(--text-primary); border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
     .fb-menu-item:hover { background: var(--bg-hover); }
@@ -122,6 +135,7 @@
 
     .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); cursor: pointer; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
     .btn-sm.primary { background: var(--brand-primary); color: #ffffff; border-color: var(--brand-primary); }
+    .btn-sm.danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
     .mobile-quick-bar { display: none; background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 8px 12px; gap: 8px; overflow-x: auto; }
 
     .main-grid { max-width: 1200px; margin: 18px auto; padding: 0 14px; display: grid; grid-template-columns: 245px minmax(0, 620px) 265px; gap: 20px; justify-content: center; }
@@ -249,7 +263,7 @@
     .social-embed-frame.landscape { aspect-ratio: 16 / 9; max-height: 420px; }
     .social-embed-frame.portrait { height: 470px; max-width: 100%; }
     .social-embed-fallback { padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .rich-link-card { display: block; text-decoration: none; color: inherit; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; background: var(--bg-body); margin-bottom: 10px; transition: border-color 0.2s, transform 0.15s; }
+    .rich-link-card { display: block; text-decoration: none; color: inherit; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; background: var(--bg-body); margin-bottom: 10px; transition: border-color 0.2s, transform 0.15s; cursor: pointer; }
     .rich-link-card:hover { border-color: var(--brand-primary); transform: translateY(-1px); }
     .rich-link-banner { width: 100%; max-height: 230px; object-fit: cover; display: block; background: var(--brand-soft); }
     .rich-link-body { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -257,7 +271,7 @@
     .rich-link-title { font-size: 14.5px; font-weight: 800; color: var(--text-primary); line-height: 1.3; }
     .rich-link-desc { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; line-height: 1.35; }
     .sponsored-tag-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
-    .social-open-btn { background: var(--brand-primary); color: #ffffff; text-decoration: none; padding: 7px 13px; border-radius: 18px; font-size: 12.5px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+    .social-open-btn { background: var(--brand-primary); color: #ffffff; text-decoration: none; padding: 7px 13px; border-radius: 18px; font-size: 12.5px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; }
     .social-open-btn:hover { background: var(--brand-hover); }
     .platform-pill-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
     .platform-mini-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-secondary); }
@@ -337,7 +351,7 @@
     .chat-input-bar input { flex: 1; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-primary); border-radius: 18px; padding: 7px 11px; font-size: 13px; outline: none; min-width: 0; }
     .chat-send-btn { background: var(--brand-primary); color: #ffffff; border: none; border-radius: 16px; padding: 7px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
 
-    .toast-popup { position: fixed; bottom: 20px; left: 20px; background: #1a211d; color: #ffffff; padding: 11px 16px; border-radius: 8px; font-size: 13.5px; z-index: 80; box-shadow: var(--shadow-card); }
+    .toast-popup { position: fixed; bottom: 20px; left: 20px; background: #1a211d; color: #ffffff; padding: 11px 16px; border-radius: 8px; font-size: 13.5px; z-index: 80; box-shadow: var(--shadow-card); max-width: calc(100vw - 40px); }
 
     .notif-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border-color); cursor: pointer; }
     .notif-item.unread { background: var(--brand-soft); }
@@ -397,6 +411,9 @@
           <h1 class="brand-title">LeafSocial</h1>
         </div>
         <p class="brand-subtitle">Connect, share photos, videos, music tracks, and voice notes with friends and the community around you.</p>
+        <div style="margin-top:14px;">
+          <span class="security-shield-pill">🛡️ Protected by LeafSocial Anti-Phishing &amp; Scam Shield</span>
+        </div>
       </div>
 
       <div class="auth-card">
@@ -415,6 +432,9 @@
           <hr class="divider" />
           <button type="button" class="btn btn-accent" id="openSignupModalBtn">Create new account</button>
         </form>
+        <div style="margin-top:12px; font-size:11.5px; color:var(--text-secondary); text-align:center; line-height:1.4;">
+          🔒 Official domain check: Always verify you are on <strong>leafsocial-lilac.vercel.app</strong> before entering your password.
+        </div>
       </div>
     </div>
   </main>
@@ -425,7 +445,7 @@
       <div class="modal-header">
         <div>
           <h2 style="font-size: 21px;">Create a New Account</h2>
-          <p id="signupModalSubtitle" style="font-size: 13px; color: var(--text-secondary);">Instant signup — start posting &amp; connecting right away.</p>
+          <p id="signupModalSubtitle" style="font-size: 13px; color: var(--text-secondary);">Instant signup — protected with anti-impersonation &amp; strong password checks.</p>
         </div>
         <button type="button" class="modal-close" id="closeSignupModalBtn">&times;</button>
       </div>
@@ -438,9 +458,11 @@
         </div>
         <input type="text" id="signupContact" class="auth-input" placeholder="Email address or phone number" required />
         <div class="password-field-wrap">
-          <input type="password" id="signupPassword" class="auth-input" placeholder="New password (min 6 characters)" minlength="6" required />
+          <input type="password" id="signupPassword" class="auth-input" placeholder="Strong password (min 8 chars + number)" minlength="8" required />
           <button type="button" class="toggle-pwd-btn" id="toggleSignupPwd">Show</button>
         </div>
+        <div class="pwd-strength-meter"><div id="signupPwdStrengthFill" class="pwd-strength-fill"></div></div>
+        <div id="signupPwdStrengthLabel" style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">Use at least 8 characters with letters &amp; numbers to prevent account takeover.</div>
         <input type="text" id="signupLocation" class="auth-input" placeholder="City / Location (e.g. Lagos, Nigeria)" />
         <span class="field-label">Date of birth</span>
         <div class="form-row-3">
@@ -454,7 +476,7 @@
           <label class="gender-box"><span>Male</span><input type="radio" name="gender" value="Male" /></label>
           <label class="gender-box"><span>Custom</span><input type="radio" name="gender" value="Custom" /></label>
         </div>
-        <button type="submit" class="btn btn-primary" id="signupSubmitBtn">Create Account &amp; Enter</button>
+        <button type="submit" class="btn btn-primary" id="signupSubmitBtn">Create Protected Account &amp; Enter</button>
       </form>
     </div>
   </div>
@@ -470,10 +492,10 @@
       <form id="passwordResetForm">
         <label class="field-label">Email address or phone number</label>
         <input type="text" id="resetEmail" class="auth-input" placeholder="Enter your account email or phone" required />
-        <label class="field-label">New password</label>
-        <input type="password" id="resetNewPassword" class="auth-input" placeholder="At least 6 characters" minlength="6" required />
+        <label class="field-label">New strong password (min 8 chars + number)</label>
+        <input type="password" id="resetNewPassword" class="auth-input" placeholder="At least 8 characters with a number" minlength="8" required />
         <label class="field-label">Confirm new password</label>
-        <input type="password" id="resetConfirmPassword" class="auth-input" placeholder="Re-enter new password" minlength="6" required />
+        <input type="password" id="resetConfirmPassword" class="auth-input" placeholder="Re-enter new password" minlength="8" required />
         <button type="submit" class="btn btn-primary">Update Password</button>
       </form>
     </div>
@@ -495,8 +517,8 @@
         </div>
         <label class="field-label">Bio / Headline</label>
         <input type="text" id="editProfileBio" class="auth-input" />
-        <label class="field-label">💸 Creator Payout / Store Link (Paystack, Selar, Flutterwave, or Bank Info)</label>
-        <input type="text" id="editPayoutLink" class="auth-input" placeholder="e.g. https://paystack.com/pay/yourname or https://selar.co/yourstore" />
+        <label class="field-label">💸 Creator Payout / Store Link (HTTPS Paystack, Selar, Flutterwave)</label>
+        <input type="url" id="editPayoutLink" class="auth-input" placeholder="e.g. https://paystack.com/pay/yourname or https://selar.co/yourstore" />
         <div class="form-row-2">
           <div><label class="field-label">City / Location</label><input type="text" id="editProfileLocation" class="auth-input" /></div>
           <div><label class="field-label">Favorite Topic</label><input type="text" id="editProfileInterest" class="auth-input" /></div>
@@ -618,7 +640,6 @@
         <button type="button" class="modal-close" id="closeShareModalBtn">&times;</button>
       </div>
 
-      <!-- LIVE RENDERED WHITE LAUNCH POSTER IMAGE -->
       <div class="share-poster-img-wrap">
         <img id="sharePosterPreviewImg" src="" alt="LeafSocial White Launch Poster" />
         <div class="share-poster-img-bar">
@@ -701,7 +722,6 @@
         <button type="button" class="modal-close" id="closeFindFriendsBtn">&times;</button>
       </div>
 
-      <!-- DIRECT EMAIL / PHONE SYNC & AUTO-INVITE FORM -->
       <form id="syncDirectContactForm" style="background:var(--brand-soft); border:1px solid var(--border-color); border-radius:10px; padding:12px; margin-bottom:12px;">
         <div style="font-size:12.5px; font-weight:800; color:var(--brand-primary); margin-bottom:8px;">⚡ Sync Email or Phone Number &amp; Auto-Send Signup Invite</div>
         <div class="form-row-2" style="margin-bottom:8px;">
@@ -723,7 +743,6 @@
         </div>
       </form>
 
-      <!-- SYNCED & INVITED CONTACTS QUEUE -->
       <div id="syncedInvitesQueueBox" class="hidden" style="margin-bottom:12px;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
           <strong style="font-size:12.5px; color:var(--brand-primary);">📨 Synchronized Contacts &amp; Invitation Status (<span id="syncedInvitesCount">0</span>)</strong>
@@ -779,24 +798,31 @@
       <div class="modal-header">
         <div>
           <h2 style="font-size: 19px;">⚙️ Settings &amp; Privacy</h2>
-          <p style="font-size: 12.5px; color: var(--text-secondary);">Manage your account, 40 notification tunes, and blocked users.</p>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">Manage your account, anti-phishing shield, notification tunes, and blocked users.</p>
         </div>
         <button type="button" class="modal-close" id="closeSettingsModalBtn">&times;</button>
       </div>
       <div class="settings-tabs">
-        <button type="button" class="settings-tab-btn active" data-settings-tab="account">👤 Account &amp; Privacy</button>
+        <button type="button" class="settings-tab-btn active" data-settings-tab="account">👤 Account &amp; Security</button>
         <button type="button" class="settings-tab-btn" data-settings-tab="notifications">🔔 Sounds &amp; Tunes (40)</button>
         <button type="button" class="settings-tab-btn" data-settings-tab="blocking">🚫 Blocked Users</button>
       </div>
 
       <div id="settingsPanelAccount">
         <div class="setting-row">
+          <div>
+            <div style="font-weight:700; font-size:14px;">🛡️ Anti-Phishing Link Guard</div>
+            <div style="font-size:11.5px; color:var(--text-secondary);">Warn before opening external links &amp; block OTP/PIN scam messages.</div>
+          </div>
+          <label class="switch-toggle"><input type="checkbox" id="settingPhishingGuardToggle" checked /><span class="switch-slider"></span></label>
+        </div>
+        <div class="setting-row">
           <div><div style="font-weight:700; font-size:14px;">Dark Mode Appearance</div></div>
           <label class="switch-toggle"><input type="checkbox" id="settingDarkModeToggle" /><span class="switch-slider"></span></label>
         </div>
         <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-sm primary" onclick="document.getElementById('settingsModal').classList.remove('open'); openEditProfileModal();">✏️ Edit Profile Info</button>
-          <button type="button" class="btn-sm" onclick="document.getElementById('settingsModal').classList.remove('open'); openTrafficModal();">📊 Traffic &amp; Referral Monitor</button>
+          <button type="button" class="btn-sm primary" onclick="document.getElementById('settingsModal').classList.remove('open'); openSecurityCenterModal();">🛡️ Security &amp; Threat Alerts</button>
+          <button type="button" class="btn-sm" onclick="document.getElementById('settingsModal').classList.remove('open'); openEditProfileModal();">✏️ Edit Profile Info</button>
           <button type="button" class="btn-sm" onclick="document.getElementById('settingsModal').classList.remove('open'); document.getElementById('passwordModal').classList.add('open');">🔑 Change Password</button>
         </div>
       </div>
@@ -836,6 +862,18 @@
 
   <!-- 2. MAIN FEED VIEW -->
   <div id="feedView" class="hidden">
+    <!-- REAL-TIME PHISHING / SCAM THREAT ALERT BANNER -->
+    <div id="liveSecurityThreatBanner" class="security-threat-banner hidden" role="alert">
+      <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:220px;">
+        <span style="font-size:18px;">🚨</span>
+        <span id="liveSecurityThreatText">SECURITY ALERT: Suspicious phishing or scam activity blocked!</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" onclick="openSecurityCenterModal()">Inspect Alert</button>
+        <button type="button" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="document.getElementById('liveSecurityThreatBanner').classList.add('hidden')">Dismiss</button>
+      </div>
+    </div>
+
     <header class="navbar">
       <div class="nav-left">
         <div class="brand-logo-wrap compact" onclick="openFeedView()" style="cursor:pointer;">
@@ -851,6 +889,9 @@
       </div>
 
       <div class="nav-actions">
+        <button type="button" class="messenger-nav-btn" title="Security & Anti-Phishing Alerts" onclick="openSecurityCenterModal()">
+          🛡️<span class="messenger-badge hidden" id="securityAlertsBadge">0</span>
+        </button>
         <button type="button" class="messenger-nav-btn" title="Share LeafSocial White Poster" onclick="openShareModalForApp()">↗️</button>
         <button type="button" class="messenger-nav-btn" title="Give Feedback on LeafSocial" onclick="openUserFeedbackModal()">📝</button>
         <button type="button" class="messenger-nav-btn" id="openTrafficNavBtn" title="Traffic &amp; Referral Analytics" onclick="openTrafficModal()">📊</button>
@@ -877,6 +918,7 @@
           <div style="font-size:12px; color:var(--brand-primary); font-weight:600;">See your profile</div>
         </div>
       </div>
+      <button type="button" class="fb-menu-item" id="menuOpenSecurityShieldBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🛡️</span><span>Anti-Phishing &amp; Threat Alerts</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuShareAppBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">↗️</span><span>Share LeafSocial White Poster</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuCopyVipCreatorLinkBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🏅</span><span>Generate VIP Creator Spotlight Link</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuGiveFeedbackBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📝</span><span>Give Feedback / Suggest Feature</span></span><span>›</span></button>
@@ -893,6 +935,7 @@
 
     <div class="mobile-quick-bar" id="mobileQuickBar">
       <button type="button" class="media-chip" onclick="openFeedView()">🏠 Feed</button>
+      <button type="button" class="media-chip" onclick="openSecurityCenterModal()">🛡️ Security</button>
       <button type="button" class="media-chip" onclick="openUserFeedbackModal()">📝 Feedback</button>
       <button type="button" class="media-chip" onclick="openFeedbackAnalyticsModal()">📈 Insights</button>
       <button type="button" class="media-chip" onclick="openShareModalForApp()">↗️ White Poster</button>
@@ -940,6 +983,7 @@
           <ul class="sidebar-menu" id="sidebarFilterMenu">
             <li class="active" data-filter="all">🏠 Home Feed</li>
             <li data-filter="my-profile">👤 My Profile</li>
+            <li data-filter="security-center">🛡️ Security &amp; Scam Alerts</li>
             <li data-filter="give-feedback">📝 Give Feedback</li>
             <li data-filter="feedback-insights">📈 Feedback Analysis</li>
             <li data-filter="share-app">↗️ Share White Poster</li>
@@ -980,6 +1024,7 @@
           <div class="card">
             <form id="postForm">
               <textarea id="postInput" class="composer-input" placeholder="What's on your mind? Paste any link/ad, YouTube/Facebook/TikTok video, photo, music track, or voice note..."></textarea>
+              <div id="composerSecurityWarning" class="hidden"></div>
               <div id="composerAutoLinkPreview" class="hidden" style="margin-top:8px;"></div>
               <div id="attachmentBadgeSlot"></div>
 
@@ -1000,7 +1045,7 @@
                     <button type="button" class="btn-sm" id="closePhotoStudioBtn">&times;</button>
                   </div>
                 </div>
-                <input type="url" id="photoUrlInput" class="auth-input" style="font-size:13px; padding:8px 10px; margin-bottom:0;" placeholder="Or paste image URL (https://...)" />
+                <input type="url" id="photoUrlInput" class="auth-input" style="font-size:13px; padding:8px 10px; margin-bottom:0;" placeholder="Or paste HTTPS image URL (https://...)" />
                 <div class="media-emoji-strip" data-media-emoji-strip="photo"></div>
               </div>
 
@@ -1016,7 +1061,7 @@
                   <span class="platform-mini-tag">🐦 X / Twitter</span>
                   <span class="platform-mini-tag">🎵 TikTok</span>
                   <span class="platform-mini-tag">💬 WhatsApp</span>
-                  <span class="platform-mini-tag">🔗 Any Ad / Web Link</span>
+                  <span class="platform-mini-tag">🔗 Verified HTTPS Link</span>
                 </div>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
                   <input type="url" id="videoUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste YouTube, Facebook, TikTok, Instagram, Ad, or Website link..." />
@@ -1045,7 +1090,7 @@
                 </div>
                 <div class="form-row-2" style="margin-bottom:8px;">
                   <input type="text" id="musicOfferLabelInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Offer / Price (e.g. Beat Lease ₦15,000 or Free Tip)" />
-                  <input type="url" id="musicBuyLinkInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Buy/Paystack/Selar URL (optional)" />
+                  <input type="url" id="musicBuyLinkInput" class="auth-input" style="margin-bottom:0; font-size:13px; padding:9px;" placeholder="Buy/Paystack/Selar HTTPS URL (optional)" />
                 </div>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                   <input type="url" id="musicUrlInput" class="auth-input" style="flex:1; margin-bottom:0; font-size:13px; padding:9px;" placeholder="Paste MP3/audio URL or upload file..." />
@@ -1081,14 +1126,14 @@
             </form>
           </div>
 
-          <!-- QUICK SHARE WITH WHITE POSTER BAR -->
+          <!-- QUICK SHARE & SECURITY BAR -->
           <div class="social-share-bar">
             <div style="font-size:12.5px; line-height:1.35;">
-              <strong style="color:var(--brand-primary);">🖼️ White Launch Poster, VIP Links &amp; Feedback:</strong>
-              <span>Share your poster, invite creators, or collect user feedback to guide updates.</span>
+              <strong style="color:var(--brand-primary);">🛡️ LeafSocial Shield Active:</strong>
+              <span>Phishing links, OTP/BVN scams &amp; impersonators are automatically scanned &amp; alerted.</span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-sm" onclick="openUserFeedbackModal()">📝 Give Feedback</button>
+              <button type="button" class="btn-sm" onclick="openSecurityCenterModal()">🛡️ Threat Monitor</button>
               <button type="button" class="btn-sm" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="openVipCreatorInviteGenerator()">🏅 VIP Creator Link</button>
               <button type="button" class="btn-sm primary" onclick="openShareModalForApp()">↗️ Share Poster</button>
             </div>
@@ -1185,6 +1230,18 @@
 
       <!-- RIGHT SIDEBAR -->
       <aside class="right-sidebar">
+        <div class="card" style="border: 1px solid #fecaca;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <strong style="font-size:14px;">🛡️ Security &amp; Scam Shield</strong>
+            <button type="button" class="btn-sm primary" onclick="openSecurityCenterModal()">Alerts</button>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.4; margin-bottom:8px;">24/7 anti-phishing link scanner, OTP/bank-scam blocker, and real-time suspicious actor alerts.</p>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sm danger" style="flex:1;" onclick="openReportScamModal()">🚨 Report Scam</button>
+            <button type="button" class="btn-sm" style="flex:1;" onclick="openSecurityCenterModal()">📋 Threat Log</button>
+          </div>
+        </div>
+
         <div class="card">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
             <strong style="font-size:14px;">📈 Feedback &amp; Growth</strong>
@@ -1221,10 +1278,14 @@
         <span id="chatWithTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Chat</span>
       </div>
       <div class="chat-header-actions">
+        <button type="button" class="chat-icon-btn" title="Report & Block User" onclick="if(activeChatUser) openReportScamModal(activeChatUser)">🚨</button>
         <button type="button" class="chat-icon-btn" id="toggleChatEmojiBtn" title="Emojis">😊</button>
         <button type="button" class="chat-icon-btn" id="minimizeChatBtn" title="Minimize">–</button>
         <button type="button" class="chat-icon-btn" id="closeChatBtn" title="Close">&times;</button>
       </div>
+    </div>
+    <div style="background:#fef3c7; color:#92400e; font-size:11px; font-weight:700; padding:5px 10px; border-bottom:1px solid #fde68a;">
+      🛡️ Safety Tip: Never share your bank PIN, BVN, OTP code, or LeafSocial password in chat.
     </div>
     <div class="chat-messages" id="chatMessages"></div>
     <div class="chat-emoji-tray hidden" id="chatEmojiTray"></div>
@@ -1235,6 +1296,104 @@
   </div>
 
   <div id="toastPopup" class="toast-popup hidden"></div>
+
+  <!-- EXTERNAL LINK ANTI-PHISHING CONFIRMATION MODAL -->
+  <div id="externalLinkGuardModal" class="modal-backdrop" role="dialog" aria-modal="true" style="z-index: 85;">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 18px;">🛡️ External Link Security Check</h2>
+          <p style="font-size: 12px; color: var(--text-secondary);">You are leaving LeafSocial to open an external website.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeExternalLinkGuardBtn">&times;</button>
+      </div>
+      <div id="externalLinkRiskBanner" class="status-banner success" style="font-weight:700;">
+        ✅ Link checked. Always verify the domain before entering passwords or payment details.
+      </div>
+      <label class="field-label">Destination Domain &amp; Full URL</label>
+      <div id="externalLinkDomainBox" style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:8px; padding:10px; font-size:12.5px; word-break:break-all; margin-bottom:12px; font-family:monospace;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-sm" onclick="document.getElementById('externalLinkGuardModal').classList.remove('open')">Stay Safe on LeafSocial</button>
+        <a id="proceedExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-sm primary" style="text-decoration:none;" onclick="document.getElementById('externalLinkGuardModal').classList.remove('open')">Continue to Site &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECURITY & CYBERCRIME THREAT ALERT CENTER MODAL -->
+  <div id="securityCenterModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 620px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 19px;">🛡️ LeafSocial Security &amp; Cybercrime Alert Center</h2>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">Real-time phishing blocker, suspicious user watchlist, and instant scam reporting.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeSecurityCenterBtn">&times;</button>
+      </div>
+
+      <div class="traffic-stats-grid">
+        <div class="traffic-kpi-box">
+          <div class="traffic-kpi-num" id="secKpiBlockedAttempts" style="color:#dc2626;">0</div>
+          <div class="traffic-kpi-label">Threats Blocked</div>
+        </div>
+        <div class="traffic-kpi-box">
+          <div class="traffic-kpi-num" id="secKpiWatchlistCount">0</div>
+          <div class="traffic-kpi-label">Flagged Suspects</div>
+        </div>
+        <div class="traffic-kpi-box">
+          <div class="traffic-kpi-num" style="font-size:15px; padding-top:4px;">🟢 ACTIVE</div>
+          <div class="traffic-kpi-label">Anti-Phishing Shield</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <strong style="font-size:13.5px;">🚨 Live Suspicious Individual &amp; Phishing Alerts</strong>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-sm danger" onclick="document.getElementById('securityCenterModal').classList.remove('open'); openReportScamModal();">🚨 Report Suspect</button>
+          <button type="button" class="btn-sm" id="refreshSecurityAlertsBtn">↻ Sync Alerts</button>
+        </div>
+      </div>
+
+      <div id="securityAlertsFeedList" style="max-height:270px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- REPORT SCAM / PHISHING / IMPERSONATION MODAL -->
+  <div id="reportScamModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 470px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 19px;">🚨 Report Phishing, Scam or Fraud</h2>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">Immediately alert the community &amp; block suspicious individuals.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeReportScamBtn">&times;</button>
+      </div>
+      <form id="reportScamForm">
+        <label class="field-label">Suspect Name or Account Handle</label>
+        <input type="text" id="reportSuspectNameInput" class="auth-input" placeholder="e.g. Fake Support Agent or user name" required />
+
+        <label class="field-label">Suspect Phone / Email / Scammer Link (Optional)</label>
+        <input type="text" id="reportSuspectContactInput" class="auth-input" placeholder="e.g. +234..., suspicious@domain.com, or phishing URL" />
+
+        <label class="field-label">Type of Cybercrime / Threat</label>
+        <select id="reportThreatTypeSelect" class="auth-input" style="padding:11px;">
+          <option value="Phishing Link / Fake Login">🎣 Phishing Link / Fake Login Page</option>
+          <option value="OTP / BVN / Bank Transfer Scam">💳 OTP / BVN / Bank Transfer Fraud</option>
+          <option value="Admin / Celebrity Impersonation">🎭 Admin / Celebrity Impersonation</option>
+          <option value="Fake Investment / Crypto / Giveaway">💰 Fake Investment / Ponzi / Giveaway Scam</option>
+          <option value="Harassment / Blackmail / Extortion">⚠️ Blackmail, Extortion or Cyberbullying</option>
+        </select>
+
+        <label class="field-label">Details &amp; Evidence</label>
+        <textarea id="reportThreatEvidenceInput" class="composer-input" style="min-height:85px; margin-bottom:10px;" placeholder="Describe what happened or paste the suspicious message/link..." required></textarea>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; margin-bottom:12px; cursor:pointer;">
+          <input type="checkbox" id="reportAutoBlockCheck" checked /> 🚫 Immediately block this suspect from contacting me
+        </label>
+
+        <button type="submit" class="btn btn-primary" style="background:#dc2626;">🚨 Broadcast Security Alert &amp; Block</button>
+      </form>
+    </div>
+  </div>
 
   <!-- USER FEEDBACK SUBMISSION MODAL -->
   <div id="userFeedbackModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1288,7 +1447,6 @@
         <button type="button" class="modal-close" id="closeFeedbackAnalyticsModalBtn">&times;</button>
       </div>
 
-      <!-- EXECUTIVE KPI GRID -->
       <div class="traffic-stats-grid" style="grid-template-columns: repeat(4, 1fr);">
         <div class="traffic-kpi-box">
           <div class="traffic-kpi-num" id="fbKpiTotal">0</div>
@@ -1308,7 +1466,6 @@
         </div>
       </div>
 
-      <!-- AUTOMATED DECISION ENGINE -->
       <div style="margin-bottom:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <strong style="font-size:13.5px; color:var(--brand-primary);">🧠 Smart Decision Recommendations</strong>
@@ -1320,7 +1477,6 @@
         <div id="fbDecisionInsightsBox"></div>
       </div>
 
-      <!-- CATEGORY & SENTIMENT BREAKDOWN -->
       <div class="form-row-2" style="margin-bottom:14px;">
         <div style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:10px; padding:10px;">
           <strong style="font-size:12.5px; display:block; margin-bottom:8px;">📊 Breakdown by Category</strong>
@@ -1332,7 +1488,6 @@
         </div>
       </div>
 
-      <!-- FILTERABLE FEEDBACK LOG & STATUS TRACKER -->
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
           <strong style="font-size:13.5px;">📋 User Feedback Log &amp; Action Status</strong>
@@ -1415,6 +1570,8 @@
     const VIP_CREATORS_KEY = "leafsocial_vip_creators_v1";
     const SYNCED_INVITES_KEY = "leafsocial_synced_invites_v1";
     const USER_FEEDBACK_KEY = "leafsocial_user_feedback_v1";
+    const SECURITY_ALERTS_KEY = "leafsocial_security_alerts_v1";
+    const LOGIN_THROTTLE_KEY = "leafsocial_login_throttle_v1";
     const LEGACY_LEAFSOCIAL_AVATAR = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80";
     const LEGACY_LEAFSOCIAL_COVER = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=80";
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23e6f4ec'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23238b52'/%3E%3Cpath d='M24 106c4-20 18-32 36-32s32 12 36 32' fill='%23238b52'/%3E%3C/svg%3E";
@@ -1430,6 +1587,338 @@
       const clean = String(url || "").trim();
       if (!clean || clean === LEGACY_LEAFSOCIAL_COVER || clean.includes("photo-1441974231531-c6227db76b6e")) return "";
       return clean;
+    }
+
+    // =========================================================================
+    // ANTI-PHISHING, ANTI-SCAM & CYBERCRIME THREAT DETECTION ENGINE
+    // =========================================================================
+    const TRUSTED_SAFE_DOMAINS = [
+      "leafsocial-lilac.vercel.app",
+      "youtube.com", "youtu.be", "m.youtube.com",
+      "facebook.com", "fb.watch", "m.facebook.com",
+      "instagram.com", "tiktok.com", "x.com", "twitter.com",
+      "whatsapp.com", "wa.me", "t.me", "telegram.org",
+      "open.spotify.com", "audiomack.com",
+      "paystack.com", "selar.co", "flutterwave.com"
+    ];
+
+    const HIGH_RISK_TLDS = [".tk", ".ml", ".ga", ".cf", ".gq", ".xyz", ".top", ".icu", ".buzz", ".click", ".loan", ".work", ".zip", ".mov"];
+    const URL_SHORTENERS = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly", "cutt.ly", "rb.gy", "shorturl.at"];
+    const PHISHING_KEYWORDS = [
+      "verify your bank", "bvn", "nin slip", "send otp", "share otp", "your otp", "atm pin",
+      "cvv", "card pin", "claim free money", "double your money", "ponzi", "wire transfer urgent",
+      "leafsocial password", "account suspended click", "free airtime claim", "opay hack",
+      "palmpay hack", "bank alert generator", "yahoo format", "client format", "azaman", "hk"
+    ];
+
+    function evaluatePasswordStrength(pwd) {
+      const val = String(pwd || "");
+      let score = 0;
+      if (val.length >= 8) score += 1;
+      if (val.length >= 11) score += 1;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score += 1;
+      if (/\d/.test(val)) score += 1;
+      if (/[^A-Za-z0-9]/.test(val)) score += 1;
+      return score;
+    }
+
+    function isSafeHttpUrl(rawUrl) {
+      const clean = String(rawUrl || "").trim();
+      if (!clean) return false;
+      if (/^(javascript|data|vbscript|file):/i.test(clean)) return false;
+      try {
+        const u = new URL(clean.startsWith("http") ? clean : `https://${clean}`);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function inspectUrlForPhishing(rawUrl) {
+      const clean = String(rawUrl || "").trim();
+      if (!clean) return { risk: "safe", reasons: [], host: "" };
+      if (/^(javascript|data|vbscript|file):/i.test(clean)) {
+        return { risk: "critical", reasons: ["Malicious executable/script URI blocked"], host: "blocked-uri" };
+      }
+      let parsed;
+      try {
+        parsed = new URL(clean.startsWith("http") ? clean : `https://${clean}`);
+      } catch (_e) {
+        return { risk: "medium", reasons: ["Malformed web link"], host: clean };
+      }
+
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+      const reasons = [];
+
+      if (TRUSTED_SAFE_DOMAINS.some((d) => host === d || host.endsWith("." + d))) {
+        return { risk: "safe", reasons: [], host, url: parsed.toString() };
+      }
+
+      if (parsed.protocol === "http:") reasons.push("Unencrypted HTTP connection (not HTTPS)");
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) reasons.push("Raw IP address link (common phishing tactic)");
+      if (host.startsWith("xn--")) reasons.push("Lookalike Punycode homograph domain");
+      if (HIGH_RISK_TLDS.some((tld) => host.endsWith(tld))) reasons.push("High-risk free/disposable domain extension");
+      if (URL_SHORTENERS.some((sh) => host === sh)) reasons.push("Masked shortened URL (hides true destination)");
+      if ((host.includes("leafsocial") || host.includes("paystack") || host.includes("opay") || host.includes("gtbank") || host.includes("accessbank") || host.includes("zenith")) && !TRUSTED_SAFE_DOMAINS.includes(host)) {
+        reasons.push("Possible brand/bank domain impersonation");
+      }
+      if (parsed.username || parsed.password) reasons.push("URL contains deceptive '@' credential redirect");
+
+      const risk = reasons.some((r) => r.includes("impersonation") || r.includes("IP address") || r.includes("Punycode") || r.includes("deceptive"))
+        ? "critical"
+        : (reasons.length > 0 ? "medium" : "safe");
+
+      return { risk, reasons, host, url: parsed.toString() };
+    }
+
+    function scanContentForThreats(text, attachedUrl = "") {
+      const lower = String(text || "").toLowerCase();
+      const matchedPhrases = PHISHING_KEYWORDS.filter((kw) => lower.includes(kw));
+      const extractedUrl = attachedUrl || extractFirstUrlFromText(text);
+      const urlCheck = extractedUrl ? inspectUrlForPhishing(extractedUrl) : { risk: "safe", reasons: [], host: "" };
+
+      const reasons = [...matchedPhrases.map((p) => `Scam/phishing phrase detected: "${p}"`), ...urlCheck.reasons];
+      let severity = "safe";
+      if (urlCheck.risk === "critical" || matchedPhrases.length >= 1) severity = "critical";
+      else if (urlCheck.risk === "medium") severity = "medium";
+
+      return {
+        isThreat: severity !== "safe",
+        severity,
+        reasons,
+        urlCheck
+      };
+    }
+
+    function persistSecurityAlerts() {
+      saveJson(SECURITY_ALERTS_KEY, securityAlertsList.slice(0, 200));
+    }
+
+    async function logSecurityThreatAlert({ suspectName, suspectContact = "", threatType, severity = "high", channel = "Feed / Chat", evidence, actionTaken = "Blocked & Flagged", showBanner = true }) {
+      const alertObj = {
+        id: "sec-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        suspectName: suspectName || "Unknown Actor",
+        suspectContact,
+        threatType: threatType || "Phishing / Scam Attempt",
+        severity,
+        channel,
+        evidence: String(evidence || "").slice(0, 260),
+        actionTaken,
+        reporter: currentUser.name || "LeafSocial Shield",
+        status: "open",
+        createdAt: Date.now(),
+        timeLabel: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      };
+
+      securityAlertsList.unshift(alertObj);
+      persistSecurityAlerts();
+      updateSecurityBadgesAndBanner(alertObj, showBanner);
+      renderSecurityCenterModal();
+
+      notificationsList.unshift({
+        id: "notif-" + alertObj.id,
+        icon: "🚨",
+        text: `SECURITY ALERT: ${alertObj.threatType} by ${alertObj.suspectName} (${alertObj.actionTaken})`,
+        time: "Just now",
+        unread: true
+      });
+      persistNotifications();
+      renderNotifications();
+      playNotificationTune("cyber-blip");
+
+      if (supabaseClient) {
+        try {
+          const { data } = await supabaseClient.from("security_alerts").insert({
+            suspect_name: alertObj.suspectName,
+            suspect_contact: alertObj.suspectContact || null,
+            threat_type: alertObj.threatType,
+            severity: alertObj.severity,
+            channel: alertObj.channel,
+            evidence: alertObj.evidence,
+            action_taken: alertObj.actionTaken,
+            reporter_name: alertObj.reporter,
+            status: "open"
+          }).select().maybeSingle();
+          if (data?.id) {
+            alertObj.id = String(data.id);
+            persistSecurityAlerts();
+          }
+        } catch (_e) {}
+      }
+      return alertObj;
+    }
+
+    function updateSecurityBadgesAndBanner(latestAlert = null, showBanner = true) {
+      const openCount = securityAlertsList.filter((a) => (a.status || "open") === "open").length;
+      const badge = document.getElementById("securityAlertsBadge");
+      if (badge) {
+        badge.textContent = openCount > 9 ? "9+" : String(openCount);
+        badge.classList.toggle("hidden", openCount === 0);
+      }
+      if (latestAlert && showBanner) {
+        const banner = document.getElementById("liveSecurityThreatBanner");
+        const textEl = document.getElementById("liveSecurityThreatText");
+        if (banner && textEl) {
+          textEl.textContent = `🚨 SECURITY ALERT (${latestAlert.threatType}): Suspicious activity from "${latestAlert.suspectName}" was ${latestAlert.actionTaken}.`;
+          banner.classList.remove("hidden");
+        }
+      }
+    }
+
+    function openSafeExternalLink(url) {
+      const clean = String(url || "").trim();
+      if (!isSafeHttpUrl(clean)) {
+        showToast("🚨 Blocked unsafe or malformed link!");
+        return;
+      }
+      const check = inspectUrlForPhishing(clean);
+      if (check.risk === "safe" || !userSettings.phishingGuardEnabled) {
+        window.open(check.url || clean, "_blank", "noopener,noreferrer");
+        return;
+      }
+      const banner = document.getElementById("externalLinkRiskBanner");
+      const domainBox = document.getElementById("externalLinkDomainBox");
+      const proceedBtn = document.getElementById("proceedExternalLinkBtn");
+      if (banner) {
+        banner.className = `status-banner ${check.risk === "critical" ? "error" : "success"}`;
+        banner.style.background = check.risk === "critical" ? "#fee2e2" : "#fef3c7";
+        banner.style.color = check.risk === "critical" ? "#991b1b" : "#92400e";
+        banner.innerHTML = `⚠️ <strong>${check.risk === "critical" ? "HIGH PHISHING RISK DETECTED" : "UNVERIFIED EXTERNAL SITE"}:</strong> ${escapeHtml(check.reasons.join(" · ") || "External link outside LeafSocial")}`;
+      }
+      if (domainBox) domainBox.textContent = check.url || clean;
+      if (proceedBtn) proceedBtn.href = check.url || clean;
+      document.getElementById("externalLinkGuardModal").classList.add("open");
+    }
+
+    function openSecurityCenterModal() {
+      renderSecurityCenterModal();
+      document.getElementById("securityCenterModal").classList.add("open");
+      syncSecurityAlertsFromCloud();
+    }
+
+    function openReportScamModal(prefillSuspect = "") {
+      const inp = document.getElementById("reportSuspectNameInput");
+      if (inp) inp.value = prefillSuspect || "";
+      document.getElementById("reportSuspectContactInput").value = "";
+      document.getElementById("reportThreatEvidenceInput").value = "";
+      document.getElementById("reportScamModal").classList.add("open");
+    }
+
+    function resolveSecurityAlert(alertId) {
+      const item = securityAlertsList.find((a) => String(a.id) === String(alertId));
+      if (!item) return;
+      item.status = "resolved";
+      persistSecurityAlerts();
+      updateSecurityBadgesAndBanner(null, false);
+      renderSecurityCenterModal();
+      if (supabaseClient && !String(alertId).startsWith("sec-")) {
+        supabaseClient.from("security_alerts").update({ status: "resolved" }).eq("id", alertId).then(() => {}).catch(() => {});
+      }
+      showToast("✅ Security alert marked as resolved.");
+    }
+
+    function renderSecurityCenterModal() {
+      const blockedEl = document.getElementById("secKpiBlockedAttempts");
+      const watchEl = document.getElementById("secKpiWatchlistCount");
+      const listEl = document.getElementById("securityAlertsFeedList");
+      const suspects = new Set(securityAlertsList.map((a) => String(a.suspectName || "").toLowerCase()).filter(Boolean));
+      if (blockedEl) blockedEl.textContent = String(securityAlertsList.length);
+      if (watchEl) watchEl.textContent = String(suspects.size);
+      if (!listEl) return;
+
+      if (!securityAlertsList.length) {
+        listEl.innerHTML = `<div style="padding:20px; text-align:center; background:var(--bg-body); border-radius:10px; font-size:13px; color:var(--text-secondary);">✅ Zero phishing or scam threats detected so far. LeafSocial Shield is actively monitoring posts, links, logins &amp; chats.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = securityAlertsList.map((a) => {
+        const isOpen = (a.status || "open") === "open";
+        const canBlock = a.suspectName && !isSelfAccount(a.suspectName) && !isUserBlocked(a.suspectName);
+        return `
+          <div style="border:1px solid ${isOpen ? "#fca5a5" : "var(--border-color)"}; border-radius:10px; padding:10px 12px; margin-bottom:8px; background:var(--bg-body);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+              <div>
+                <strong style="font-size:13px;">🚨 ${escapeHtml(a.suspectName)}</strong>
+                <span class="threat-severity-pill ${escapeHtml(a.severity || "high")}">${escapeHtml(a.threatType)}</span>
+              </div>
+              <span style="font-size:11px; color:var(--text-secondary);">${escapeHtml(a.timeLabel || "Recently")}</span>
+            </div>
+            <div style="font-size:12.5px; line-height:1.4; margin-bottom:6px;">${escapeHtml(a.evidence)}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:11px; font-weight:700; color:var(--brand-primary);">Action: ${escapeHtml(a.actionTaken)} · Channel: ${escapeHtml(a.channel)}</span>
+              <div style="display:flex; gap:5px;">
+                ${canBlock ? `<button type="button" class="btn-sm danger" style="padding:4px 9px; font-size:11px;" onclick="blockUserAccount('${escapeJs(a.suspectName)}')">🚫 Block User</button>` : ""}
+                ${isOpen ? `<button type="button" class="btn-sm" style="padding:4px 9px; font-size:11px;" onclick="resolveSecurityAlert('${escapeJs(a.id)}')">✓ Mark Resolved</button>` : `<span style="font-size:11px; color:var(--text-secondary);">Resolved</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function syncSecurityAlertsFromCloud() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient
+          .from("security_alerts")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(100);
+        if (Array.isArray(data) && data.length) {
+          const cloudAlerts = data.map((row) => ({
+            id: String(row.id),
+            suspectName: row.suspect_name || "Unknown Actor",
+            suspectContact: row.suspect_contact || "",
+            threatType: row.threat_type || "Phishing / Scam Attempt",
+            severity: row.severity || "high",
+            channel: row.channel || "Cloud Monitor",
+            evidence: row.evidence || "",
+            actionTaken: row.action_taken || "Flagged",
+            reporter: row.reporter_name || "LeafSocial Shield",
+            status: row.status || "open",
+            createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+            timeLabel: row.created_at ? new Date(row.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "Recently"
+          }));
+          const cloudIds = new Set(cloudAlerts.map((x) => x.id));
+          const localOnly = securityAlertsList.filter((x) => String(x.id).startsWith("sec-") && !cloudIds.has(String(x.id)));
+          securityAlertsList = [...localOnly, ...cloudAlerts];
+          persistSecurityAlerts();
+          updateSecurityBadgesAndBanner(securityAlertsList.find((a) => a.status === "open"), false);
+          renderSecurityCenterModal();
+        }
+      } catch (_e) {}
+    }
+
+    function subscribeSecurityAlertsRealtime() {
+      if (!supabaseClient) return;
+      try {
+        supabaseClient
+          .channel("public-security-alerts-live")
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "security_alerts" }, (payload) => {
+            const row = payload?.new;
+            if (!row || securityAlertsList.some((a) => String(a.id) === String(row.id))) return;
+            const incoming = {
+              id: String(row.id),
+              suspectName: row.suspect_name || "Unknown Actor",
+              suspectContact: row.suspect_contact || "",
+              threatType: row.threat_type || "Phishing / Scam Attempt",
+              severity: row.severity || "high",
+              channel: row.channel || "Live Shield",
+              evidence: row.evidence || "",
+              actionTaken: row.action_taken || "Flagged",
+              reporter: row.reporter_name || "LeafSocial Shield",
+              status: row.status || "open",
+              createdAt: Date.now(),
+              timeLabel: "Just now"
+            };
+            securityAlertsList.unshift(incoming);
+            persistSecurityAlerts();
+            updateSecurityBadgesAndBanner(incoming, true);
+            renderSecurityCenterModal();
+            playNotificationTune("cyber-blip");
+          })
+          .subscribe();
+      } catch (_e) {}
     }
 
     const QUICK_EMOJIS = [
@@ -1556,7 +2045,7 @@
     let hiddenContacts = loadJson(HIDDEN_CONTACTS_KEY, []);
     let blockedUsers = loadJson(BLOCKED_USERS_KEY, []);
     let notificationsList = loadJson(NOTIFICATIONS_KEY, [{ id: "welcome-1", icon: "🌿", text: "Welcome to LeafSocial!", time: "Just now", unread: true }]);
-    let userSettings = { soundEnabled: true, muteAll: false, soundVolume: 80, selectedTune: "leaf-pop", ...loadJson(SETTINGS_PREFS_KEY, {}) };
+    let userSettings = { soundEnabled: true, muteAll: false, soundVolume: 80, selectedTune: "leaf-pop", phishingGuardEnabled: true, ...loadJson(SETTINGS_PREFS_KEY, {}) };
     let activeTuneCategory = "All";
     let tuneSearchQuery = "";
 
@@ -1615,6 +2104,7 @@
     let vipCreatorsList = loadJson(VIP_CREATORS_KEY, []);
     let syncedContactInvites = loadJson(SYNCED_INVITES_KEY, []);
     let userFeedbackList = loadJson(USER_FEEDBACK_KEY, []);
+    let securityAlertsList = loadJson(SECURITY_ALERTS_KEY, []);
     let selectedFeedbackRating = 5;
     const unreadCounts = {};
     const chatLogs = loadJson(CHAT_LOGS_STORAGE_KEY, {});
@@ -2228,7 +2718,7 @@
 
     function parseSocialVideoLink(rawUrl, customMeta = {}) {
       const clean = String(rawUrl || "").trim();
-      if (!clean) return null;
+      if (!clean || !isSafeHttpUrl(clean)) return null;
       let parsed;
       try {
         parsed = new URL(clean.startsWith("http") ? clean : `https://${clean}`);
@@ -2404,13 +2894,18 @@
       } catch (_e) {}
       const titleText = info.title || hostLabel;
       const descText = info.description && info.description !== info.url ? info.description : info.url;
-      const bannerHtml = info.bannerUrl
+      const bannerHtml = (info.bannerUrl && isSafeHttpUrl(info.bannerUrl))
         ? `<img class="rich-link-banner" src="${escapeHtml(info.bannerUrl)}" alt="${escapeHtml(titleText)}" onerror="this.style.display='none'" />`
         : "";
       const sponsoredPill = info.isSponsored ? `<span class="sponsored-tag-pill">📢 Sponsored / Ad</span>` : "";
+      const phishingCheck = inspectUrlForPhishing(info.url);
+      const riskWarningHtml = phishingCheck.risk !== "safe"
+        ? `<div style="background:#fef2f2; color:#b91c1c; font-size:11px; font-weight:800; padding:6px 12px; border-bottom:1px solid #fecaca;">⚠️ External Unverified Link (${escapeHtml(phishingCheck.reasons[0] || "Check domain carefully")})</div>`
+        : "";
 
       return `
-        <a class="rich-link-card" href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="rich-link-card" onclick="openSafeExternalLink('${escapeJs(info.url)}')">
+          ${riskWarningHtml}
           ${bannerHtml}
           <div class="rich-link-body">
             <div style="min-width:0; flex:1;">
@@ -2418,9 +2913,9 @@
               <div class="rich-link-title">${escapeHtml(titleText)}</div>
               <div class="rich-link-desc" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(descText)}</div>
             </div>
-            <span class="social-open-btn">${info.isSponsored ? "Learn More ↗" : "Visit Link ↗"}</span>
+            <button type="button" class="social-open-btn">${info.isSponsored ? "Learn More ↗" : "Visit Link ↗"}</button>
           </div>
-        </a>
+        </div>
       `;
     }
 
@@ -2436,14 +2931,14 @@
               <div style="font-weight:700; font-size:13.5px;">${info.icon} Shared ${escapeHtml(info.platform)} Link</div>
               <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(info.url)}</div>
             </div>
-            <a class="social-open-btn" href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">Open on ${escapeHtml(info.platform)} &rarr;</a>
+            <button type="button" class="social-open-btn" onclick="openSafeExternalLink('${escapeJs(info.url)}')">Open on ${escapeHtml(info.platform)} &rarr;</button>
           </div>`;
 
       return `
         <div class="social-embed-card">
           <div class="social-embed-header">
             <span>${info.icon} ${escapeHtml(info.platform)}</span>
-            <a class="social-open-btn" style="padding:4px 10px; font-size:11.5px;" href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">Open Original ↗</a>
+            <button type="button" class="social-open-btn" style="padding:4px 10px; font-size:11.5px;" onclick="openSafeExternalLink('${escapeJs(info.url)}')">Open Original ↗</button>
           </div>
           ${playerBody}
         </div>
@@ -2489,6 +2984,19 @@
 
     function handleAutoLinkDetectionInComposerText(textValue) {
       const autoBox = document.getElementById("composerAutoLinkPreview");
+      const secWarnBox = document.getElementById("composerSecurityWarning");
+      const threatScan = scanContentForThreats(textValue);
+
+      if (secWarnBox) {
+        if (threatScan.isThreat) {
+          secWarnBox.innerHTML = `<div class="security-warning-chip">🚨 Shield Warning: ${escapeHtml(threatScan.reasons[0])} — Phishing/scam content will be blocked.</div>`;
+          secWarnBox.classList.remove("hidden");
+        } else {
+          secWarnBox.innerHTML = "";
+          secWarnBox.classList.add("hidden");
+        }
+      }
+
       if (!autoBox) return;
       if (pendingMedia.type && pendingMedia.url && !pendingMedia.meta?.autoDetectedFromText) {
         autoBox.classList.add("hidden");
@@ -2925,7 +3433,6 @@
       const uniqueEl = document.getElementById("trafficUniqueVisitors");
       const topAppEl = document.getElementById("trafficTopAppBadge");
       const listEl = document.getElementById("trafficSourcesList");
-      const sidebarSummary = document.getElementById("sidebarTrafficSummary");
 
       const counts = {};
       const uniqueVisitors = new Set();
@@ -2938,17 +3445,10 @@
       const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
       const totalVisits = trafficVisitsLog.length;
       const topSource = sorted[0] ? sorted[0][0] : "Direct / Browser";
-      const topCount = sorted[0] ? sorted[0][1] : 0;
 
       if (totalEl) totalEl.textContent = String(totalVisits);
       if (uniqueEl) uniqueEl.textContent = String(uniqueVisitors.size || totalVisits);
       if (topAppEl) topAppEl.textContent = `${getSourceIcon(topSource)} ${topSource}`;
-
-      if (sidebarSummary) {
-        sidebarSummary.innerHTML = totalVisits > 0
-          ? `<strong>${getSourceIcon(topSource)} ${escapeHtml(topSource)}</strong> leads with <strong>${topCount}</strong> of <strong>${totalVisits}</strong> total visits.`
-          : `Share your tracked link to see which app sends the most users!`;
-      }
 
       if (!listEl) return;
       if (!sorted.length) {
@@ -3198,6 +3698,7 @@
       renderCommunityMembersGrid();
       renderPosts();
       renderBlockedUsersList();
+      renderSecurityCenterModal();
       if (activeProfileUser && activeProfileUser.toLowerCase() === clean.toLowerCase()) openFeedView();
       showToast(`🚫 Blocked ${clean}.`);
     }
@@ -3253,7 +3754,16 @@
 
     function handleNotificationClick(notifId) {
       const item = notificationsList.find((n) => n.id === notifId);
-      if (item) { item.unread = false; persistNotifications(); renderNotifications(); }
+      if (item) {
+        item.unread = false;
+        persistNotifications();
+        renderNotifications();
+        if (String(item.text || "").includes("SECURITY ALERT")) {
+          document.getElementById("notificationsDropdown").classList.add("hidden");
+          openSecurityCenterModal();
+          return;
+        }
+      }
       document.getElementById("notificationsDropdown").classList.add("hidden");
     }
 
@@ -3326,6 +3836,7 @@
     }
 
     function openSettingsModal(tab = "account") {
+      document.getElementById("settingPhishingGuardToggle").checked = userSettings.phishingGuardEnabled !== false;
       document.getElementById("settingDarkModeToggle").checked = document.body.classList.contains("dark");
       document.getElementById("settingMuteAllToggle").checked = Boolean(userSettings.muteAll);
       document.getElementById("settingSoundVolume").value = userSettings.soundVolume || 80;
@@ -3412,7 +3923,7 @@
       try {
         messagesChannel = supabaseClient
           .channel("public-messages-live")
-          .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, async (payload) => {
             const row = payload?.new;
             if (!row || (row.id && seenCloudMessageIds.has(String(row.id)))) return;
             if (row.id) seenCloudMessageIds.add(String(row.id));
@@ -3423,14 +3934,33 @@
             const peerName = row.sender_name || resolvePeerFromRoomId(row.room_id);
             if (!peerName || isSelfAccount(peerName) || isUserBlocked(peerName)) return;
 
-            const newMsg = { from: "them", text: row.content || "", time: "Just now" };
+            const threat = scanContentForThreats(row.content || "");
+            if (threat.isThreat) {
+              await logSecurityThreatAlert({
+                suspectName: peerName,
+                threatType: "DM Phishing / Scam Attempt",
+                severity: threat.severity,
+                channel: "Direct Messenger",
+                evidence: `${threat.reasons[0]} — Message: "${row.content}"`,
+                actionTaken: "Flagged in Chat",
+                showBanner: true
+              });
+            }
+
+            const newMsg = {
+              from: "them",
+              text: row.content || "",
+              time: "Just now",
+              isFlaggedScam: threat.isThreat,
+              scamReason: threat.reasons[0] || ""
+            };
             chatLogs[peerName] = [...(chatLogs[peerName] || []), newMsg];
             persistChatLogs();
 
             if (activeChatUser && activeChatUser.toLowerCase() === peerName.toLowerCase()) renderChatMessages();
             else {
               unreadCounts[peerName] = (Number(unreadCounts[peerName]) || 0) + 1;
-              playNotificationTune();
+              if (!threat.isThreat) playNotificationTune();
               showToast(`💬 ${peerName}: ${newMsg.text}`);
             }
             renderMessengerInbox();
@@ -3605,7 +4135,7 @@
       const t = document.getElementById("toastPopup");
       t.textContent = msg;
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2800);
+      setTimeout(() => t.classList.add("hidden"), 3000);
     }
 
     function escapeHtml(str) {
@@ -3617,7 +4147,7 @@
     }
 
     function extractPayoutLinkFromBio(bioText) {
-      const m = String(bioText || "").match(/https?:\/\/[^\s)]+/i);
+      const m = String(bioText || "").match(/https:\/\/[^\s)]+/i);
       return m ? m[0] : "";
     }
 
@@ -4095,7 +4625,7 @@
       const escaped = escapeHtml(rawText || "");
       return escaped.replace(/(https?:\/\/[^\s<]+)/gi, (match) => {
         const cleanHref = match.replace(/&amp;/g, "&");
-        return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-primary); font-weight:700; text-decoration:underline; word-break:break-all;">${match}</a>`;
+        return `<a href="${cleanHref}" onclick="event.preventDefault(); openSafeExternalLink('${escapeJs(cleanHref)}')" style="color:var(--brand-primary); font-weight:700; text-decoration:underline; word-break:break-all; cursor:pointer;">${match}</a>`;
       });
     }
 
@@ -4133,8 +4663,8 @@
           ? `<audio controls preload="metadata" playsinline src="${escapeHtml(post.mediaUrl)}" onerror="this.nextElementSibling.classList.remove('hidden')"></audio>
              <div class="hidden" style="font-size:12px; color:#fecaca; margin-top:6px;">⚠️ Audio link expired or unsupported format. Try uploading MP3/M4A/WAV or pasting a direct audio URL.</div>`
           : `<div style="font-size:12px; color:#fde68a;">⚠️ Audio file did not finish uploading. Re-upload track to play across all devices.</div>`;
-        const ctaHtml = buyLink
-          ? `<a class="music-buy-btn" href="${escapeHtml(buyLink)}" target="_blank" rel="noopener noreferrer">💳 Buy / Support Track &rarr;</a>`
+        const ctaHtml = (buyLink && isSafeHttpUrl(buyLink))
+          ? `<button type="button" class="music-buy-btn" onclick="openSafeExternalLink('${escapeJs(buyLink)}')">💳 Buy / Support Track &rarr;</button>`
           : `<button type="button" class="music-buy-btn" onclick="inquireAboutMusicTrack('${escapeJs(post.author)}', '${escapeJs(trackTitle)}')">💬 License / Buy via DM</button>`;
         const offerBarHtml = (offerLabel || buyLink || !post.isAnonymous)
           ? `<div class="music-offer-bar"><span>🏷️ ${escapeHtml(offerLabel || "Available for Fan Tipping & Beat/Song Licensing")}</span>${ctaHtml}</div>`
@@ -4162,9 +4692,10 @@
       const authorClickAttr = isAnonPost ? "" : `style="cursor:pointer;" onclick="openProfilePage('${escapeJs(post.author)}')"`;
       const anonBadgeHtml = isAnonPost ? `<span class="anon-badge">🎭 Anonymous Gist</span>` : "";
       const vipBadgeHtml = (!isAnonPost && isVipCreator(post.author)) ? `<span class="vip-creator-badge">🏅 Founding Creator</span>` : "";
-      const deleteBtnHtml = (isSelfAccount(post.author) || (isAnonPost && post.ownerName && isSelfAccount(post.ownerName)))
+      const isMyPost = isSelfAccount(post.author) || (isAnonPost && post.ownerName && isSelfAccount(post.ownerName));
+      const deleteBtnHtml = isMyPost
         ? `<button type="button" class="btn-sm" onclick="deletePost('${escapeJs(post.id)}')">🗑️</button>`
-        : "";
+        : `<button type="button" class="btn-sm" title="Report scam/phishing post" onclick="openReportScamModal('${escapeJs(post.author)}')">🚨</button>`;
       const tipBtnHtml = isAnonPost ? "" : `<button type="button" class="btn-sm" onclick="openTipModal('${escapeJs(post.author)}')">💸 Tip</button>`;
       const supportActionHtml = isAnonPost
         ? `<button type="button" class="action-btn" onclick="toggleVoiceCommentReply('${escapeJs(post.id)}')">🎙️ Voice Reply</button>`
@@ -4296,8 +4827,8 @@
       document.getElementById("profileInterestBadge").textContent = `🌿 ${isMe ? (currentUser.interest || "Nature & Music") : (registeredMatch?.interest || dirProfile.interest || "Community")}`;
       const payoutBadge = document.getElementById("profilePayoutBadge");
       if (payoutBadge) {
-        if (payoutUrl) {
-          payoutBadge.innerHTML = `💸 <a href="${escapeHtml(payoutUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-primary); text-decoration:underline;">Support / Store Link</a>`;
+        if (payoutUrl && isSafeHttpUrl(payoutUrl)) {
+          payoutBadge.innerHTML = `💸 <a href="${escapeHtml(payoutUrl)}" onclick="event.preventDefault(); openSafeExternalLink('${escapeJs(payoutUrl)}')" style="color:var(--brand-primary); text-decoration:underline; cursor:pointer;">Support / Store Link</a>`;
           payoutBadge.classList.remove("hidden");
         } else {
           payoutBadge.classList.add("hidden");
@@ -4322,7 +4853,7 @@
       const actionArea = document.getElementById("profileActionButtons");
       actionArea.innerHTML = isMe
         ? `<button type="button" class="profile-fb-btn primary" onclick="openStoryModal()">➕ Add to Story</button><button type="button" class="profile-fb-btn" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="copyProfileSpotlightLink('${escapeJs(userName)}')">🏅 Copy My VIP Profile Link</button><button type="button" class="profile-fb-btn" onclick="openEditProfileModal()">✏️ Edit Profile</button>`
-        : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button><button type="button" class="profile-fb-btn" onclick="openTipModal('${escapeJs(userName)}')">💸 Tip / Buy</button><button type="button" class="profile-fb-btn" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="markUserAsVipCreator('${escapeJs(userName)}'); copyProfileSpotlightLink('${escapeJs(userName)}');">🏅 Feature &amp; Copy VIP Link</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
+        : `<button type="button" class="profile-fb-btn primary" onclick="openChat('${escapeJs(userName)}')">💬 Message</button><button type="button" class="profile-fb-btn" onclick="openTipModal('${escapeJs(userName)}')">💸 Tip / Buy</button><button type="button" class="profile-fb-btn" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="markUserAsVipCreator('${escapeJs(userName)}'); copyProfileSpotlightLink('${escapeJs(userName)}');">🏅 Feature &amp; Copy VIP Link</button>${isFriend ? `<button type="button" class="profile-fb-btn" onclick="unfriendUserAccount('${escapeJs(userName)}')">👋 Unfriend</button>` : `<button type="button" class="profile-fb-btn" onclick="addFriendUserAccount('${escapeJs(userName)}')">➕ Add Friend</button>`}<button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="openReportScamModal('${escapeJs(userName)}')">🚨 Report</button><button type="button" class="profile-fb-btn" style="color:#dc2626;" onclick="blockUserAccount('${escapeJs(userName)}')">🚫 Block</button>`;
       renderProfileTabBody();
     }
 
@@ -4694,12 +5225,19 @@
     function renderChatMessages() {
       const box = document.getElementById("chatMessages");
       const list = chatLogs[activeChatUser] || [];
-      box.innerHTML = list.map((m) => `
-        <div class="chat-msg-row ${m.from}">
-          <div class="chat-msg ${m.from}"><span>${escapeHtml(m.text)}</span></div>
-          <div class="chat-msg-meta"><span>${escapeHtml(m.time || "")}</span></div>
-        </div>
-      `).join("");
+      box.innerHTML = list.map((m) => {
+        const threat = m.isFlaggedScam ? { isThreat: true, reasons: [m.scamReason || "Suspicious link or OTP request"] } : scanContentForThreats(m.text);
+        const warnTag = (m.from === "them" && threat.isThreat)
+          ? `<div style="background:#fee2e2; color:#991b1b; font-size:10.5px; font-weight:800; padding:4px 7px; border-radius:6px; margin-bottom:4px;">🚨 SCAM WARNING: ${escapeHtml(threat.reasons[0])}</div>`
+          : "";
+        return `
+          <div class="chat-msg-row ${m.from}">
+            ${warnTag}
+            <div class="chat-msg ${m.from}"><span>${escapeHtml(m.text)}</span></div>
+            <div class="chat-msg-meta"><span>${escapeHtml(m.time || "")}</span></div>
+          </div>
+        `;
+      }).join("");
       box.scrollTop = box.scrollHeight;
     }
 
@@ -4736,6 +5274,22 @@
       const input = document.getElementById(`comment-input-${postId}`);
       const text = input.value.trim();
       if (!text) return;
+
+      const threat = scanContentForThreats(text);
+      if (threat.isThreat && threat.severity === "critical") {
+        await logSecurityThreatAlert({
+          suspectName: currentUser.name,
+          threatType: "Phishing / Scam Comment Blocked",
+          severity: "critical",
+          channel: "Post Comment",
+          evidence: `${threat.reasons[0]} — Text: "${text}"`,
+          actionTaken: "Comment Blocked",
+          showBanner: true
+        });
+        showToast("🚨 Comment blocked by Anti-Phishing Shield.");
+        return;
+      }
+
       const post = initialPosts.find((p) => String(p.id) === String(postId));
       if (post) {
         post.comments.push({ user: currentUser.name, text });
@@ -4852,17 +5406,17 @@
       const payoutUrl = getUserPayoutLink(recipientName);
       const payoutBox = document.getElementById("tipCreatorPayoutBox");
       if (payoutBox) {
-        if (payoutUrl) {
+        if (payoutUrl && isSafeHttpUrl(payoutUrl)) {
           payoutBox.innerHTML = `
             <div style="font-weight:800; color:var(--brand-primary); margin-bottom:4px;">💳 Direct Payment / Store Link Available</div>
             <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Pay ${escapeHtml(recipientName)} directly via their Paystack / Selar / Flutterwave checkout:</div>
-            <a href="${escapeHtml(payoutUrl)}" target="_blank" rel="noopener noreferrer" class="btn-sm primary" style="text-decoration:none;">Open ${escapeHtml(recipientName)}'s Payment Page &rarr;</a>
+            <button type="button" class="btn-sm primary" onclick="openSafeExternalLink('${escapeJs(payoutUrl)}')">Open ${escapeHtml(recipientName)}'s Payment Page &rarr;</button>
           `;
           payoutBox.classList.remove("hidden");
         } else if (isSelfAccount(recipientName)) {
           payoutBox.innerHTML = `
             <div style="font-weight:800; color:var(--brand-primary); margin-bottom:4px;">💡 Add Your Paystack / Selar Link to Get Paid</div>
-            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Paste your Paystack, Selar, or Flutterwave link in Edit Profile so fans can send real money to your account.</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Paste your Paystack, Selar, or Flutterwave HTTPS link in Edit Profile so fans can send real money to your account.</div>
             <button type="button" class="btn-sm primary" onclick="document.getElementById('tipModal').classList.remove('open'); openEditProfileModal();">➕ Add Payout Link Now</button>
           `;
           payoutBox.classList.remove("hidden");
@@ -4991,6 +5545,7 @@
       renderNotifications();
       renderMessengerInbox();
       renderVipSpotlightShowcase();
+      updateSecurityBadgesAndBanner(securityAlertsList.find((a) => (a.status || "open") === "open"), false);
       handleIncomingSharedContentFromUrl();
 
       const pendingVipRaw = sessionStorage.getItem("leafsocial_pending_vip_invite");
@@ -5015,9 +5570,11 @@
         loadCommunityMembers(),
         syncPostsFromCloud(),
         syncStoriesFromCloud(),
-        syncAllCloudMessages()
+        syncAllCloudMessages(),
+        syncSecurityAlertsFromCloud()
       ]);
       subscribeMessagesRealtime();
+      subscribeSecurityAlertsRealtime();
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
@@ -5038,6 +5595,11 @@
       document.getElementById("themeToggleLogin")?.addEventListener("click", toggleDarkMode);
       document.getElementById("menuToggleDarkBtn")?.addEventListener("click", toggleDarkMode);
       document.getElementById("settingDarkModeToggle")?.addEventListener("change", toggleDarkMode);
+      document.getElementById("settingPhishingGuardToggle")?.addEventListener("change", (e) => {
+        userSettings.phishingGuardEnabled = e.target.checked;
+        persistUserSettings();
+        showToast(e.target.checked ? "🛡️ Anti-Phishing Link Guard enabled." : "⚠️ Anti-Phishing Link Guard paused.");
+      });
 
       document.getElementById("toggleLoginPwd")?.addEventListener("click", () => {
         const inp = document.getElementById("loginPassword");
@@ -5050,6 +5612,27 @@
         const btn = document.getElementById("toggleSignupPwd");
         inp.type = inp.type === "password" ? "text" : "password";
         btn.textContent = inp.type === "password" ? "Show" : "Hide";
+      });
+
+      // LIVE SIGNUP PASSWORD STRENGTH METER
+      document.getElementById("signupPassword")?.addEventListener("input", (e) => {
+        const score = evaluatePasswordStrength(e.target.value);
+        const fill = document.getElementById("signupPwdStrengthFill");
+        const lbl = document.getElementById("signupPwdStrengthLabel");
+        if (!fill || !lbl) return;
+        const widths = ["0%", "25%", "50%", "75%", "90%", "100%"];
+        const colors = ["#e5e7eb", "#dc2626", "#f59e0b", "#eab308", "#16a34a", "#15803d"];
+        const texts = [
+          "Use at least 8 characters with letters & numbers.",
+          "Weak password — add numbers & uppercase letters.",
+          "Fair — add a number or symbol to block brute-force attacks.",
+          "Good password strength.",
+          "Strong password — great protection!",
+          "Very Strong password — maximum account protection!"
+        ];
+        fill.style.width = widths[score];
+        fill.style.background = colors[score];
+        lbl.textContent = texts[score];
       });
 
       document.getElementById("openSignupModalBtn")?.addEventListener("click", () => {
@@ -5075,7 +5658,7 @@
         });
       });
 
-      // LOGIN FORM SUBMISSION
+      // LOGIN FORM SUBMISSION WITH BRUTE-FORCE & CREDENTIAL-STUFFING PROTECTION
       document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const identifier = document.getElementById("loginIdentifier").value.trim();
@@ -5083,16 +5666,43 @@
         const submitBtn = document.getElementById("loginSubmitBtn");
         if (!identifier || !password) return;
 
+        const throttle = loadJson(LOGIN_THROTTLE_KEY, { count: 0, lockedUntil: 0 });
+        if (throttle.lockedUntil && Date.now() < throttle.lockedUntil) {
+          const secsLeft = Math.ceil((throttle.lockedUntil - Date.now()) / 1000);
+          showAuthBanner("loginStatus", `🛡️ Too many failed login attempts. Account locked for ${secsLeft}s to block brute-force attack.`);
+          return;
+        }
+
+        const recordFailedLogin = async () => {
+          throttle.count = (Number(throttle.count) || 0) + 1;
+          if (throttle.count >= 5) {
+            throttle.lockedUntil = Date.now() + 60 * 1000;
+            await logSecurityThreatAlert({
+              suspectName: identifier,
+              suspectContact: identifier,
+              threatType: "Brute-Force Login Attempt",
+              severity: "high",
+              channel: "Login Gate",
+              evidence: `5 consecutive failed password attempts on ${identifier}.`,
+              actionTaken: "60s Rate-Limit Lockout",
+              showBanner: false
+            });
+          }
+          saveJson(LOGIN_THROTTLE_KEY, throttle);
+        };
+
         submitBtn.disabled = true;
-        submitBtn.textContent = "Logging in...";
+        submitBtn.textContent = "Verifying...";
         try {
           const cleanId = identifier.toLowerCase();
           const localAcc = findExistingAccount(cleanId);
           if (localAcc) {
             if (localAcc.password && localAcc.password !== password) {
+              await recordFailedLogin();
               showAuthBanner("loginStatus", "Incorrect password for this account. Tap 'Change / Reset password?' if you forgot it.");
               return;
             }
+            saveJson(LOGIN_THROTTLE_KEY, { count: 0, lockedUntil: 0 });
             const cloudProfile = await hydrateCloudAccountProfile(cleanId);
             await enterFeed({ ...localAcc, ...(cloudProfile || {}) });
             showToast(`🌿 Welcome back, ${currentUser.name}!`);
@@ -5102,6 +5712,7 @@
           if (supabaseClient && cleanId.includes("@")) {
             const { data, error } = await supabaseClient.auth.signInWithPassword({ email: cleanId, password });
             if (!error && data?.user) {
+              saveJson(LOGIN_THROTTLE_KEY, { count: 0, lockedUntil: 0 });
               const cloudProfile = await hydrateCloudAccountProfile(cleanId);
               const displayName = cloudProfile?.fullName || data.user.user_metadata?.full_name || cleanId.split("@")[0];
               const savedAcc = saveAccount(cleanId, {
@@ -5118,12 +5729,14 @@
 
           const cloudFallback = await hydrateCloudAccountProfile(cleanId);
           if (cloudFallback) {
+            saveJson(LOGIN_THROTTLE_KEY, { count: 0, lockedUntil: 0 });
             const savedAcc = saveAccount(cleanId, { ...cloudFallback, password });
             await enterFeed(savedAcc);
             showToast(`🌿 Welcome back, ${currentUser.name}!`);
             return;
           }
 
+          await recordFailedLogin();
           showAuthBanner("loginStatus", "No account found with that email or phone. Tap 'Create new account' below to join in 10 seconds!");
         } finally {
           submitBtn.disabled = false;
@@ -5131,7 +5744,7 @@
         }
       });
 
-      // SIGNUP FORM SUBMISSION
+      // SIGNUP FORM SUBMISSION WITH ANTI-IMPERSONATION & STRONG PASSWORD ENFORCEMENT
       document.getElementById("signupForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const first = document.getElementById("firstName").value.trim();
@@ -5143,12 +5756,34 @@
 
         if (!first || !contact || !password) return;
         const fullName = `${first} ${last}`.trim();
+
+        // Anti-impersonation check for official LeafSocial support / admin scam names
+        if (/^(leafsocial\s*(admin|support|official|security|team|staff)|customer\s*care)/i.test(fullName)) {
+          await logSecurityThreatAlert({
+            suspectName: fullName,
+            suspectContact: contact,
+            threatType: "Official Support Impersonation Blocked",
+            severity: "critical",
+            channel: "Account Registration",
+            evidence: `Blocked registration attempt impersonating official support: "${fullName}" (${contact}).`,
+            actionTaken: "Registration Blocked",
+            showBanner: false
+          });
+          showAuthBanner("signupStatus", "🚨 Reserved official name blocked by Anti-Impersonation Shield. Please use your real name.");
+          return;
+        }
+
+        if (password.length < 8 || !/\d/.test(password)) {
+          showAuthBanner("signupStatus", "🔒 Security requirement: Password must be at least 8 characters and include at least 1 number.");
+          return;
+        }
+
         const isEmail = contact.includes("@");
         const email = isEmail ? contact.toLowerCase() : `${contact.replace(/\D/g, "")}@leafsocial.app`;
         const phone = isEmail ? "" : normalizePhone(contact);
 
         submitBtn.disabled = true;
-        submitBtn.textContent = "Creating account...";
+        submitBtn.textContent = "Creating protected account...";
         try {
           if (supabaseClient) {
             try {
@@ -5173,10 +5808,10 @@
           });
 
           await enterFeed(newAccount);
-          showToast(`🎉 Welcome to LeafSocial, ${fullName}!`);
+          showToast(`🎉 Welcome to LeafSocial, ${fullName}! Protected by LeafSocial Shield.`);
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = "Create Account & Enter";
+          submitBtn.textContent = "Create Protected Account & Enter";
         }
       });
 
@@ -5190,6 +5825,10 @@
           showAuthBanner("passwordStatus", "Passwords do not match. Please re-enter.");
           return;
         }
+        if (newPwd.length < 8 || !/\d/.test(newPwd)) {
+          showAuthBanner("passwordStatus", "🔒 Password must be at least 8 characters and include at least 1 number.");
+          return;
+        }
         const existing = findExistingAccount(identifier) || (await hydrateCloudAccountProfile(identifier));
         if (!existing) {
           showAuthBanner("passwordStatus", "Account not found. Check your email/phone or create a new account.");
@@ -5199,7 +5838,7 @@
         if (supabaseClient) {
           try { await supabaseClient.auth.updateUser({ password: newPwd }); } catch (_e) {}
         }
-        showAuthBanner("passwordStatus", "✅ Password updated! You can now log in with your new password.", false);
+        showAuthBanner("passwordStatus", "✅ Strong password updated! You can now log in.", false);
         setTimeout(() => document.getElementById("passwordModal").classList.remove("open"), 1300);
       });
 
@@ -5246,6 +5885,10 @@
         openProfilePage(currentUser.name);
       });
       document.getElementById("sidebarProfileCard")?.addEventListener("click", () => openProfilePage(currentUser.name));
+      document.getElementById("menuOpenSecurityShieldBtn")?.addEventListener("click", () => {
+        document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
+        openSecurityCenterModal();
+      });
       document.getElementById("menuShareAppBtn")?.addEventListener("click", () => {
         document.getElementById("fbAccountMenuDropdown").classList.add("hidden");
         openShareModalForApp();
@@ -5295,6 +5938,7 @@
         li.addEventListener("click", () => {
           const f = li.dataset.filter;
           if (f === "my-profile") { openProfilePage(currentUser.name); return; }
+          if (f === "security-center") { openSecurityCenterModal(); return; }
           if (f === "give-feedback") { openUserFeedbackModal(); return; }
           if (f === "feedback-insights") { openFeedbackAnalyticsModal(); return; }
           if (f === "share-app") { openShareModalForApp(); return; }
@@ -5336,6 +5980,37 @@
       document.getElementById("closeVipCreatorModalBtn")?.addEventListener("click", () => document.getElementById("vipCreatorModal").classList.remove("open"));
       document.getElementById("closeUserFeedbackModalBtn")?.addEventListener("click", () => document.getElementById("userFeedbackModal").classList.remove("open"));
       document.getElementById("closeFeedbackAnalyticsModalBtn")?.addEventListener("click", () => document.getElementById("feedbackAnalyticsModal").classList.remove("open"));
+      document.getElementById("closeExternalLinkGuardBtn")?.addEventListener("click", () => document.getElementById("externalLinkGuardModal").classList.remove("open"));
+      document.getElementById("closeSecurityCenterBtn")?.addEventListener("click", () => document.getElementById("securityCenterModal").classList.remove("open"));
+      document.getElementById("closeReportScamBtn")?.addEventListener("click", () => document.getElementById("reportScamModal").classList.remove("open"));
+
+      // SECURITY CENTER & REPORT SCAM SUBMISSION
+      document.getElementById("refreshSecurityAlertsBtn")?.addEventListener("click", syncSecurityAlertsFromCloud);
+      document.getElementById("reportScamForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const suspect = document.getElementById("reportSuspectNameInput").value.trim();
+        const contact = document.getElementById("reportSuspectContactInput").value.trim();
+        const threatType = document.getElementById("reportThreatTypeSelect").value || "Phishing / Scam Attempt";
+        const evidence = document.getElementById("reportThreatEvidenceInput").value.trim();
+        const shouldBlock = Boolean(document.getElementById("reportAutoBlockCheck")?.checked);
+        if (!suspect || !evidence) return;
+
+        if (shouldBlock && !isSelfAccount(suspect)) {
+          blockUserAccount(suspect);
+        }
+        await logSecurityThreatAlert({
+          suspectName: suspect,
+          suspectContact: contact,
+          threatType,
+          severity: "critical",
+          channel: "Community Report",
+          evidence,
+          actionTaken: shouldBlock ? "Reported & Blocked" : "Reported & Flagged",
+          showBanner: true
+        });
+        document.getElementById("reportScamModal").classList.remove("open");
+        showToast(`🚨 Security alert broadcasted & ${suspect} flagged!`);
+      });
 
       // USER FEEDBACK FORM & ANALYTICS CONTROLS
       document.querySelectorAll("#feedbackStarsRow .feedback-star-btn").forEach((btn) => {
@@ -5489,7 +6164,7 @@
       });
       document.getElementById("photoUrlInput")?.addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        if (val) {
+        if (val && isSafeHttpUrl(val)) {
           pendingMedia = { type: "photo", url: val, label: "📷 Photo URL Attached", meta: {}, rawFile: null, uploadPromise: null };
           renderAttachmentBadge();
         }
@@ -5566,7 +6241,7 @@
       });
       document.getElementById("musicUrlInput")?.addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        if (!val) return;
+        if (!val || !isSafeHttpUrl(val)) return;
         const cleanTitle = document.getElementById("musicTitleInput").value.trim() || "Music Track";
         pendingMedia = {
           type: "music",
@@ -5633,12 +6308,28 @@
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
       });
 
-      // POST FORM SUBMISSION
+      // POST FORM SUBMISSION WITH REAL-TIME ANTI-PHISHING & SCAM INTERCEPTION
       document.getElementById("postForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const text = document.getElementById("postInput").value.trim();
         if (!text && !pendingMedia.url) {
           showToast("Write something or attach a photo, video, link, song, or voice note first!");
+          return;
+        }
+
+        const threatScan = scanContentForThreats(text, pendingMedia.url);
+        if (threatScan.isThreat && threatScan.severity === "critical") {
+          await logSecurityThreatAlert({
+            suspectName: currentUser.name,
+            suspectContact: currentUser.email || currentUser.phone || "",
+            threatType: "Phishing / Fraudulent Post Blocked",
+            severity: "critical",
+            channel: "Feed Composer",
+            evidence: `${threatScan.reasons[0]} — Content: "${text || pendingMedia.url}"`,
+            actionTaken: "Post Blocked Automatically",
+            showBanner: true
+          });
+          showToast("🚨 Post blocked by LeafSocial Anti-Phishing Shield!");
           return;
         }
 
@@ -5694,6 +6385,7 @@
           if (activeProfileUser && isSelfAccount(activeProfileUser)) renderProfileTabBody();
 
           document.getElementById("postInput").value = "";
+          document.getElementById("composerSecurityWarning")?.classList.add("hidden");
           clearPendingMedia();
           ["photoStudioPanel", "videoAttachmentPanel", "musicAttachmentPanel", "voiceAttachmentPanel", "emojiPickerPanel"].forEach((id) => {
             document.getElementById(id)?.classList.add("hidden");
@@ -5740,7 +6432,7 @@
       });
       document.getElementById("storyImageUrl")?.addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        if (val && val !== "Uploaded picture attached") {
+        if (val && val !== "Uploaded picture attached" && isSafeHttpUrl(val)) {
           draftStoryImage = val;
           draftStoryFile = null;
           updateStoryModalPreview();
@@ -5756,7 +6448,7 @@
       });
       document.getElementById("storyVideoUrl")?.addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        if (val && val !== "Uploaded video attached") {
+        if (val && val !== "Uploaded video attached" && isSafeHttpUrl(val)) {
           draftStoryVideo = val;
           draftStoryVideoFile = null;
           updateStoryModalPreview();
@@ -5851,12 +6543,17 @@
 
       document.getElementById("editProfileForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const payoutInput = document.getElementById("editPayoutLink").value.trim();
+        if (payoutInput && !isSafeHttpUrl(payoutInput)) {
+          showToast("🚨 Payout link must be a valid HTTPS URL (e.g. https://paystack.com/pay/...).");
+          return;
+        }
         await syncCurrentUserProfileEverywhere({
           name: document.getElementById("editDisplayName").value.trim() || currentUser.name,
           email: document.getElementById("editProfileEmail").value.trim(),
           phone: document.getElementById("editProfilePhone").value.trim(),
           bio: document.getElementById("editProfileBio").value.trim(),
-          payoutLink: document.getElementById("editPayoutLink").value.trim(),
+          payoutLink: payoutInput,
           location: document.getElementById("editProfileLocation").value.trim(),
           interest: document.getElementById("editProfileInterest").value.trim(),
           avatarUrl: document.getElementById("editAvatarUrl").value.trim(),
@@ -5975,6 +6672,22 @@
         const inp = document.getElementById("miniChatInput");
         const text = inp.value.trim();
         if (!text || !activeChatUser) return;
+
+        const threat = scanContentForThreats(text);
+        if (threat.isThreat && threat.severity === "critical") {
+          await logSecurityThreatAlert({
+            suspectName: currentUser.name,
+            threatType: "Phishing / OTP Scam Message Blocked",
+            severity: "critical",
+            channel: `Messenger → ${activeChatUser}`,
+            evidence: `${threat.reasons[0]} — Message: "${text}"`,
+            actionTaken: "Message Blocked",
+            showBanner: true
+          });
+          showToast("🚨 Message blocked by Anti-Phishing Shield (OTP/scam keywords detected).");
+          return;
+        }
+
         const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         chatLogs[activeChatUser] = [...(chatLogs[activeChatUser] || []), { from: "me", text, time: timeStr }];
         persistChatLogs();
