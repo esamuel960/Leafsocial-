@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeafSocial — VIP Invitation &amp; Launch Poster</title>
+  <meta name="description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators." />
+
+  <!-- Open Graph & Twitter Card Meta Tags for .jpg Poster -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LeafSocial" />
+  <meta property="og:title" content="LeafSocial — Connect, Share & Grow Your Community." />
+  <meta property="og:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators." />
+  <meta property="og:url" content="https://leafsocial-lilac.vercel.app/?vip=1#signup" />
+  <meta property="og:image" content="https://leafsocial-lilac.vercel.app/og-poster.jpg" />
+  <meta property="og:image:secure_url" content="https://leafsocial-lilac.vercel.app/og-poster.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1080" />
+  <meta property="og:image:height" content="1350" />
+  <meta property="og:image:alt" content="LeafSocial Official Launch Poster" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LeafSocial — Connect, Share & Grow Your Community." />
+  <meta name="twitter:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators." />
+  <meta name="twitter:image" content="https://leafsocial-lilac.vercel.app/og-poster.jpg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: #eef4f0;
+      color: #161d19;
+    }
+
+    body.embed-mode {
+      background: transparent;
+      padding: 0 !important;
+      min-height: auto !important;
+    }
+    body.embed-mode #studioControls {
+      display: none !important;
+    }
+
+    .poster-card {
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(circle at 92% 8%, rgba(214, 241, 224, 0.72) 0%, rgba(255, 255, 255, 0) 42%),
+        radial-gradient(circle at 8% 92%, rgba(214, 241, 224, 0.72) 0%, rgba(255, 255, 255, 0) 45%);
+      border: 2px solid #b8dec6;
+      box-shadow: 0 22px 50px -15px rgba(20, 83, 45, 0.14);
+    }
+
+    .feature-tile {
+      background: rgba(242, 249, 245, 0.85);
+      border: 1.5px solid #cfe6d8;
+    }
+
+    .cta-box {
+      background: rgba(242, 249, 245, 0.9);
+      border: 1.5px solid #489d6b;
+    }
+
+    #qrcode img,
+    #qrcode canvas {
+      border-radius: 6px;
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-6 px-4">
+
+  <!-- Studio Controls -->
+  <div id="studioControls" class="w-full max-w-[560px] mb-5 bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+        <span class="text-sm font-extrabold text-slate-900">LeafSocial VIP Link &amp; Poster Studio</span>
+      </div>
+      <span id="syncPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+        ● Supabase Ready
+      </span>
+    </div>
+
+    <!-- Platform Selector Pills -->
+    <div class="mb-3">
+      <span class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1.5">Channel Preset</span>
+      <div id="platformButtons" class="flex flex-wrap gap-1.5">
+        <button type="button" data-platform="whatsapp" class="plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer">WhatsApp</button>
+        <button type="button" data-platform="facebook" class="plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 cursor-pointer">Facebook</button>
+        <button type="button" data-platform="instagram" class="plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 cursor-pointer">Instagram</button>
+        <button type="button" data-platform="tiktok" class="plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 cursor-pointer">TikTok</button>
+        <button type="button" data-platform="youtube" class="plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 cursor-pointer">YouTube</button>
+        <button type="button" data-platform="x" class="plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 cursor-pointer">X</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div>
+        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1">Headline</label>
+        <input
+          type="text"
+          id="headlineInput"
+          value="Connect, Share & Grow Your Community."
+          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+        />
+      </div>
+      <div>
+        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1">VIP Invitation Link</label>
+        <input
+          type="url"
+          id="linkInput"
+          value="https://leafsocial-lilac.vercel.app/?vip=1&utm_source=whatsapp&utm_medium=vip_invite#signup"
+          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+      <button
+        type="button"
+        id="saveJpgBtn"
+        class="flex-1 min-w-[140px] py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition cursor-pointer"
+      >
+        ⬇️ Save og-poster.jpg
+      </button>
+      <button
+        type="button"
+        id="copyCleanLinkBtn"
+        class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-xs transition cursor-pointer"
+      >
+        📋 Copy VIP Invite
+      </button>
+      <button
+        type="button"
+        id="copyEmbedBtn"
+        class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+      >
+        &lt;/&gt; Embed HTML
+      </button>
+    </div>
+
+    <div id="toastBox" class="hidden mt-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center"></div>
+  </div>
+
+  <!-- POSTER CARD -->
+  <main class="w-full flex justify-center">
+    <article
+      id="posterCard"
+      class="poster-card relative w-full max-w-[540px] rounded-[28px] p-6 sm:p-9 flex flex-col justify-between"
+      style="min-height: 675px;"
+    >
+      <header class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#1f8a4c] flex items-center justify-center shadow-sm flex-shrink-0">
+            <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-[28px] font-black tracking-tight text-slate-900 leading-none">LeafSocial</div>
+            <div class="text-[11px] font-extrabold text-[#1f8a4c] tracking-[0.08em] uppercase mt-1.5">
+              SOCIAL · MEDIA · COMMUNITY
+            </div>
+          </div>
+        </div>
+
+        <span
+          id="livePill"
+          class="px-4 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-50 border border-amber-300 text-amber-800 flex items-center gap-1.5 flex-shrink-0"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          VIP ACCESS
+        </span>
+      </header>
+
+      <section class="my-7">
+        <div class="inline-flex items-center gap-1.5 text-[#1f8a4c] text-xs font-extrabold uppercase tracking-wide mb-3">
+          <span>🌿</span>
+          <span>YOUR FRESH SPACE ONLINE</span>
+        </div>
+
+        <h1
+          id="posterHeadline"
+          class="text-[34px] sm:text-[42px] font-black text-[#121915] leading-[1.08] tracking-tight"
+        >
+          Connect, Share &amp; Grow Your Community.
+        </h1>
+
+        <p class="text-[15px] sm:text-[16px] text-slate-600 mt-4 leading-relaxed font-medium">
+          Post photos, videos, original music tracks, and live voice notes. Chat in real time &amp; support creators.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+          <div class="feature-tile rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">📷</span>
+            <div>
+              <div class="text-[13px] font-extrabold text-slate-900">Photos &amp; Videos</div>
+              <div class="text-[11px] font-semibold text-[#1f8a4c] mt-0.5">Built-in media studio</div>
+            </div>
+          </div>
+
+          <div class="feature-tile rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">🎙️</span>
+            <div>
+              <div class="text-[13px] font-extrabold text-slate-900">Music &amp; Voice</div>
+              <div class="text-[11px] font-semibold text-[#1f8a4c] mt-0.5">Record &amp; share audio</div>
+            </div>
+          </div>
+
+          <div class="feature-tile rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">💬</span>
+            <div>
+              <div class="text-[13px] font-extrabold text-slate-900">Real-Time Chat</div>
+              <div class="text-[11px] font-semibold text-[#1f8a4c] mt-0.5">Messenger &amp; 24h stories</div>
+            </div>
+          </div>
+
+          <div class="feature-tile rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">💸</span>
+            <div>
+              <div class="text-[13px] font-extrabold text-slate-900">Creator Tips</div>
+              <div class="text-[11px] font-semibold text-[#1f8a4c] mt-0.5">Direct fan support</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="cta-box rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="min-w-0 flex-1">
+          <div id="ctaEyebrow" class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#1f8a4c]">
+            EXCLUSIVE VIP INVITE · CREATE YOUR ACCOUNT
+          </div>
+          <a
+            id="ctaDomainLink"
+            href="https://leafsocial-lilac.vercel.app/?vip=1&utm_source=whatsapp&utm_medium=vip_invite#signup"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block text-lg sm:text-[21px] font-black text-slate-900 hover:text-[#1f8a4c] transition truncate mt-0.5"
+          >
+            leafsocial-lilac.vercel.app
+          </a>
+        </div>
+
+        <div class="flex items-center gap-3 self-start sm:self-center flex-shrink-0">
+          <a
+            id="ctaActionButton"
+            href="https://leafsocial-lilac.vercel.app/?vip=1&utm_source=whatsapp&utm_medium=vip_invite#signup"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1f8a4c] hover:bg-[#176d3b] text-white font-extrabold text-xs sm:text-sm shadow-sm transition whitespace-nowrap"
+          >
+            <span>Join Free Now</span>
+            <span>→</span>
+          </a>
+
+          <div class="bg-white p-1.5 rounded-xl border border-emerald-200 shadow-2xs" title="Scan to open VIP link">
+            <div id="qrcode"></div>
+          </div>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
+    const BASE_VIP_URL = "https://leafsocial-lilac.vercel.app/?vip=1";
+
+    const PLATFORM_TEMPLATES = {
+      whatsapp: {
+        label: "WhatsApp",
+        buildUrl: () => `${BASE_VIP_URL}&utm_source=whatsapp&utm_medium=vip_invite#signup`,
+        buildText: (url) => `🌿 You’re invited as a VIP Founding Creator on LeafSocial!\nPost photos, videos, original music tracks & live voice notes, chat in real time & get direct tips.\n\n👉 Claim VIP access: ${url}`
+      },
+      facebook: {
+        label: "Facebook",
+        buildUrl: () => `${BASE_VIP_URL}&utm_source=facebook&utm_medium=vip_invite#signup`,
+        buildText: (url) => `★ VIP Invite: Connect, Share & Grow Your Community on LeafSocial.\nPhotos & videos, music & voice notes, real-time chat & 24h stories, plus direct creator tips.\n\nJoin free here: ${url}`
+      },
+      instagram: {
+        label: "Instagram",
+        buildUrl: () => `${BASE_VIP_URL}&utm_source=instagram&utm_medium=vip_invite#signup`,
+        buildText: (url) => `🌿 LeafSocial VIP Creator Invite\nShare photos, videos, music tracks & voice notes in a fresh space built for real community.\n\n🔗 VIP Link: ${url}`
+      },
+      tiktok: {
+        label: "TikTok",
+        buildUrl: () => `${BASE_VIP_URL}&utm_source=tiktok&utm_medium=vip_invite#signup`,
+        buildText: (url) => `★ VIP Access on LeafSocial!\nDrop your tracks, skits, photos & voice notes, chat live, and get direct creator tips.\n\nJoin here: ${url}`
+      },
+      youtube: {
+        label: "YouTube",
+        buildUrl: () => `${BASE_VIP_URL}&utm_source=youtube&utm_medium=vip_invite#signup`,
+        buildText: (url) => `🌿 Join LeafSocial (VIP Creator Invite)\nConnect, share photos, videos, music & voice notes, chat in real time, and support creators directly.\n\n👉 Claim your VIP spot: ${url}`
+      },
+      x: {
+        label: "X",
+        buildUrl: () => `${BASE_VIP_URL}&utm_source=x&utm_medium=vip_invite#signup`,
+        buildText: (url) => `★ VIP Invite to LeafSocial — photos & videos, music & voice notes, real-time chat & creator tips.\n\n${url}`
+      }
+    };
+
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    function localStorePush(key, item) {
+      try {
+        const current = JSON.parse(localStorage.getItem(key) || "[]");
+        current.unshift({ ...item, ts: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(current.slice(0, 100)));
+      } catch {}
+    }
+
+    async function logToSupabase(table, payload) {
+      localStorePush(`leafsocial_${table}`, payload);
+      if (!sb) return false;
+      const { error } = await sb.from(table).insert([payload]);
+      return !error;
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = params.get("embed") === "1";
+      if (isEmbed) document.body.classList.add("embed-mode");
+
+      let currentPlatform = (params.get("utm_source") || "whatsapp").toLowerCase();
+      if (!PLATFORM_TEMPLATES[currentPlatform]) currentPlatform = "whatsapp";
+
+      const headlineInput = document.getElementById("headlineInput");
+      const posterHeadline = document.getElementById("posterHeadline");
+      const linkInput = document.getElementById("linkInput");
+      const ctaDomainLink = document.getElementById("ctaDomainLink");
+      const ctaActionButton = document.getElementById("ctaActionButton");
+      const livePill = document.getElementById("livePill");
+      const ctaEyebrow = document.getElementById("ctaEyebrow");
+      const syncPill = document.getElementById("syncPill");
+      const qrContainer = document.getElementById("qrcode");
+
+      if (params.get("headline")) {
+        headlineInput.value = params.get("headline");
+        posterHeadline.textContent = params.get("headline");
+      }
+
+      const showToast = (msg) => {
+        const box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+        setTimeout(() => box.classList.add("hidden"), 3200);
+      };
+
+      const highlightPlatformButton = (plat) => {
+        document.querySelectorAll(".plat-btn").forEach((btn) => {
+          const active = btn.dataset.platform === plat;
+          btn.className = active
+            ? "plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer"
+            : "plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 cursor-pointer";
+        });
+      };
+
+      const updatePoster = (rawUrl) => {
+        const cleanUrl = (rawUrl || "").trim() || PLATFORM_TEMPLATES[currentPlatform].buildUrl();
+        ctaDomainLink.href = cleanUrl;
+        ctaActionButton.href = cleanUrl;
+
+        try {
+          const parsed = new URL(cleanUrl);
+          ctaDomainLink.textContent = parsed.host;
+        } catch {
+          ctaDomainLink.textContent = "leafsocial-lilac.vercel.app";
+        }
+
+        const isVip = cleanUrl.toLowerCase().includes("vip");
+        if (isVip) {
+          livePill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> VIP ACCESS`;
+          livePill.className = "px-4 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-50 border border-amber-300 text-amber-800 flex items-center gap-1.5 flex-shrink-0";
+          ctaEyebrow.textContent = "EXCLUSIVE VIP INVITE · CREATE YOUR ACCOUNT";
+        } else {
+          livePill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#1f8a4c]"></span> NOW LIVE`;
+          livePill.className = "px-4 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-white/80 border border-[#9fd1b3] text-[#186e3c] flex items-center gap-1.5 flex-shrink-0";
+          ctaEyebrow.textContent = "JOIN FREE TODAY · CREATE YOUR ACCOUNT";
+        }
+
+        if (window.QRCode && qrContainer) {
+          qrContainer.innerHTML = "";
+          new QRCode(qrContainer, {
+            text: cleanUrl,
+            width: 52,
+            height: 52,
+            colorDark: "#121915",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      };
+
+      const initialUrl = params.get("link") || PLATFORM_TEMPLATES[currentPlatform].buildUrl();
+      linkInput.value = initialUrl;
+      highlightPlatformButton(currentPlatform);
+      updatePoster(initialUrl);
+
+      document.querySelectorAll(".plat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentPlatform = btn.dataset.platform;
+          highlightPlatformButton(currentPlatform);
+          const nextUrl = PLATFORM_TEMPLATES[currentPlatform].buildUrl();
+          linkInput.value = nextUrl;
+          updatePoster(nextUrl);
+          showToast(`Selected ${PLATFORM_TEMPLATES[currentPlatform].label} VIP link`);
+        });
+      });
+
+      const connected = await logToSupabase("traffic_visits", {
+        path: window.location.pathname + window.location.search,
+        metadata: {
+          target_url: initialUrl,
+          platform: currentPlatform,
+          is_vip: initialUrl.toLowerCase().includes("vip"),
+          embed: isEmbed,
+          referrer: document.referrer || "direct"
+        }
+      });
+      if (syncPill) {
+        syncPill.textContent = connected ? "● Supabase Connected" : "● LocalStorage Fallback";
+      }
+
+      [ctaDomainLink, ctaActionButton].forEach((el) => {
+        el.addEventListener("click", () => {
+          logToSupabase("traffic_visits", {
+            path: "/vip-cta-click",
+            metadata: {
+              destination: linkInput.value.trim(),
+              platform: currentPlatform
+            }
+          });
+        });
+      });
+
+      headlineInput.addEventListener("input", (e) => {
+        posterHeadline.textContent = e.target.value.trim() || "Connect, Share & Grow Your Community.";
+      });
+
+      linkInput.addEventListener("input", (e) => {
+        updatePoster(e.target.value);
+      });
+
+      const copyClipboard = async (text) => {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+      };
+
+      document.getElementById("copyCleanLinkBtn").addEventListener("click", async () => {
+        const url = linkInput.value.trim() || PLATFORM_TEMPLATES[currentPlatform].buildUrl();
+        const tpl = PLATFORM_TEMPLATES[currentPlatform];
+        const message = tpl ? tpl.buildText(url) : `🌿 LeafSocial VIP Invite:\n${url}`;
+        await copyClipboard(message);
+        showToast(`✅ Copied ${tpl ? tpl.label : "VIP"} invitation & link!`);
+      });
+
+      document.getElementById("copyEmbedBtn").addEventListener("click", async () => {
+        const url = encodeURIComponent(linkInput.value.trim());
+        const hl = encodeURIComponent(headlineInput.value.trim() || "Connect, Share & Grow Your Community.");
+        const base = window.location.href.split("?")[0].split("#")[0];
+        const iframe = `<iframe src="${base}?embed=1&link=${url}&headline=${hl}" width="100%" height="700" style="max-width:560px;border:none;overflow:hidden;" loading="lazy" title="LeafSocial VIP Poster"></iframe>`;
+        await copyClipboard(iframe);
+        showToast("✅ Website <iframe> embed code copied!");
+      });
+
+      document.getElementById("saveJpgBtn").addEventListener("click", () => {
+        const headline = headlineInput.value.trim() || "Connect, Share & Grow Your Community.";
+        const currentUrl = linkInput.value.trim();
+        const isVip = currentUrl.toLowerCase().includes("vip");
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        const topRightGlow = ctx.createRadialGradient(960, 120, 20, 960, 120, 460);
+        topRightGlow.addColorStop(0, "rgba(214, 241, 224, 0.78)");
+        topRightGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = topRightGlow;
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        const bottomLeftGlow = ctx.createRadialGradient(120, 1220, 20, 120, 1220, 500);
+        bottomLeftGlow.addColorStop(0, "rgba(214, 241, 224, 0.78)");
+        bottomLeftGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = bottomLeftGlow;
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        ctx.strokeStyle = "#b8dec6";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(36, 36, 1008, 1278, 36);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1f8a4c";
+        ctx.beginPath();
+        ctx.roundRect(76, 82, 86, 86, 22);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(140, 100);
+        ctx.bezierCurveTo(112, 100, 94, 114, 90, 140);
+        ctx.bezierCurveTo(89, 147, 91, 153, 95, 156);
+        ctx.bezierCurveTo(120, 155, 138, 137, 140, 112);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#121915";
+        ctx.font = "900 48px Inter, Arial, sans-serif";
+        ctx.fillText("LeafSocial", 184, 130);
+
+        ctx.fillStyle = "#1f8a4c";
+        ctx.font = "800 20px Inter, Arial, sans-serif";
+        ctx.fillText("SOCIAL · MEDIA · COMMUNITY", 184, 160);
+
+        ctx.fillStyle = isVip ? "#fef3c7" : "#ffffff";
+        ctx.strokeStyle = isVip ? "#f59e0b" : "#9fd1b3";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(796, 98, 206, 48, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isVip ? "#92400e" : "#186e3c";
+        ctx.font = "800 20px Inter, Arial, sans-serif";
+        ctx.fillText(isVip ? "★ VIP ACCESS" : "• NOW LIVE", 834, 129);
+
+        ctx.fillStyle = "#1f8a4c";
+        ctx.font = "800 23px Inter, Arial, sans-serif";
+        ctx.fillText("🌿 YOUR FRESH SPACE ONLINE", 76, 272);
+
+        ctx.fillStyle = "#121915";
+        ctx.font = "900 68px Inter, Arial, sans-serif";
+        const words = headline.split(" ");
+        let line = "";
+        let yPos = 366;
+        words.forEach((w) => {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > 920 && line) {
+            ctx.fillText(line, 76, yPos);
+            line = w;
+            yPos += 84;
+          } else {
+            line = test;
+          }
+        });
+        if (line) ctx.fillText(line, 76, yPos);
+
+        ctx.fillStyle = "#4b5b52";
+        ctx.font = "500 30px Inter, Arial, sans-serif";
+        ctx.fillText("Post photos, videos, original music tracks, and live", 76, 610);
+        ctx.fillText("voice notes. Chat in real time & support creators.", 76, 652);
+
+        const tiles = [
+          { icon: "📷", title: "Photos & Videos", sub: "Built-in media studio" },
+          { icon: "🎙️", title: "Music & Voice", sub: "Record & share audio" },
+          { icon: "💬", title: "Real-Time Chat", sub: "Messenger & 24h stories" },
+          { icon: "💸", title: "Creator Tips", sub: "Direct fan support" }
+        ];
+        tiles.forEach((t, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = 76 + col * 476;
+          const y = 716 + row * 185;
+
+          ctx.fillStyle = "rgba(242, 249, 245, 0.9)";
+          ctx.strokeStyle = "#cfe6d8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(x, y, 452, 160, 26);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = "44px Arial, sans-serif";
+          ctx.fillText(t.icon, x + 28, y + 90);
+
+          ctx.fillStyle = "#121915";
+          ctx.font = "800 28px Inter, Arial, sans-serif";
+          ctx.fillText(t.title, x + 98, y + 74);
+
+          ctx.fillStyle = "#1f8a4c";
+          ctx.font = "600 22px Inter, Arial, sans-serif";
+          ctx.fillText(t.sub, x + 98, y + 112);
+        });
+
+        ctx.fillStyle = "rgba(242, 249, 245, 0.92)";
+        ctx.strokeStyle = "#489d6b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(76, 1110, 928, 168, 28);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1f8a4c";
+        ctx.font = "800 21px Inter, Arial, sans-serif";
+        ctx.fillText(
+          isVip ? "EXCLUSIVE VIP INVITE · CREATE YOUR ACCOUNT" : "JOIN FREE TODAY · CREATE YOUR ACCOUNT",
+          112,
+          1166
+        );
+
+        ctx.fillStyle = "#121915";
+        ctx.font = "900 38px Inter, Arial, sans-serif";
+        ctx.fillText("leafsocial-lilac.vercel.app", 112, 1222);
+
+        ctx.fillStyle = "#1f8a4c";
+        ctx.beginPath();
+        ctx.roundRect(692, 1154, 276, 78, 20);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 26px Inter, Arial, sans-serif";
+        ctx.fillText("Join Free Now →", 726, 1202);
+
+        const a = document.createElement("a");
+        a.download = "og-poster.jpg";
+        a.href = canvas.toDataURL("image/jpeg", 0.95);
+        a.click();
+        showToast("🎉 Downloaded og-poster.jpg!");
+      });
+    });
+  </script>
+</body>
+</html>
