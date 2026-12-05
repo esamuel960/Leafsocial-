@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeafSocial — Official Launch Poster</title>
-  <meta name="description" content="Connect, Share & Grow Your Community. Post photos, videos, original music tracks, and live voice notes on LeafSocial." />
+  <title>LeafSocial — Connect, Share &amp; Grow Your Community</title>
+  <meta name="description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators." />
 
-  <!-- Open Graph & Twitter Card Meta Tags for Link Previews -->
+  <!-- Open Graph & Twitter Card Meta Tags (Displays poster preview when link is pasted) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="LeafSocial" />
-  <meta property="og:title" content="LeafSocial — Connect, Share & Grow Your Community" />
-  <meta property="og:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators you love." />
+  <meta property="og:title" content="LeafSocial — Connect, Share & Grow Your Community." />
+  <meta property="og:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators." />
   <meta property="og:url" content="https://leafsocial-lilac.vercel.app/?signup=1#signup" />
   <meta property="og:image" content="https://leafsocial-lilac.vercel.app/og-poster.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1080" />
   <meta property="og:image:height" content="1350" />
+
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="LeafSocial — Connect, Share & Grow Your Community" />
-  <meta name="twitter:description" content="Post photos, videos, original music tracks, and live voice notes. Join free today!" />
+  <meta name="twitter:title" content="LeafSocial — Connect, Share & Grow Your Community." />
+  <meta name="twitter:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators." />
   <meta name="twitter:image" content="https://leafsocial-lilac.vercel.app/og-poster.png" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -27,65 +28,85 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
   <style>
     * {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
+
     body {
-      background: #f0f4f1;
-      color: #1a211d;
+      background: #eef4f0;
+      color: #161d19;
     }
+
+    /* Clean embed mode when loaded via ?embed=1 */
     body.embed-mode {
       background: transparent;
       padding: 0 !important;
       min-height: auto !important;
     }
-    body.embed-mode #controlToolbar,
-    body.embed-mode #feedbackPanel {
+    body.embed-mode #studioControls {
       display: none !important;
     }
+
+    /* Exact soft radial mint glow from your uploaded poster */
+    .poster-card {
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(circle at 92% 8%, rgba(214, 241, 224, 0.72) 0%, rgba(255, 255, 255, 0) 42%),
+        radial-gradient(circle at 8% 92%, rgba(214, 241, 224, 0.72) 0%, rgba(255, 255, 255, 0) 45%);
+      border: 2px solid #b8dec6;
+      box-shadow: 0 22px 50px -15px rgba(20, 83, 45, 0.14);
+    }
+
+    .feature-tile {
+      background: rgba(242, 249, 245, 0.85);
+      border: 1.5px solid #cfe6d8;
+    }
+
+    .cta-box {
+      background: rgba(242, 249, 245, 0.9);
+      border: 1.5px solid #489d6b;
+    }
+
     #qrcode img,
     #qrcode canvas {
-      border-radius: 8px;
+      border-radius: 6px;
       display: block;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center py-6 px-4">
 
-  <!-- Control Toolbar -->
-  <div id="controlToolbar" class="w-full max-w-3xl mb-6 bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-      <div>
-        <h1 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-          LeafSocial Poster &amp; Link Studio
-        </h1>
-        <p class="text-xs text-slate-600 mt-0.5">Connected to Supabase (<span class="font-mono text-emerald-700">hgqcflcebwulalpatdxk</span>) with automatic localStorage fallback.</p>
+  <!-- Studio Controls (Hidden automatically when ?embed=1) -->
+  <div id="studioControls" class="w-full max-w-[560px] mb-5 bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+        <span class="text-sm font-extrabold text-slate-900">LeafSocial Poster &amp; Share Link</span>
       </div>
-      <span id="dbStatusBadge" class="self-start md:self-auto px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-        ● Syncing...
+      <span id="syncPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+        ● Supabase Ready
       </span>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Poster Headline</label>
+        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1">Headline</label>
         <input
           type="text"
           id="headlineInput"
           value="Connect, Share & Grow Your Community."
-          class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
         />
       </div>
       <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Destination Link (Standard or VIP)</label>
+        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1">Target / VIP Link</label>
         <input
           type="url"
-          id="targetLinkInput"
+          id="linkInput"
           value="https://leafsocial-lilac.vercel.app/?signup=1#signup"
-          placeholder="https://leafsocial-lilac.vercel.app/?vip=1#signup"
-          class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
         />
       </div>
     </div>
@@ -93,192 +114,174 @@
     <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100">
       <button
         type="button"
-        id="downloadPosterBtn"
-        class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer"
+        id="savePngBtn"
+        class="flex-1 min-w-[140px] py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition cursor-pointer"
       >
-        ⬇️ Save PNG (With QR)
+        ⬇️ Save og-poster.png
       </button>
       <button
         type="button"
-        id="copyInviteBtn"
-        class="py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+        id="copyCleanLinkBtn"
+        class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-xs transition cursor-pointer"
       >
-        📋 Copy Share Link
+        📋 Copy Clean Share Text
       </button>
       <button
         type="button"
         id="copyEmbedBtn"
-        class="py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+        class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
       >
-        &lt;/&gt; Copy Website Embed
+        &lt;/&gt; Embed HTML
       </button>
     </div>
 
-    <div id="toastFeedback" class="hidden mt-3 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center"></div>
+    <div id="toastBox" class="hidden mt-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center"></div>
   </div>
 
-  <!-- POSTER CANVAS (Matching Uploaded Layout) -->
-  <div class="w-full flex justify-center">
-    <div
-      id="posterCanvas"
-      class="bg-white relative w-full max-w-[540px] rounded-3xl overflow-hidden shadow-xl border-2 border-emerald-600/30 p-6 sm:p-8 flex flex-col justify-between select-none"
+  <!-- REDESIGNED POSTER MATCHING UPLOADED IMAGE (231992.jpg) -->
+  <main class="w-full flex justify-center">
+    <article
+      id="posterCard"
+      class="poster-card relative w-full max-w-[540px] rounded-[28px] p-6 sm:p-9 flex flex-col justify-between"
       style="min-height: 675px;"
     >
-      <!-- Top Brand Bar -->
-      <div class="relative z-10 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center shadow-md">
-            <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Top Header: Leaf Logo + Title + Outline Pill Badge -->
+      <header class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#1f8a4c] flex items-center justify-center shadow-sm flex-shrink-0">
+            <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#ffffff"/>
-              <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
             </svg>
           </div>
           <div>
-            <div class="text-2xl font-black tracking-tight text-slate-900 leading-none">LeafSocial</div>
-            <div class="text-[11px] font-bold text-emerald-700 tracking-wide mt-1">SOCIAL · MEDIA · COMMUNITY</div>
+            <div class="text-2xl sm:text-[28px] font-black tracking-tight text-slate-900 leading-none">LeafSocial</div>
+            <div class="text-[11px] font-extrabold text-[#1f8a4c] tracking-[0.08em] uppercase mt-1.5">
+              SOCIAL · MEDIA · COMMUNITY
+            </div>
           </div>
         </div>
 
-        <span id="statusBadge" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 border border-emerald-200 text-emerald-800">
-          ● Now Live
+        <span
+          id="livePill"
+          class="px-4 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-white/80 border border-[#9fd1b3] text-[#186e3c] flex items-center gap-1.5 flex-shrink-0"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-[#1f8a4c]"></span>
+          NOW LIVE
         </span>
-      </div>
+      </header>
 
-      <!-- Center Hero Copy -->
-      <div class="relative z-10 my-6">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-3">
-          <span>🌿</span> Your Fresh Space Online
+      <!-- Hero Section -->
+      <section class="my-7">
+        <div class="inline-flex items-center gap-1.5 text-[#1f8a4c] text-xs font-extrabold uppercase tracking-wide mb-3">
+          <span>🌿</span>
+          <span>YOUR FRESH SPACE ONLINE</span>
         </div>
 
-        <h2 id="posterHeadlineText" class="text-3xl sm:text-4xl font-black text-slate-900 leading-[1.12] tracking-tight">
+        <h1
+          id="posterHeadline"
+          class="text-[34px] sm:text-[42px] font-black text-[#121915] leading-[1.08] tracking-tight"
+        >
           Connect, Share &amp; Grow Your Community.
-        </h2>
+        </h1>
 
-        <p class="text-sm sm:text-[15px] text-slate-600 mt-3 leading-relaxed">
+        <p class="text-[15px] sm:text-[16px] text-slate-600 mt-4 leading-relaxed font-medium">
           Post photos, videos, original music tracks, and live voice notes. Chat in real time &amp; support creators.
         </p>
 
-        <!-- Feature Cards Grid -->
-        <div class="grid grid-cols-2 gap-2.5 mt-5">
-          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3 flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-white border border-emerald-200 flex items-center justify-center text-lg">📷</span>
+        <!-- 2x2 Feature Cards Matching Reference -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+          <div class="feature-tile rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">📷</span>
             <div>
-              <div class="text-xs font-extrabold text-slate-900">Photos &amp; Videos</div>
-              <div class="text-[11px] text-emerald-700 font-semibold">Built-in media studio</div>
+              <div class="text-[13px] font-extrabold text-slate-900">Photos &amp; Videos</div>
+              <div class="text-[11px] font-semibold text-[#1f8a4c] mt-0.5">Built-in media studio</div>
             </div>
           </div>
 
-          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3 flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-white border border-emerald-200 flex items-center justify-center text-lg">🎙️</span>
+          <div class="feature-tile rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">🎙️</span>
             <div>
-              <div class="text-xs font-extrabold text-slate-900">Music &amp; Voice</div>
-              <div class="text-[11px] text-emerald-700 font-semibold">Record &amp; share audio</div>
+              <div class="text-[13px] font-extrabold text-slate-900">Music &amp; Voice</div>
+              <div class="text-[11px] font-semibold text-[#1f8a4c] mt-0.5">Record &amp; share audio</div>
             </div>
           </div>
 
-          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3 flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-white border border-emerald-200 flex items-center justify-center text-lg">💬</span>
+          <div class="feature-tile rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">💬</span>
             <div>
-              <div class="text-xs font-extrabold text-slate-900">Real-Time Chat</div>
-              <div class="text-[11px] text-emerald-700 font-semibold">Messenger &amp; 24h stories</div>
+              <div class="text-[13px] font-extrabold text-slate-900">Real-Time Chat</div>
+              <div class="text-[11px] font-semibold text-[#1f8a4c] mt-0.5">Messenger &amp; 24h stories</div>
             </div>
           </div>
 
-          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3 flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-white border border-emerald-200 flex items-center justify-center text-lg">💸</span>
+          <div class="feature-tile rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">💸</span>
             <div>
-              <div class="text-xs font-extrabold text-slate-900">Creator Tips</div>
-              <div class="text-[11px] text-emerald-700 font-semibold">Direct fan support</div>
+              <div class="text-[13px] font-extrabold text-slate-900">Creator Tips</div>
+              <div class="text-[11px] font-semibold text-[#1f8a4c] mt-0.5">Direct fan support</div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Bottom Call-to-Action & Scannable QR Card -->
-      <div class="relative z-10 bg-emerald-50/80 border-2 border-emerald-600/30 rounded-2xl p-4 flex items-center justify-between gap-4">
+      <!-- Bottom Call-to-Action Box Matching Uploaded Image -->
+      <footer class="cta-box rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="min-w-0 flex-1">
-          <div id="ctaSubheading" class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-            Join Free Today · Create Your Account
+          <div id="ctaEyebrow" class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#1f8a4c]">
+            JOIN FREE TODAY · CREATE YOUR ACCOUNT
           </div>
           <a
-            id="posterCtaLink"
+            id="ctaDomainLink"
             href="https://leafsocial-lilac.vercel.app/?signup=1#signup"
             target="_blank"
             rel="noopener noreferrer"
-            class="block text-base sm:text-lg font-black text-slate-900 hover:text-emerald-700 transition truncate mt-1"
+            class="block text-lg sm:text-[21px] font-black text-slate-900 hover:text-[#1f8a4c] transition truncate mt-0.5"
           >
             leafsocial-lilac.vercel.app
           </a>
+        </div>
+
+        <div class="flex items-center gap-3 self-start sm:self-center flex-shrink-0">
           <a
-            id="posterCtaButton"
+            id="ctaActionButton"
             href="https://leafsocial-lilac.vercel.app/?signup=1#signup"
             target="_blank"
             rel="noopener noreferrer"
-            class="mt-2.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1f8a4c] hover:bg-[#176d3b] text-white font-extrabold text-xs sm:text-sm shadow-sm transition whitespace-nowrap"
           >
             <span>Join Free Now</span>
             <span>→</span>
           </a>
-        </div>
 
-        <div class="bg-white p-2 rounded-2xl border border-emerald-200 shadow-sm flex-shrink-0 flex flex-col items-center">
-          <div id="qrcode"></div>
-          <span class="text-[9px] font-extrabold text-emerald-900 tracking-wider uppercase mt-1">Scan to Join</span>
+          <!-- Compact QR Code for Easy Scanning -->
+          <div class="bg-white p-1.5 rounded-xl border border-emerald-200 shadow-2xs" title="Scan to open link">
+            <div id="qrcode"></div>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quick Feedback Box -> Saves to public.user_feedback -->
-  <div id="feedbackPanel" class="w-full max-w-[540px] mt-5 bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
-    <label for="feedbackInput" class="block text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1.5">
-      Send Quick Feedback or Invite Note
-    </label>
-    <div class="flex gap-2">
-      <input
-        type="text"
-        id="feedbackInput"
-        placeholder="Drop a message or suggestion..."
-        class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-sm focus:outline-none focus:border-emerald-600"
-      />
-      <button
-        type="button"
-        id="sendFeedbackBtn"
-        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer"
-      >
-        Send
-      </button>
-    </div>
-  </div>
+      </footer>
+    </article>
+  </main>
 
   <script>
     const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
-    const DEFAULT_URL = "https://leafsocial-lilac.vercel.app/?signup=1#signup";
+    const DEFAULT_LINK = "https://leafsocial-lilac.vercel.app/?signup=1#signup";
 
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    function saveFallback(key, item) {
+    function localStorePush(key, item) {
       try {
-        const list = JSON.parse(localStorage.getItem(key) || "[]");
-        list.unshift({ ...item, saved_at: new Date().toISOString() });
-        localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
+        const current = JSON.parse(localStorage.getItem(key) || "[]");
+        current.unshift({ ...item, ts: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(current.slice(0, 100)));
       } catch {}
     }
 
-    async function persistRow(table, row) {
-      saveFallback(`leafsocial_${table}`, row);
-      if (!sb) return { ok: false, reason: "no-client" };
-      const { error } = await sb.from(table).insert([row]);
-      if (error) {
-        if (error.message && error.message.toLowerCase().includes("security")) {
-          await sb.from("security_alerts").insert([{
-            payload: { table, reason: error.message, page: window.location.href }
-          }]).catch(() => {});
-        }
-        return { ok: false, reason: error.message };
-      }
-      return { ok: true };
+    async function logToSupabase(table, payload) {
+      localStorePush(`leafsocial_${table}`, payload);
+      if (!sb) return false;
+      const { error } = await sb.from(table).insert([payload]);
+      return !error;
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
@@ -287,173 +290,165 @@
       if (isEmbed) document.body.classList.add("embed-mode");
 
       const headlineInput = document.getElementById("headlineInput");
-      const headlineText = document.getElementById("posterHeadlineText");
-      const targetLinkInput = document.getElementById("targetLinkInput");
-      const posterCtaLink = document.getElementById("posterCtaLink");
-      const posterCtaButton = document.getElementById("posterCtaButton");
-      const statusBadge = document.getElementById("statusBadge");
-      const ctaSubheading = document.getElementById("ctaSubheading");
-      const dbStatusBadge = document.getElementById("dbStatusBadge");
+      const posterHeadline = document.getElementById("posterHeadline");
+      const linkInput = document.getElementById("linkInput");
+      const ctaDomainLink = document.getElementById("ctaDomainLink");
+      const ctaActionButton = document.getElementById("ctaActionButton");
+      const livePill = document.getElementById("livePill");
+      const ctaEyebrow = document.getElementById("ctaEyebrow");
+      const syncPill = document.getElementById("syncPill");
       const qrContainer = document.getElementById("qrcode");
 
-      const paramLink = params.get("link");
-      const initialLink = paramLink || (params.get("vip") === "1" ? "https://leafsocial-lilac.vercel.app/?vip=1#signup" : DEFAULT_URL);
-      targetLinkInput.value = initialLink;
+      const initialUrl = params.get("link") || (params.get("vip") === "1" ? "https://leafsocial-lilac.vercel.app/?vip=1#signup" : DEFAULT_LINK);
+      linkInput.value = initialUrl;
 
       if (params.get("headline")) {
         headlineInput.value = params.get("headline");
-        headlineText.textContent = params.get("headline");
+        posterHeadline.textContent = params.get("headline");
       }
 
-      const showMsg = (msg) => {
-        const el = document.getElementById("toastFeedback");
-        el.textContent = msg;
-        el.classList.remove("hidden");
-        setTimeout(() => el.classList.add("hidden"), 3500);
+      const showToast = (msg) => {
+        const box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+        setTimeout(() => box.classList.add("hidden"), 3200);
       };
 
-      const syncPosterLink = (rawUrl) => {
-        const cleanUrl = (rawUrl || "").trim() || DEFAULT_URL;
-        posterCtaLink.href = cleanUrl;
-        posterCtaButton.href = cleanUrl;
+      const updatePoster = (rawUrl) => {
+        const cleanUrl = (rawUrl || "").trim() || DEFAULT_LINK;
+        ctaDomainLink.href = cleanUrl;
+        ctaActionButton.href = cleanUrl;
 
         try {
           const parsed = new URL(cleanUrl);
-          const displayPath = parsed.pathname && parsed.pathname !== "/" ? parsed.pathname : "";
-          posterCtaLink.textContent = `${parsed.host}${displayPath}${parsed.search}`;
+          ctaDomainLink.textContent = parsed.host;
         } catch {
-          posterCtaLink.textContent = cleanUrl.replace(/^https?:\/\//, "");
+          ctaDomainLink.textContent = "leafsocial-lilac.vercel.app";
         }
 
-        const looksVip = cleanUrl.toLowerCase().includes("vip");
-        if (looksVip) {
-          statusBadge.textContent = "★ VIP Access";
-          statusBadge.className = "px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-50 border border-amber-300 text-amber-800";
-          ctaSubheading.textContent = "Exclusive VIP Invite · Create Your Account";
+        const isVip = cleanUrl.toLowerCase().includes("vip");
+        if (isVip) {
+          livePill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> VIP ACCESS`;
+          livePill.className = "px-4 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-50 border border-amber-300 text-amber-800 flex items-center gap-1.5 flex-shrink-0";
+          ctaEyebrow.textContent = "EXCLUSIVE VIP INVITE · CREATE YOUR ACCOUNT";
         } else {
-          statusBadge.textContent = "● Now Live";
-          statusBadge.className = "px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 border border-emerald-200 text-emerald-800";
-          ctaSubheading.textContent = "Join Free Today · Create Your Account";
+          livePill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#1f8a4c]"></span> NOW LIVE`;
+          livePill.className = "px-4 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-white/80 border border-[#9fd1b3] text-[#186e3c] flex items-center gap-1.5 flex-shrink-0";
+          ctaEyebrow.textContent = "JOIN FREE TODAY · CREATE YOUR ACCOUNT";
         }
 
         if (window.QRCode && qrContainer) {
           qrContainer.innerHTML = "";
           new QRCode(qrContainer, {
             text: cleanUrl,
-            width: 82,
-            height: 82,
-            colorDark: "#082919",
+            width: 52,
+            height: 52,
+            colorDark: "#121915",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.M
           });
         }
       };
 
-      syncPosterLink(initialLink);
+      updatePoster(initialUrl);
 
-      // Log visit into traffic_visits
-      const visitResult = await persistRow("traffic_visits", {
+      // Persist visit to traffic_visits
+      const connected = await logToSupabase("traffic_visits", {
         path: window.location.pathname + window.location.search,
         metadata: {
-          target_link: initialLink,
-          is_vip: initialLink.toLowerCase().includes("vip"),
-          is_embed: isEmbed,
+          target_url: initialUrl,
+          is_vip: initialUrl.toLowerCase().includes("vip"),
+          embed: isEmbed,
           referrer: document.referrer || "direct"
         }
       });
-      if (dbStatusBadge) {
-        dbStatusBadge.textContent = visitResult.ok ? "● Supabase Connected" : "● Local Fallback Active";
+      if (syncPill) {
+        syncPill.textContent = connected ? "● Supabase Connected" : "● LocalStorage Fallback";
       }
 
-      // Track CTA clicks
-      [posterCtaLink, posterCtaButton].forEach((el) => {
+      [ctaDomainLink, ctaActionButton].forEach((el) => {
         el.addEventListener("click", () => {
-          persistRow("traffic_visits", {
-            path: "/cta-click",
-            metadata: {
-              destination: targetLinkInput.value.trim() || DEFAULT_URL,
-              headline: headlineInput.value.trim()
-            }
+          logToSupabase("traffic_visits", {
+            path: "/poster-cta-click",
+            metadata: { destination: linkInput.value.trim() || DEFAULT_LINK }
           });
         });
       });
 
       headlineInput.addEventListener("input", (e) => {
-        headlineText.textContent = e.target.value.trim() || "Connect, Share & Grow Your Community.";
+        posterHeadline.textContent = e.target.value.trim() || "Connect, Share & Grow Your Community.";
       });
 
-      targetLinkInput.addEventListener("input", (e) => {
-        syncPosterLink(e.target.value);
+      linkInput.addEventListener("input", (e) => {
+        updatePoster(e.target.value);
       });
 
-      const copyText = async (text) => {
+      const copyClipboard = async (text) => {
         if (navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(text);
         } else {
-          const textarea = document.createElement("textarea");
-          textarea.value = text;
-          document.body.appendChild(textarea);
-          textarea.select();
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
           document.execCommand("copy");
-          document.body.removeChild(textarea);
+          document.body.removeChild(ta);
         }
       };
 
-      document.getElementById("copyInviteBtn").addEventListener("click", async () => {
-        const currentUrl = targetLinkInput.value.trim() || DEFAULT_URL;
-        const inviteCaption = `🌿 Join me on LeafSocial! Share photos, videos, music tracks, and voice notes with friends & creators.\n\n👉 Join here: ${currentUrl}`;
-        await copyText(inviteCaption);
-        showMsg("✅ Link & invitation caption copied!");
+      // Copies ONLY clean caption + link (never raw HTML/JS)
+      document.getElementById("copyCleanLinkBtn").addEventListener("click", async () => {
+        const url = linkInput.value.trim() || DEFAULT_LINK;
+        const message = `🌿 Join me on LeafSocial!\nConnect, Share & Grow Your Community — post photos, videos, original music tracks & live voice notes:\n\n👉 Join here: ${url}`;
+        await copyClipboard(message);
+        showToast("✅ Clean invite message & link copied — ready to paste in WhatsApp!");
       });
 
       document.getElementById("copyEmbedBtn").addEventListener("click", async () => {
-        const currentUrl = encodeURIComponent(targetLinkInput.value.trim() || DEFAULT_URL);
-        const currentHeadline = encodeURIComponent(headlineInput.value.trim() || "Connect, Share & Grow Your Community.");
-        const basePage = window.location.href.split("?")[0].split("#")[0];
-        const embedSrc = `${basePage}?embed=1&link=${currentUrl}&headline=${currentHeadline}`;
-        const iframeCode = `<iframe src="${embedSrc}" width="100%" height="700" style="max-width:560px;border:none;overflow:hidden;" loading="lazy" title="LeafSocial Launch Poster"></iframe>`;
-        await copyText(iframeCode);
-        showMsg("✅ Website <iframe> embed code copied!");
+        const url = encodeURIComponent(linkInput.value.trim() || DEFAULT_LINK);
+        const hl = encodeURIComponent(headlineInput.value.trim() || "Connect, Share & Grow Your Community.");
+        const base = window.location.href.split("?")[0].split("#")[0];
+        const iframe = `<iframe src="${base}?embed=1&link=${url}&headline=${hl}" width="100%" height="700" style="max-width:560px;border:none;overflow:hidden;" loading="lazy" title="LeafSocial Poster"></iframe>`;
+        await copyClipboard(iframe);
+        showToast("✅ Website <iframe> embed code copied!");
       });
 
-      document.getElementById("sendFeedbackBtn").addEventListener("click", async () => {
-        const input = document.getElementById("feedbackInput");
-        const text = input.value.trim();
-        if (!text) return;
-        const res = await persistRow("user_feedback", {
-          content: text,
-          metadata: { source: "poster_page", target_link: targetLinkInput.value.trim() }
-        });
-        input.value = "";
-        showMsg(res.ok ? "✅ Saved to Supabase user_feedback!" : "✅ Saved locally (fallback active).");
-      });
-
-      document.getElementById("downloadPosterBtn").addEventListener("click", () => {
-        const customHeadline = headlineInput.value.trim() || "Connect, Share & Grow Your Community.";
-        const currentUrl = targetLinkInput.value.trim() || DEFAULT_URL;
-        const looksVip = currentUrl.toLowerCase().includes("vip");
-
-        let displayHost = "leafsocial-lilac.vercel.app";
-        try {
-          const parsed = new URL(currentUrl);
-          displayHost = `${parsed.host}${parsed.pathname !== "/" ? parsed.pathname : ""}${parsed.search}`;
-        } catch {}
+      // Exports exact 1080x1350 poster matching 231992.jpg as og-poster.png
+      document.getElementById("savePngBtn").addEventListener("click", () => {
+        const headline = headlineInput.value.trim() || "Connect, Share & Grow Your Community.";
+        const currentUrl = linkInput.value.trim() || DEFAULT_LINK;
+        const isVip = currentUrl.toLowerCase().includes("vip");
 
         const canvas = document.createElement("canvas");
         canvas.width = 1080;
         canvas.height = 1350;
         const ctx = canvas.getContext("2d");
 
+        // White base + subtle mint radial glows matching 231992.jpg
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, 1080, 1350);
 
-        ctx.strokeStyle = "#238b52";
-        ctx.lineWidth = 6;
+        const topRightGlow = ctx.createRadialGradient(960, 120, 20, 960, 120, 460);
+        topRightGlow.addColorStop(0, "rgba(214, 241, 224, 0.78)");
+        topRightGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = topRightGlow;
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        const bottomLeftGlow = ctx.createRadialGradient(120, 1220, 20, 120, 1220, 500);
+        bottomLeftGlow.addColorStop(0, "rgba(214, 241, 224, 0.78)");
+        bottomLeftGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = bottomLeftGlow;
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        // Soft sage outer border
+        ctx.strokeStyle = "#b8dec6";
+        ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.roundRect(36, 36, 1008, 1278, 36);
         ctx.stroke();
 
-        ctx.fillStyle = "#238b52";
+        // Top-left Leaf Logo
+        ctx.fillStyle = "#1f8a4c";
         ctx.beginPath();
         ctx.roundRect(76, 82, 86, 86, 22);
         ctx.fill();
@@ -467,61 +462,70 @@
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = "#1a211d";
+        ctx.fillStyle = "#121915";
         ctx.font = "900 48px Inter, Arial, sans-serif";
         ctx.fillText("LeafSocial", 184, 130);
 
-        ctx.fillStyle = "#238b52";
+        ctx.fillStyle = "#1f8a4c";
         ctx.font = "800 20px Inter, Arial, sans-serif";
         ctx.fillText("SOCIAL · MEDIA · COMMUNITY", 184, 160);
 
-        ctx.fillStyle = looksVip ? "#fef3c7" : "#e6f4ec";
+        // Top-right Pill Badge
+        ctx.fillStyle = isVip ? "#fef3c7" : "#ffffff";
+        ctx.strokeStyle = isVip ? "#f59e0b" : "#9fd1b3";
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(790, 98, 212, 48, 24);
+        ctx.roundRect(796, 98, 206, 48, 24);
         ctx.fill();
-        ctx.fillStyle = looksVip ? "#92400e" : "#1b6e41";
-        ctx.font = "800 20px Inter, Arial, sans-serif";
-        ctx.fillText(looksVip ? "★ VIP ACCESS" : "● NOW LIVE", 826, 129);
+        ctx.stroke();
 
-        ctx.fillStyle = "#238b52";
-        ctx.font = "800 24px Inter, Arial, sans-serif";
+        ctx.fillStyle = isVip ? "#92400e" : "#186e3c";
+        ctx.font = "800 20px Inter, Arial, sans-serif";
+        ctx.fillText(isVip ? "★ VIP ACCESS" : "• NOW LIVE", 834, 129);
+
+        // Eyebrow & Main Headline
+        ctx.fillStyle = "#1f8a4c";
+        ctx.font = "800 23px Inter, Arial, sans-serif";
         ctx.fillText("🌿 YOUR FRESH SPACE ONLINE", 76, 272);
 
-        ctx.fillStyle = "#111814";
-        ctx.font = "900 66px Inter, Arial, sans-serif";
-        const words = customHeadline.split(" ");
+        ctx.fillStyle = "#121915";
+        ctx.font = "900 68px Inter, Arial, sans-serif";
+        const words = headline.split(" ");
         let line = "";
-        let yPos = 362;
+        let yPos = 366;
         words.forEach((w) => {
           const test = line ? `${line} ${w}` : w;
           if (ctx.measureText(test).width > 920 && line) {
             ctx.fillText(line, 76, yPos);
             line = w;
-            yPos += 82;
+            yPos += 84;
           } else {
             line = test;
           }
         });
         if (line) ctx.fillText(line, 76, yPos);
 
+        // Subtitle
         ctx.fillStyle = "#4b5b52";
         ctx.font = "500 30px Inter, Arial, sans-serif";
         ctx.fillText("Post photos, videos, original music tracks, and live", 76, 610);
         ctx.fillText("voice notes. Chat in real time & support creators.", 76, 652);
 
-        const features = [
+        // 2x2 Feature Tiles
+        const tiles = [
           { icon: "📷", title: "Photos & Videos", sub: "Built-in media studio" },
           { icon: "🎙️", title: "Music & Voice", sub: "Record & share audio" },
           { icon: "💬", title: "Real-Time Chat", sub: "Messenger & 24h stories" },
           { icon: "💸", title: "Creator Tips", sub: "Direct fan support" }
         ];
-        features.forEach((f, idx) => {
-          const col = idx % 2;
-          const row = Math.floor(idx / 2);
+        tiles.forEach((t, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
           const x = 76 + col * 476;
           const y = 716 + row * 185;
-          ctx.fillStyle = "#f4faf6";
-          ctx.strokeStyle = "#cce6d6";
+
+          ctx.fillStyle = "rgba(242, 249, 245, 0.9)";
+          ctx.strokeStyle = "#cfe6d8";
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.roundRect(x, y, 452, 160, 26);
@@ -529,67 +533,53 @@
           ctx.stroke();
 
           ctx.font = "44px Arial, sans-serif";
-          ctx.fillText(f.icon, x + 28, y + 88);
+          ctx.fillText(t.icon, x + 28, y + 90);
 
-          ctx.fillStyle = "#111814";
+          ctx.fillStyle = "#121915";
           ctx.font = "800 28px Inter, Arial, sans-serif";
-          ctx.fillText(f.title, x + 98, y + 74);
+          ctx.fillText(t.title, x + 98, y + 74);
 
-          ctx.fillStyle = "#238b52";
+          ctx.fillStyle = "#1f8a4c";
           ctx.font = "600 22px Inter, Arial, sans-serif";
-          ctx.fillText(f.sub, x + 98, y + 112);
+          ctx.fillText(t.sub, x + 98, y + 112);
         });
 
-        ctx.fillStyle = "#f4faf6";
-        ctx.strokeStyle = "#238b52";
+        // Bottom CTA Box matching 231992.jpg
+        ctx.fillStyle = "rgba(242, 249, 245, 0.92)";
+        ctx.strokeStyle = "#489d6b";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(76, 1096, 928, 190, 28);
+        ctx.roundRect(76, 1110, 928, 168, 28);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#238b52";
+        ctx.fillStyle = "#1f8a4c";
         ctx.font = "800 21px Inter, Arial, sans-serif";
         ctx.fillText(
-          looksVip ? "EXCLUSIVE VIP INVITE · SCAN OR VISIT" : "JOIN FREE TODAY · CREATE YOUR ACCOUNT",
+          isVip ? "EXCLUSIVE VIP INVITE · CREATE YOUR ACCOUNT" : "JOIN FREE TODAY · CREATE YOUR ACCOUNT",
           112,
-          1152
+          1166
         );
 
-        ctx.fillStyle = "#111814";
-        ctx.font = "900 32px Inter, Arial, sans-serif";
-        const trimmedHost = displayHost.length > 34 ? displayHost.slice(0, 33) + "…" : displayHost;
-        ctx.fillText(trimmedHost, 112, 1204);
+        ctx.fillStyle = "#121915";
+        ctx.font = "900 38px Inter, Arial, sans-serif";
+        ctx.fillText("leafsocial-lilac.vercel.app", 112, 1222);
 
-        ctx.fillStyle = "#238b52";
+        // Join Free Now Button
+        ctx.fillStyle = "#1f8a4c";
         ctx.beginPath();
-        ctx.roundRect(112, 1226, 230, 42, 12);
+        ctx.roundRect(692, 1154, 276, 78, 20);
         ctx.fill();
+
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 20px Inter, Arial, sans-serif";
-        ctx.fillText("Join Free Now →", 136, 1254);
+        ctx.font = "800 26px Inter, Arial, sans-serif";
+        ctx.fillText("Join Free Now →", 726, 1202);
 
-        const qrCanvas = qrContainer.querySelector("canvas");
-        const qrImg = qrContainer.querySelector("img");
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "#cce6d6";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(816, 1114, 160, 154, 18);
-        ctx.fill();
-        ctx.stroke();
-
-        if (qrCanvas) {
-          ctx.drawImage(qrCanvas, 832, 1124, 128, 128);
-        } else if (qrImg) {
-          ctx.drawImage(qrImg, 832, 1124, 128, 128);
-        }
-
-        const link = document.createElement("a");
-        link.download = looksVip ? "LeafSocial-VIP-Poster.png" : "LeafSocial-Poster.png";
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        showMsg("🎉 Poster PNG (including scannable QR code) saved!");
+        const a = document.createElement("a");
+        a.download = "og-poster.png";
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("🎉 Downloaded og-poster.png — upload this file to your Vercel /public folder!");
       });
     });
   </script>
