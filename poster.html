@@ -1,12 +1,29 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeafSocial — Official White Launch Poster</title>
+  <title>LeafSocial — Official Launch Poster</title>
+  <meta name="description" content="Connect, Share & Grow Your Community. Post photos, videos, original music tracks, and live voice notes on LeafSocial." />
+
+  <!-- Open Graph & Twitter Card Meta Tags for Link Previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LeafSocial" />
+  <meta property="og:title" content="LeafSocial — Connect, Share & Grow Your Community" />
+  <meta property="og:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators you love." />
+  <meta property="og:url" content="https://leafsocial-lilac.vercel.app/?signup=1#signup" />
+  <meta property="og:image" content="https://leafsocial-lilac.vercel.app/og-poster.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1080" />
+  <meta property="og:image:height" content="1350" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LeafSocial — Connect, Share & Grow Your Community" />
+  <meta name="twitter:description" content="Post photos, videos, original music tracks, and live voice notes. Join free today!" />
+  <meta name="twitter:image" content="https://leafsocial-lilac.vercel.app/og-poster.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -14,12 +31,19 @@
     * {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
     body {
       background: #f0f4f1;
       color: #1a211d;
     }
-
+    body.embed-mode {
+      background: transparent;
+      padding: 0 !important;
+      min-height: auto !important;
+    }
+    body.embed-mode #controlToolbar,
+    body.embed-mode #feedbackPanel {
+      display: none !important;
+    }
     #qrcode img,
     #qrcode canvas {
       border-radius: 8px;
@@ -30,50 +54,70 @@
 <body class="min-h-screen flex flex-col items-center py-6 px-4">
 
   <!-- Control Toolbar -->
-  <div class="w-full max-w-3xl mb-6 bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <div id="controlToolbar" class="w-full max-w-3xl mb-6 bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
       <div>
         <h1 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-          LeafSocial White Poster Studio
+          LeafSocial Poster &amp; Link Studio
         </h1>
-        <p class="text-xs text-slate-600 mt-0.5">Clean white promotional poster — customize your headline, download PNG, or copy invite link.</p>
+        <p class="text-xs text-slate-600 mt-0.5">Connected to Supabase (<span class="font-mono text-emerald-700">hgqcflcebwulalpatdxk</span>) with automatic localStorage fallback.</p>
       </div>
+      <span id="dbStatusBadge" class="self-start md:self-auto px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+        ● Syncing...
+      </span>
     </div>
 
-    <!-- Custom Headline & Action Buttons -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
-      <div class="md:col-span-2">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
+      <div>
         <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Poster Headline</label>
         <input
           type="text"
           id="headlineInput"
           value="Connect, Share & Grow Your Community."
-          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-emerald-200 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
         />
       </div>
-      <div class="flex items-end gap-2">
-        <button
-          type="button"
-          id="downloadPosterBtn"
-          class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition cursor-pointer"
-        >
-          ⬇️ Save White PNG
-        </button>
-        <button
-          type="button"
-          id="copyInviteBtn"
-          class="py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm transition cursor-pointer"
-          title="Copy invitation caption & link"
-        >
-          📋 Copy Link
-        </button>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Destination Link (Standard or VIP)</label>
+        <input
+          type="url"
+          id="targetLinkInput"
+          value="https://leafsocial-lilac.vercel.app/?signup=1#signup"
+          placeholder="https://leafsocial-lilac.vercel.app/?vip=1#signup"
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+        />
       </div>
     </div>
+
+    <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+      <button
+        type="button"
+        id="downloadPosterBtn"
+        class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer"
+      >
+        ⬇️ Save PNG (With QR)
+      </button>
+      <button
+        type="button"
+        id="copyInviteBtn"
+        class="py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+      >
+        📋 Copy Share Link
+      </button>
+      <button
+        type="button"
+        id="copyEmbedBtn"
+        class="py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+      >
+        &lt;/&gt; Copy Website Embed
+      </button>
+    </div>
+
     <div id="toastFeedback" class="hidden mt-3 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center"></div>
   </div>
 
-  <!-- CRISP WHITE POSTER CANVAS -->
+  <!-- POSTER CANVAS (Matching Uploaded Layout) -->
   <div class="w-full flex justify-center">
     <div
       id="posterCanvas"
@@ -95,7 +139,7 @@
           </div>
         </div>
 
-        <span class="px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 border border-emerald-200 text-emerald-800">
+        <span id="statusBadge" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 border border-emerald-200 text-emerald-800">
           ● Now Live
         </span>
       </div>
@@ -111,7 +155,7 @@
         </h2>
 
         <p class="text-sm sm:text-[15px] text-slate-600 mt-3 leading-relaxed">
-          Post photos, videos, original music tracks, and live voice notes. Chat in real time, make real friends, and support creators you love.
+          Post photos, videos, original music tracks, and live voice notes. Chat in real time &amp; support creators.
         </p>
 
         <!-- Feature Cards Grid -->
@@ -153,10 +197,11 @@
       <!-- Bottom Call-to-Action & Scannable QR Card -->
       <div class="relative z-10 bg-emerald-50/80 border-2 border-emerald-600/30 rounded-2xl p-4 flex items-center justify-between gap-4">
         <div class="min-w-0 flex-1">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-            Join Free Today · Open In Browser
+          <div id="ctaSubheading" class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+            Join Free Today · Create Your Account
           </div>
           <a
+            id="posterCtaLink"
             href="https://leafsocial-lilac.vercel.app/?signup=1#signup"
             target="_blank"
             rel="noopener noreferrer"
@@ -164,13 +209,18 @@
           >
             leafsocial-lilac.vercel.app
           </a>
-          <div class="mt-2.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow-sm">
-            <span>Tap Link or Scan QR</span>
+          <a
+            id="posterCtaButton"
+            href="https://leafsocial-lilac.vercel.app/?signup=1#signup"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-2.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition"
+          >
+            <span>Join Free Now</span>
             <span>→</span>
-          </div>
+          </a>
         </div>
 
-        <!-- Live QR Code -->
         <div class="bg-white p-2 rounded-2xl border border-emerald-200 shadow-sm flex-shrink-0 flex flex-col items-center">
           <div id="qrcode"></div>
           <span class="text-[9px] font-extrabold text-emerald-900 tracking-wider uppercase mt-1">Scan to Join</span>
@@ -179,48 +229,216 @@
     </div>
   </div>
 
-  <script>
-    const LIVE_URL = "https://leafsocial-lilac.vercel.app/?signup=1#signup";
+  <!-- Quick Feedback Box -> Saves to public.user_feedback -->
+  <div id="feedbackPanel" class="w-full max-w-[540px] mt-5 bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+    <label for="feedbackInput" class="block text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1.5">
+      Send Quick Feedback or Invite Note
+    </label>
+    <div class="flex gap-2">
+      <input
+        type="text"
+        id="feedbackInput"
+        placeholder="Drop a message or suggestion..."
+        class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-emerald-200 text-sm focus:outline-none focus:border-emerald-600"
+      />
+      <button
+        type="button"
+        id="sendFeedbackBtn"
+        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer"
+      >
+        Send
+      </button>
+    </div>
+  </div>
 
-    window.addEventListener("DOMContentLoaded", () => {
-      const qrContainer = document.getElementById("qrcode");
-      if (window.QRCode && qrContainer) {
-        new QRCode(qrContainer, {
-          text: LIVE_URL,
-          width: 82,
-          height: 82,
-          colorDark: "#082919",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
+  <script>
+    const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
+    const DEFAULT_URL = "https://leafsocial-lilac.vercel.app/?signup=1#signup";
+
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    function saveFallback(key, item) {
+      try {
+        const list = JSON.parse(localStorage.getItem(key) || "[]");
+        list.unshift({ ...item, saved_at: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
+      } catch {}
+    }
+
+    async function persistRow(table, row) {
+      saveFallback(`leafsocial_${table}`, row);
+      if (!sb) return { ok: false, reason: "no-client" };
+      const { error } = await sb.from(table).insert([row]);
+      if (error) {
+        if (error.message && error.message.toLowerCase().includes("security")) {
+          await sb.from("security_alerts").insert([{
+            payload: { table, reason: error.message, page: window.location.href }
+          }]).catch(() => {});
+        }
+        return { ok: false, reason: error.message };
       }
+      return { ok: true };
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = params.get("embed") === "1";
+      if (isEmbed) document.body.classList.add("embed-mode");
 
       const headlineInput = document.getElementById("headlineInput");
       const headlineText = document.getElementById("posterHeadlineText");
-      headlineInput.addEventListener("input", (e) => {
-        headlineText.textContent = e.target.value.trim() || "Connect, Share & Grow Your Community.";
-      });
+      const targetLinkInput = document.getElementById("targetLinkInput");
+      const posterCtaLink = document.getElementById("posterCtaLink");
+      const posterCtaButton = document.getElementById("posterCtaButton");
+      const statusBadge = document.getElementById("statusBadge");
+      const ctaSubheading = document.getElementById("ctaSubheading");
+      const dbStatusBadge = document.getElementById("dbStatusBadge");
+      const qrContainer = document.getElementById("qrcode");
+
+      const paramLink = params.get("link");
+      const initialLink = paramLink || (params.get("vip") === "1" ? "https://leafsocial-lilac.vercel.app/?vip=1#signup" : DEFAULT_URL);
+      targetLinkInput.value = initialLink;
+
+      if (params.get("headline")) {
+        headlineInput.value = params.get("headline");
+        headlineText.textContent = params.get("headline");
+      }
 
       const showMsg = (msg) => {
         const el = document.getElementById("toastFeedback");
         el.textContent = msg;
         el.classList.remove("hidden");
-        setTimeout(() => el.classList.add("hidden"), 3200);
+        setTimeout(() => el.classList.add("hidden"), 3500);
       };
 
-      document.getElementById("copyInviteBtn").addEventListener("click", () => {
-        const inviteCaption = `🌿 Join me on LeafSocial! Share photos, videos, music tracks, and voice notes with friends & creators.\n\n👉 Create your free account here: ${LIVE_URL}`;
-        const textarea = document.createElement("textarea");
-        textarea.value = inviteCaption;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-        showMsg("✅ Direct signup link & caption copied!");
+      const syncPosterLink = (rawUrl) => {
+        const cleanUrl = (rawUrl || "").trim() || DEFAULT_URL;
+        posterCtaLink.href = cleanUrl;
+        posterCtaButton.href = cleanUrl;
+
+        try {
+          const parsed = new URL(cleanUrl);
+          const displayPath = parsed.pathname && parsed.pathname !== "/" ? parsed.pathname : "";
+          posterCtaLink.textContent = `${parsed.host}${displayPath}${parsed.search}`;
+        } catch {
+          posterCtaLink.textContent = cleanUrl.replace(/^https?:\/\//, "");
+        }
+
+        const looksVip = cleanUrl.toLowerCase().includes("vip");
+        if (looksVip) {
+          statusBadge.textContent = "★ VIP Access";
+          statusBadge.className = "px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-50 border border-amber-300 text-amber-800";
+          ctaSubheading.textContent = "Exclusive VIP Invite · Create Your Account";
+        } else {
+          statusBadge.textContent = "● Now Live";
+          statusBadge.className = "px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 border border-emerald-200 text-emerald-800";
+          ctaSubheading.textContent = "Join Free Today · Create Your Account";
+        }
+
+        if (window.QRCode && qrContainer) {
+          qrContainer.innerHTML = "";
+          new QRCode(qrContainer, {
+            text: cleanUrl,
+            width: 82,
+            height: 82,
+            colorDark: "#082919",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      };
+
+      syncPosterLink(initialLink);
+
+      // Log visit into traffic_visits
+      const visitResult = await persistRow("traffic_visits", {
+        path: window.location.pathname + window.location.search,
+        metadata: {
+          target_link: initialLink,
+          is_vip: initialLink.toLowerCase().includes("vip"),
+          is_embed: isEmbed,
+          referrer: document.referrer || "direct"
+        }
+      });
+      if (dbStatusBadge) {
+        dbStatusBadge.textContent = visitResult.ok ? "● Supabase Connected" : "● Local Fallback Active";
+      }
+
+      // Track CTA clicks
+      [posterCtaLink, posterCtaButton].forEach((el) => {
+        el.addEventListener("click", () => {
+          persistRow("traffic_visits", {
+            path: "/cta-click",
+            metadata: {
+              destination: targetLinkInput.value.trim() || DEFAULT_URL,
+              headline: headlineInput.value.trim()
+            }
+          });
+        });
+      });
+
+      headlineInput.addEventListener("input", (e) => {
+        headlineText.textContent = e.target.value.trim() || "Connect, Share & Grow Your Community.";
+      });
+
+      targetLinkInput.addEventListener("input", (e) => {
+        syncPosterLink(e.target.value);
+      });
+
+      const copyText = async (text) => {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          document.body.removeChild(textarea);
+        }
+      };
+
+      document.getElementById("copyInviteBtn").addEventListener("click", async () => {
+        const currentUrl = targetLinkInput.value.trim() || DEFAULT_URL;
+        const inviteCaption = `🌿 Join me on LeafSocial! Share photos, videos, music tracks, and voice notes with friends & creators.\n\n👉 Join here: ${currentUrl}`;
+        await copyText(inviteCaption);
+        showMsg("✅ Link & invitation caption copied!");
+      });
+
+      document.getElementById("copyEmbedBtn").addEventListener("click", async () => {
+        const currentUrl = encodeURIComponent(targetLinkInput.value.trim() || DEFAULT_URL);
+        const currentHeadline = encodeURIComponent(headlineInput.value.trim() || "Connect, Share & Grow Your Community.");
+        const basePage = window.location.href.split("?")[0].split("#")[0];
+        const embedSrc = `${basePage}?embed=1&link=${currentUrl}&headline=${currentHeadline}`;
+        const iframeCode = `<iframe src="${embedSrc}" width="100%" height="700" style="max-width:560px;border:none;overflow:hidden;" loading="lazy" title="LeafSocial Launch Poster"></iframe>`;
+        await copyText(iframeCode);
+        showMsg("✅ Website <iframe> embed code copied!");
+      });
+
+      document.getElementById("sendFeedbackBtn").addEventListener("click", async () => {
+        const input = document.getElementById("feedbackInput");
+        const text = input.value.trim();
+        if (!text) return;
+        const res = await persistRow("user_feedback", {
+          content: text,
+          metadata: { source: "poster_page", target_link: targetLinkInput.value.trim() }
+        });
+        input.value = "";
+        showMsg(res.ok ? "✅ Saved to Supabase user_feedback!" : "✅ Saved locally (fallback active).");
       });
 
       document.getElementById("downloadPosterBtn").addEventListener("click", () => {
-        const customHeadline = (headlineInput.value.trim() || "Connect, Share & Grow Your Community.");
+        const customHeadline = headlineInput.value.trim() || "Connect, Share & Grow Your Community.";
+        const currentUrl = targetLinkInput.value.trim() || DEFAULT_URL;
+        const looksVip = currentUrl.toLowerCase().includes("vip");
+
+        let displayHost = "leafsocial-lilac.vercel.app";
+        try {
+          const parsed = new URL(currentUrl);
+          displayHost = `${parsed.host}${parsed.pathname !== "/" ? parsed.pathname : ""}${parsed.search}`;
+        } catch {}
+
         const canvas = document.createElement("canvas");
         canvas.width = 1080;
         canvas.height = 1350;
@@ -257,13 +475,13 @@
         ctx.font = "800 20px Inter, Arial, sans-serif";
         ctx.fillText("SOCIAL · MEDIA · COMMUNITY", 184, 160);
 
-        ctx.fillStyle = "#e6f4ec";
+        ctx.fillStyle = looksVip ? "#fef3c7" : "#e6f4ec";
         ctx.beginPath();
-        ctx.roundRect(804, 98, 198, 48, 24);
+        ctx.roundRect(790, 98, 212, 48, 24);
         ctx.fill();
-        ctx.fillStyle = "#1b6e41";
+        ctx.fillStyle = looksVip ? "#92400e" : "#1b6e41";
         ctx.font = "800 20px Inter, Arial, sans-serif";
-        ctx.fillText("● NOW LIVE", 838, 129);
+        ctx.fillText(looksVip ? "★ VIP ACCESS" : "● NOW LIVE", 826, 129);
 
         ctx.fillStyle = "#238b52";
         ctx.font = "800 24px Inter, Arial, sans-serif";
@@ -326,32 +544,52 @@
         ctx.strokeStyle = "#238b52";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(76, 1110, 928, 168, 28);
+        ctx.roundRect(76, 1096, 928, 190, 28);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = "#238b52";
-        ctx.font = "800 22px Inter, Arial, sans-serif";
-        ctx.fillText("JOIN FREE TODAY · CREATE YOUR ACCOUNT", 112, 1164);
+        ctx.font = "800 21px Inter, Arial, sans-serif";
+        ctx.fillText(
+          looksVip ? "EXCLUSIVE VIP INVITE · SCAN OR VISIT" : "JOIN FREE TODAY · CREATE YOUR ACCOUNT",
+          112,
+          1152
+        );
 
         ctx.fillStyle = "#111814";
-        ctx.font = "900 38px Inter, Arial, sans-serif";
-        ctx.fillText("leafsocial-lilac.vercel.app", 112, 1218);
+        ctx.font = "900 32px Inter, Arial, sans-serif";
+        const trimmedHost = displayHost.length > 34 ? displayHost.slice(0, 33) + "…" : displayHost;
+        ctx.fillText(trimmedHost, 112, 1204);
 
         ctx.fillStyle = "#238b52";
         ctx.beginPath();
-        ctx.roundRect(692, 1154, 276, 78, 20);
+        ctx.roundRect(112, 1226, 230, 42, 12);
         ctx.fill();
-
         ctx.fillStyle = "#ffffff";
-        ctx.font = "900 26px Inter, Arial, sans-serif";
-        ctx.fillText("Join Free Now →", 724, 1202);
+        ctx.font = "800 20px Inter, Arial, sans-serif";
+        ctx.fillText("Join Free Now →", 136, 1254);
+
+        const qrCanvas = qrContainer.querySelector("canvas");
+        const qrImg = qrContainer.querySelector("img");
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#cce6d6";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(816, 1114, 160, 154, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        if (qrCanvas) {
+          ctx.drawImage(qrCanvas, 832, 1124, 128, 128);
+        } else if (qrImg) {
+          ctx.drawImage(qrImg, 832, 1124, 128, 128);
+        }
 
         const link = document.createElement("a");
-        link.download = "LeafSocial-White-Poster.png";
+        link.download = looksVip ? "LeafSocial-VIP-Poster.png" : "LeafSocial-Poster.png";
         link.href = canvas.toDataURL("image/png");
         link.click();
-        showMsg("🎉 White poster saved as LeafSocial-White-Poster.png!");
+        showMsg("🎉 Poster PNG (including scannable QR code) saved!");
       });
     });
   </script>
