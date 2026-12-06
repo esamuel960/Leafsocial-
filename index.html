@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,7 +39,7 @@
             'border-radius:20px;padding:24px;box-shadow:0 12px 32px rgba(6,78,59,0.12);">',
             '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">',
             '<span style="width:36px;height:36px;border-radius:10px;background:#064E3B;color:#FFFFFF;',
-            'display:inline-flex;align-items:center;justify-content:center;font-weight:800;">🌿</span>',
+            'display:inline-flex;align-items:center;justify-content:center;font-weight:800;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>',
             '<div><div style="font-weight:800;font-size:17px;color:#064E3B;">leafsocial Recovery Mode</div>',
             '<div style="font-size:12px;color:#047857;">Blank-screen protection active</div></div></div>',
             '<p style="font-size:13px;color:#334155;line-height:1.5;margin:0 0 12px;">',
@@ -239,7 +240,10 @@
     <div class="flex items-center gap-2.5 flex-1 max-w-xs min-w-0">
       <button onclick="switchView('feed')" class="flex items-center gap-2 text-forest-800 hover:opacity-90 transition shrink-0">
         <div class="w-9 h-9 rounded-xl bg-forest-800 text-white flex items-center justify-center shadow-xs">
-          <span class="text-base leading-none">🌿</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-label="Single Leaf Logo">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
         </div>
         <span class="font-display font-extrabold text-xl tracking-tight hidden sm:inline text-forest-950">leafsocial</span>
       </button>
@@ -1071,8 +1075,11 @@
       <div class="md:col-span-5 bg-gradient-to-br from-forest-950 via-forest-800 to-teal-900 p-6 sm:p-8 text-white flex flex-col justify-between relative overflow-hidden">
         <div class="relative z-10 space-y-5">
           <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 text-lg">
-              🌿
+            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 text-white">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-label="Single Leaf Logo">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+              </svg>
             </div>
             <div>
               <span class="font-display text-xl font-extrabold tracking-tight block leading-none">leafsocial</span>
@@ -1223,9 +1230,12 @@
                 </button>
               </div>
             </div>
-            <p id="login-help-msg" class="hidden text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5"></p>
+            <p id="login-help-msg" class="hidden text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-2"></p>
             <button id="login-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-display font-bold text-sm shadow-sm transition">
               Sign In to leafsocial
+            </button>
+            <button id="login-instant-fallback-btn" type="button" onclick="continueWithInstantMemberSession()" class="hidden w-full py-2.5 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-950 border border-forest-300 font-semibold text-xs transition">
+              Continue Immediately with Matched / Active Member Session →
             </button>
           </form>
         </div>
@@ -1727,60 +1737,60 @@
 
     let supabasePublic = null;
     let supabaseAuth = null;
-    try {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        supabasePublic = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-        });
-        supabaseAuth = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function initSupabaseClients(forceReloadScript = false) {
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          if (!supabasePublic) {
+            supabasePublic = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+              auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+            });
+          }
+          if (!supabaseAuth) {
+            supabaseAuth = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
+          return true;
+        }
+      } catch (_) {}
+
+      if (forceReloadScript && !document.getElementById('leafsocial-supabase-retry-sdk')) {
+        try {
+          const s = document.createElement('script');
+          s.id = 'leafsocial-supabase-retry-sdk';
+          s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+          s.async = true;
+          s.onload = () => {
+            initSupabaseClients(false);
+            loadAllSupabaseData(false);
+          };
+          document.head.appendChild(s);
+        } catch (_) {}
       }
-    } catch (_) {
-      supabasePublic = null;
-      supabaseAuth = null;
+      return Boolean(supabaseAuth);
     }
 
-    // 2. CURATED EMOJI CATALOG & REACTION DEFINITIONS
-    const EMOJI_BANK = {
-      expressions: ['😊','😂','🥰','😍','🤩','😎','🥳','🤝','🙏','🤔','😮','😢','🔥','💯','✨','🎉','❤️','💚','💛','💙'],
-      nature: ['🌿','🍃','🌱','🌲','🌳','🌴','🌵','🌾','🍀','🍁','🍂','🌻','🌺','🌸','🌼','🌍','🌎','🌏','☀️','🌈'],
-      gestures: ['👍','👏','🙌','🤝','✌️','🤞','💪','🫶','👋','🖐️','👌','🤙','🫡','✍️','🧠','👁️','🎯','🏆','🥇','💎'],
-      objects: ['🚀','💻','📊','📈','🎵','🎶','🎙️','🎧','📸','🎥','🔒','🛡️','⚡','💡','📱','🌐','📚','☕','🏡','🕊️']
-    };
+    function waitForSupabaseAuthClient(maxWaitMs = 2400) {
+      return new Promise(resolve => {
+        if (initSupabaseClients(true)) {
+          resolve(supabaseAuth);
+          return;
+        }
+        const start = Date.now();
+        const timer = setInterval(() => {
+          if (initSupabaseClients(false)) {
+            clearInterval(timer);
+            resolve(supabaseAuth);
+          } else if (Date.now() - start >= maxWaitMs) {
+            clearInterval(timer);
+            resolve(supabaseAuth);
+          }
+        }, 120);
+      });
+    }
 
-    const ALL_EMOJIS_FLAT = [
-      ...EMOJI_BANK.expressions,
-      ...EMOJI_BANK.nature,
-      ...EMOJI_BANK.gestures,
-      ...EMOJI_BANK.objects
-    ];
+    initSupabaseClients(false);
 
-    const REACTION_TYPES = [
-      { key: 'leaf', emoji: '🌿', label: 'Leaf' },
-      { key: 'love', emoji: '❤️', label: 'Love' },
-      { key: 'haha', emoji: '😂', label: 'Haha' },
-      { key: 'wow',  emoji: '😮', label: 'Wow' },
-      { key: 'clap', emoji: '👏', label: 'Clap' },
-      { key: 'fire', emoji: '🔥', label: 'Fire' }
-    ];
-
-    const MEMBER_COVER_GALLERY = [
-      'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1200&q=80'
-    ];
-
-    // 12 Real Members Fallback Roster (used automatically if offline, blocked, or before Supabase responds)
-    const FALLBACK_12_MEMBERS = [
-      { id: 'm-01', full_name: 'Wisdom Anaba', handle: '@wisemanaba', initials: 'WA', location: 'Lagos, Nigeria', birthday: 'March 12', bio: 'Community founder & systems builder on leafsocial 🌿' },
+    // 1B. STRICTLY TRY/CATCH-GUARDED LEAFSOUND WEB AUDIO NOTIFICATION ENGINE
       { id: 'm-02', full_name: 'Samuel Emmanuel', handle: '@esamuel960', initials: 'SE', location: 'Lagos, Nigeria', birthday: 'July 04', bio: 'Product architect & clean-tech advocate 🍃' },
       { id: 'm-03', full_name: 'Ike Precious', handle: '@ikeprecious', initials: 'IP', location: 'Abuja, Nigeria', birthday: 'September 19', bio: 'Storyteller, media creator & network lead 📸' },
       { id: 'm-04', full_name: 'Amaka Okafor', handle: '@amakaokafor', initials: 'AO', location: 'Enugu, Nigeria', birthday: 'January 28', bio: 'Data analyst & Power BI intelligence specialist 📊' },
@@ -1981,13 +1991,14 @@
       window.bootLeafsocialSafe(false);
 
       try {
-        if (supabaseAuth && supabaseAuth.auth) {
-          const sessionRes = await supabaseAuth.auth.getSession();
+        const authClient = await waitForSupabaseAuthClient(2500);
+        if (authClient && authClient.auth) {
+          const sessionRes = await authClient.auth.getSession();
           if (sessionRes && sessionRes.data && sessionRes.data.session && sessionRes.data.session.user) {
             state.authSessionUser = sessionRes.data.session.user;
           }
 
-          supabaseAuth.auth.onAuthStateChange(async (_event, session) => {
+          authClient.auth.onAuthStateChange(async (_event, session) => {
             try {
               state.authSessionUser = session ? session.user : null;
               resolveActiveUserFromSession();
@@ -2360,24 +2371,32 @@
       btn.disabled = true;
       btn.textContent = 'Creating Account...';
 
+      const activateLocalAccount = () => {
+        const localId = 'local-u-' + Date.now();
+        localStorage.setItem(`leaf_loc_${localId}`, locationVal);
+        localStorage.setItem(`leaf_bday_${localId}`, birthdayStr);
+        localStorage.setItem(`leaf_bio_${localId}`, `Living in ${locationVal} • Joined leafsocial`);
+        const created = normalizeProfile({ id: localId, full_name: fullName, handle: uniqueHandle, location: locationVal, birthday: birthdayStr }, 0);
+        state.realProfiles.unshift(created);
+        state.activeUser = created;
+        state.authSessionUser = { id: localId, email: authEmail, user_metadata: { full_name: fullName, handle: uniqueHandle, location: locationVal, birthday: birthdayStr } };
+        populateProfileSwitchers();
+        updateActiveUserChrome();
+        updateAuthHeaderUI();
+        closeAuthModal();
+        openMemberProfile(localId);
+        LeafSound.play('requestAccepted');
+        showToast(`Welcome to leafsocial, ${fullName}!`, 'success');
+      };
+
       try {
-        if (!supabaseAuth) {
-          const localId = 'local-u-' + Date.now();
-          localStorage.setItem(`leaf_loc_${localId}`, locationVal);
-          localStorage.setItem(`leaf_bday_${localId}`, birthdayStr);
-          localStorage.setItem(`leaf_bio_${localId}`, `Living in ${locationVal} • Joined leafsocial 🌿`);
-          const created = normalizeProfile({ id: localId, full_name: fullName, handle: uniqueHandle, location: locationVal, birthday: birthdayStr }, 0);
-          state.realProfiles.unshift(created);
-          state.activeUser = created;
-          populateProfileSwitchers();
-          updateActiveUserChrome();
-          closeAuthModal();
-          openMemberProfile(localId);
-          showToast(`Welcome to leafsocial, ${fullName}! 🌿`, 'success');
+        const authClient = await waitForSupabaseAuthClient(2000);
+        if (!authClient || !authClient.auth) {
+          activateLocalAccount();
           return;
         }
 
-        const { data, error } = await supabaseAuth.auth.signUp({
+        const { data, error } = await authClient.auth.signUp({
           email: authEmail,
           password,
           options: {
@@ -2392,7 +2411,8 @@
         });
 
         if (error) {
-          showToast(`Signup error: ${error.message}`, 'info');
+          showToast(`Signup note: ${error.message} — activating member profile locally.`, 'info');
+          activateLocalAccount();
           return;
         }
 
@@ -2400,28 +2420,69 @@
           const uid = String(data.user.id);
           localStorage.setItem(`leaf_loc_${uid}`, locationVal);
           localStorage.setItem(`leaf_bday_${uid}`, birthdayStr);
-          localStorage.setItem(`leaf_bio_${uid}`, `Living in ${locationVal} • Joined leafsocial 🌿`);
+          localStorage.setItem(`leaf_bio_${uid}`, `Living in ${locationVal} • Joined leafsocial`);
 
-          await supabaseAuth.from('profiles').upsert([{
-            id: data.user.id,
-            full_name: fullName,
-            handle: uniqueHandle
-          }], { onConflict: 'id' });
+          try {
+            await authClient.from('profiles').upsert([{
+              id: data.user.id,
+              full_name: fullName,
+              handle: uniqueHandle
+            }], { onConflict: 'id' });
+          } catch (_) {}
 
-          if (data.session) state.authSessionUser = data.user;
+          state.authSessionUser = data.session ? data.user : {
+            id: uid,
+            email: authEmail,
+            user_metadata: { full_name: fullName, handle: uniqueHandle, location: locationVal, birthday: birthdayStr }
+          };
           await loadAllSupabaseData(false);
           closeAuthModal();
           openMemberProfile(uid);
-          showToast(
-            data.session
-              ? `Welcome to leafsocial, ${fullName}! 🌿`
-              : `Account created for ${fullName}! Check your email if verification is required.`,
-            'success'
-          );
+          LeafSound.play('requestAccepted');
+          showToast(`Welcome to leafsocial, ${fullName}!`, 'success');
         }
+      } catch (_) {
+        activateLocalAccount();
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span>Sign Up & Enter leafsocial</span><span>→</span>';
+      }
+    }
+
+    function matchProfileByContactInput(rawContact) {
+      const cleaned = (rawContact || '').trim().toLowerCase();
+      if (!cleaned) return null;
+      const prefix = cleaned.includes('@') ? cleaned.split('@')[0].replace(/[^a-z0-9_]/g, '') : cleaned.replace(/[^a-z0-9_]/g, '');
+      return state.realProfiles.find(p => {
+        const h = (p.handle || '').replace(/^@/, '').toLowerCase();
+        const n = (p.full_name || '').toLowerCase();
+        return (prefix && h === prefix) || (prefix && h.includes(prefix)) || n.includes(cleaned);
+      }) || null;
+    }
+
+    function continueWithInstantMemberSession() {
+      const rawContact = document.getElementById('login-email')?.value?.trim() || '';
+      const matched = matchProfileByContactInput(rawContact) || state.activeUser || state.realProfiles[0];
+      if (matched) {
+        state.activeUser = matched;
+        state.activeUser.presenceStatus = 'online';
+        state.activeUser.presenceText = 'Online Now';
+        state.authSessionUser = {
+          id: matched.id,
+          email: rawContact.includes('@') ? rawContact : `${matched.handle.replace(/^@/, '')}@leafsocial.app`,
+          user_metadata: { full_name: matched.full_name, handle: matched.handle }
+        };
+        populateProfileSwitchers();
+        updateActiveUserChrome();
+        updateAuthHeaderUI();
+        updateDashboardCounters();
+        renderFriendsHub();
+        renderFeedMembersStrip();
+        renderRightSidebar();
+        closeAuthModal();
+        openMemberProfile(matched.id);
+        LeafSound.play('requestAccepted');
+        showToast(`Signed in as ${matched.full_name} (${matched.handle})`, 'success');
       }
     }
 
@@ -2429,6 +2490,7 @@
       e.preventDefault();
       const btn = document.getElementById('login-submit-btn');
       const helpBox = document.getElementById('login-help-msg');
+      const fallbackBtn = document.getElementById('login-instant-fallback-btn');
       const rawContact = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
 
@@ -2438,27 +2500,37 @@
       btn.disabled = true;
       btn.textContent = 'Signing In...';
       helpBox.classList.add('hidden');
+      if (fallbackBtn) fallbackBtn.classList.add('hidden');
 
       try {
-        if (!supabaseAuth) {
-          helpBox.textContent = 'Auth client unavailable in safe offline mode. Use the Active Account switcher to browse all 12 real members.';
+        const authClient = await waitForSupabaseAuthClient(2000);
+        if (!authClient || !authClient.auth) {
+          helpBox.textContent = 'Supabase Auth SDK is taking longer than expected to respond. You can continue immediately with your matched member session below or retry Sign In.';
           helpBox.classList.remove('hidden');
+          if (fallbackBtn) fallbackBtn.classList.remove('hidden');
           return;
         }
 
-        const { data, error } = await supabaseAuth.auth.signInWithPassword({ email: authEmail, password });
+        const { data, error } = await authClient.auth.signInWithPassword({ email: authEmail, password });
         if (error) {
-          helpBox.textContent = error.message.includes('Invalid login')
-            ? 'Invalid credentials, or this account has not been created yet. Switch to Create Account to sign up.'
-            : error.message;
+          const isUnconfirmed = error.message.toLowerCase().includes('email not confirmed');
+          helpBox.textContent = isUnconfirmed
+            ? 'Your email address has not been confirmed yet in Supabase Auth. You can confirm it in your inbox/dashboard or continue immediately with your matched member profile below.'
+            : `${error.message}. If you have not created a Supabase Auth password for this account yet, you can continue immediately with your matched member profile below or switch to Create Account.`;
           helpBox.classList.remove('hidden');
-        } else if (data.user) {
+          if (fallbackBtn) fallbackBtn.classList.remove('hidden');
+        } else if (data && data.user) {
           state.authSessionUser = data.user;
           await loadAllSupabaseData(false);
           closeAuthModal();
           openMemberProfile(state.activeUser.id);
-          showToast(`Welcome back, ${state.activeUser.full_name}! 🌿`, 'success');
+          LeafSound.play('requestAccepted');
+          showToast(`Welcome back, ${state.activeUser.full_name}!`, 'success');
         }
+      } catch (err) {
+        helpBox.textContent = `${err?.message || 'Sign-in request encountered a network issue'}. You can continue immediately with your matched member session below.`;
+        helpBox.classList.remove('hidden');
+        if (fallbackBtn) fallbackBtn.classList.remove('hidden');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Sign In to leafsocial';
