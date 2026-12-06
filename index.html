@@ -92,73 +92,73 @@
     .story-float-emoji {
       position: absolute;
       bottom: 84px;
-      font-size: 2rem;
-      pointer-events: none;
-      z-index: 40;
-      animation: floatUpReaction 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-  </style>
-</head>
-<body class="bg-[#F6F8F7] text-[#0F172A] font-sans antialiased selection:bg-forest-200 selection:text-forest-950">
-
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-20 md:bottom-6 left-4 right-4 sm:right-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- ==================== EXECUTIVE TOP NAVIGATION BAR ==================== -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 h-15 px-3 lg:px-6 flex items-center justify-between gap-2.5">
-    <!-- Left: Brand Mark & Global Search -->
-    <div class="flex items-center gap-3 flex-1 max-w-xs">
-      <button onclick="switchView('feed')" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-forest-800 via-forest-700 to-teal-800 flex items-center justify-center text-white shadow-sm ring-1 ring-forest-900/20 group-hover:scale-[1.03] transition-transform">
-          <i data-lucide="leaf" class="w-4 h-4 fill-current"></i>
-        </div>
-        <div class="hidden sm:flex flex-col text-left leading-none">
-          <span class="font-display text-lg font-extrabold tracking-tight text-forest-900">leaf<span class="text-slate-800 font-bold">social</span></span>
-          <span class="text-[9px] font-semibold uppercase tracking-widest text-forest-700/80 mt-0.5">Verified Network</span>
-        </div>
-      </button>
-
-      <div class="relative flex-1 min-w-0">
-        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-        <input id="global-search" type="text" oninput="handleSearch(this.value)" placeholder="Search members, media, groups..." class="w-full bg-[#F2F5F3] hover:bg-forest-50 focus:bg-white text-xs sm:text-sm rounded-xl pl-8 pr-3 py-2 border border-transparent focus:border-forest-700 focus:outline-none transition-all placeholder:text-slate-400" />
-      </div>
-    </div>
-
-    <!-- Center: Desktop Navigation Tabs -->
-    <nav class="hidden md:flex items-center justify-center gap-1 flex-1 max-w-2xl h-full">
-      <button onclick="switchView('feed')" data-nav="feed" class="nav-tab relative h-full px-4 flex items-center justify-center gap-1.5 text-forest-800 border-b-[2.5px] border-forest-800 font-semibold text-xs transition-colors">
-        <i data-lucide="home" class="w-4 h-4"></i>
-        <span class="hidden xl:inline">Feed</span>
-      </button>
-      <button onclick="switchView('members')" data-nav="members" class="nav-tab relative h-full px-4 flex items-center justify-center gap-1.5 text-slate-500 hover:text-forest-800 hover:bg-forest-50/60 border-b-[2.5px] border-transparent font-medium text-xs transition-colors">
-        <i data-lucide="users" class="w-4 h-4"></i>
-        <span class="hidden xl:inline">Friends</span>
-        <span id="desktop-members-badge" class="px-1.5 py-0.2 rounded-md bg-forest-100 text-forest-900 text-[10px] font-bold">12</span>
-      </button>
-      <button onclick="switchView('chat')" data-nav="chat" class="nav-tab relative h-full px-4 flex items-center justify-center gap-1.5 text-slate-500 hover:text-forest-800 hover:bg-forest-50/60 border-b-[2.5px] border-transparent font-medium text-xs transition-colors">
-        <i data-lucide="message-square" class="w-4 h-4"></i>
-        <span class="hidden xl:inline">LeafChat</span>
-      </button>
-      <button onclick="openMemberProfile(state.activeUser.id)" data-nav="profile" class="nav-tab relative h-full px-4 flex items-center justify-center gap-1.5 text-slate-500 hover:text-forest-800 hover:bg-forest-50/60 border-b-[2.5px] border-transparent font-medium text-xs transition-colors">
-        <i data-lucide="user-check" class="w-4 h-4"></i>
-        <span class="hidden xl:inline">Profile</span>
-      </button>
-      <button onclick="switchView('groups')" data-nav="groups" class="nav-tab relative h-full px-4 flex items-center justify-center gap-1.5 text-slate-500 hover:text-forest-800 hover:bg-forest-50/60 border-b-[2.5px] border-transparent font-medium text-xs transition-colors">
-        <i data-lucide="compass" class="w-4 h-4"></i>
-        <span class="hidden xl:inline">Groups</span>
-      </button>
-      <button onclick="switchView('powerbi')" data-nav="powerbi" class="nav-tab relative h-full px-4 flex items-center justify-center gap-1.5 text-slate-500 hover:text-forest-800 hover:bg-forest-50/60 border-b-[2.5px] border-transparent font-medium text-xs transition-colors">
-        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-        <span class="hidden xl:inline">Power BI</span>
-      </button>
-    </nav>
-
-    <!-- Right: Online Visibility Pill, My Profile & Auth Controls -->
-    <div class="flex items-center justify-end gap-2 shrink-0">
+    <!-- Right: Online Visibility Pill, Sound Studio, My Profile & Auth Controls -->
+    <div class="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 relative">
       <button onclick="cycleMyPresenceStatus()" id="header-presence-btn" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-forest-50 border border-forest-200/80 text-[11px] font-semibold text-forest-900 hover:bg-forest-100 transition" title="Toggle your Online Visibility">
         <span id="header-presence-dot" class="w-2 h-2 rounded-full presence-online"></span>
         <span id="header-online-count-label">1 Online</span>
       </button>
+
+      <!-- LeafSound Mute Toggle & Studio Button -->
+      <button onclick="toggleSoundMute()" id="header-sound-toggle-btn" class="p-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-900 border border-forest-200/80 transition" title="Mute / Unmute LeafSound">
+        <i id="header-sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+      <button onclick="toggleSoundStudioPopover()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-forest-50 text-forest-900 border border-slate-200 text-[11px] font-semibold transition" title="Open LeafSound Studio">
+        <i data-lucide="sliders" class="w-3.5 h-3.5 text-forest-700"></i>
+        <span>Sound</span>
+      </button>
+
+      <!-- LeafSound Studio Popover -->
+      <div id="sound-studio-popover" class="hidden fixed sm:absolute right-3 sm:right-0 top-15 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <h4 class="font-display font-bold text-xs text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="music-4" class="w-4 h-4 text-forest-800"></i> LeafSound Acoustic Studio
+            </h4>
+            <p class="text-[10px] text-slate-500">Web Audio API harmonic chimes • Zero external files</p>
+          </div>
+          <button onclick="toggleSoundStudioPopover()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#F4F7F5] rounded-xl px-3 py-2 border border-slate-200/70">
+          <span class="text-xs font-semibold text-slate-700">Notification Sounds</span>
+          <button onclick="toggleSoundMute()" id="studio-mute-pill" class="px-3 py-1 rounded-lg bg-forest-800 text-white text-[11px] font-bold transition">
+            Sound On
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+            <span>Master Volume</span>
+            <span id="sound-volume-readout" class="text-forest-800 font-bold">75%</span>
+          </div>
+          <input id="sound-volume-slider" type="range" min="0" max="100" value="75" oninput="setSoundVolume(this.value)" class="w-full accent-forest-800 cursor-pointer" />
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Preview & Test Chimes</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="LeafSound.play('requestSent')" class="px-2.5 py-2 rounded-xl bg-forest-50 hover:bg-forest-100 border border-forest-200/80 text-left transition">
+              <span class="block text-[11px] font-bold text-forest-950">📤 Request Sent</span>
+              <span class="block text-[9px] text-forest-700">C5 → G5 Dispatch</span>
+            </button>
+            <button type="button" onclick="LeafSound.play('requestReceived')" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-left transition">
+              <span class="block text-[11px] font-bold text-amber-950">📥 Request Received</span>
+              <span class="block text-[9px] text-amber-800">E5 → B5 → E6 Bell</span>
+            </button>
+            <button type="button" onclick="LeafSound.play('requestAccepted')" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-left transition">
+              <span class="block text-[11px] font-bold text-emerald-950">🤝 Request Accepted</span>
+              <span class="block text-[9px] text-emerald-800">C5–E5–G5–C6 Triad</span>
+            </button>
+            <button type="button" onclick="LeafSound.play('postPublished')" class="px-2.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200/80 text-left transition">
+              <span class="block text-[11px] font-bold text-teal-950">🌿 Post Published</span>
+              <span class="block text-[9px] text-teal-800">G4 → D5 → G5 Swell</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- Active User Profile Pill -->
       <button onclick="openMemberProfile(state.activeUser.id)" class="relative flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-xl bg-slate-50 hover:bg-forest-50 border border-slate-200/90 transition" title="Open My Profile">
@@ -501,10 +501,13 @@
               <p id="friends-stat-connected" class="font-display text-lg font-bold">0</p>
               <p class="text-[10px] text-forest-200">Friends</p>
             </div>
-            <div class="text-center pl-1">
+            <div class="text-center pl-1 pr-2 border-r border-white/15">
               <p id="friends-stat-pending" class="font-display text-lg font-bold">0</p>
               <p class="text-[10px] text-forest-200">Requests</p>
             </div>
+            <button type="button" onclick="simulateIncomingFriendRequest()" class="px-3 py-2 rounded-xl bg-white text-forest-950 hover:bg-forest-50 text-[11px] font-bold shadow-xs transition" title="Test receiving an incoming friend request + chime">
+              + Test Incoming
+            </button>
           </div>
         </div>
 
@@ -1332,6 +1335,200 @@
     const SUPABASE_URL = 'https://hgqcflcebwulalpatdxk.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8';
 
+    // 1B. LEAFSOUND WEB AUDIO API HARMONIC NOTIFICATION ENGINE
+    const LeafSound = (() => {
+      let ctx = null;
+      let muted = false;
+      let volume = 0.75;
+
+      try {
+        const savedPref = JSON.parse(localStorage.getItem('leafsocial_sound_pref_v1') || '{}');
+        if (typeof savedPref.muted === 'boolean') muted = savedPref.muted;
+        if (typeof savedPref.volume === 'number') volume = Math.min(1, Math.max(0, savedPref.volume));
+      } catch (_) {}
+
+      function persistPref() {
+        try {
+          localStorage.setItem('leafsocial_sound_pref_v1', JSON.stringify({ muted, volume }));
+        } catch (_) {}
+      }
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      // Plays a warm harmonic bell/pluck note with lowpass filter envelope
+      function playVoice({ freq, startTime, duration, peakGain, type = 'sine', overtoneRatio = 2, overtoneGain = 0.14, cutoffStart = 2600, cutoffEnd = 680 }) {
+        const ac = ensureContext();
+        if (!ac || muted || volume <= 0) return;
+
+        const master = volume * peakGain;
+        const osc = ac.createOscillator();
+        const overtone = ac.createOscillator();
+        const filter = ac.createBiquadFilter();
+        const env = ac.createGain();
+        const overtoneEnv = ac.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        overtone.type = 'sine';
+        overtone.frequency.setValueAtTime(freq * overtoneRatio, startTime);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(cutoffStart, startTime);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(120, cutoffEnd), startTime + duration);
+        filter.Q.setValueAtTime(1.4, startTime);
+
+        env.gain.setValueAtTime(0.0001, startTime);
+        env.gain.linearRampToValueAtTime(master, startTime + 0.014);
+        env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        overtoneEnv.gain.setValueAtTime(0.0001, startTime);
+        overtoneEnv.gain.linearRampToValueAtTime(master * overtoneGain, startTime + 0.01);
+        overtoneEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.65);
+
+        osc.connect(filter);
+        overtone.connect(overtoneEnv);
+        overtoneEnv.connect(filter);
+        filter.connect(env);
+        env.connect(ac.destination);
+
+        osc.start(startTime);
+        overtone.start(startTime);
+        osc.stop(startTime + duration + 0.03);
+        overtone.stop(startTime + duration + 0.03);
+      }
+
+      function play(soundName) {
+        if (muted || volume <= 0) return;
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime + 0.01;
+
+        if (soundName === 'requestSent') {
+          // Crisp ascending two-note botanical dispatch chime (C5 -> G5)
+          playVoice({ freq: 523.25, startTime: now, duration: 0.24, peakGain: 0.24, type: 'triangle', overtoneRatio: 2, overtoneGain: 0.16, cutoffStart: 2800, cutoffEnd: 900 });
+          playVoice({ freq: 783.99, startTime: now + 0.11, duration: 0.36, peakGain: 0.26, type: 'sine', overtoneRatio: 2, overtoneGain: 0.18, cutoffStart: 3400, cutoffEnd: 1100 });
+        } else if (soundName === 'requestReceived') {
+          // Warm two-pulse harmonic bell invitation (E5 -> B5 -> E6)
+          playVoice({ freq: 659.25, startTime: now, duration: 0.28, peakGain: 0.25, type: 'sine', overtoneRatio: 2, overtoneGain: 0.2, cutoffStart: 3200, cutoffEnd: 1000 });
+          playVoice({ freq: 987.77, startTime: now + 0.14, duration: 0.32, peakGain: 0.24, type: 'triangle', overtoneRatio: 2, overtoneGain: 0.15, cutoffStart: 3800, cutoffEnd: 1200 });
+          playVoice({ freq: 1318.51, startTime: now + 0.28, duration: 0.52, peakGain: 0.22, type: 'sine', overtoneRatio: 1.5, overtoneGain: 0.12, cutoffStart: 4200, cutoffEnd: 1400 });
+        } else if (soundName === 'requestAccepted') {
+          // Celebratory major-triad shimmer arpeggio (C5 -> E5 -> G5 -> C6)
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            playVoice({
+              freq,
+              startTime: now + idx * 0.075,
+              duration: idx === notes.length - 1 ? 0.72 : 0.34,
+              peakGain: idx === notes.length - 1 ? 0.28 : 0.21,
+              type: idx % 2 === 0 ? 'sine' : 'triangle',
+              overtoneRatio: 2,
+              overtoneGain: 0.16,
+              cutoffStart: 3600,
+              cutoffEnd: 1200
+            });
+          });
+        } else if (soundName === 'postPublished') {
+          // Confident editorial publish pluck-and-swell (G4 -> D5 -> G5)
+          playVoice({ freq: 392.00, startTime: now, duration: 0.22, peakGain: 0.22, type: 'triangle', overtoneRatio: 2, overtoneGain: 0.15, cutoffStart: 2200, cutoffEnd: 700 });
+          playVoice({ freq: 587.33, startTime: now + 0.08, duration: 0.26, peakGain: 0.22, type: 'sine', overtoneRatio: 2, overtoneGain: 0.14, cutoffStart: 2800, cutoffEnd: 850 });
+          playVoice({ freq: 783.99, startTime: now + 0.17, duration: 0.46, peakGain: 0.25, type: 'sine', overtoneRatio: 2, overtoneGain: 0.18, cutoffStart: 3400, cutoffEnd: 1050 });
+        }
+      }
+
+      function setMuted(val) {
+        muted = Boolean(val);
+        persistPref();
+        syncSoundControlsUI();
+      }
+
+      function isMuted() { return muted; }
+
+      function setVolume(pct) {
+        volume = Math.min(1, Math.max(0, Number(pct) / 100));
+        if (volume > 0 && muted) muted = false;
+        persistPref();
+        syncSoundControlsUI();
+      }
+
+      function getVolumePercent() { return Math.round(volume * 100); }
+
+      return { play, setMuted, isMuted, setVolume, getVolumePercent };
+    })();
+
+    function syncSoundControlsUI() {
+      const isMuted = LeafSound.isMuted();
+      const volPct = LeafSound.getVolumePercent();
+      const icon = document.getElementById('header-sound-icon');
+      if (icon) {
+        icon.setAttribute('data-lucide', isMuted ? 'volume-x' : 'volume-2');
+        lucide.createIcons();
+      }
+      const pill = document.getElementById('studio-mute-pill');
+      if (pill) {
+        pill.textContent = isMuted ? 'Muted' : 'Sound On';
+        pill.className = isMuted
+          ? 'px-3 py-1 rounded-lg bg-slate-200 text-slate-700 text-[11px] font-bold transition'
+          : 'px-3 py-1 rounded-lg bg-forest-800 text-white text-[11px] font-bold transition';
+      }
+      const slider = document.getElementById('sound-volume-slider');
+      if (slider) slider.value = volPct;
+      const readout = document.getElementById('sound-volume-readout');
+      if (readout) readout.textContent = `${volPct}%`;
+    }
+
+    function toggleSoundMute() {
+      const nextMuted = !LeafSound.isMuted();
+      LeafSound.setMuted(nextMuted);
+      if (!nextMuted) LeafSound.play('requestSent');
+      showToast(nextMuted ? 'LeafSound muted' : 'LeafSound unmuted 🔊', 'info');
+    }
+
+    function toggleSoundStudioPopover() {
+      syncSoundControlsUI();
+      document.getElementById('sound-studio-popover').classList.toggle('hidden');
+    }
+
+    function setSoundVolume(val) {
+      LeafSound.setVolume(val);
+    }
+
+    function simulateIncomingFriendRequest() {
+      const me = String(state.activeUser.id);
+      const candidates = state.realProfiles.filter(
+        p => p.id !== me && !state.blockedIds.has(p.id) && getRelationshipWith(p.id).type === 'none'
+      );
+      if (candidates.length === 0) {
+        showToast('All available members already have a relationship with your active profile.', 'info');
+        return;
+      }
+      const sender = candidates[0];
+      const newIncoming = {
+        id: 'fr-inc-' + Date.now(),
+        requester_id: sender.id,
+        addressee_id: me,
+        status: 'pending',
+        circle: 'mutual'
+      };
+      state.friendships.push(newIncoming);
+      saveFriendshipsLocal();
+      LeafSound.play('requestReceived');
+      updateDashboardCounters();
+      renderFeedMembersStrip();
+      renderFriendsHub();
+      showToast(`Incoming friend request from ${sender.full_name}! 📥`, 'success');
+    }
+
     const supabasePublic = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
           auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
@@ -1499,6 +1696,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
       populateBirthdayDropdowns();
+      syncSoundControlsUI();
       loadBlockedIdsFromStorage();
       loadEngagementStore();
       renderComposerEmojis('expressions');
@@ -2469,6 +2667,7 @@
       renderFeedMembersStrip();
       renderFriendsHub();
       if (state.viewedProfileId === target) renderViewedProfile();
+      LeafSound.play('requestSent');
       showToast('Friend request sent & saved! 🤝', 'success');
     }
 
@@ -2493,6 +2692,7 @@
       renderFeedMembersStrip();
       renderFriendsHub();
       renderViewedProfile();
+      LeafSound.play('requestAccepted');
       showToast('Friend request accepted forever! 🌿', 'success');
     }
 
@@ -3511,6 +3711,7 @@
       closeComposerModal();
       renderPosts();
       renderViewedProfile();
+      LeafSound.play('postPublished');
       showToast('Published to feed! 🌿', 'success');
     }
 
