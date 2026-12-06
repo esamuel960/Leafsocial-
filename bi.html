@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeafSocial PowerBI Studio Pro — VIP &amp; Community Analytics</title>
+  <meta name="description" content="LeafSocial VIP invite & community analytics studio with live Supabase traffic_visits sync, DAX measures, and interactive D3 charts." />
+
+  <!-- Open Graph & Twitter Card Meta Tags for .jpg Poster -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LeafSocial" />
+  <meta property="og:title" content="LeafSocial — Connect, Share & Grow Your Community." />
+  <meta property="og:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators." />
+  <meta property="og:url" content="https://leafsocial-lilac.vercel.app/?vip=1#signup" />
+  <meta property="og:image" content="https://leafsocial-lilac.vercel.app/og-poster.jpg" />
+  <meta property="og:image:secure_url" content="https://leafsocial-lilac.vercel.app/og-poster.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1080" />
+  <meta property="og:image:height" content="1350" />
+  <meta property="og:image:alt" content="LeafSocial Official Launch Poster" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LeafSocial — Connect, Share & Grow Your Community." />
+  <meta name="twitter:description" content="Post photos, videos, original music tracks, and live voice notes. Chat in real time & support creators." />
+  <meta name="twitter:image" content="https://leafsocial-lilac.vercel.app/og-poster.jpg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            leaf: {
+              primary: '#1f8a4c',
+              dark: '#166534',
+              soft: '#e8f5ee',
+              mint: '#b8dec6',
+              gold: '#F2C811',
+              amber: '#E8A800',
+              teal: '#118DFF'
+            },
+            pbi: {
+              darkBg: '#141a16',
+              darkPanel: '#1d2620',
+              darkBorder: '#2e3d33',
+              lightBg: '#eef4f0',
+              lightPanel: '#FFFFFF',
+              lightBorder: '#d6e6dc'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(31, 138, 76, 0.35);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(31, 138, 76, 0.65);
+    }
+    .grid-canvas-bg {
+      background-size: 20px 20px;
+      background-image: radial-gradient(circle, rgba(31, 138, 76, 0.18) 1px, transparent 1px);
+    }
+    .dark .grid-canvas-bg {
+      background-image: radial-gradient(circle, rgba(184, 222, 198, 0.1) 1px, transparent 1px);
+    }
+    .visual-card {
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .visual-card:hover {
+      box-shadow: 0 6px 20px rgba(20, 83, 45, 0.1);
+    }
+    .dark .visual-card:hover {
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-pbi-lightBg dark:bg-pbi-darkBg text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden h-screen flex flex-col select-none">
+
+  <div id="toastContainer" class="fixed bottom-9 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 1. TOP LEAFSOCIAL POWER BI RIBBON HEADER -->
+  <header class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border-b border-pbi-lightBorder dark:border-pbi-darkBorder flex flex-col shrink-0 z-30">
+    <!-- Top LeafSocial Brand Bar -->
+    <div class="h-9 px-3 flex items-center justify-between bg-[#1f8a4c] text-white font-medium text-xs">
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5 font-extrabold tracking-tight text-sm">
+          <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none">
+            <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#ffffff"/>
+          </svg>
+          <span>LeafSocial PowerBI Studio</span>
+        </div>
+        <span class="opacity-40">|</span>
+        <span id="datasetTitleBadge" class="bg-black/15 px-2 py-0.5 rounded font-semibold truncate max-w-[200px] sm:max-w-xs">
+          LeafSocial_VIP_Growth_2026.pbix
+        </span>
+      </div>
+
+      <div class="hidden md:flex items-center bg-white/90 rounded px-2.5 py-1 w-72 text-slate-700">
+        <i data-lucide="search" class="w-3.5 h-3.5 mr-2 text-emerald-700"></i>
+        <input id="globalSearchInput" type="text" placeholder="Search channels, visuals, or DAX..." class="bg-transparent text-xs focus:outline-none w-full placeholder-slate-500" />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="/vip.html" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded text-xs font-semibold transition">
+          VIP Link Studio
+        </a>
+        <button id="themeToggleBtn" class="flex items-center gap-1 bg-black/15 hover:bg-black/25 px-2.5 py-1 rounded text-xs font-semibold transition cursor-pointer" title="Toggle Dark/Light Theme">
+          <i data-lucide="moon" class="w-3.5 h-3.5 dark:hidden"></i>
+          <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:inline"></i>
+          <span class="hidden sm:inline">Theme</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ribbon Toolbar -->
+    <div class="px-3 py-1.5 flex items-center gap-2 overflow-x-auto text-xs">
+      <div class="flex items-center gap-1.5 pr-3 border-r border-pbi-lightBorder dark:border-pbi-darkBorder shrink-0">
+        <button id="syncSupabaseBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 cursor-pointer font-semibold transition">
+          <i data-lucide="cloud-download" class="w-4 h-4"></i>
+          <span>Sync Supabase Visits</span>
+        </button>
+
+        <label for="fileUploadInput" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer font-medium transition">
+          <i data-lucide="database-zap" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+          <span>Get Data (CSV/JSON)</span>
+        </label>
+        <input id="fileUploadInput" type="file" accept=".csv,.json" class="hidden" />
+
+        <button id="resetSampleBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer font-medium transition" title="Reload LeafSocial Sample Model">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span class="hidden sm:inline">Sample Model</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 pr-3 border-r border-pbi-lightBorder dark:border-pbi-darkBorder shrink-0">
+        <button id="quickNewMeasureBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer font-medium transition">
+          <i data-lucide="calculator" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+          <span>New Measure (DAX)</span>
+        </button>
+        <button id="clearFiltersBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer font-medium transition">
+          <i data-lucide="filter-x" class="w-4 h-4 text-rose-500"></i>
+          <span>Clear Slicers</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="exportCsvBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer font-medium transition">
+          <i data-lucide="download" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+          <span>Export Filtered CSV</span>
+        </button>
+        <button id="exportBlueprintBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer font-semibold transition">
+          <i data-lucide="file-code-2" class="w-4 h-4"></i>
+          <span>Export DAX Blueprint</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. MAIN WORKSPACE -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT VIEW SWITCHER -->
+    <nav class="w-12 sm:w-14 bg-pbi-lightPanel dark:bg-pbi-darkPanel border-r border-pbi-lightBorder dark:border-pbi-darkBorder flex flex-col items-center py-3 gap-2 shrink-0 z-20">
+      <button data-view="report" class="view-nav-btn active group relative w-10 h-10 rounded-lg flex flex-col items-center justify-center bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-l-4 border-[#1f8a4c] cursor-pointer" title="Report View">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Report</span>
+      </button>
+
+      <button data-view="data" class="view-nav-btn group relative w-10 h-10 rounded-lg flex flex-col items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Data View">
+        <i data-lucide="table-2" class="w-5 h-5"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Data</span>
+      </button>
+
+      <button data-view="model" class="view-nav-btn group relative w-10 h-10 rounded-lg flex flex-col items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Model View">
+        <i data-lucide="network" class="w-5 h-5"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Model</span>
+      </button>
+
+      <button data-view="dax" class="view-nav-btn group relative w-10 h-10 rounded-lg flex flex-col items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="DAX Studio">
+        <i data-lucide="terminal-square" class="w-5 h-5"></i>
+        <span class="text-[9px] font-semibold mt-0.5">DAX</span>
+      </button>
+    </nav>
+
+    <!-- CENTER VIEWPORT -->
+    <main class="flex-1 flex flex-col overflow-hidden relative bg-pbi-lightBg dark:bg-pbi-darkBg">
+
+      <!-- VIEW 1: REPORT CANVAS -->
+      <section id="view-report" class="workspace-view flex-1 flex flex-col overflow-hidden">
+        <!-- Slicer & Field Parameter Bar -->
+        <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border-b border-pbi-lightBorder dark:border-pbi-darkBorder px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Slicers:
+            </span>
+
+            <select id="slicerQuarter" class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-[#1f8a4c] cursor-pointer">
+              <option value="ALL">Quarter: All (FY26)</option>
+              <option value="Q1">Q1 (Jan - Mar)</option>
+              <option value="Q2">Q2 (Apr - Jun)</option>
+              <option value="Q3">Q3 (Jul - Sep)</option>
+              <option value="Q4">Q4 (Oct - Dec)</option>
+            </select>
+
+            <select id="slicerRegion" class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-[#1f8a4c] cursor-pointer">
+              <option value="ALL">Channel: All Platforms</option>
+            </select>
+
+            <select id="slicerCategory" class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-[#1f8a4c] cursor-pointer">
+              <option value="ALL">Tier: VIP &amp; Standard</option>
+            </select>
+
+            <div id="activeCrossFilterBadge" class="hidden items-center gap-1.5 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full text-xs font-semibold">
+              <span id="crossFilterLabel">Cross-filter active</span>
+              <button id="clearCrossFilterBtn" class="hover:opacity-75 cursor-pointer">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+            <span class="text-[11px] font-semibold text-slate-500 px-1.5">Field Parameter:</span>
+            <button data-metric="Revenue" class="metric-param-btn active px-2.5 py-1 rounded text-xs font-semibold bg-white dark:bg-slate-700 shadow-sm text-[#1f8a4c] dark:text-emerald-400 cursor-pointer">Revenue</button>
+            <button data-metric="Profit" class="metric-param-btn px-2.5 py-1 rounded text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/50 cursor-pointer">Profit</button>
+            <button data-metric="Units" class="metric-param-btn px-2.5 py-1 rounded text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/50 cursor-pointer">Units</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Canvas -->
+        <div class="flex-1 overflow-y-auto p-4 grid-canvas-bg space-y-4">
+
+          <!-- TOP 5 KPI CARDS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="visual-card bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-3.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span>Total Revenue</span>
+                <span class="p-1.5 rounded-lg bg-emerald-500/10 text-[#1f8a4c] dark:text-emerald-400"><i data-lucide="dollar-sign" class="w-3.5 h-3.5"></i></span>
+              </div>
+              <div id="kpiRevenue" class="text-2xl font-bold mt-1.5 tracking-tight">$0</div>
+              <div id="kpiRevenueSub" class="text-[11px] mt-1 font-medium text-[#1f8a4c] dark:text-emerald-400">
+                +18.4% VIP Lift
+              </div>
+            </div>
+
+            <div class="visual-card bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-3.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span>Gross Margin %</span>
+                <span class="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400"><i data-lucide="percent" class="w-3.5 h-3.5"></i></span>
+              </div>
+              <div id="kpiMargin" class="text-2xl font-bold mt-1.5 tracking-tight">0.0%</div>
+              <div id="kpiProfitSub" class="text-[11px] mt-1 font-medium text-slate-500 dark:text-slate-400">
+                Net Profit: $0
+              </div>
+            </div>
+
+            <div class="visual-card bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-3.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span>Invite Clicks / Units</span>
+                <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i></span>
+              </div>
+              <div id="kpiUnits" class="text-2xl font-bold mt-1.5 tracking-tight">0</div>
+              <div class="text-[11px] mt-1 font-medium text-[#1f8a4c] dark:text-emerald-400">
+                Multi-Platform VIP Funnel
+              </div>
+            </div>
+
+            <div class="visual-card bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-3.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span>Active Creators</span>
+                <span class="p-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400"><i data-lucide="users" class="w-3.5 h-3.5"></i></span>
+              </div>
+              <div id="kpiCustomers" class="text-2xl font-bold mt-1.5 tracking-tight">0</div>
+              <div class="text-[11px] mt-1 font-medium text-slate-500 dark:text-slate-400">
+                VIP &amp; Community Members
+              </div>
+            </div>
+
+            <div class="visual-card bg-gradient-to-br from-emerald-500/10 to-amber-500/10 border border-[#1f8a4c]/40 rounded-xl p-3.5">
+              <div class="flex items-center justify-between text-xs font-bold text-[#1f8a4c] dark:text-emerald-300">
+                <span id="kpiCustomTitle" class="truncate">Avg Order Value (DAX)</span>
+                <span class="p-1 rounded bg-emerald-500/20 text-[#1f8a4c] dark:text-emerald-300 text-[10px] font-mono">ƒx</span>
+              </div>
+              <div id="kpiCustomValue" class="text-2xl font-bold mt-1.5 tracking-tight">$0</div>
+              <div id="kpiCustomFormula" class="text-[10px] mt-1 font-mono text-slate-500 dark:text-slate-400 truncate">
+                DIVIDE(SUM(Revenue), COUNT(OrderID))
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 1: MONTHLY COMBO TREND + TIER BREAKDOWN -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 visual-card bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-4 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <h3 id="trendChartTitle" class="text-sm font-bold">Monthly Revenue &amp; Margin Trend</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Click any month bar to cross-filter the LeafSocial report canvas</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#1f8a4c]"></span> <span id="trendLegendPrimary">Revenue</span></span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F2C811]"></span> Margin %</span>
+                </div>
+              </div>
+              <div id="trendChartContainer" class="w-full h-64 relative"></div>
+            </div>
+
+            <div class="lg:col-span-4 visual-card bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-4 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <h3 id="categoryChartTitle" class="text-sm font-bold">Revenue by VIP &amp; Access Tier</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Click bar to cross-filter</p>
+                </div>
+                <i data-lucide="bar-chart-horizontal" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <div id="categoryChartContainer" class="w-full h-64 relative"></div>
+            </div>
+          </div>
+
+          <!-- ROW 2: PLATFORM SHARE DONUT + TOP CAMPAIGNS / PRODUCTS MATRIX -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 visual-card bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-4 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <h3 id="regionChartTitle" class="text-sm font-bold">Platform Channel Share</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">WhatsApp, Facebook, Instagram, TikTok, YouTube &amp; X</p>
+                </div>
+                <i data-lucide="pie-chart" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <div id="regionChartContainer" class="w-full h-60 relative flex items-center justify-center"></div>
+            </div>
+
+            <div class="lg:col-span-7 visual-card bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-4 flex flex-col overflow-hidden">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-bold">Top Creator Features &amp; VIP Campaigns</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Conditional formatting bars &amp; dynamic DAX margin health</p>
+                </div>
+                <span class="text-[11px] font-mono bg-emerald-500/10 text-[#1f8a4c] dark:text-emerald-300 px-2 py-0.5 rounded">Top 8</span>
+              </div>
+              <div class="overflow-x-auto flex-1">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-pbi-lightBorder dark:border-pbi-darkBorder text-slate-500 dark:text-slate-400 font-semibold">
+                      <th class="py-2 px-2">Campaign / Feature</th>
+                      <th class="py-2 px-2">Tier</th>
+                      <th class="py-2 px-2 text-right">Clicks/Units</th>
+                      <th class="py-2 px-2 text-right">Revenue</th>
+                      <th class="py-2 px-2 text-right">Margin %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topProductsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 pt-2 border-t border-pbi-lightBorder dark:border-pbi-darkBorder text-xs">
+            <button class="px-3 py-1.5 bg-pbi-lightPanel dark:bg-pbi-darkPanel border-t-2 border-[#1f8a4c] font-bold rounded-t shadow-sm">
+              VIP &amp; Growth Overview
+            </button>
+            <button id="switchDaxFromTabBtn" class="px-3 py-1.5 text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-t font-medium cursor-pointer">
+              + DAX Measure Lab
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DATA VIEW -->
+      <section id="view-data" class="workspace-view hidden flex-1 flex flex-col overflow-hidden">
+        <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border-b border-pbi-lightBorder dark:border-pbi-darkBorder px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Table:</span>
+            <select id="dataViewTableSelect" class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 font-semibold cursor-pointer">
+              <option value="Fact_Sales">Fact_Sales (VIP &amp; Growth Events)</option>
+              <option value="Dim_Product">Dim_Product (Features &amp; Campaigns)</option>
+              <option value="Dim_Region">Dim_Region (Social Channels)</option>
+              <option value="Dim_Customer">Dim_Customer (Creator Accounts)</option>
+            </select>
+            <span id="dataRowCountBadge" class="text-xs text-slate-500 font-mono ml-2">0 rows</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="dataTableSearchInput" type="text" placeholder="Filter rows in table..." class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 w-56 focus:outline-none focus:ring-2 focus:ring-[#1f8a4c]" />
+          </div>
+        </div>
+
+        <div id="columnProfileStrip" class="bg-slate-50 dark:bg-slate-900/60 border-b border-pbi-lightBorder dark:border-pbi-darkBorder px-4 py-2 flex items-center gap-3 overflow-x-auto text-[11px]"></div>
+
+        <div class="flex-1 overflow-auto bg-pbi-lightPanel dark:bg-pbi-darkPanel">
+          <table class="w-full text-left border-collapse text-xs font-mono">
+            <thead id="dataGridHead" class="sticky top-0 bg-slate-100 dark:bg-slate-800 border-b border-pbi-lightBorder dark:border-pbi-darkBorder z-10"></thead>
+            <tbody id="dataGridBody" class="divide-y divide-slate-200/70 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MODEL VIEW -->
+      <section id="view-model" class="workspace-view hidden flex-1 flex flex-col overflow-hidden grid-canvas-bg">
+        <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border-b border-pbi-lightBorder dark:border-pbi-darkBorder px-4 py-2.5 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="network" class="w-4 h-4 text-[#1f8a4c]"></i>
+              LeafSocial Semantic Star Schema Data Model
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">1:* Single-direction cross-filtering from Dimension tables down to Fact_Sales</p>
+          </div>
+          <span class="text-xs bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full font-semibold">
+            ✓ Supabase &amp; Star Schema Connected
+          </span>
+        </div>
+
+        <div class="flex-1 overflow-auto p-6 flex flex-col items-center justify-center relative">
+          <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-3 gap-6 items-center relative">
+            <div class="space-y-6">
+              <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border-2 border-[#1f8a4c]/60 rounded-xl shadow-md overflow-hidden">
+                <div class="bg-[#1f8a4c] text-white px-3 py-2 text-xs font-bold flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> Dim_Date</span>
+                  <span class="text-[10px] bg-white/20 px-1.5 rounded">1 (One)</span>
+                </div>
+                <ul class="p-3 text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-300">
+                  <li class="font-bold text-[#1f8a4c] dark:text-emerald-400 flex justify-between"><span>🔑 DateKey</span><span>PK</span></li>
+                  <li>MonthName</li>
+                  <li>Quarter</li>
+                  <li>FiscalYear</li>
+                </ul>
+              </div>
+
+              <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border-2 border-[#1f8a4c]/60 rounded-xl shadow-md overflow-hidden">
+                <div class="bg-[#1f8a4c] text-white px-3 py-2 text-xs font-bold flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i> Dim_Product</span>
+                  <span class="text-[10px] bg-white/20 px-1.5 rounded">1 (One)</span>
+                </div>
+                <ul class="p-3 text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-300">
+                  <li class="font-bold text-[#1f8a4c] dark:text-emerald-400 flex justify-between"><span>🔑 ProductID</span><span>PK</span></li>
+                  <li>ProductName</li>
+                  <li>Category (VIP / Standard)</li>
+                  <li>UnitPrice</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <div class="w-full bg-pbi-lightPanel dark:bg-pbi-darkPanel border-2 border-[#F2C811] rounded-xl shadow-xl overflow-hidden">
+                <div class="bg-[#F2C811] text-slate-900 px-3.5 py-2.5 text-xs font-extrabold flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4"></i> Fact_Sales</span>
+                  <span class="text-[10px] bg-black/15 px-2 py-0.5 rounded font-bold">* (Many)</span>
+                </div>
+                <ul class="p-3.5 text-xs font-mono space-y-2 text-slate-700 dark:text-slate-200">
+                  <li class="flex justify-between text-slate-500"><span>OrderID</span><span>String</span></li>
+                  <li class="flex justify-between text-[#1f8a4c] dark:text-emerald-400"><span>🔗 DateKey</span><span>FK → Dim_Date</span></li>
+                  <li class="flex justify-between text-[#1f8a4c] dark:text-emerald-400"><span>🔗 ProductID</span><span>FK → Dim_Product</span></li>
+                  <li class="flex justify-between text-[#1f8a4c] dark:text-emerald-400"><span>🔗 RegionID</span><span>FK → Dim_Region</span></li>
+                  <li class="flex justify-between text-[#1f8a4c] dark:text-emerald-400"><span>🔗 CustomerID</span><span>FK → Dim_Customer</span></li>
+                  <li class="border-t border-slate-200 dark:border-slate-700 pt-1.5 flex justify-between font-bold text-[#1f8a4c] dark:text-emerald-400"><span>Σ Revenue</span><span>Currency</span></li>
+                  <li class="flex justify-between font-bold text-[#1f8a4c] dark:text-emerald-400"><span>Σ Profit</span><span>Currency</span></li>
+                  <li class="flex justify-between font-bold text-[#1f8a4c] dark:text-emerald-400"><span>Σ Units</span><span>Integer</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border-2 border-[#1f8a4c]/60 rounded-xl shadow-md overflow-hidden">
+                <div class="bg-[#1f8a4c] text-white px-3 py-2 text-xs font-bold flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><i data-lucide="share-2" class="w-3.5 h-3.5"></i> Dim_Region (Channels)</span>
+                  <span class="text-[10px] bg-white/20 px-1.5 rounded">1 (One)</span>
+                </div>
+                <ul class="p-3 text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-300">
+                  <li class="font-bold text-[#1f8a4c] dark:text-emerald-400 flex justify-between"><span>🔑 RegionID</span><span>PK</span></li>
+                  <li>RegionName (WhatsApp, FB, IG, TT, YT, X)</li>
+                  <li>CampaignLead</li>
+                  <li>AttributionMode</li>
+                </ul>
+              </div>
+
+              <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border-2 border-[#1f8a4c]/60 rounded-xl shadow-md overflow-hidden">
+                <div class="bg-[#1f8a4c] text-white px-3 py-2 text-xs font-bold flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5"></i> Dim_Customer</span>
+                  <span class="text-[10px] bg-white/20 px-1.5 rounded">1 (One)</span>
+                </div>
+                <ul class="p-3 text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-300">
+                  <li class="font-bold text-[#1f8a4c] dark:text-emerald-400 flex justify-between"><span>🔑 CustomerID</span><span>PK</span></li>
+                  <li>AccountName</li>
+                  <li>Segment</li>
+                  <li>VIPStatus</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DAX STUDIO -->
+      <section id="view-dax" class="workspace-view hidden flex-1 flex flex-col overflow-hidden p-4 gap-4 overflow-y-auto">
+        <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded-xl p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold flex items-center gap-2">
+                <i data-lucide="terminal-square" class="w-5 h-5 text-[#1f8a4c]"></i>
+                DAX Formula Bar &amp; Live Measure Evaluator
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Evaluate <code class="font-mono">SUM()</code>, <code class="font-mono">AVERAGE()</code>, <code class="font-mono">COUNT()</code>, <code class="font-mono">DISTINCTCOUNT()</code>, and <code class="font-mono">DIVIDE()</code> against active filters.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-preset="Avg Order Value = DIVIDE(SUM(Revenue), COUNT(OrderID))" class="dax-preset-btn text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 font-mono cursor-pointer">AOV</button>
+              <button data-preset="Gross Margin % = DIVIDE(SUM(Profit), SUM(Revenue))" class="dax-preset-btn text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 font-mono cursor-pointer">Margin %</button>
+              <button data-preset="Revenue Per Click = DIVIDE(SUM(Revenue), SUM(Units))" class="dax-preset-btn text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 font-mono cursor-pointer">Rev/Click</button>
+              <button data-preset="Profit Per Creator = DIVIDE(SUM(Profit), DISTINCTCOUNT(CustomerID))" class="dax-preset-btn text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 font-mono cursor-pointer">Profit/Creator</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="flex-1 flex items-center bg-slate-900 text-emerald-400 font-mono text-xs rounded-lg px-3 py-2.5 border border-slate-700">
+              <span class="text-[#F2C811] font-bold mr-2 select-none">ƒx</span>
+              <input id="daxFormulaInput" type="text" value="Avg Order Value = DIVIDE(SUM(Revenue), COUNT(OrderID))" class="bg-transparent w-full focus:outline-none text-slate-100" />
+            </div>
+            <select id="daxFormatSelect" class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 font-semibold cursor-pointer">
+              <option value="currency">Format: Currency ($)</option>
+              <option value="percent">Format: Percentage (%)</option>
+              <option value="number">Format: Decimal (#,##0.0)</option>
+            </select>
+            <button id="evaluateDaxBtn" class="bg-[#1f8a4c] hover:bg-[#166534] text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow transition cursor-pointer flex items-center justify-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Evaluate &amp; Pin to Report
+            </button>
+          </div>
+
+          <div id="daxEvalResultBanner" class="mt-3 p-3 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+            <span class="font-medium text-slate-600 dark:text-slate-300">Live Evaluation Output (respects current slicers):</span>
+            <span id="daxLiveOutputValue" class="font-mono font-bold text-base text-[#1f8a4c] dark:text-emerald-400">$0.00</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 3. RIGHT SIDEBAR -->
+    <aside class="hidden xl:flex w-64 bg-pbi-lightPanel dark:bg-pbi-darkPanel border-l border-pbi-lightBorder dark:border-pbi-darkBorder flex-col shrink-0 z-20">
+      <div class="p-3 border-b border-pbi-lightBorder dark:border-pbi-darkBorder">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Visualizations</span>
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-slate-400"></i>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5">
+          <button class="viz-icon-btn p-1.5 rounded bg-emerald-500/15 border border-[#1f8a4c]/40 text-[#1f8a4c] dark:text-emerald-400 flex items-center justify-center" title="Clustered Column & Line Combo">
+            <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+          </button>
+          <button class="viz-icon-btn p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center" title="Horizontal Bar Chart">
+            <i data-lucide="bar-chart-horizontal" class="w-4 h-4"></i>
+          </button>
+          <button class="viz-icon-btn p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center" title="Donut Chart">
+            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+          </button>
+          <button class="viz-icon-btn p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center" title="KPI Card">
+            <i data-lucide="credit-card" class="w-4 h-4"></i>
+          </button>
+          <button class="viz-icon-btn p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center" title="Matrix Table">
+            <i data-lucide="table" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Data Fields</span>
+          <span class="text-[10px] text-[#1f8a4c] dark:text-emerald-400 font-semibold">Star Schema</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="font-bold text-[#1f8a4c] dark:text-emerald-400 flex items-center gap-1.5 py-1">
+            <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+            <span>_Measures (DAX)</span>
+          </div>
+          <ul id="sidebarMeasuresList" class="pl-4 space-y-1 text-slate-600 dark:text-slate-300 font-mono text-[11px]"></ul>
+        </div>
+
+        <div class="space-y-1">
+          <div class="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 py-1">
+            <i data-lucide="table-2" class="w-3.5 h-3.5 text-[#1f8a4c]"></i>
+            <span>Fact_Sales</span>
+          </div>
+          <ul class="pl-4 space-y-1 text-slate-600 dark:text-slate-300 text-[11px]">
+            <li class="flex items-center gap-1.5"><span class="text-[#1f8a4c] font-bold">Σ</span> Revenue</li>
+            <li class="flex items-center gap-1.5"><span class="text-[#1f8a4c] font-bold">Σ</span> Profit</li>
+            <li class="flex items-center gap-1.5"><span class="text-[#1f8a4c] font-bold">Σ</span> Units</li>
+            <li class="flex items-center gap-1.5"><span class="text-slate-400">#</span> OrderID</li>
+          </ul>
+        </div>
+
+        <div class="space-y-1">
+          <div class="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 py-1">
+            <i data-lucide="folder-tree" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Dimensions</span>
+          </div>
+          <ul class="pl-4 space-y-1 text-slate-600 dark:text-slate-300 text-[11px]">
+            <li>Dim_Date (Month, Quarter)</li>
+            <li>Dim_Product (VIP / Standard)</li>
+            <li>Dim_Region (WhatsApp, FB, IG, TT, YT, X)</li>
+            <li>Dim_Customer (Creator Tier)</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 4. BOTTOM STATUS BAR -->
+  <footer class="h-6 bg-pbi-lightPanel dark:bg-pbi-darkPanel border-t border-pbi-lightBorder dark:border-pbi-darkBorder px-3 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+    <div class="flex items-center gap-3">
+      <span id="engineStatusLabel" class="flex items-center gap-1 text-[#1f8a4c] dark:text-emerald-400 font-medium">
+        <span class="w-2 h-2 rounded-full bg-[#1f8a4c] animate-pulse"></span> LeafSocial VertiPaq + Supabase Ready
+      </span>
+      <span class="hidden sm:inline">|</span>
+      <span id="statusRowSummary" class="hidden sm:inline font-mono">Showing 0 of 0 rows</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="queryLatencyBadge" class="font-mono">DAX Query: 8ms</span>
+      <span>100%</span>
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const AppState = {
+      datasetName: 'LeafSocial_VIP_Growth_2026.pbix',
+      rawFacts: [],
+      dimProducts: [],
+      dimRegions: [],
+      dimCustomers: [],
+      filters: {
+        quarter: 'ALL',
+        region: 'ALL',
+        category: 'ALL',
+        crossMonth: null,
+        crossCategory: null,
+        crossRegion: null
+      },
+      activeMetric: 'Revenue',
+      activeDaxMeasure: {
+        name: 'Avg Order Value',
+        formula: 'DIVIDE(SUM(Revenue), COUNT(OrderID))',
+        format: 'currency'
+      },
+      savedMeasures: [
+        { name: 'Total Revenue', formula: 'SUM(Revenue)', format: 'currency' },
+        { name: 'Gross Margin %', formula: 'DIVIDE(SUM(Profit), SUM(Revenue))', format: 'percent' },
+        { name: 'Avg Order Value', formula: 'DIVIDE(SUM(Revenue), COUNT(OrderID))', format: 'currency' },
+        { name: 'Revenue Per Click', formula: 'DIVIDE(SUM(Revenue), SUM(Units))', format: 'currency' }
+      ]
+    };
+
+    function generateLeafSocialSampleData() {
+      const products = [
+        { ProductID: 'LS-01', ProductName: 'VIP Founding Creator Pass', Category: 'VIP Tier', UnitPrice: 1500, MarginRate: 0.84 },
+        { ProductID: 'LS-02', ProductName: 'Original Music Track Studio', Category: 'VIP Tier', UnitPrice: 1200, MarginRate: 0.79 },
+        { ProductID: 'LS-03', ProductName: 'Live Voice Notes & Rooms', Category: 'VIP Tier', UnitPrice: 950, MarginRate: 0.76 },
+        { ProductID: 'LS-04', ProductName: 'Direct Creator Tips Engine', Category: 'VIP Tier', UnitPrice: 1800, MarginRate: 0.86 },
+        { ProductID: 'LS-05', ProductName: 'Photos & Video Media Feed', Category: 'Standard Tier', UnitPrice: 650, MarginRate: 0.68 },
+        { ProductID: 'LS-06', ProductName: 'Real-Time Messenger & 24h Stories', Category: 'Standard Tier', UnitPrice: 750, MarginRate: 0.71 },
+        { ProductID: 'LS-07', ProductName: 'Community Club Spaces', Category: 'Standard Tier', UnitPrice: 880, MarginRate: 0.73 },
+        { ProductID: 'LS-08', ProductName: 'Poster Invite Referral Pack', Category: 'Standard Tier', UnitPrice: 500, MarginRate: 0.65 }
+      ];
+
+      const regions = [
+        { RegionID: 'CH-WA', RegionName: 'WhatsApp', CampaignLead: 'VIP Direct', Weight: 1.4 },
+        { RegionID: 'CH-FB', RegionName: 'Facebook', CampaignLead: 'Community Ads', Weight: 1.2 },
+        { RegionID: 'CH-IG', RegionName: 'Instagram', CampaignLead: 'Creator Stories', Weight: 1.15 },
+        { RegionID: 'CH-TT', RegionName: 'TikTok', CampaignLead: 'Short Clips', Weight: 1.1 },
+        { RegionID: 'CH-YT', RegionName: 'YouTube', CampaignLead: 'Creator Spotlight', Weight: 0.9 },
+        { RegionID: 'CH-X', RegionName: 'X', CampaignLead: 'Launch Threads', Weight: 0.85 }
+      ];
+
+      const customers = [
+        { CustomerID: 'CR-01', AccountName: 'Lagos Sound Collective', Segment: 'VIP Creator' },
+        { CustomerID: 'CR-02', AccountName: 'Naija Visuals Studio', Segment: 'VIP Creator' },
+        { CustomerID: 'CR-03', AccountName: 'AfroBeats & Skits Hub', Segment: 'VIP Creator' },
+        { CustomerID: 'CR-04', AccountName: 'VoiceNote Daily Circle', Segment: 'Community' },
+        { CustomerID: 'CR-05', AccountName: 'Festac Creators Guild', Segment: 'VIP Creator' },
+        { CustomerID: 'CR-06', AccountName: 'Open Mic & Clips Club', Segment: 'Community' }
+      ];
+
+      const months = [
+        { idx: 1, name: 'Jan', quarter: 'Q1', season: 0.85 },
+        { idx: 2, name: 'Feb', quarter: 'Q1', season: 0.92 },
+        { idx: 3, name: 'Mar', quarter: 'Q1', season: 1.02 },
+        { idx: 4, name: 'Apr', quarter: 'Q2', season: 0.98 },
+        { idx: 5, name: 'May', quarter: 'Q2', season: 1.06 },
+        { idx: 6, name: 'Jun', quarter: 'Q2', season: 1.15 },
+        { idx: 7, name: 'Jul', quarter: 'Q3', season: 1.01 },
+        { idx: 8, name: 'Aug', quarter: 'Q3', season: 1.08 },
+        { idx: 9, name: 'Sep', quarter: 'Q3', season: 1.18 },
+        { idx: 10, name: 'Oct', quarter: 'Q4', season: 1.22 },
+        { idx: 11, name: 'Nov', quarter: 'Q4', season: 1.32 },
+        { idx: 12, name: 'Dec', quarter: 'Q4', season: 1.45 }
+      ];
+
+      const facts = [];
+      let seed = 108;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      let orderId = 50001;
+      months.forEach((m) => {
+        for (let i = 0; i < 24; i++) {
+          const prod = products[Math.floor(rand() * products.length)];
+          const reg = regions[Math.floor(rand() * regions.length)];
+          const cust = customers[Math.floor(rand() * customers.length)];
+          const units = Math.max(2, Math.round((rand() * 14 + 3) * reg.Weight * m.season));
+          const revenue = Math.round(units * prod.UnitPrice * (0.9 + rand() * 0.2));
+          const profit = Math.round(revenue * (prod.MarginRate + (rand() * 0.05 - 0.025)));
+
+          facts.push({
+            OrderID: `VIP-${orderId++}`,
+            DateKey: `2026-${String(m.idx).padStart(2, '0')}-15`,
+            Month: m.name,
+            Quarter: m.quarter,
+            ProductID: prod.ProductID,
+            Product: prod.ProductName,
+            Category: prod.Category,
+            RegionID: reg.RegionID,
+            Region: reg.RegionName,
+            CustomerID: cust.CustomerID,
+            Customer: cust.AccountName,
+            Units: units,
+            Revenue: revenue,
+            Profit: profit
+          });
+        }
+      });
+
+      AppState.rawFacts = facts;
+      AppState.dimProducts = products;
+      AppState.dimRegions = regions;
+      AppState.dimCustomers = customers;
+    }
+
+    async function syncLiveSupabaseVisits() {
+      if (!sb) {
+        showToast('Supabase client unavailable; keeping current dataset.', 'warning');
+        return;
+      }
+      try {
+        const { data, error } = await sb
+          .from('traffic_visits')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
+
+        if (error || !data || data.length === 0) {
+          showToast('No live rows returned from traffic_visits yet; showing LeafSocial model.', 'info');
+          return;
+        }
+
+        const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const mapped = data.map((row, i) => {
+          const meta = row.metadata || {};
+          const dt = row.created_at ? new Date(row.created_at) : new Date();
+          const mIdx = isNaN(dt.getMonth()) ? (i % 12) : dt.getMonth();
+          const qNum = Math.floor(mIdx / 3) + 1;
+          const isVip = Boolean(meta.is_vip) || String(row.path || '').includes('vip');
+          const rawPlat = String(meta.platform || meta.utm_source || 'whatsapp').toLowerCase();
+          const platMap = {
+            whatsapp: 'WhatsApp',
+            facebook: 'Facebook',
+            instagram: 'Instagram',
+            tiktok: 'TikTok',
+            youtube: 'YouTube',
+            x: 'X'
+          };
+          const region = platMap[rawPlat] || 'WhatsApp';
+          const units = 1;
+          const revenue = isVip ? 1500 : 650;
+          const profit = Math.round(revenue * (isVip ? 0.84 : 0.7));
+
+          return {
+            OrderID: row.id ? String(row.id).slice(0, 8) : `SB-${i + 1}`,
+            DateKey: dt.toISOString().slice(0, 10),
+            Month: monthNames[mIdx],
+            Quarter: `Q${qNum}`,
+            ProductID: isVip ? 'LS-01' : 'LS-05',
+            Product: isVip ? 'VIP Founding Creator Pass' : 'Photos & Video Media Feed',
+            Category: isVip ? 'VIP Tier' : 'Standard Tier',
+            RegionID: `CH-${region.slice(0, 2).toUpperCase()}`,
+            Region: region,
+            CustomerID: `CR-0${(i % 6) + 1}`,
+            Customer: meta.referrer || 'Direct / Campaign Visit',
+            Units: units,
+            Revenue: revenue,
+            Profit: profit
+          };
+        });
+
+        AppState.rawFacts = mapped;
+        AppState.datasetName = `Supabase_traffic_visits (${mapped.length} live events)`;
+        document.getElementById('datasetTitleBadge').textContent = AppState.datasetName;
+        syncSlicersAndFields();
+        refreshReportCanvas();
+        renderDataView();
+        showToast(`Synced ${mapped.length} live events from Supabase traffic_visits`, 'success');
+      } catch (e) {
+        showToast('Could not query traffic_visits; check table permissions.', 'warning');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-600',
+        warning: 'bg-amber-900 text-amber-50 border-amber-500'
+      };
+      toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-lg border shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function getFilteredData() {
+      const f = AppState.filters;
+      return AppState.rawFacts.filter(row => {
+        if (f.quarter !== 'ALL' && row.Quarter !== f.quarter) return false;
+        if (f.region !== 'ALL' && row.Region !== f.region) return false;
+        if (f.category !== 'ALL' && row.Category !== f.category) return false;
+        if (f.crossMonth && row.Month !== f.crossMonth) return false;
+        if (f.crossCategory && row.Category !== f.crossCategory) return false;
+        if (f.crossRegion && row.Region !== f.crossRegion) return false;
+        return true;
+      });
+    }
+
+    function evaluateDaxExpression(formulaStr, rows) {
+      try {
+        const expr = formulaStr.includes('=')
+          ? formulaStr.split('=').slice(1).join('=').trim()
+          : formulaStr.trim();
+        if (!rows || rows.length === 0) return 0;
+
+        const parsed = expr
+          .replace(/SUM\(\s*([A-Za-z0-9_]+)\s*\)/gi, (_, col) =>
+            rows.reduce((acc, r) => acc + (Number(r[col]) || 0), 0)
+          )
+          .replace(/AVERAGE\(\s*([A-Za-z0-9_]+)\s*\)/gi, (_, col) =>
+            rows.reduce((acc, r) => acc + (Number(r[col]) || 0), 0) / rows.length
+          )
+          .replace(/COUNT\(\s*([A-Za-z0-9_]+)\s*\)/gi, (_, col) =>
+            rows.filter(r => r[col] !== undefined && r[col] !== null).length
+          )
+          .replace(/DISTINCTCOUNT\(\s*([A-Za-z0-9_]+)\s*\)/gi, (_, col) =>
+            new Set(rows.map(r => r[col])).size
+          );
+
+        const DIVIDE = (num, den, alt = 0) => (den === 0 || isNaN(den) ? alt : num / den);
+        const fn = new Function('DIVIDE', `return (${parsed});`);
+        const result = fn(DIVIDE);
+        return isFinite(result) ? result : 0;
+      } catch {
+        return null;
+      }
+    }
+
+    function formatValue(val, formatType = 'currency') {
+      if (val === null || isNaN(val)) return 'Syntax Error';
+      if (formatType === 'percent') return (val * 100).toFixed(1) + '%';
+      if (formatType === 'currency') {
+        if (Math.abs(val) >= 1_000_000) return '$' + (val / 1_000_000).toFixed(2) + 'M';
+        if (Math.abs(val) >= 1_000) return '$' + (val / 1_000).toFixed(1) + 'K';
+        return '$' + val.toFixed(2);
+      }
+      return val.toLocaleString(undefined, { maximumFractionDigits: 1 });
+    }
+
+    function refreshReportCanvas() {
+      const t0 = performance.now();
+      const filtered = getFilteredData();
+
+      document.getElementById('statusRowSummary').textContent =
+        `Showing ${filtered.length.toLocaleString()} of ${AppState.rawFacts.length.toLocaleString()} rows`;
+
+      const cfBadge = document.getElementById('activeCrossFilterBadge');
+      const activeCfs = [];
+      if (AppState.filters.crossMonth) activeCfs.push(`Month: ${AppState.filters.crossMonth}`);
+      if (AppState.filters.crossCategory) activeCfs.push(`Tier: ${AppState.filters.crossCategory}`);
+      if (AppState.filters.crossRegion) activeCfs.push(`Channel: ${AppState.filters.crossRegion}`);
+
+      if (activeCfs.length > 0) {
+        cfBadge.classList.remove('hidden');
+        cfBadge.classList.add('flex');
+        document.getElementById('crossFilterLabel').textContent = activeCfs.join(' • ');
+      } else {
+        cfBadge.classList.add('hidden');
+        cfBadge.classList.remove('flex');
+      }
+
+      const totalRev = filtered.reduce((s, r) => s + (Number(r.Revenue) || 0), 0);
+      const totalProfit = filtered.reduce((s, r) => s + (Number(r.Profit) || 0), 0);
+      const totalUnits = filtered.reduce((s, r) => s + (Number(r.Units) || 0), 0);
+      const distinctCustomers = new Set(filtered.map(r => r.CustomerID || r.Customer)).size;
+      const marginPct = totalRev > 0 ? (totalProfit / totalRev) * 100 : 0;
+
+      document.getElementById('kpiRevenue').textContent = formatValue(totalRev, 'currency');
+      document.getElementById('kpiMargin').textContent = marginPct.toFixed(1) + '%';
+      document.getElementById('kpiProfitSub').textContent = `Net Profit: ${formatValue(totalProfit, 'currency')}`;
+      document.getElementById('kpiUnits').textContent = totalUnits.toLocaleString();
+      document.getElementById('kpiCustomers').textContent = distinctCustomers.toLocaleString();
+
+      const customVal = evaluateDaxExpression(AppState.activeDaxMeasure.formula, filtered);
+      document.getElementById('kpiCustomTitle').textContent = `${AppState.activeDaxMeasure.name} (DAX)`;
+      document.getElementById('kpiCustomValue').textContent = formatValue(customVal, AppState.activeDaxMeasure.format);
+      document.getElementById('kpiCustomFormula').textContent = AppState.activeDaxMeasure.formula;
+      document.getElementById('daxLiveOutputValue').textContent = formatValue(customVal, AppState.activeDaxMeasure.format);
+
+      const metric = AppState.activeMetric;
+      document.getElementById('trendChartTitle').textContent = `Monthly ${metric} & Margin Trend`;
+      document.getElementById('trendLegendPrimary').textContent = metric;
+      document.getElementById('categoryChartTitle').textContent = `${metric} by VIP & Access Tier`;
+      document.getElementById('regionChartTitle').textContent = `Platform Channel ${metric} Share`;
+
+      renderTrendComboChart(filtered, metric);
+      renderCategoryBarChart(filtered, metric);
+      renderRegionDonutChart(filtered, metric);
+      renderTopProductsMatrix(filtered);
+
+      const t1 = performance.now();
+      document.getElementById('queryLatencyBadge').textContent = `DAX Query: ${Math.max(3, Math.round(t1 - t0))}ms`;
+    }
+
+    function renderTrendComboChart(rows, metric) {
+      const container = document.getElementById('trendChartContainer');
+      container.innerHTML = '';
+      const width = container.clientWidth || 500;
+      const height = container.clientHeight || 240;
+      const margin = { top: 16, right: 42, bottom: 28, left: 48 };
+      const innerW = Math.max(100, width - margin.left - margin.right);
+      const innerH = Math.max(100, height - margin.top - margin.bottom);
+
+      const monthOrder = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const grouped = d3.rollups(
+        rows,
+        v => ({
+          value: d3.sum(v, d => Number(d[metric]) || 0),
+          rev: d3.sum(v, d => Number(d.Revenue) || 0),
+          prof: d3.sum(v, d => Number(d.Profit) || 0)
+        }),
+        d => d.Month
+      );
+      const dataMap = new Map(grouped);
+      const dataset = monthOrder
+        .filter(m => dataMap.has(m) || rows.some(r => r.Month === m))
+        .map(m => {
+          const item = dataMap.get(m) || { value: 0, rev: 0, prof: 0 };
+          return {
+            month: m,
+            value: item.value,
+            marginPct: item.rev > 0 ? (item.prof / item.rev) * 100 : 0
+          };
+        });
+
+      if (dataset.length === 0) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">No data matches current slicer selection</div>`;
+        return;
+      }
+
+      const svg = d3.select(container).append('svg').attr('width', width).attr('height', height);
+      const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+      const x = d3.scaleBand().domain(dataset.map(d => d.month)).range([0, innerW]).padding(0.32);
+      const yLeft = d3.scaleLinear().domain([0, d3.max(dataset, d => d.value) * 1.15 || 10]).range([innerH, 0]);
+      const yRight = d3.scaleLinear().domain([0, 100]).range([innerH, 0]);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const axisColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.22)';
+
+      g.append('g')
+        .call(d3.axisLeft(yLeft).ticks(4).tickSize(-innerW).tickFormat(''))
+        .selectAll('line').attr('stroke', gridColor);
+      g.selectAll('.domain').remove();
+
+      g.append('g')
+        .attr('transform', `translate(0,${innerH})`)
+        .call(d3.axisBottom(x))
+        .selectAll('text').attr('fill', axisColor).style('font-size', '11px');
+
+      g.append('g')
+        .call(d3.axisLeft(yLeft).ticks(4).tickFormat(d => metric === 'Units' ? d3.format('.2s')(d) : '$' + d3.format('.2s')(d)))
+        .selectAll('text').attr('fill', axisColor).style('font-size', '10px');
+
+      g.append('g')
+        .attr('transform', `translate(${innerW},0)`)
+        .call(d3.axisRight(yRight).ticks(4).tickFormat(d => d + '%'))
+        .selectAll('text').attr('fill', '#E8A800').style('font-size', '10px');
+
+      g.selectAll('.domain, .tick line').attr('stroke', gridColor);
+
+      g.selectAll('.bar')
+        .data(dataset)
+        .enter()
+        .append('rect')
+        .attr('class', 'bar cursor-pointer transition-opacity')
+        .attr('x', d => x(d.month))
+        .attr('y', d => yLeft(d.value))
+        .attr('width', x.bandwidth())
+        .attr('height', d => Math.max(0, innerH - yLeft(d.value)))
+        .attr('rx', 4)
+        .attr('fill', d => AppState.filters.crossMonth === d.month ? '#F2C811' : '#1f8a4c')
+        .attr('opacity', d => (!AppState.filters.crossMonth || AppState.filters.crossMonth === d.month) ? 0.92 : 0.35)
+        .on('click', (_, d) => {
+          AppState.filters.crossMonth = AppState.filters.crossMonth === d.month ? null : d.month;
+          refreshReportCanvas();
+        });
+
+      const line = d3.line()
+        .x(d => x(d.month) + x.bandwidth() / 2)
+        .y(d => yRight(d.marginPct))
+        .curve(d3.curveMonotoneX);
+
+      g.append('path')
+        .datum(dataset)
+        .attr('fill', 'none')
+        .attr('stroke', '#F2C811')
+        .attr('stroke-width', 2.5)
+        .attr('d', line);
+
+      g.selectAll('.dot')
+        .data(dataset)
+        .enter()
+        .append('circle')
+        .attr('cx', d => x(d.month) + x.bandwidth() / 2)
+        .attr('cy', d => yRight(d.marginPct))
+        .attr('r', 3.5)
+        .attr('fill', '#F2C811')
+        .attr('stroke', isDark ? '#1d2620' : '#ffffff')
+        .attr('stroke-width', 1.5);
+    }
+
+    function renderCategoryBarChart(rows, metric) {
+      const container = document.getElementById('categoryChartContainer');
+      container.innerHTML = '';
+      const width = container.clientWidth || 320;
+      const height = container.clientHeight || 240;
+      const margin = { top: 10, right: 48, bottom: 20, left: 105 };
+      const innerW = Math.max(60, width - margin.left - margin.right);
+      const innerH = Math.max(80, height - margin.top - margin.bottom);
+
+      const grouped = d3.rollups(
+        rows,
+        v => d3.sum(v, d => Number(d[metric]) || 0),
+        d => d.Category
+      ).map(([category, value]) => ({ category, value }))
+       .sort((a, b) => b.value - a.value);
+
+      if (grouped.length === 0) return;
+
+      const svg = d3.select(container).append('svg').attr('width', width).attr('height', height);
+      const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+      const y = d3.scaleBand().domain(grouped.map(d => d.category)).range([0, innerH]).padding(0.28);
+      const x = d3.scaleLinear().domain([0, d3.max(grouped, d => d.value) * 1.15 || 10]).range([0, innerW]);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+
+      g.append('g')
+        .call(d3.axisLeft(y).tickSize(0))
+        .selectAll('text')
+        .attr('fill', textColor)
+        .style('font-size', '11px')
+        .style('font-weight', '500');
+      g.selectAll('.domain').remove();
+
+      g.selectAll('.hbar')
+        .data(grouped)
+        .enter()
+        .append('rect')
+        .attr('class', 'cursor-pointer transition-opacity')
+        .attr('y', d => y(d.category))
+        .attr('x', 0)
+        .attr('height', y.bandwidth())
+        .attr('width', d => Math.max(2, x(d.value)))
+        .attr('rx', 4)
+        .attr('fill', d => AppState.filters.crossCategory === d.category ? '#F2C811' : '#16a34a')
+        .attr('opacity', d => (!AppState.filters.crossCategory || AppState.filters.crossCategory === d.category) ? 0.92 : 0.35)
+        .on('click', (_, d) => {
+          AppState.filters.crossCategory = AppState.filters.crossCategory === d.category ? null : d.category;
+          refreshReportCanvas();
+        });
+
+      g.selectAll('.val-label')
+        .data(grouped)
+        .enter()
+        .append('text')
+        .attr('x', d => x(d.value) + 6)
+        .attr('y', d => y(d.category) + y.bandwidth() / 2 + 4)
+        .text(d => metric === 'Units' ? d3.format('.2s')(d.value) : '$' + d3.format('.2s')(d.value))
+        .attr('fill', textColor)
+        .style('font-size', '10px')
+        .style('font-weight', '600');
+    }
+
+    function renderRegionDonutChart(rows, metric) {
+      const container = document.getElementById('regionChartContainer');
+      container.innerHTML = '';
+      const width = container.clientWidth || 340;
+      const height = container.clientHeight || 220;
+      const radius = Math.min(width * 0.45, height) / 2 - 10;
+
+      const grouped = d3.rollups(
+        rows,
+        v => d3.sum(v, d => Number(d[metric]) || 0),
+        d => d.Region
+      ).map(([region, value]) => ({ region, value }))
+       .sort((a, b) => b.value - a.value);
+
+      if (grouped.length === 0) return;
+
+      const total = d3.sum(grouped, d => d.value);
+      const colors = d3.scaleOrdinal()
+        .domain(grouped.map(d => d.region))
+        .range(['#1f8a4c', '#F2C811', '#118DFF', '#8764B8', '#E74856', '#00B294']);
+
+      const wrapper = d3.select(container)
+        .append('div')
+        .attr('class', 'w-full h-full flex items-center justify-around gap-2');
+
+      const svg = wrapper.append('svg')
+        .attr('width', radius * 2 + 20)
+        .attr('height', radius * 2 + 20)
+        .append('g')
+        .attr('transform', `translate(${radius + 10},${radius + 10})`);
+
+      const pie = d3.pie().value(d => d.value).sort(null);
+      const arc = d3.arc().innerRadius(radius * 0.56).outerRadius(radius);
+
+      svg.selectAll('path')
+        .data(pie(grouped))
+        .enter()
+        .append('path')
+        .attr('d', arc)
+        .attr('fill', d => colors(d.data.region))
+        .attr('class', 'cursor-pointer transition-opacity')
+        .attr('opacity', d => (!AppState.filters.crossRegion || AppState.filters.crossRegion === d.data.region) ? 0.95 : 0.35)
+        .attr('stroke', document.documentElement.classList.contains('dark') ? '#1d2620' : '#ffffff')
+        .attr('stroke-width', 2)
+        .on('click', (_, d) => {
+          AppState.filters.crossRegion = AppState.filters.crossRegion === d.data.region ? null : d.data.region;
+          refreshReportCanvas();
+        });
+
+      svg.append('text')
+        .attr('text-anchor', 'middle')
+        .attr('dy', '0.35em')
+        .style('font-size', '12px')
+        .style('font-weight', '700')
+        .attr('fill', document.documentElement.classList.contains('dark') ? '#f1f5f9' : '#1e293b')
+        .text(metric === 'Units' ? d3.format('.2s')(total) : '$' + d3.format('.2s')(total));
+
+      const legend = wrapper.append('div').attr('class', 'flex flex-col gap-1.5 text-xs pr-2');
+      grouped.forEach(item => {
+        const pct = total > 0 ? ((item.value / total) * 100).toFixed(1) : '0.0';
+        const row = legend.append('div')
+          .attr('class', 'flex items-center justify-between gap-3 cursor-pointer hover:opacity-80')
+          .on('click', () => {
+            AppState.filters.crossRegion = AppState.filters.crossRegion === item.region ? null : item.region;
+            refreshReportCanvas();
+          });
+        row.html(`
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${colors(item.region)}"></span>
+            <span class="font-medium">${item.region}</span>
+          </div>
+          <span class="font-mono font-bold text-slate-500 dark:text-slate-400">${pct}%</span>
+        `);
+      });
+    }
+
+    function renderTopProductsMatrix(rows) {
+      const tbody = document.getElementById('topProductsTableBody');
+      tbody.innerHTML = '';
+
+      const grouped = d3.rollups(
+        rows,
+        v => ({
+          category: v[0].Category,
+          units: d3.sum(v, d => Number(d.Units) || 0),
+          revenue: d3.sum(v, d => Number(d.Revenue) || 0),
+          profit: d3.sum(v, d => Number(d.Profit) || 0)
+        }),
+        d => d.Product
+      ).map(([product, stats]) => ({
+        product,
+        ...stats,
+        margin: stats.revenue > 0 ? (stats.profit / stats.revenue) * 100 : 0
+      }))
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 8);
+
+      const maxRev = d3.max(grouped, d => d.revenue) || 1;
+
+      grouped.forEach(item => {
+        const barPct = Math.round((item.revenue / maxRev) * 100);
+        const marginBadgeClass = item.margin >= 75
+          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+          : item.margin >= 65
+            ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
+            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 transition';
+        tr.innerHTML = `
+          <td class="py-2 px-2 font-semibold">${item.product}</td>
+          <td class="py-2 px-2 text-slate-500 dark:text-slate-400">${item.category}</td>
+          <td class="py-2 px-2 text-right font-mono">${item.units.toLocaleString()}</td>
+          <td class="py-2 px-2 text-right font-mono">
+            <div class="flex items-center justify-end gap-2">
+              <div class="w-16 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden hidden sm:block">
+                <div class="h-full bg-[#1f8a4c] rounded-full" style="width:${barPct}%"></div>
+              </div>
+              <span class="font-bold">${formatValue(item.revenue, 'currency')}</span>
+            </div>
+          </td>
+          <td class="py-2 px-2 text-right">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${marginBadgeClass}">
+              ${item.margin.toFixed(1)}%
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderDataView() {
+      const tableKey = document.getElementById('dataViewTableSelect').value;
+      const searchQuery = document.getElementById('dataTableSearchInput').value.toLowerCase();
+
+      let dataset = AppState.rawFacts;
+      if (tableKey === 'Dim_Product') dataset = AppState.dimProducts;
+      if (tableKey === 'Dim_Region') dataset = AppState.dimRegions;
+      if (tableKey === 'Dim_Customer') dataset = AppState.dimCustomers;
+
+      const filtered = searchQuery
+        ? dataset.filter(row => Object.values(row).some(v => String(v).toLowerCase().includes(searchQuery)))
+        : dataset;
+
+      document.getElementById('dataRowCountBadge').textContent = `${filtered.length.toLocaleString()} rows`;
+      const cols = dataset.length > 0 ? Object.keys(dataset[0]) : [];
+
+      document.getElementById('columnProfileStrip').innerHTML = cols.slice(0, 7).map(col => {
+        const distinct = new Set(dataset.map(r => r[col])).size;
+        return `
+          <div class="bg-pbi-lightPanel dark:bg-pbi-darkPanel border border-pbi-lightBorder dark:border-pbi-darkBorder rounded px-2.5 py-1.5 shrink-0">
+            <div class="font-bold text-slate-700 dark:text-slate-200">${col}</div>
+            <div class="text-slate-500 font-mono text-[10px]">${distinct} distinct • 0% null</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('dataGridHead').innerHTML =
+        `<tr>${cols.map(c => `<th class="py-2 px-3 font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">${c}</th>`).join('')}</tr>`;
+
+      document.getElementById('dataGridBody').innerHTML = filtered.slice(0, 120).map(row => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          ${cols.map(c => `<td class="py-1.5 px-3 whitespace-nowrap text-slate-700 dark:text-slate-300">${row[c]}</td>`).join('')}
+        </tr>
+      `).join('');
+    }
+
+    function syncSlicersAndFields() {
+      const regions = [...new Set(AppState.rawFacts.map(r => r.Region))].sort();
+      const categories = [...new Set(AppState.rawFacts.map(r => r.Category))].sort();
+
+      document.getElementById('slicerRegion').innerHTML = `<option value="ALL">Channel: All Platforms</option>` +
+        regions.map(r => `<option value="${r}">${r}</option>`).join('');
+
+      document.getElementById('slicerCategory').innerHTML = `<option value="ALL">Tier: VIP &amp; Standard</option>` +
+        categories.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      const mList = document.getElementById('sidebarMeasuresList');
+      mList.innerHTML = AppState.savedMeasures.map((m, idx) => `
+        <li data-measure-idx="${idx}" class="saved-measure-item flex items-center justify-between py-1 px-1.5 rounded hover:bg-emerald-500/15 cursor-pointer transition ${AppState.activeDaxMeasure.name === m.name ? 'bg-emerald-500/15 font-bold text-[#1f8a4c] dark:text-emerald-400' : ''}">
+          <span class="truncate">ƒx ${m.name}</span>
+        </li>
+      `).join('');
+
+      document.querySelectorAll('.saved-measure-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const m = AppState.savedMeasures[Number(el.dataset.measureIdx)];
+          AppState.activeDaxMeasure = { ...m };
+          document.getElementById('daxFormulaInput').value = `${m.name} = ${m.formula}`;
+          document.getElementById('daxFormatSelect').value = m.format;
+          syncSlicersAndFields();
+          refreshReportCanvas();
+          showToast(`Pinned "${m.name}" to Report KPI Card`, 'info');
+        });
+      });
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result;
+          const parsedRows = file.name.endsWith('.json')
+            ? (Array.isArray(JSON.parse(text)) ? JSON.parse(text) : (JSON.parse(text).data || []))
+            : d3.csvParse(text);
+
+          if (!parsedRows || parsedRows.length === 0) {
+            showToast('Uploaded file contained no valid rows.', 'warning');
+            return;
+          }
+
+          const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          const normalized = parsedRows.map((r, i) => {
+            const rev = Number(r.Revenue || r.Sales || r.Amount || r.Total || 1000);
+            const prof = Number(r.Profit || r.Margin || Math.round(rev * 0.4));
+            const units = Number(r.Units || r.Quantity || r.Clicks || 1);
+            return {
+              OrderID: r.OrderID || r.ID || `ROW-${i + 1}`,
+              DateKey: r.Date || r.DateKey || `2026-06-15`,
+              Month: r.Month || monthNames[i % 12],
+              Quarter: r.Quarter || 'Q2',
+              ProductID: r.ProductID || `LS-0${(i % 8) + 1}`,
+              Product: r.Product || r.ProductName || `Campaign ${(i % 8) + 1}`,
+              Category: r.Category || 'VIP Tier',
+              RegionID: r.RegionID || 'CH-WA',
+              Region: r.Region || r.Channel || 'WhatsApp',
+              CustomerID: r.CustomerID || `CR-0${(i % 6) + 1}`,
+              Customer: r.Customer || `Creator ${(i % 6) + 1}`,
+              Units: units,
+              Revenue: rev,
+              Profit: prof
+            };
+          });
+
+          AppState.rawFacts = normalized;
+          AppState.datasetName = file.name;
+          document.getElementById('datasetTitleBadge').textContent = file.name;
+          AppState.filters = { quarter: 'ALL', region: 'ALL', category: 'ALL', crossMonth: null, crossCategory: null, crossRegion: null };
+          syncSlicersAndFields();
+          refreshReportCanvas();
+          renderDataView();
+          showToast(`Loaded ${normalized.length.toLocaleString()} rows from ${file.name}`, 'success');
+        } catch {
+          showToast('Error parsing file. Ensure valid CSV headers or JSON array.', 'warning');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportFilteredCsv() {
+      const rows = getFilteredData();
+      if (rows.length === 0) {
+        showToast('No rows available to export.', 'warning');
+        return;
+      }
+      const blob = new Blob([d3.csvFormat(rows)], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LeafSocial_PowerBI_Export_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} filtered rows to CSV`, 'success');
+    }
+
+    function exportDaxBlueprint() {
+      const measuresText = AppState.savedMeasures.map(m => `${m.name} = ${m.formula}`).join('\n\n');
+      const blueprint = `// LeafSocial PowerBI Studio Pro — DAX & Star Schema Blueprint\n\n${measuresText}\n`;
+      const blob = new Blob([blueprint], { type: 'text/plain;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LeafSocial_DAX_Blueprint.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded LeafSocial DAX Blueprint', 'success');
+    }
+
+    function switchWorkspaceView(viewName) {
+      document.querySelectorAll('.workspace-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.view-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.view === viewName;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('bg-emerald-500/15', isActive);
+        btn.classList.toggle('text-emerald-700', isActive);
+        btn.classList.toggle('dark:text-emerald-400', isActive);
+        btn.classList.toggle('border-l-4', isActive);
+        btn.classList.toggle('border-[#1f8a4c]', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+      });
+
+      if (viewName === 'report') refreshReportCanvas();
+      if (viewName === 'data') renderDataView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      generateLeafSocialSampleData();
+      syncSlicersAndFields();
+      refreshReportCanvas();
+      renderDataView();
+
+      document.querySelectorAll('.view-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchWorkspaceView(btn.dataset.view));
+      });
+
+      document.getElementById('quickNewMeasureBtn').addEventListener('click', () => switchWorkspaceView('dax'));
+      document.getElementById('switchDaxFromTabBtn').addEventListener('click', () => switchWorkspaceView('dax'));
+      document.getElementById('syncSupabaseBtn').addEventListener('click', syncLiveSupabaseVisits);
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        refreshReportCanvas();
+      });
+
+      document.getElementById('slicerQuarter').addEventListener('change', (e) => {
+        AppState.filters.quarter = e.target.value;
+        refreshReportCanvas();
+      });
+      document.getElementById('slicerRegion').addEventListener('change', (e) => {
+        AppState.filters.region = e.target.value;
+        refreshReportCanvas();
+      });
+      document.getElementById('slicerCategory').addEventListener('change', (e) => {
+        AppState.filters.category = e.target.value;
+        refreshReportCanvas();
+      });
+
+      const clearAll = () => {
+        AppState.filters = { quarter: 'ALL', region: 'ALL', category: 'ALL', crossMonth: null, crossCategory: null, crossRegion: null };
+        document.getElementById('slicerQuarter').value = 'ALL';
+        document.getElementById('slicerRegion').value = 'ALL';
+        document.getElementById('slicerCategory').value = 'ALL';
+        refreshReportCanvas();
+        showToast('All slicers and cross-filters cleared', 'info');
+      };
+      document.getElementById('clearFiltersBtn').addEventListener('click', clearAll);
+      document.getElementById('clearCrossFilterBtn').addEventListener('click', () => {
+        AppState.filters.crossMonth = null;
+        AppState.filters.crossCategory = null;
+        AppState.filters.crossRegion = null;
+        refreshReportCanvas();
+      });
+
+      document.querySelectorAll('.metric-param-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.metric-param-btn').forEach(b => {
+            b.classList.remove('active', 'bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-[#1f8a4c]', 'dark:text-emerald-400');
+            b.classList.add('text-slate-600', 'dark:text-slate-300');
+          });
+          btn.classList.add('active', 'bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-[#1f8a4c]', 'dark:text-emerald-400');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+
+          AppState.activeMetric = btn.dataset.metric;
+          refreshReportCanvas();
+        });
+      });
+
+      document.querySelectorAll('.dax-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('daxFormulaInput').value = btn.dataset.preset;
+        });
+      });
+
+      document.getElementById('evaluateDaxBtn').addEventListener('click', () => {
+        const rawInput = document.getElementById('daxFormulaInput').value.trim();
+        const format = document.getElementById('daxFormatSelect').value;
+        const val = evaluateDaxExpression(rawInput, getFilteredData());
+
+        if (val === null) {
+          showToast('Invalid DAX syntax. Example: Margin % = DIVIDE(SUM(Profit), SUM(Revenue))', 'warning');
+          return;
+        }
+
+        const parts = rawInput.split('=');
+        const measureName = parts.length > 1 ? parts[0].trim() : 'Custom DAX Measure';
+        const measureExpr = parts.length > 1 ? parts.slice(1).join('=').trim() : rawInput;
+
+        AppState.activeDaxMeasure = { name: measureName, formula: measureExpr, format };
+        const existingIdx = AppState.savedMeasures.findIndex(m => m.name.toLowerCase() === measureName.toLowerCase());
+        if (existingIdx >= 0) AppState.savedMeasures[existingIdx] = { ...AppState.activeDaxMeasure };
+        else AppState.savedMeasures.push({ ...AppState.activeDaxMeasure });
+
+        syncSlicersAndFields();
+        refreshReportCanvas();
+        showToast(`DAX Measure "${measureName}" evaluated & pinned to Report!`, 'success');
+      });
+
+      document.getElementById('dataViewTableSelect').addEventListener('change', renderDataView);
+      document.getElementById('dataTableSearchInput').addEventListener('input', renderDataView);
+      document.getElementById('fileUploadInput').addEventListener('change', handleFileUpload);
+
+      document.getElementById('resetSampleBtn').addEventListener('click', () => {
+        generateLeafSocialSampleData();
+        AppState.datasetName = 'LeafSocial_VIP_Growth_2026.pbix';
+        document.getElementById('datasetTitleBadge').textContent = AppState.datasetName;
+        clearAll();
+        syncSlicersAndFields();
+        renderDataView();
+        showToast('Reloaded LeafSocial VIP & Growth Sample Model', 'info');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportFilteredCsv);
+      document.getElementById('exportBlueprintBtn').addEventListener('click', exportDaxBlueprint);
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('view-report').classList.contains('hidden')) {
+          refreshReportCanvas();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
