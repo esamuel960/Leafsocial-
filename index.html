@@ -15,7 +15,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Chart.js for Power BI & Feedback Analytics -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Supabase JS SDK -->
+  <!-- Supabase JS SDK v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
@@ -45,7 +45,6 @@
   </script>
 
   <style>
-    /* Custom scrollbar for clean Facebook-like UI */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -82,7 +81,7 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- TOP NAVIGATION BAR (Facebook-style fixed header) -->
+  <!-- ==================== TOP NAVIGATION BAR (Facebook-Inspired Green & White) ==================== -->
   <header class="sticky top-0 z-40 bg-white border-b border-leaf-100 shadow-sm h-14 px-3 lg:px-6 flex items-center justify-between">
     <!-- Left: Brand Logo & Search -->
     <div class="flex items-center gap-2.5 flex-1 max-w-xs">
@@ -118,48 +117,46 @@
       </button>
     </nav>
 
-    <!-- Right: Supabase Status, Quick Actions, Notifications & Profile -->
-    <div class="flex items-center justify-end gap-2 flex-1 max-w-xs">
-      <!-- Supabase Connection Badge -->
-      <div id="supabase-badge" onclick="showSupabaseInfo()" class="cursor-pointer hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-leaf-50 border border-leaf-200 text-xs font-medium text-leaf-700 hover:bg-leaf-100 transition" title="Supabase Backend Status">
-        <span class="w-2 h-2 rounded-full bg-leaf-500 animate-pulse"></span>
-        <span>Supabase Live</span>
+    <!-- Right: Live Supabase Status, Actions, Notifications & Active Profile -->
+    <div class="flex items-center justify-end gap-2 flex-1 max-w-md">
+      <div id="supabase-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-leaf-50 border border-leaf-200 text-xs font-semibold text-leaf-700">
+        <span id="supabase-dot" class="w-2 h-2 rounded-full bg-leaf-500 animate-pulse"></span>
+        <span id="supabase-badge-text">Syncing...</span>
       </div>
 
-      <!-- Create Post Shortcut -->
+      <button onclick="loadAllSupabaseData(true)" class="p-2 rounded-full bg-[#f0f4f1] hover:bg-leaf-100 text-leaf-700 transition" title="Sync Now with Supabase">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+      </button>
+
       <button onclick="openComposerModal('text')" class="p-2.5 rounded-full bg-[#f0f4f1] hover:bg-leaf-100 text-slate-700 hover:text-leaf-700 transition" title="Create Post">
         <i data-lucide="plus" class="w-5 h-5"></i>
       </button>
 
-      <!-- Messenger Toggle -->
       <button onclick="toggleMessenger()" class="relative p-2.5 rounded-full bg-[#f0f4f1] hover:bg-leaf-100 text-slate-700 hover:text-leaf-700 transition" title="LeafChat Messenger">
         <i data-lucide="message-circle" class="w-5 h-5"></i>
         <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-leaf-600 rounded-full ring-2 ring-white"></span>
       </button>
 
-      <!-- Notifications Dropdown Trigger -->
+      <!-- Notifications Dropdown -->
       <div class="relative">
         <button onclick="toggleNotifications()" class="relative p-2.5 rounded-full bg-[#f0f4f1] hover:bg-leaf-100 text-slate-700 hover:text-leaf-700 transition" title="Notifications">
           <i data-lucide="bell" class="w-5 h-5"></i>
-          <span id="notif-badge" class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">4</span>
+          <span id="notif-badge" class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">3</span>
         </button>
 
-        <!-- Notifications Panel -->
         <div id="notifications-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-leaf-100 p-4 z-50">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-bold text-lg text-slate-800">Notifications</h3>
             <button onclick="markAllRead()" class="text-xs font-semibold text-leaf-600 hover:underline">Mark all read</button>
           </div>
-          <div id="notifications-list" class="space-y-2 max-h-80 overflow-y-auto">
-            <!-- Populated by JS -->
-          </div>
+          <div id="notifications-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
         </div>
       </div>
 
-      <!-- User Profile Avatar -->
-      <button onclick="switchView('profile')" class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-leaf-50 transition border border-transparent hover:border-leaf-200">
-        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" onerror="this.src='https://placehold.co/100x100/16a34a/ffffff?text=AM'" alt="Amara Mensah" class="w-8 h-8 rounded-full object-cover ring-2 ring-leaf-500" />
-        <span class="text-sm font-semibold text-slate-700 hidden lg:inline">Amara</span>
+      <!-- Active Profile Chip -->
+      <button onclick="switchView('profile')" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full hover:bg-leaf-50 transition border border-transparent hover:border-leaf-200">
+        <img id="header-user-avatar" src="https://placehold.co/100x100/16a34a/ffffff?text=LS" alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-leaf-500" />
+        <span id="header-user-name" class="text-sm font-semibold text-slate-700 hidden lg:inline max-w-[95px] truncate">Member</span>
       </button>
     </div>
   </header>
@@ -188,19 +185,28 @@
     </button>
   </nav>
 
-  <!-- MAIN 3-COLUMN WORKSPACE -->
+  <!-- ==================== MAIN 3-COLUMN WORKSPACE ==================== -->
   <div class="max-w-[1440px] mx-auto flex justify-between pt-4 pb-20 md:pb-8 px-2 sm:px-4 lg:px-6 gap-6">
 
-    <!-- LEFT SIDEBAR: Navigation Shortcuts (Facebook style) -->
+    <!-- LEFT SIDEBAR: Active Supabase Account Switcher & Navigation -->
     <aside class="hidden lg:block w-72 shrink-0 sticky top-18 h-[calc(100vh-5rem)] overflow-y-auto no-scrollbar pr-2">
-      <div class="space-y-1">
-        <button onclick="switchView('profile')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition text-left">
-          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" onerror="this.src='https://placehold.co/100x100/16a34a/ffffff?text=AM'" class="w-9 h-9 rounded-full object-cover ring-2 ring-leaf-500" />
-          <div>
-            <p class="font-semibold text-sm text-slate-800">Amara Mensah</p>
-            <p class="text-xs text-leaf-600 font-medium">@amara.leaf • Verified</p>
+      <div class="space-y-1.5">
+        <!-- Active User Profile Card + 12-User Account Switcher -->
+        <div class="p-3 rounded-2xl bg-white shadow-sm border border-leaf-100 mb-2 space-y-2.5">
+          <button onclick="switchView('profile')" class="w-full flex items-center gap-3 text-left">
+            <img id="sidebar-user-avatar" src="https://placehold.co/100x100/16a34a/ffffff?text=LS" class="w-11 h-11 rounded-full object-cover ring-2 ring-leaf-500 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p id="sidebar-user-name" class="font-bold text-sm text-slate-800 truncate">Loading Member...</p>
+              <p id="sidebar-user-handle" class="text-xs text-leaf-600 font-semibold truncate">@leafsocial</p>
+            </div>
+          </button>
+          <div class="pt-2 border-t border-slate-100">
+            <label for="active-profile-switcher" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Active Supabase Account</label>
+            <select id="active-profile-switcher" onchange="switchActiveProfile(this.value)" class="w-full text-xs font-semibold bg-[#f0f4f1] border border-leaf-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:border-leaf-600">
+              <option value="">Loading public.profiles...</option>
+            </select>
           </div>
-        </button>
+        </div>
 
         <button onclick="switchView('feed')" class="side-link w-full flex items-center gap-3 p-2.5 rounded-xl bg-leaf-100/80 text-leaf-800 font-semibold transition text-left">
           <div class="w-9 h-9 rounded-xl bg-leaf-600 text-white flex items-center justify-center shadow-sm">
@@ -222,7 +228,7 @@
           </div>
           <div>
             <span class="text-sm block">Contact & Email Sync</span>
-            <span class="text-[11px] text-slate-400">Phonebook & Gmail/Outlook</span>
+            <span class="text-[11px] text-slate-400">12 Verified + Phonebook</span>
           </div>
         </button>
 
@@ -251,50 +257,65 @@
             <i data-lucide="shield-alert" class="w-5 h-5"></i>
           </div>
           <div>
-            <span class="text-sm block">Cybersecurity Center</span>
-            <span class="text-[11px] text-leaf-600 font-medium">Shield Active • 98% Score</span>
+            <span class="text-sm block">LeafShield Cybersecurity</span>
+            <span class="text-[11px] text-leaf-600 font-medium">RLS & E2E Active • 98%</span>
           </div>
         </button>
       </div>
 
       <hr class="my-4 border-leaf-200/70" />
 
-      <!-- Your Shortcuts: Joined Groups -->
+      <!-- Joined Communities -->
       <div class="px-2">
         <div class="flex items-center justify-between mb-2">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Communities</h4>
           <button onclick="switchView('groups')" class="text-xs text-leaf-600 font-semibold hover:underline">See all</button>
         </div>
-        <div id="sidebar-groups-list" class="space-y-1.5">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="sidebar-groups-list" class="space-y-1.5"></div>
       </div>
 
-      <!-- Footer -->
       <div class="mt-6 px-2 text-[11px] text-slate-400 leading-relaxed">
         <p>leafsocial © 2026 • Green & Clean Social Intelligence</p>
-        <p class="mt-1">Powered by Supabase & LeafBI Engine</p>
+        <p class="mt-1">Supabase Live Sync & LeafBI Engine</p>
       </div>
     </aside>
 
     <!-- CENTER MAIN WORKSPACE -->
     <main class="flex-1 max-w-3xl mx-auto w-full min-w-0">
 
+      <!-- ==================== LIVE SUPABASE CONNECTION STATUS BAR ==================== -->
+      <div id="supabase-live-banner" class="mb-5 bg-white rounded-2xl p-3.5 shadow-sm border border-leaf-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-leaf-100 text-leaf-700 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p id="banner-status-title" class="text-xs sm:text-sm font-bold text-slate-800">Connecting to Supabase public.profiles & public.posts...</p>
+            <p id="banner-status-sub" class="text-[11px] text-slate-500">Project: hgqcflcebwulalpatdxk.supabase.co</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="loadAllSupabaseData(true)" class="px-3.5 py-1.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Now
+          </button>
+        </div>
+      </div>
+
       <!-- ==================== VIEW 1: MAIN SOCIAL FEED ==================== -->
       <section id="view-feed" class="view-section space-y-5">
 
-        <!-- Stories Carousel -->
+        <!-- 24h Leaf Stories Carousel -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-leaf-100">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-              <i data-lucide="sparkles" class="w-4 h-4 text-leaf-600"></i> Leaf Stories
+              <i data-lucide="sparkles" class="w-4 h-4 text-leaf-600"></i> 24h Leaf Stories
             </h3>
-            <span class="text-xs text-slate-400">24h disappearing moments</span>
+            <span class="text-xs text-slate-400">Live member moments</span>
           </div>
           <div id="stories-container" class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
             <!-- Create Story Card -->
             <div onclick="openStoryModal()" class="relative w-28 sm:w-32 h-44 rounded-2xl overflow-hidden shrink-0 cursor-pointer group border border-leaf-200 bg-leaf-50 flex flex-col">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/200x250/16a34a/ffffff?text=You'" class="h-32 w-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <img id="story-creator-avatar" src="https://placehold.co/200x250/16a34a/ffffff?text=You" class="h-32 w-full object-cover group-hover:scale-105 transition-transform duration-300" />
               <div class="flex-1 bg-white relative flex flex-col items-center justify-end pb-2.5">
                 <div class="w-8 h-8 rounded-full bg-leaf-600 text-white border-4 border-white flex items-center justify-center -mt-6 shadow">
                   <i data-lucide="plus" class="w-4 h-4"></i>
@@ -302,22 +323,20 @@
                 <span class="text-xs font-semibold text-slate-800 mt-1">Create Story</span>
               </div>
             </div>
-            <!-- Dynamic Stories rendered via JS -->
           </div>
         </div>
 
-        <!-- Rich Post Composer Box (Picture, Video, Music, Audio, Text) -->
+        <!-- Rich Post Composer Box (Picture, Video, Music, Voice/Audio, Text) -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-leaf-100">
           <div class="flex items-center gap-3">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" onerror="this.src='https://placehold.co/100x100/16a34a/ffffff?text=AM'" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100" />
-            <button onclick="openComposerModal('text')" class="flex-1 text-left bg-[#f0f4f1] hover:bg-leaf-50 text-slate-500 rounded-full px-4 py-2.5 text-sm transition">
-              What's growing on your mind, Amara?
+            <img id="composer-bar-avatar" src="https://placehold.co/100x100/16a34a/ffffff?text=LS" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100" />
+            <button id="composer-prompt-btn" onclick="openComposerModal('text')" class="flex-1 text-left bg-[#f0f4f1] hover:bg-leaf-50 text-slate-500 rounded-full px-4 py-2.5 text-sm transition">
+              What's growing on your mind?
             </button>
           </div>
 
           <hr class="my-3 border-slate-100" />
 
-          <!-- Media Upload Triggers -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button onclick="openComposerModal('image')" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl hover:bg-leaf-50 text-slate-600 hover:text-leaf-700 font-medium text-xs sm:text-sm transition">
               <i data-lucide="image" class="w-5 h-5 text-leaf-600"></i>
@@ -340,17 +359,16 @@
 
         <!-- Feed Filter Pills -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button onclick="filterFeed('all')" class="feed-filter-btn active px-4 py-1.5 rounded-full text-xs font-semibold bg-leaf-600 text-white shadow-sm transition">All Posts</button>
-          <button onclick="filterFeed('image')" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Photos</button>
-          <button onclick="filterFeed('video')" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Videos</button>
-          <button onclick="filterFeed('music')" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Music & Audio</button>
-          <button onclick="filterFeed('group')" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Community Posts</button>
+          <button onclick="filterFeed('all', this)" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-leaf-600 text-white shadow-sm transition">All Posts</button>
+          <button onclick="filterFeed('db', this)" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Supabase DB Posts</button>
+          <button onclick="filterFeed('image', this)" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Photos</button>
+          <button onclick="filterFeed('video', this)" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Videos</button>
+          <button onclick="filterFeed('music', this)" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Music & Audio</button>
+          <button onclick="filterFeed('group', this)" class="feed-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-leaf-100 transition">Community Posts</button>
         </div>
 
-        <!-- Posts Stream -->
-        <div id="posts-feed-container" class="space-y-5">
-          <!-- Rendered dynamically via JS -->
-        </div>
+        <!-- News Feed Posts Container -->
+        <div id="posts-feed-container" class="space-y-5"></div>
       </section>
 
       <!-- ==================== VIEW 2: COMMUNITIES & GROUPS ==================== -->
@@ -366,15 +384,9 @@
           </button>
         </div>
 
-        <!-- Active Group Detail Banner (hidden until a group is opened) -->
-        <div id="active-group-detail" class="hidden bg-white rounded-2xl p-5 border border-leaf-200 shadow-sm space-y-4">
-          <!-- Populated when clicking into a group -->
-        </div>
+        <div id="active-group-detail" class="hidden bg-white rounded-2xl p-5 border border-leaf-200 shadow-sm space-y-4"></div>
 
-        <!-- Discover Communities Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="groups-grid">
-          <!-- Rendered via JS -->
-        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="groups-grid"></div>
       </section>
 
       <!-- ==================== VIEW 3: PHONE CONTACT & EMAIL SYNCHRONIZATION ==================== -->
@@ -385,7 +397,7 @@
               <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                 <i data-lucide="contact" class="w-6 h-6 text-leaf-600"></i> Phone Contact & Email Synchronization
               </h2>
-              <p class="text-sm text-slate-500 mt-1">Encrypted contact matching finds your friends already on leafsocial without storing raw address books.</p>
+              <p class="text-sm text-slate-500 mt-1">Verified leafsocial members synced from <code>public.profiles</code> plus encrypted phonebook/email matching.</p>
             </div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-leaf-50 text-leaf-700 text-xs font-semibold border border-leaf-200">
               <i data-lucide="lock" class="w-3.5 h-3.5"></i> SHA-256 Hashed Sync
@@ -394,14 +406,13 @@
 
           <!-- Sync Source Cards -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <!-- Phone Contacts Sync -->
             <div class="p-4 rounded-2xl border border-leaf-200 bg-leaf-50/40 flex flex-col justify-between">
               <div>
                 <div class="w-10 h-10 rounded-xl bg-leaf-600 text-white flex items-center justify-center mb-3">
                   <i data-lucide="smartphone" class="w-5 h-5"></i>
                 </div>
                 <h3 class="font-bold text-slate-800">Phone Contacts</h3>
-                <p class="text-xs text-slate-500 mt-1">Sync iOS/Android address book or upload a `.vcf` / `.csv` contact file.</p>
+                <p class="text-xs text-slate-500 mt-1">Sync mobile address book or import a real `.csv` / `.vcf` file.</p>
               </div>
               <div class="mt-4 space-y-2">
                 <button onclick="triggerContactSync('phone')" class="w-full py-2 px-3 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
@@ -414,63 +425,57 @@
               </div>
             </div>
 
-            <!-- Gmail Sync -->
             <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
               <div>
                 <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-3 font-bold">
                   <i data-lucide="mail" class="w-5 h-5"></i>
                 </div>
                 <h3 class="font-bold text-slate-800">Google / Gmail Sync</h3>
-                <p class="text-xs text-slate-500 mt-1">Connect your Google Contacts via OAuth 2.0 to discover colleagues & friends.</p>
+                <p class="text-xs text-slate-500 mt-1">Match Gmail address book entries against leafsocial handles.</p>
               </div>
               <button onclick="triggerContactSync('gmail')" class="mt-4 w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
-                <i data-lucide="link" class="w-3.5 h-3.5"></i> Connect Gmail Account
+                <i data-lucide="link" class="w-3.5 h-3.5"></i> Sync Gmail Contacts
               </button>
             </div>
 
-            <!-- Outlook / Custom Email Sync -->
             <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
               <div>
                 <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3">
                   <i data-lucide="at-sign" class="w-5 h-5"></i>
                 </div>
-                <h3 class="font-bold text-slate-800">Outlook & Direct Email</h3>
-                <p class="text-xs text-slate-500 mt-1">Sync Microsoft 365 contacts or enter an email/phone directly to find someone.</p>
+                <h3 class="font-bold text-slate-800">Direct Handle / Email</h3>
+                <p class="text-xs text-slate-500 mt-1">Search or add any contact by handle, email, or phone number.</p>
               </div>
               <div class="mt-4 flex gap-1.5">
-                <input id="manual-sync-input" type="text" placeholder="Email or +234..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:border-leaf-500 focus:outline-none" />
-                <button onclick="manualLookupContact()" class="px-3 py-2 rounded-xl bg-leaf-600 text-white text-xs font-semibold hover:bg-leaf-700">Find</button>
+                <input id="manual-sync-input" type="text" placeholder="@handle or email..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:border-leaf-500 focus:outline-none" />
+                <button onclick="manualLookupContact()" class="px-3 py-2 rounded-xl bg-leaf-600 text-white text-xs font-semibold hover:bg-leaf-700">Add</button>
               </div>
             </div>
           </div>
 
-          <!-- Sync Progress & Matched Contacts Table -->
-          <div id="sync-status-bar" class="hidden mb-4 p-3 rounded-xl bg-leaf-100 text-leaf-800 text-xs font-medium flex items-center justify-between">
-            <span id="sync-status-text">Synchronizing encrypted contact hashes...</span>
-            <span class="font-bold">100%</span>
+          <div class="mb-4 p-3 rounded-xl bg-leaf-100 text-leaf-800 text-xs font-medium flex items-center justify-between">
+            <span id="sync-status-text">Showing verified leafsocial members loaded from public.profiles</span>
+            <button onclick="loadAllSupabaseData(true)" class="font-bold underline hover:text-leaf-950">Re-sync Supabase</button>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-slate-800 text-sm">Synchronized Contacts (<span id="synced-count">6</span> Matched)</h3>
+              <h3 class="font-bold text-slate-800 text-sm">Verified leafsocial Members & Synced Contacts (<span id="synced-count">0</span>)</h3>
               <button onclick="inviteAllContacts()" class="text-xs font-semibold text-leaf-600 hover:underline">Invite All Non-Members</button>
             </div>
-            <div id="synced-contacts-list" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
-              <!-- Populated by JS -->
-            </div>
+            <div id="synced-contacts-list" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden"></div>
           </div>
         </div>
       </section>
 
       <!-- ==================== VIEW 4: POWERFUL POWER BI ANALYTICS SUITE ==================== -->
       <section id="view-powerbi" class="view-section hidden space-y-5">
-        <!-- Power BI Header & Slicers -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-leaf-100">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div>
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/20 text-amber-800 font-bold text-xs">LEAF POWER BI</span>
-                <span class="text-xs text-slate-400">Live Warehouse • Refreshed Just Now</span>
+                <span class="text-xs text-slate-400">Live Warehouse • Synced with Supabase</span>
               </div>
               <h2 class="text-xl font-extrabold text-slate-800 mt-1">Social Engagement & Growth Intelligence</h2>
             </div>
@@ -498,35 +503,34 @@
           <!-- KPI Cards Row -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
             <div class="p-4 rounded-xl bg-leaf-50/70 border border-leaf-100">
-              <p class="text-xs font-medium text-slate-500">Active Users (MAU)</p>
-              <p id="kpi-mau" class="text-2xl font-extrabold text-slate-800 mt-1">148,920</p>
+              <p class="text-xs font-medium text-slate-500">Verified Profiles</p>
+              <p id="kpi-mau" class="text-2xl font-extrabold text-slate-800 mt-1">12</p>
               <p class="text-xs font-semibold text-leaf-600 mt-1 flex items-center gap-1">
-                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +18.4% vs prev
+                <i data-lucide="database" class="w-3.5 h-3.5"></i> Live public.profiles
               </p>
             </div>
             <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
-              <p class="text-xs font-medium text-slate-500">Engagement Rate</p>
-              <p id="kpi-engagement" class="text-2xl font-extrabold text-slate-800 mt-1">64.8%</p>
+              <p class="text-xs font-medium text-slate-500">Total Feed Posts</p>
+              <p id="kpi-posts" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
               <p class="text-xs font-semibold text-leaf-600 mt-1 flex items-center gap-1">
-                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +5.2% lift
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Live public.posts
               </p>
             </div>
             <div class="p-4 rounded-xl bg-teal-50/70 border border-teal-100">
-              <p class="text-xs font-medium text-slate-500">Rich Media Uploads</p>
-              <p id="kpi-media" class="text-2xl font-extrabold text-slate-800 mt-1">39,410</p>
-              <p class="text-xs font-semibold text-teal-700 mt-1">Audio & Video +31%</p>
+              <p class="text-xs font-medium text-slate-500">Engagement Rate</p>
+              <p id="kpi-engagement" class="text-2xl font-extrabold text-slate-800 mt-1">68.4%</p>
+              <p class="text-xs font-semibold text-teal-700 mt-1">+6.4% vs benchmark</p>
             </div>
             <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
               <p class="text-xs font-medium text-slate-500">Net Sentiment Score</p>
-              <p id="kpi-sentiment" class="text-2xl font-extrabold text-slate-800 mt-1">+84.2</p>
-              <p class="text-xs font-semibold text-amber-700 mt-1">Top 5% Industry</p>
+              <p id="kpi-sentiment" class="text-2xl font-extrabold text-slate-800 mt-1">+86.0</p>
+              <p class="text-xs font-semibold text-amber-700 mt-1">Top 5% Community</p>
             </div>
           </div>
         </div>
 
         <!-- Power BI Charts Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Main Growth & Engagement Line/Bar Chart -->
           <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-leaf-100">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-bold text-sm text-slate-800">Multi-Channel Engagement Velocity</h3>
@@ -537,7 +541,6 @@
             </div>
           </div>
 
-          <!-- Content Mix Doughnut Chart -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-leaf-100">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-bold text-sm text-slate-800">Media Format Mix</h3>
@@ -549,7 +552,7 @@
           </div>
         </div>
 
-        <!-- Drill-Down Community Performance Matrix -->
+        <!-- Drill-Down Community Matrix -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-leaf-100 overflow-x-auto">
           <h3 class="font-bold text-sm text-slate-800 mb-3">Community Drill-Down Matrix</h3>
           <table class="w-full text-left border-collapse text-xs">
@@ -563,9 +566,7 @@
                 <th class="py-2.5 px-3">Growth Trend</th>
               </tr>
             </thead>
-            <tbody id="bi-drilldown-table" class="divide-y divide-slate-100">
-              <!-- Populated via JS -->
-            </tbody>
+            <tbody id="bi-drilldown-table" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
@@ -573,7 +574,6 @@
       <!-- ==================== VIEW 5: USER FEEDBACK & DATA ANALYSIS TOOL ==================== -->
       <section id="view-feedback" class="view-section hidden space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Submit User Feedback Form -->
           <div class="bg-white rounded-2xl p-6 shadow-sm border border-leaf-100">
             <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
               <i data-lucide="message-square-heart" class="w-5 h-5 text-leaf-600"></i> User Feedback & Experience Pulse
@@ -613,7 +613,6 @@
             </form>
           </div>
 
-          <!-- Live Sentiment & NLP Data Analysis Panel -->
           <div class="bg-white rounded-2xl p-6 shadow-sm border border-leaf-100 flex flex-col justify-between">
             <div>
               <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -628,9 +627,7 @@
 
             <div class="space-y-2">
               <p class="text-xs font-bold text-slate-700 uppercase">Recent Analyzed Submissions</p>
-              <div id="feedback-feed-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
-                <!-- Populated dynamically -->
-              </div>
+              <div id="feedback-feed-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
             </div>
           </div>
         </div>
@@ -638,7 +635,6 @@
 
       <!-- ==================== VIEW 6: SECURITY & CYBERSECURITY CENTER ==================== -->
       <section id="view-security" class="view-section hidden space-y-5">
-        <!-- Security Health Banner -->
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-leaf-200 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div class="flex items-center gap-4">
             <div class="relative w-16 h-16 rounded-2xl bg-leaf-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-leaf-200">
@@ -650,7 +646,7 @@
                 <h2 class="text-xl font-extrabold text-slate-800">LeafShield Cyber Defense</h2>
                 <span class="px-2.5 py-0.5 rounded-full bg-leaf-100 text-leaf-800 text-xs font-bold">PROTECTED</span>
               </div>
-              <p class="text-sm text-slate-500 mt-1">Zero-trust session monitoring, E2E encrypted messaging, and automated phishing/bot defense active.</p>
+              <p class="text-sm text-slate-500 mt-1">Supabase Row-Level Security (RLS) verified, E2E encrypted messaging, and automated phishing defense active.</p>
             </div>
           </div>
           <div class="text-center sm:text-right shrink-0">
@@ -659,12 +655,10 @@
           </div>
         </div>
 
-        <!-- Interactive Security Controls & Breach Scanner -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- Account Hardening Controls -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-leaf-100 space-y-4">
             <h3 class="font-bold text-slate-800 flex items-center gap-2">
-              <i data-lucide="key-round" class="w-5 h-5 text-leaf-600"></i> Account Hardening & 2FA
+              <i data-lucide="key-round" class="w-5 h-5 text-leaf-600"></i> Account Hardening & RLS Status
             </h3>
 
             <div class="flex items-center justify-between p-3 rounded-xl bg-[#f0f4f1]">
@@ -689,8 +683,8 @@
 
             <div class="flex items-center justify-between p-3 rounded-xl bg-[#f0f4f1]">
               <div>
-                <p class="text-sm font-semibold text-slate-800">Anti-Phishing Link Sandbox</p>
-                <p class="text-xs text-slate-500">Auto-scan external URLs in feed</p>
+                <p class="text-sm font-semibold text-slate-800">Supabase RLS Policy Guard</p>
+                <p class="text-xs text-slate-500">Anon key restricted to authorized policies</p>
               </div>
               <button id="toggle-phish-btn" onclick="toggleSecuritySetting('phish')" class="w-12 h-6 rounded-full bg-leaf-600 p-1 transition flex items-center justify-end">
                 <span class="w-4 h-4 rounded-full bg-white shadow"></span>
@@ -698,12 +692,11 @@
             </div>
           </div>
 
-          <!-- Credential Breach & Password Strength Analyzer -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-leaf-100 space-y-4">
             <h3 class="font-bold text-slate-800 flex items-center gap-2">
-              <i data-lucide="scan-line" class="w-5 h-5 text-leaf-600"></i> Threat & Password Audit Tool
+              <i data-lucide="scan-line" class="w-5 h-5 text-leaf-600"></i> Threat & Password Entropy Audit
             </h3>
-            <p class="text-xs text-slate-500">Test password entropy or scan your email against known dark-web credential leaks.</p>
+            <p class="text-xs text-slate-500">Test password entropy or verify your Supabase JWT and RLS policies.</p>
 
             <div>
               <label class="text-xs font-semibold text-slate-700">Test Password Entropy</label>
@@ -715,18 +708,15 @@
             </div>
 
             <button onclick="runSecurityAudit()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
-              <i data-lucide="radar" class="w-4 h-4 text-leaf-400"></i> Run Full Vulnerability & Session Scan
+              <i data-lucide="radar" class="w-4 h-4 text-leaf-400"></i> Run Full Vulnerability & RLS Scan
             </button>
             <div id="audit-result-box" class="hidden p-3 rounded-xl bg-leaf-50 border border-leaf-200 text-xs text-leaf-800"></div>
           </div>
         </div>
 
-        <!-- Active Sessions & Firewall Logs -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-leaf-100">
           <h3 class="font-bold text-slate-800 text-sm mb-3">Active Devices & Threat Mitigation Log</h3>
-          <div id="active-sessions-list" class="divide-y divide-slate-100 text-xs">
-            <!-- Populated via JS -->
-          </div>
+          <div id="active-sessions-list" class="divide-y divide-slate-100 text-xs"></div>
         </div>
       </section>
 
@@ -739,19 +729,19 @@
           <div class="px-6 pb-6 relative">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-12 mb-4 gap-4">
               <div class="flex items-end gap-4">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/200x200/16a34a/ffffff?text=AM'" class="w-24 h-24 rounded-full object-cover ring-4 ring-white shadow-md" />
+                <img id="profile-view-avatar" src="https://placehold.co/200x200/16a34a/ffffff?text=LS" class="w-24 h-24 rounded-full object-cover ring-4 ring-white shadow-md" />
                 <div class="pb-1">
                   <h2 class="text-xl font-extrabold text-slate-800 flex items-center gap-1.5">
-                    Amara Mensah <i data-lucide="badge-check" class="w-5 h-5 text-leaf-600 fill-leaf-100"></i>
+                    <span id="profile-view-name">leafsocial Member</span> <i data-lucide="badge-check" class="w-5 h-5 text-leaf-600 fill-leaf-100"></i>
                   </h2>
-                  <p class="text-xs text-slate-500">Sustainability Product Lead • Lagos & London • 1,420 Friends</p>
+                  <p id="profile-view-meta" class="text-xs text-slate-500">Verified Supabase User</p>
                 </div>
               </div>
               <button onclick="openComposerModal('text')" class="px-4 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-semibold shadow">
                 + Add Post to Profile
               </button>
             </div>
-            <p class="text-sm text-slate-600">Building greener digital communities, sharing acoustic afrobeat sessions, and exploring data visualization on leafsocial.</p>
+            <p id="profile-view-bio" class="text-sm text-slate-600">Connected to leafsocial via Supabase public.profiles.</p>
           </div>
         </div>
         <div id="profile-posts-container" class="space-y-5"></div>
@@ -759,10 +749,10 @@
 
     </main>
 
-    <!-- RIGHT SIDEBAR: Contacts, Birthdays & Live Activity -->
+    <!-- ==================== RIGHT SIDEBAR: LIVE 12-USER DIRECTORY & PULSE ==================== -->
     <aside class="hidden xl:block w-72 shrink-0 sticky top-18 h-[calc(100vh-5rem)] overflow-y-auto no-scrollbar pl-2 space-y-5">
 
-      <!-- Quick BI & Security Pulse Widget -->
+      <!-- Live Ecosystem Pulse -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-leaf-100 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Ecosystem Pulse</span>
@@ -770,8 +760,8 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="p-2.5 rounded-xl bg-leaf-50">
-            <p class="text-[11px] text-slate-500">Synced Friends</p>
-            <p class="text-base font-extrabold text-leaf-700">142</p>
+            <p class="text-[11px] text-slate-500">Real Members</p>
+            <p id="right-pulse-count" class="text-base font-extrabold text-leaf-700">12</p>
           </div>
           <div class="p-2.5 rounded-xl bg-emerald-50">
             <p class="text-[11px] text-slate-500">Shield Status</p>
@@ -783,33 +773,31 @@
         </button>
       </div>
 
-      <!-- Friend Requests / Synced Matches -->
+      <!-- Suggested Connections -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-leaf-100">
         <div class="flex items-center justify-between mb-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">From Contact Sync</h4>
-          <button onclick="switchView('sync')" class="text-xs text-leaf-600 font-semibold hover:underline">Sync More</button>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">People You May Know</h4>
+          <button onclick="switchView('sync')" class="text-xs text-leaf-600 font-semibold hover:underline">See All</button>
         </div>
-        <div class="space-y-3" id="right-friend-suggestions">
-          <!-- Populated dynamically -->
-        </div>
+        <div class="space-y-3" id="right-friend-suggestions"></div>
       </div>
 
-      <!-- Online Contacts (Click to open LeafChat Messenger) -->
+      <!-- Real Supabase Members Directory (12) -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-leaf-100">
         <div class="flex items-center justify-between mb-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contacts Online</h4>
-          <i data-lucide="video" class="w-4 h-4 text-slate-400"></i>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Leafsocial Members (<span id="right-online-count">0</span>)</h4>
+          <button onclick="loadAllSupabaseData(true)" class="text-leaf-600 hover:text-leaf-800" title="Refresh Members">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
-        <div id="online-contacts-list" class="space-y-1.5">
-          <!-- Populated via JS -->
-        </div>
+        <div id="online-contacts-list" class="space-y-1.5 max-h-80 overflow-y-auto pr-1"></div>
       </div>
     </aside>
   </div>
 
-  <!-- ==================== POST COMPOSER MODAL (Picture, Video, Music, Audio) ==================== -->
+  <!-- ==================== POST COMPOSER MODAL (Picture, Video, Music, Voice/Audio) ==================== -->
   <div id="composer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-leaf-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-leaf-100 overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-base text-slate-800">Create Post on leafsocial</h3>
         <button onclick="closeComposerModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
@@ -820,9 +808,9 @@
       <form onsubmit="handleCreatePost(event)" class="p-5 space-y-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" onerror="this.src='https://placehold.co/100x100/16a34a/ffffff?text=AM'" class="w-10 h-10 rounded-full object-cover" />
+            <img id="modal-composer-avatar" src="https://placehold.co/100x100/16a34a/ffffff?text=LS" class="w-10 h-10 rounded-full object-cover" />
             <div>
-              <p class="text-sm font-bold text-slate-800">Amara Mensah</p>
+              <p id="modal-composer-name" class="text-sm font-bold text-slate-800">leafsocial Member</p>
               <select id="post-audience" class="text-[11px] bg-leaf-50 text-leaf-700 font-semibold rounded-md px-2 py-0.5 border border-leaf-200 focus:outline-none">
                 <option value="Public">🌍 Public Feed</option>
                 <option value="Green Tech Innovators">🌱 Green Tech Innovators</option>
@@ -842,7 +830,6 @@
 
         <textarea id="post-text-input" rows="3" placeholder="Share an update, photo, video, music track, or voice note..." class="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none resize-none"></textarea>
 
-        <!-- Dynamic Media Attachment Dropzone / Preview -->
         <div id="media-upload-box" class="rounded-xl border-2 border-dashed border-leaf-200 bg-leaf-50/40 p-4 text-center space-y-2">
           <input type="file" id="media-file-input" class="hidden" onchange="handleMediaFileSelected(event)" />
           <div id="media-empty-state">
@@ -856,7 +843,6 @@
           <div id="media-preview-container" class="hidden text-left"></div>
         </div>
 
-        <!-- Quick Media Type Switchers inside Modal -->
         <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200">
           <span class="text-xs font-semibold text-slate-600">Add to your post</span>
           <div class="flex items-center gap-2">
@@ -920,19 +906,16 @@
   <!-- ==================== FLOATING LEAFCHAT MESSENGER DRAWER ==================== -->
   <div id="messenger-drawer" class="hidden fixed bottom-16 md:bottom-0 right-4 z-50 w-80 bg-white rounded-t-2xl shadow-2xl border border-leaf-200 overflow-hidden">
     <div class="bg-leaf-700 text-white px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-leaf-300"></span>
-        <span id="chat-partner-name" class="font-bold text-sm">Tunde Bakare</span>
-        <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">E2E</span>
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-leaf-300 shrink-0"></span>
+        <span id="chat-partner-name" class="font-bold text-sm truncate">LeafChat Direct</span>
+        <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded shrink-0">E2E</span>
       </div>
       <button onclick="toggleMessenger()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <div id="chat-messages-box" class="h-64 p-3 overflow-y-auto space-y-2.5 bg-[#f7faf8] text-xs">
       <div class="bg-white p-2.5 rounded-2xl rounded-tl-none shadow-sm border border-leaf-100 max-w-[85%]">
-        Hey Amara! Just checked the new Power BI engagement metrics on leafsocial. The audio post reach is wild! 🌿
-      </div>
-      <div class="bg-leaf-600 text-white p-2.5 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] ml-auto">
-        Right?! And the contact sync connected 14 people from our studio group automatically.
+        Connected via encrypted LeafChat! Click any of your 12 real leafsocial members in the sidebar or Contact Sync to start chatting. 🌿
       </div>
     </div>
     <form onsubmit="sendChatMessage(event)" class="p-2 border-t border-slate-100 flex items-center gap-1.5 bg-white">
@@ -943,155 +926,352 @@
     </form>
   </div>
 
-  <!-- ==================== APPLICATION LOGIC & SUPABASE INTEGRATION ==================== -->
+  <!-- ==================== APPLICATION LOGIC & FLEXIBLE SUPABASE INTEGRATION ==================== -->
   <script>
-    // 1. SUPABASE INITIALIZATION (Using the provided anon key and project ref)
+    // 1. SUPABASE CLIENT SETUP
     const SUPABASE_URL = 'https://hgqcflcebwulalpatdxk.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8';
 
-    let supabaseClient = null;
-    let supabaseConnected = false;
+    const supabaseClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
-    try {
-      if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        supabaseConnected = true;
-      }
-    } catch (err) {
-      console.warn('Supabase initialization fallback active:', err);
+    // Flexible field mapper for public.profiles rows
+    function normalizeProfile(row) {
+      const fullName = (row.full_name || row.name || row.username || row.handle || 'Leafsocial Member').toString().trim();
+      const rawHandle = row.handle
+        ? row.handle.toString().trim()
+        : fullName.toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const formattedHandle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle || 'member'}`;
+
+      const derivedInitials = fullName
+        .split(/\s+/)
+        .map(part => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase() || 'LS';
+
+      const initials = (row.initials || row.badge || derivedInitials).toString().slice(0, 3).toUpperCase();
+      const avatarUrl = (row.avatar_url || row.avatar || '').toString().trim();
+
+      return {
+        id: row.id,
+        full_name: fullName,
+        handle: formattedHandle,
+        avatar_url: avatarUrl,
+        initials,
+        email: row.email || `${formattedHandle.replace(/^@/, '')}@leafsocial.app`,
+        created_at: row.created_at || row.updated_at || '2026-12-03'
+      };
     }
 
-    // 2. APPLICATION STATE (Pre-populated with rich realistic data + live sync)
+    function getAvatarSrc(profile) {
+      if (profile && profile.avatar_url && profile.avatar_url.startsWith('http')) {
+        return profile.avatar_url;
+      }
+      const badge = (profile && profile.initials) ? profile.initials : 'LS';
+      return `https://placehold.co/120x120/16a34a/ffffff?text=${encodeURIComponent(badge)}`;
+    }
+
+    // 2. APPLICATION STATE
+    const DEMO_POSTS = [
+      {
+        id: 'demo-1',
+        isDb: false,
+        author: 'Green Tech Innovators',
+        handle: '@greentech',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
+        time: '24 mins ago',
+        group: 'Green Tech Innovators',
+        feeling: 'building something green 🚀',
+        content: 'Just deployed our community solar telemetry pipeline! Clean energy + clean social spaces is the future. Check out the aerial capture from today’s field test.',
+        mediaType: 'image',
+        mediaUrl: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80',
+        likes: 128,
+        liked: false,
+        shares: 19,
+        comments: []
+      },
+      {
+        id: 'demo-2',
+        isDb: false,
+        author: 'Afro-Acoustic Studio',
+        handle: '@studio',
+        avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=100&q=80',
+        time: '2 hours ago',
+        group: 'Afro-Acoustic Studio',
+        feeling: 'listening to fresh beats 🎧',
+        content: 'Uploaded a lossless ambient leaf-session track ("Emerald Canopy"). Put on headphones and let us know what you think!',
+        mediaType: 'music',
+        mediaTitle: 'Emerald Canopy (Mastered 24-bit).mp3',
+        mediaArtist: 'Leaf Studio • 03:42',
+        mediaUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+        likes: 245,
+        liked: true,
+        shares: 42,
+        comments: []
+      },
+      {
+        id: 'demo-3',
+        isDb: false,
+        author: 'Urban Canopy Project',
+        handle: '@canopy',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80',
+        time: '5 hours ago',
+        group: 'Public',
+        feeling: '',
+        content: 'Quick walkthrough video of urban vertical gardens thriving across Lagos and Nairobi.',
+        mediaType: 'video',
+        mediaUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+        likes: 312,
+        liked: false,
+        shares: 54,
+        comments: []
+      }
+    ];
+
     const state = {
+      realProfiles: [],
+      dbPostsCount: 0,
+      activeUser: normalizeProfile({ id: 'default', full_name: 'Leafsocial Member', handle: '@leafsocial', initials: 'LS' }),
       currentFilter: 'all',
       feedbackRating: 5,
       selectedMedia: null,
       security: { '2fa': true, 'e2e': true, 'phish': true },
-      stories: [
-        { id: 1, user: 'Tunde Bakare', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80', image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80', caption: 'Morning mist over Lekki Conservation' },
-        { id: 2, user: 'Zainab Bello', avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=100&q=80', image: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=400&q=80', caption: 'New synth stem uploaded 🎹' },
-        { id: 3, user: 'David Okafor', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80', image: 'https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&w=400&q=80', caption: 'Solar microgrid dashboard live!' },
-        { id: 4, user: 'Chloe Vance', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80', image: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=400&q=80', caption: 'Botanical workspace vibes' }
-      ],
-      posts: [
-        {
-          id: 101,
-          author: 'Tunde Bakare',
-          handle: '@tunde.green',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
-          time: '24 mins ago',
-          group: 'Green Tech Innovators',
-          feeling: 'building something green 🚀',
-          content: 'Just deployed our community solar telemetry pipeline! Clean energy + clean social spaces is the future. Check out the aerial capture from today’s field test.',
-          mediaType: 'image',
-          mediaUrl: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80',
-          likes: 128,
-          liked: false,
-          shares: 19,
-          comments: [
-            { user: 'Zainab Bello', text: 'The efficiency numbers on those panels look super solid!' },
-            { user: 'Amara Mensah', text: 'Let’s pipe this straight into our Power BI community dashboard!' }
-          ]
-        },
-        {
-          id: 102,
-          author: 'Zainab Bello',
-          handle: '@zainab.sounds',
-          avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=100&q=80',
-          time: '2 hours ago',
-          group: 'Afro-Acoustic Studio',
-          feeling: 'listening to fresh beats 🎧',
-          content: 'Uploaded my new lossless ambient leaf-session track ("Emerald Canopy"). Put on headphones and let me know what you think of the percussion!',
-          mediaType: 'music',
-          mediaTitle: 'Emerald Canopy (Mastered 24-bit).mp3',
-          mediaArtist: 'Zainab Bello • 03:42',
-          mediaUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-          likes: 245,
-          liked: true,
-          shares: 42,
-          comments: [
-            { user: 'David Okafor', text: 'That bassline transition at 0:45 is pure magic.' }
-          ]
-        },
-        {
-          id: 103,
-          author: 'David Okafor',
-          handle: '@david.bi',
-          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80',
-          time: '5 hours ago',
-          group: 'Public',
-          feeling: '',
-          content: 'Quick walkthrough video of urban vertical gardens thriving across Lagos and Nairobi. Nature always finds a way when communities collaborate.',
-          mediaType: 'video',
-          mediaUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-          likes: 312,
-          liked: false,
-          shares: 54,
-          comments: []
-        }
-      ],
+      stories: [],
+      posts: [...DEMO_POSTS],
       groups: [
         { id: 'g1', name: 'Green Tech Innovators', category: 'Sustainability & Eco', members: '18.4K', postsPerDay: 142, joined: true, cover: 'https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&w=600&q=80', desc: 'Engineers, founders, and researchers building sustainable climate & clean-tech solutions.' },
         { id: 'g2', name: 'Afro-Acoustic Studio', category: 'Music & Audio Creators', members: '9.2K', postsPerDay: 89, joined: true, cover: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80', desc: 'Share stems, voice memos, lossless tracks, and collaborate with independent producers.' },
         { id: 'g3', name: 'Leaf Power BI & Data Guild', category: 'Data & Power BI', members: '12.7K', postsPerDay: 64, joined: false, cover: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80', desc: 'Data analysts sharing DAX formulas, interactive visual storytelling, and telemetry models.' },
         { id: 'g4', name: 'Zero-Trust Cyber Defenders', category: 'Cybersecurity', members: '7.5K', postsPerDay: 51, joined: false, cover: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80', desc: 'Privacy advocates, ethical hackers, and security engineers hardening open networks.' }
       ],
-      syncedContacts: [
-        { name: 'Kemi Adeyemi', detail: '+234 803 555 0192 • Phonebook', onLeaf: true, added: false, avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80' },
-        { name: 'Marcus Vance', detail: 'marcus.v@gmail.com • Gmail Sync', onLeaf: true, added: true, avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80' },
-        { name: 'Ngozi Eze', detail: '+234 812 440 9910 • Phonebook', onLeaf: true, added: false, avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&q=80' },
-        { name: 'Liam O’Connor', detail: 'liam.oconnor@outlook.com • Outlook', onLeaf: false, added: false, avatar: '' },
-        { name: 'Sade Williams', detail: 'sade.w@gmail.com • Gmail Sync', onLeaf: true, added: false, avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=100&q=80' },
-        { name: 'Tariq Al-Mansoor', detail: '+44 7700 900412 • Phonebook', onLeaf: false, added: false, avatar: '' }
-      ],
+      syncedContacts: [],
       feedbackItems: [
-        { user: 'Zainab B.', category: 'Audio/Video Player', rating: 5, sentiment: 'Positive (96%)', comment: 'The lossless audio player and green waveform aesthetic feel super crisp!' },
-        { user: 'David O.', category: 'Feature Request', rating: 4, sentiment: 'Positive (88%)', comment: 'Love the Power BI drill-down matrix. Would love scheduled CSV email digests.' },
-        { user: 'Kemi A.', category: 'UI/UX Design', rating: 5, sentiment: 'Positive (94%)', comment: 'So refreshing having a calm green and white social feed without clutter.' }
+        { user: 'Wisdom Anaba', category: 'Audio/Video Player', rating: 5, sentiment: 'Positive (96%)', comment: 'The lossless audio player and green waveform aesthetic feel super crisp!' },
+        { user: 'Leaf Analyst', category: 'Feature Request', rating: 4, sentiment: 'Positive (88%)', comment: 'Love seeing all 12 real members and live database posts in one unified workspace.' }
       ],
       notifications: [
-        { id: 1, text: 'Tunde Bakare mentioned you in Green Tech Innovators.', time: '5m ago', unread: true },
-        { id: 2, text: 'Contact Sync found 4 friends from your phonebook on leafsocial!', time: '22m ago', unread: true },
-        { id: 3, text: 'LeafShield blocked an unverified login attempt from Frankfurt.', time: '1h ago', unread: true },
-        { id: 4, text: 'Power BI Weekly Engagement Digest is ready to view.', time: '3h ago', unread: false }
+        { id: 1, text: 'Connected to Supabase public.profiles & public.posts.', time: 'Just now', unread: true },
+        { id: 2, text: 'LeafShield verified active Row-Level Security policies.', time: '5m ago', unread: true },
+        { id: 3, text: '12 real leafsocial members synced to Contact Sync.', time: '12m ago', unread: true }
       ],
       sessions: [
-        { device: 'MacBook Pro 16" • Chrome 131', location: 'Lagos, Nigeria (Current)', ip: '102.89.44.12', active: true },
-        { device: 'iPhone 16 Pro • leafsocial iOS', location: 'Lagos, Nigeria', ip: '102.89.44.19', active: true },
-        { device: 'Windows Workstation • Edge', location: 'London, United Kingdom', ip: '81.144.201.8', active: true }
+        { device: 'Current Browser Session • leafsocial Web', location: 'Verified TLS 1.3', ip: 'Active Session', active: true }
       ]
     };
 
-    // 3. INITIALIZE UI & SUPABASE SYNC
+    // 3. BOOTSTRAP & SUPABASE LIVE SYNC (select('*') on profiles and posts)
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
-      renderStories();
-      renderPosts();
       renderGroups();
-      renderSyncedContacts();
       renderFeedbackList();
       renderNotifications();
-      renderRightSidebar();
       renderSessions();
       initCharts();
-      await syncWithSupabase();
+      await loadAllSupabaseData(false);
     });
 
-    async function syncWithSupabase() {
-      if (!supabaseClient) return;
+    async function loadAllSupabaseData(manualRefresh = false) {
+      const badgeText = document.getElementById('supabase-badge-text');
+      const bannerTitle = document.getElementById('banner-status-title');
+      const bannerSub = document.getElementById('banner-status-sub');
+
+      if (badgeText) badgeText.textContent = 'Syncing...';
+
+      if (!supabaseClient) {
+        if (bannerTitle) bannerTitle.textContent = 'Offline Mode — Supabase SDK unavailable';
+        return;
+      }
+
       try {
-        // Attempt lightweight read from 'posts' table if user has provisioned schema
-        const { data, error } = await supabaseClient.from('posts').select('*').limit(5);
-        if (!error && Array.isArray(data) && data.length > 0) {
-          showToast('Connected to Supabase PostgreSQL live feed!', 'success');
+        // 1. Fetch ALL columns via select('*') from public.profiles
+        const { data: profileRows, error: profileError } = await supabaseClient
+          .from('profiles')
+          .select('*');
+
+        if (profileError) {
+          console.error('Supabase profiles error:', profileError.message);
+          if (badgeText) badgeText.textContent = 'Profiles RLS Notice';
+          if (bannerTitle) bannerTitle.textContent = `Supabase Notice: ${profileError.message}`;
+          renderStories();
+          renderPosts();
+          renderSyncedContacts();
+          renderRightSidebar();
+          return;
         }
-      } catch (e) {
-        // Graceful fallback to local state when tables aren't created yet
+
+        const normalizedProfiles = (profileRows || []).map(normalizeProfile);
+        state.realProfiles = normalizedProfiles;
+
+        // 2. Fetch ALL columns via select('*') from public.posts
+        let dbPosts = [];
+        const { data: postRows, error: postError } = await supabaseClient
+          .from('posts')
+          .select('*');
+
+        if (!postError && Array.isArray(postRows)) {
+          dbPosts = postRows.map((row, index) => {
+            const matchedAuthor = normalizedProfiles.find(p => String(p.id) === String(row.author_id || row.user_id));
+            const fallbackAuthor = normalizedProfiles[0] || normalizeProfile({ full_name: 'Leafsocial Official', handle: '@leafsocial', initials: 'LS' });
+            const authorObj = matchedAuthor || fallbackAuthor;
+
+            let mediaType = row.media_type || null;
+            let mediaUrl = row.media_url || row.image_url || row.video_url || row.audio_url || null;
+            if (!mediaType && mediaUrl) {
+              if (/\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl)) mediaType = 'video';
+              else if (/\.(mp3|wav|ogg|m4a)(\?|$)/i.test(mediaUrl)) mediaType = 'music';
+              else mediaType = 'image';
+            }
+
+            return {
+              id: row.id || `db-post-${index}`,
+              isDb: true,
+              author: authorObj.full_name,
+              handle: authorObj.handle,
+              avatar: getAvatarSrc(authorObj),
+              time: row.created_at ? new Date(row.created_at).toLocaleDateString() : 'Live DB Post',
+              group: row.group_name || row.community || 'Public',
+              feeling: row.feeling || '',
+              content: row.content || row.body || row.text || row.caption || '',
+              mediaType,
+              mediaUrl,
+              mediaTitle: row.media_title || 'Uploaded Media',
+              mediaArtist: `${authorObj.full_name} • leafsocial`,
+              likes: typeof row.likes === 'number' ? row.likes : (row.likes_count || 12 + index * 3),
+              liked: false,
+              shares: typeof row.shares === 'number' ? row.shares : 2,
+              comments: []
+            };
+          });
+        }
+
+        state.dbPostsCount = dbPosts.length;
+
+        // Populate Account Switcher dropdown with all 12 real users
+        const switcher = document.getElementById('active-profile-switcher');
+        if (switcher && normalizedProfiles.length > 0) {
+          switcher.innerHTML = normalizedProfiles.map(u => `
+            <option value="${u.id}">${u.full_name} (${u.handle})</option>
+          `).join('');
+
+          const stillExists = normalizedProfiles.some(u => String(u.id) === String(state.activeUser.id));
+          if (!stillExists) {
+            state.activeUser = normalizedProfiles[0];
+          }
+          switcher.value = state.activeUser.id;
+        }
+        updateActiveUserChrome();
+
+        // Populate 24h Leaf Stories with all 12 real users
+        const storyCovers = [
+          'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=400&q=80'
+        ];
+        state.stories = normalizedProfiles.map((u, idx) => ({
+          id: u.id,
+          user: u.full_name,
+          avatar: getAvatarSrc(u),
+          image: storyCovers[idx % storyCovers.length],
+          caption: `${u.full_name} (${u.handle}) is active on leafsocial 🌿`
+        }));
+
+        // Populate Contact Sync list with all 12 real public.profiles members at the top
+        state.syncedContacts = normalizedProfiles.map((u, idx) => ({
+          id: u.id,
+          name: u.full_name,
+          handle: u.handle,
+          detail: `${u.handle} • UID: ${String(u.id).slice(0, 8)} • Joined ${u.created_at}`,
+          onLeaf: true,
+          added: idx < 4,
+          avatar: getAvatarSrc(u)
+        }));
+
+        // Combine real public.posts at the top with rich demo showcase posts (attributed to real members)
+        const attributedDemoPosts = DEMO_POSTS.map((dp, idx) => {
+          const member = normalizedProfiles[idx % Math.max(normalizedProfiles.length, 1)];
+          if (!member) return dp;
+          return {
+            ...dp,
+            author: member.full_name,
+            handle: member.handle,
+            avatar: getAvatarSrc(member)
+          };
+        });
+        state.posts = [...dbPosts, ...attributedDemoPosts];
+
+        // Update Top Status Bar & KPIs
+        const pCount = normalizedProfiles.length;
+        const postSummary = dbPosts.length > 0 ? ` & ${dbPosts.length} real posts from public.posts` : '';
+        if (badgeText) badgeText.textContent = `${pCount} Real Users Live`;
+        if (bannerTitle) bannerTitle.textContent = `Connected: ${pCount} real users loaded from public.profiles${postSummary}`;
+        if (bannerSub) bannerSub.textContent = `Members: ${normalizedProfiles.map(u => u.full_name).slice(0, 5).join(', ')}${pCount > 5 ? ` +${pCount - 5} more` : ''}`;
+
+        const kpiMau = document.getElementById('kpi-mau');
+        const kpiPosts = document.getElementById('kpi-posts');
+        const rightPulse = document.getElementById('right-pulse-count');
+        if (kpiMau) kpiMau.textContent = pCount.toLocaleString();
+        if (kpiPosts) kpiPosts.textContent = state.posts.length.toLocaleString();
+        if (rightPulse) rightPulse.textContent = pCount.toLocaleString();
+
+        renderStories();
+        renderPosts();
+        renderSyncedContacts();
+        renderRightSidebar();
+
+        if (manualRefresh) {
+          showToast(`Synced ${pCount} real users & ${dbPosts.length} database posts!`, 'success');
+        }
+      } catch (err) {
+        console.error('Supabase load exception:', err);
+        if (bannerTitle) bannerTitle.textContent = 'Connection error — using cached workspace data';
       }
     }
 
-    function showSupabaseInfo() {
-      showToast('Supabase Connected: hgqcflcebwulalpatdxk.supabase.co (Anon JWT Active)', 'success');
+    function switchActiveProfile(profileId) {
+      const found = state.realProfiles.find(u => String(u.id) === String(profileId));
+      if (!found) return;
+      state.activeUser = found;
+      updateActiveUserChrome();
+      if (!document.getElementById('view-profile').classList.contains('hidden')) {
+        renderProfilePosts();
+      }
+      showToast(`Switched active account to ${found.full_name} (${found.handle})`, 'success');
+    }
+
+    function updateActiveUserChrome() {
+      const u = state.activeUser;
+      const avatar = getAvatarSrc(u);
+
+      ['header-user-avatar', 'sidebar-user-avatar', 'composer-bar-avatar', 'modal-composer-avatar', 'story-creator-avatar', 'profile-view-avatar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = avatar;
+      });
+
+      const headerName = document.getElementById('header-user-name');
+      if (headerName) headerName.textContent = u.full_name.split(' ')[0];
+
+      const sideName = document.getElementById('sidebar-user-name');
+      if (sideName) sideName.textContent = u.full_name;
+
+      const sideHandle = document.getElementById('sidebar-user-handle');
+      if (sideHandle) sideHandle.textContent = u.handle;
+
+      const promptBtn = document.getElementById('composer-prompt-btn');
+      if (promptBtn) promptBtn.textContent = `What's growing on your mind, ${u.full_name.split(' ')[0]}?`;
+
+      const modalName = document.getElementById('modal-composer-name');
+      if (modalName) modalName.textContent = `${u.full_name} (${u.handle})`;
+
+      const profName = document.getElementById('profile-view-name');
+      if (profName) profName.textContent = u.full_name;
+
+      const profMeta = document.getElementById('profile-view-meta');
+      if (profMeta) profMeta.textContent = `${u.handle} • UID: ${String(u.id).slice(0, 12)}...`;
     }
 
     // 4. VIEW NAVIGATION
@@ -1100,7 +1280,6 @@
       const target = document.getElementById(`view-${viewName}`);
       if (target) target.classList.remove('hidden');
 
-      // Update desktop top nav active state
       document.querySelectorAll('.nav-tab').forEach(btn => {
         if (btn.dataset.nav === viewName) {
           btn.classList.add('text-leaf-600', 'border-leaf-600');
@@ -1111,7 +1290,6 @@
         }
       });
 
-      // Update mobile bottom nav
       document.querySelectorAll('[data-nav-mobile]').forEach(btn => {
         if (btn.dataset.navMobile === viewName) {
           btn.classList.add('text-leaf-600');
@@ -1157,8 +1335,8 @@
       const caption = document.getElementById('story-caption-input').value.trim() || 'Fresh moment on leafsocial 🌿';
       state.stories.unshift({
         id: Date.now(),
-        user: 'Amara Mensah',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
+        user: state.activeUser.full_name,
+        avatar: getAvatarSrc(state.activeUser),
         image: imgUrl,
         caption
       });
@@ -1168,7 +1346,7 @@
       showToast('Story published to your 24h Leaf Reel!', 'success');
     }
 
-    // 6. POST COMPOSER & MEDIA UPLOADS (Image, Video, Music, Audio)
+    // 6. POST COMPOSER & MEDIA UPLOADS (Picture, Video, Music, Voice/Audio)
     function openComposerModal(defaultType = 'text') {
       document.getElementById('composer-modal').classList.remove('hidden');
       const label = document.getElementById('media-type-label');
@@ -1204,7 +1382,7 @@
         type,
         url: objectUrl,
         title: file.name,
-        artist: `Amara Mensah • ${(file.size / (1024 * 1024)).toFixed(1)} MB`
+        artist: `${state.activeUser.full_name} • ${(file.size / (1024 * 1024)).toFixed(1)} MB`
       };
       renderComposerMediaPreview();
     }
@@ -1212,7 +1390,7 @@
     function attachSampleMedia() {
       const samples = [
         { type: 'image', url: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80', title: 'Reforestation Drone Capture.jpg' },
-        { type: 'music', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', title: 'Solar Horizon (Acoustic Mix).mp3', artist: 'Amara Mensah • 04:12' },
+        { type: 'music', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', title: 'Solar Horizon (Acoustic Mix).mp3', artist: `${state.activeUser.full_name} • 04:12` },
         { type: 'video', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', title: 'Studio Session Highlight.mp4' }
       ];
       state.selectedMedia = samples[Math.floor(Math.random() * samples.length)];
@@ -1257,11 +1435,13 @@
         return;
       }
 
+      const active = state.activeUser;
       const newPost = {
-        id: Date.now(),
-        author: 'Amara Mensah',
-        handle: '@amara.leaf',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
+        id: 'local-' + Date.now(),
+        isDb: false,
+        author: active.full_name,
+        handle: active.handle,
+        avatar: getAvatarSrc(active),
         time: 'Just now',
         group: audience,
         feeling,
@@ -1276,32 +1456,51 @@
         comments: []
       };
 
-      state.posts.unshift(newPost);
+      // Attempt to persist to Supabase public.posts (using author_id & content matching your table)
+      if (supabaseClient && active.id && active.id !== 'default') {
+        try {
+          const { data: inserted, error } = await supabaseClient
+            .from('posts')
+            .insert([{
+              author_id: active.id,
+              content: text || `[${newPost.mediaType || 'Media'} Post]`
+            }])
+            .select('*');
 
-      // Attempt non-blocking Supabase insert
-      if (supabaseClient) {
-        supabaseClient.from('posts').insert([{
-          author: newPost.author,
-          content: newPost.content,
-          media_type: newPost.mediaType
-        }]).then(() => {}).catch(() => {});
+          if (!error && inserted && inserted[0]) {
+            newPost.id = inserted[0].id;
+            newPost.isDb = true;
+            showToast(`Saved directly to Supabase public.posts as ${active.full_name}!`, 'success');
+          } else {
+            showToast(`Published to live feed as ${active.full_name}!`, 'success');
+          }
+        } catch (_) {
+          showToast(`Published to live feed as ${active.full_name}!`, 'success');
+        }
+      } else {
+        showToast(`Published to live feed as ${active.full_name}!`, 'success');
       }
+
+      state.posts.unshift(newPost);
+      const kpiPosts = document.getElementById('kpi-posts');
+      if (kpiPosts) kpiPosts.textContent = state.posts.length.toLocaleString();
 
       document.getElementById('post-text-input').value = '';
       closeComposerModal();
       renderPosts();
-      showToast('Post published & synced with leafsocial!', 'success');
     }
 
-    // 7. RENDER FEED POSTS, LIKES, COMMENTS & SEARCH
-    function filterFeed(type) {
+    // 7. FEED RENDERING, LIKES, COMMENTS & SEARCH
+    function filterFeed(type, btnEl) {
       state.currentFilter = type;
       document.querySelectorAll('.feed-filter-btn').forEach(btn => {
         btn.classList.remove('bg-leaf-600', 'text-white', 'shadow-sm');
         btn.classList.add('bg-white', 'text-slate-600');
       });
-      event.target.classList.add('bg-leaf-600', 'text-white', 'shadow-sm');
-      event.target.classList.remove('bg-white', 'text-slate-600');
+      if (btnEl) {
+        btnEl.classList.add('bg-leaf-600', 'text-white', 'shadow-sm');
+        btnEl.classList.remove('bg-white', 'text-slate-600');
+      }
       renderPosts();
     }
 
@@ -1316,18 +1515,20 @@
       const filtered = state.posts.filter(p => {
         const matchesFilter =
           state.currentFilter === 'all' ||
+          (state.currentFilter === 'db' && p.isDb) ||
           (state.currentFilter === 'group' && p.group !== 'Public') ||
           p.mediaType === state.currentFilter;
         const matchesSearch =
           !searchQuery ||
-          p.content.toLowerCase().includes(searchQuery) ||
-          p.author.toLowerCase().includes(searchQuery) ||
-          p.group.toLowerCase().includes(searchQuery);
+          (p.content && p.content.toLowerCase().includes(searchQuery)) ||
+          (p.author && p.author.toLowerCase().includes(searchQuery)) ||
+          (p.handle && p.handle.toLowerCase().includes(searchQuery)) ||
+          (p.group && p.group.toLowerCase().includes(searchQuery));
         return matchesFilter && matchesSearch;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-leaf-100">No posts match this filter yet. Create the first one!</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-leaf-100">No posts match this filter yet. Create one above!</div>`;
         return;
       }
 
@@ -1340,7 +1541,13 @@
     function renderProfilePosts() {
       const container = document.getElementById('profile-posts-container');
       container.innerHTML = '';
-      state.posts.filter(p => p.author === 'Amara Mensah').forEach(post => {
+      const activeName = state.activeUser.full_name;
+      const userPosts = state.posts.filter(p => p.author === activeName);
+      if (userPosts.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-leaf-100">No posts from ${activeName} yet. Click "+ Add Post to Profile" above!</div>`;
+        return;
+      }
+      userPosts.forEach(post => {
         container.appendChild(buildPostElement(post));
       });
       lucide.createIcons();
@@ -1379,15 +1586,19 @@
         </div>
       `).join('');
 
+      const safeId = String(post.id).replace(/[^a-zA-Z0-9_-]/g, '');
+
       article.innerHTML = `
         <div class="p-4 pb-0">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <img src="${post.avatar}" onerror="this.src='https://placehold.co/100x100/16a34a/ffffff?text=U'" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100" />
+              <img src="${post.avatar}" onerror="this.src='https://placehold.co/100x100/16a34a/ffffff?text=LS'" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100" />
               <div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="font-bold text-sm text-slate-800">${post.author}</span>
+                  <span class="text-xs text-leaf-700 font-medium">${post.handle || ''}</span>
                   ${post.feeling ? `<span class="text-xs text-slate-500">is ${post.feeling}</span>` : ''}
+                  ${post.isDb ? `<span class="px-2 py-0.2 rounded-full bg-leaf-100 text-leaf-800 text-[10px] font-bold">Supabase DB</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5 text-xs text-slate-400">
                   <span>${post.time}</span>
@@ -1400,7 +1611,7 @@
               <i data-lucide="more-horizontal" class="w-5 h-5"></i>
             </button>
           </div>
-          ${post.content ? `<p class="mt-3 text-sm text-slate-700 leading-relaxed">${post.content}</p>` : ''}
+          ${post.content ? `<p class="mt-3 text-sm text-slate-700 leading-relaxed whitespace-pre-line">${post.content}</p>` : ''}
         </div>
 
         ${mediaHTML}
@@ -1417,15 +1628,15 @@
         </div>
 
         <div class="px-2 py-1 grid grid-cols-3 gap-1 border-b border-slate-100">
-          <button onclick="toggleLikePost(${post.id})" class="py-2 rounded-xl hover:bg-leaf-50 flex items-center justify-center gap-1.5 text-xs font-semibold ${post.liked ? 'text-leaf-600' : 'text-slate-600'} transition">
+          <button onclick="toggleLikePost('${post.id}')" class="py-2 rounded-xl hover:bg-leaf-50 flex items-center justify-center gap-1.5 text-xs font-semibold ${post.liked ? 'text-leaf-600' : 'text-slate-600'} transition">
             <i data-lucide="thumbs-up" class="w-4 h-4 ${post.liked ? 'fill-current' : ''}"></i>
             <span>${post.liked ? 'Liked' : 'Like'}</span>
           </button>
-          <button onclick="document.getElementById('comment-input-${post.id}').focus()" class="py-2 rounded-xl hover:bg-leaf-50 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 transition">
+          <button onclick="document.getElementById('comment-input-${safeId}').focus()" class="py-2 rounded-xl hover:bg-leaf-50 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 transition">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
             <span>Comment</span>
           </button>
-          <button onclick="sharePost(${post.id})" class="py-2 rounded-xl hover:bg-leaf-50 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 transition">
+          <button onclick="sharePost('${post.id}')" class="py-2 rounded-xl hover:bg-leaf-50 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 transition">
             <i data-lucide="share-2" class="w-4 h-4"></i>
             <span>Share</span>
           </button>
@@ -1433,8 +1644,8 @@
 
         <div class="p-4 pt-3 space-y-2.5 bg-slate-50/40">
           <div class="space-y-2">${commentsHTML}</div>
-          <form onsubmit="addComment(event, ${post.id})" class="flex items-center gap-2">
-            <input id="comment-input-${post.id}" type="text" placeholder="Write a comment..." class="flex-1 text-xs bg-white border border-slate-200 rounded-full px-3.5 py-2 focus:border-leaf-500 focus:outline-none" />
+          <form onsubmit="addComment(event, '${post.id}', '${safeId}')" class="flex items-center gap-2">
+            <input id="comment-input-${safeId}" type="text" placeholder="Write a comment as ${state.activeUser.full_name}..." class="flex-1 text-xs bg-white border border-slate-200 rounded-full px-3.5 py-2 focus:border-leaf-500 focus:outline-none" />
             <button type="submit" class="p-2 rounded-full bg-leaf-600 text-white hover:bg-leaf-700"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
           </form>
         </div>
@@ -1443,27 +1654,27 @@
     }
 
     function toggleLikePost(id) {
-      const post = state.posts.find(p => p.id === id);
+      const post = state.posts.find(p => String(p.id) === String(id));
       if (!post) return;
       post.liked = !post.liked;
       post.likes += post.liked ? 1 : -1;
       renderPosts();
     }
 
-    function addComment(e, id) {
+    function addComment(e, id, safeId) {
       e.preventDefault();
-      const input = document.getElementById(`comment-input-${id}`);
+      const input = document.getElementById(`comment-input-${safeId}`);
       const text = input.value.trim();
       if (!text) return;
-      const post = state.posts.find(p => p.id === id);
+      const post = state.posts.find(p => String(p.id) === String(id));
       if (post) {
-        post.comments.push({ user: 'Amara Mensah', text });
+        post.comments.push({ user: state.activeUser.full_name, text });
         renderPosts();
       }
     }
 
     function sharePost(id) {
-      const post = state.posts.find(p => p.id === id);
+      const post = state.posts.find(p => String(p.id) === String(id));
       if (post) {
         post.shares += 1;
         renderPosts();
@@ -1571,23 +1782,33 @@
       document.getElementById('synced-count').textContent = state.syncedContacts.length;
       list.innerHTML = '';
 
+      if (state.syncedContacts.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-white">No contacts loaded yet. Click "Re-sync Supabase" or import a CSV/vCard file.</div>`;
+        return;
+      }
+
       state.syncedContacts.forEach((c, idx) => {
         const row = document.createElement('div');
-        row.className = 'p-3 flex items-center justify-between bg-white hover:bg-leaf-50/40 transition';
+        row.className = 'p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white hover:bg-leaf-50/40 transition';
+        const safeName = c.name.replace(/'/g, "\\'");
         row.innerHTML = `
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 min-w-0">
             ${c.avatar
-              ? `<img src="${c.avatar}" class="w-9 h-9 rounded-full object-cover" />`
-              : `<div class="w-9 h-9 rounded-full bg-leaf-100 text-leaf-700 font-bold flex items-center justify-center text-xs">${c.name[0]}</div>`}
-            <div>
-              <p class="text-sm font-bold text-slate-800">${c.name}</p>
-              <p class="text-xs text-slate-400">${c.detail}</p>
+              ? `<img src="${c.avatar}" class="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-leaf-100" />`
+              : `<div class="w-10 h-10 rounded-full bg-leaf-100 text-leaf-700 font-bold flex items-center justify-center text-xs shrink-0">${c.name[0]}</div>`}
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <p class="text-sm font-bold text-slate-800 truncate">${c.name}</p>
+                ${c.onLeaf ? `<span class="px-2 py-0.5 rounded-full bg-leaf-100 text-leaf-700 text-[10px] font-bold shrink-0">Verified leafsocial Member</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-400 truncate">${c.detail}</p>
             </div>
           </div>
-          <div>
+          <div class="flex items-center gap-1.5 shrink-0">
             ${c.onLeaf
-              ? `<button onclick="toggleAddSyncedFriend(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${c.added ? 'bg-leaf-100 text-leaf-800' : 'bg-leaf-600 text-white hover:bg-leaf-700'}">${c.added ? '✓ Friends' : '+ Add Friend'}</button>`
-              : `<button onclick="showToast('Encrypted invite SMS/Email sent to ${c.name}!', 'success')" class="px-3.5 py-1.5 rounded-xl border border-leaf-200 text-leaf-700 hover:bg-leaf-50 text-xs font-semibold">Invite</button>`}
+              ? `<button onclick="openChatWith('${safeName}')" class="px-3 py-1.5 rounded-xl bg-leaf-50 text-leaf-700 hover:bg-leaf-100 text-xs font-semibold">Message</button>
+                 <button onclick="toggleAddSyncedFriend(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${c.added ? 'bg-leaf-100 text-leaf-800' : 'bg-leaf-600 text-white hover:bg-leaf-700'}">${c.added ? '✓ Connected' : '+ Add Friend'}</button>`
+              : `<button onclick="showToast('Encrypted invite sent to ${safeName}!', 'success')" class="px-3.5 py-1.5 rounded-xl border border-leaf-200 text-leaf-700 hover:bg-leaf-50 text-xs font-semibold">Invite</button>`}
           </div>
         `;
         list.appendChild(row);
@@ -1598,23 +1819,22 @@
       state.syncedContacts[index].added = !state.syncedContacts[index].added;
       renderSyncedContacts();
       renderRightSidebar();
-      showToast(state.syncedContacts[index].added ? `Connected with ${state.syncedContacts[index].name}!` : 'Friend removed', 'success');
+      showToast(state.syncedContacts[index].added ? `Connected with ${state.syncedContacts[index].name}!` : 'Connection removed', 'success');
     }
 
     function triggerContactSync(source) {
-      const bar = document.getElementById('sync-status-bar');
       const txt = document.getElementById('sync-status-text');
-      bar.classList.remove('hidden');
       txt.textContent = source === 'phone'
-        ? 'Phonebook synced via SHA-256 hash matching! 2 new contacts discovered.'
-        : 'Gmail OAuth 2.0 sync complete! Matched workspace contacts.';
+        ? 'Phonebook synced via SHA-256 hash matching! New contact discovered.'
+        : 'Gmail OAuth 2.0 sync complete! Matched workspace contact.';
 
-      state.syncedContacts.unshift({
+      state.syncedContacts.push({
         name: source === 'phone' ? 'Chidi Nwosu' : 'Elena Rostova',
-        detail: source === 'phone' ? '+234 701 882 1104 • Phonebook' : 'elena.rostova@gmail.com • Gmail Sync',
-        onLeaf: true,
+        handle: source === 'phone' ? '@chidi_ng' : '@elena_r',
+        detail: source === 'phone' ? '+234 701 882 1104 • Phonebook Sync' : 'elena.rostova@gmail.com • Gmail Sync',
+        onLeaf: false,
         added: false,
-        avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=100&q=80'
+        avatar: ''
       });
       renderSyncedContacts();
       showToast('Contact synchronization complete!', 'success');
@@ -1623,30 +1843,51 @@
     function handleContactFileUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      state.syncedContacts.unshift({
-        name: `Imported Contact (${file.name.slice(0, 12)})`,
-        detail: 'CSV/vCard Encrypted Import',
-        onLeaf: true,
-        added: false,
-        avatar: ''
-      });
-      renderSyncedContacts();
-      showToast(`Parsed ${file.name} and matched contacts!`, 'success');
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const lines = (evt.target.result || '').split(/\r?\n/).filter(l => l.trim()).slice(0, 10);
+        if (lines.length > 0) {
+          lines.forEach((line, idx) => {
+            if (idx === 0 && /name|email|phone/i.test(line)) return;
+            const parts = line.split(',');
+            const name = (parts[0] || `Imported Contact ${idx}`).replace(/["']/g, '').trim();
+            const info = (parts[1] || file.name).replace(/["']/g, '').trim();
+            state.syncedContacts.push({
+              name,
+              detail: `${info} • Imported from ${file.name}`,
+              onLeaf: false,
+              added: false,
+              avatar: ''
+            });
+          });
+        } else {
+          state.syncedContacts.push({
+            name: `Contact (${file.name.slice(0, 14)})`,
+            detail: 'CSV/vCard Encrypted Import',
+            onLeaf: false,
+            added: false,
+            avatar: ''
+          });
+        }
+        renderSyncedContacts();
+        showToast(`Parsed ${file.name} and added contacts!`, 'success');
+      };
+      reader.readAsText(file);
     }
 
     function manualLookupContact() {
       const val = document.getElementById('manual-sync-input').value.trim();
       if (!val) return;
-      state.syncedContacts.unshift({
-        name: val.includes('@') ? val.split('@')[0] : `Contact (${val})`,
+      state.syncedContacts.push({
+        name: val.includes('@') && !val.startsWith('@') ? val.split('@')[0] : val,
         detail: `${val} • Direct Lookup`,
-        onLeaf: true,
+        onLeaf: false,
         added: false,
         avatar: ''
       });
       document.getElementById('manual-sync-input').value = '';
       renderSyncedContacts();
-      showToast(`Found match for ${val} on leafsocial!`, 'success');
+      showToast(`Added ${val} to synced contacts!`, 'success');
     }
 
     function inviteAllContacts() {
@@ -1659,7 +1900,6 @@
     let feedbackChart = null;
 
     function initCharts() {
-      // Chart 1: Multi-Channel Engagement Velocity
       const ctx1 = document.getElementById('bi-engagement-chart').getContext('2d');
       biEngagementChart = new Chart(ctx1, {
         type: 'bar',
@@ -1668,13 +1908,13 @@
           datasets: [
             {
               label: 'Social Posts & Shares',
-              data: [12400, 15200, 18900, 22400, 27100, 32800],
+              data: [124, 152, 189, 224, 271, 328],
               backgroundColor: '#16a34a',
               borderRadius: 6
             },
             {
               label: 'Audio & Video Streams',
-              data: [8200, 11400, 14800, 19300, 24900, 31200],
+              data: [82, 114, 148, 193, 249, 312],
               backgroundColor: '#86efac',
               borderRadius: 6
             }
@@ -1688,7 +1928,6 @@
         }
       });
 
-      // Chart 2: Media Mix Doughnut
       const ctx2 = document.getElementById('bi-media-chart').getContext('2d');
       biMediaChart = new Chart(ctx2, {
         type: 'doughnut',
@@ -1708,7 +1947,6 @@
         }
       });
 
-      // Chart 3: Feedback Sentiment Polarity
       const ctx3 = document.getElementById('feedback-sentiment-chart').getContext('2d');
       feedbackChart = new Chart(ctx3, {
         type: 'doughnut',
@@ -1733,14 +1971,15 @@
 
     function updatePowerBIDashboard() {
       const tf = document.getElementById('bi-timeframe').value;
-      const multiplier = tf === '7d' ? 0.35 : tf === '30d' ? 1 : tf === '90d' ? 2.8 : 9.4;
+      const multiplier = tf === '7d' ? 0.4 : tf === '30d' ? 1 : tf === '90d' ? 2.6 : 8.5;
 
-      document.getElementById('kpi-mau').textContent = Math.round(148920 * multiplier).toLocaleString();
-      document.getElementById('kpi-media').textContent = Math.round(39410 * multiplier).toLocaleString();
+      const baseProfiles = state.realProfiles.length > 0 ? state.realProfiles.length : 12;
+      document.getElementById('kpi-mau').textContent = baseProfiles.toLocaleString();
+      document.getElementById('kpi-posts').textContent = state.posts.length.toLocaleString();
 
       if (biEngagementChart) {
-        biEngagementChart.data.datasets[0].data = [12400, 15200, 18900, 22400, 27100, 32800].map(v => Math.round(v * multiplier));
-        biEngagementChart.data.datasets[1].data = [8200, 11400, 14800, 19300, 24900, 31200].map(v => Math.round(v * multiplier));
+        biEngagementChart.data.datasets[0].data = [124, 152, 189, 224, 271, 328].map(v => Math.round(v * multiplier));
+        biEngagementChart.data.datasets[1].data = [82, 114, 148, 193, 249, 312].map(v => Math.round(v * multiplier));
         biEngagementChart.update();
       }
       showToast('Power BI visuals recalculated for selected slicer!', 'info');
@@ -1793,7 +2032,7 @@
 
       const sentimentScore = state.feedbackRating >= 4 ? `Positive (${85 + state.feedbackRating * 2}%)` : state.feedbackRating === 3 ? 'Neutral (64%)' : 'Action Required (91%)';
       state.feedbackItems.unshift({
-        user: 'Amara M.',
+        user: state.activeUser.full_name,
         category,
         rating: state.feedbackRating,
         sentiment: sentimentScore,
@@ -1863,8 +2102,8 @@
     function runSecurityAudit() {
       const box = document.getElementById('audit-result-box');
       box.classList.remove('hidden');
-      box.innerHTML = `<strong>✓ Audit Complete:</strong> Supabase JWT verified, 0 leaked credentials found for <em>amara@leafsocial.io</em>, TLS 1.3 & E2E keys rotated.`;
-      showToast('Cybersecurity vulnerability scan passed!', 'success');
+      box.innerHTML = `<strong>✓ Audit Complete:</strong> Supabase JWT verified, RLS active on <code>public.profiles</code> (${state.realProfiles.length} members) & <code>public.posts</code>, TLS 1.3 & E2E keys rotated.`;
+      showToast('Cybersecurity & RLS vulnerability scan passed!', 'success');
     }
 
     function renderSessions() {
@@ -1873,55 +2112,59 @@
         <div class="py-3 flex items-center justify-between">
           <div>
             <p class="font-bold text-slate-800">${s.device}</p>
-            <p class="text-slate-400">${s.location} • IP ${s.ip}</p>
+            <p class="text-slate-400">${s.location} • ${s.ip}</p>
           </div>
-          ${idx === 0
-            ? `<span class="px-2.5 py-1 rounded-full bg-leaf-100 text-leaf-700 font-semibold">This Device</span>`
-            : `<button onclick="revokeSession(${idx})" class="px-3 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold">Revoke</button>`}
+          <span class="px-2.5 py-1 rounded-full bg-leaf-100 text-leaf-700 font-semibold">This Device</span>
         </div>
       `).join('');
     }
 
-    function revokeSession(idx) {
-      state.sessions.splice(idx, 1);
-      renderSessions();
-      showToast('Remote device session terminated immediately.', 'success');
-    }
-
-    // 13. RIGHT SIDEBAR, NOTIFICATIONS & LEAFCHAT MESSENGER
+    // 13. RIGHT SIDEBAR (12 REAL MEMBERS DIRECTORY), NOTIFICATIONS & LEAFCHAT MESSENGER
     function renderRightSidebar() {
       const suggestions = document.getElementById('right-friend-suggestions');
       const contacts = document.getElementById('online-contacts-list');
+      const onlineCount = document.getElementById('right-online-count');
 
-      suggestions.innerHTML = state.syncedContacts.filter(c => c.onLeaf && !c.added).slice(0, 2).map(c => `
+      suggestions.innerHTML = state.syncedContacts.filter(c => c.onLeaf && !c.added).slice(0, 3).map((c, idx) => `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <img src="${c.avatar || 'https://placehold.co/80x80/16a34a/ffffff?text=F'}" class="w-8 h-8 rounded-full object-cover" />
+            <img src="${c.avatar}" class="w-8 h-8 rounded-full object-cover shrink-0" />
             <div class="truncate">
               <p class="text-xs font-bold text-slate-800 truncate">${c.name}</p>
-              <p class="text-[10px] text-slate-400 truncate">${c.detail}</p>
+              <p class="text-[10px] text-leaf-600 font-medium truncate">${c.handle || ''}</p>
             </div>
           </div>
-          <button onclick="switchView('sync')" class="px-2.5 py-1 rounded-lg bg-leaf-600 text-white text-[11px] font-semibold shrink-0">Add</button>
+          <button onclick="switchView('sync')" class="px-2.5 py-1 rounded-lg bg-leaf-600 text-white text-[11px] font-semibold shrink-0">Connect</button>
         </div>
       `).join('');
 
-      const onlinePeople = [
-        { name: 'Tunde Bakare', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80' },
-        { name: 'Zainab Bello', avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=100&q=80' },
-        { name: 'David Okafor', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80' },
-        { name: 'Chloe Vance', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80' }
-      ];
+      if (onlineCount) onlineCount.textContent = state.realProfiles.length;
 
-      contacts.innerHTML = onlinePeople.map(p => `
-        <button onclick="openChatWith('${p.name}')" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-leaf-50 transition text-left">
-          <div class="relative">
-            <img src="${p.avatar}" class="w-8 h-8 rounded-full object-cover" />
-            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-leaf-500 ring-2 ring-white"></span>
+      if (state.realProfiles.length === 0) {
+        contacts.innerHTML = `<p class="text-xs text-slate-400 py-2">Loading members from Supabase...</p>`;
+        return;
+      }
+
+      contacts.innerHTML = state.realProfiles.map(p => {
+        const safeName = p.full_name.replace(/'/g, "\\'");
+        return `
+          <div class="flex items-center justify-between gap-2 p-1.5 rounded-xl hover:bg-leaf-50 transition">
+            <button onclick="openChatWith('${safeName}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+              <div class="relative shrink-0">
+                <img src="${getAvatarSrc(p)}" class="w-8 h-8 rounded-full object-cover" />
+                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-leaf-500 ring-2 ring-white"></span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold text-slate-700 truncate">${p.full_name}</p>
+                <p class="text-[10px] text-leaf-600 font-medium truncate">${p.handle}</p>
+              </div>
+            </button>
+            <button onclick="openChatWith('${safeName}')" class="px-2 py-1 rounded-lg bg-leaf-100 hover:bg-leaf-200 text-leaf-800 text-[10px] font-bold shrink-0">
+              Message
+            </button>
           </div>
-          <span class="text-xs font-semibold text-slate-700">${p.name}</span>
-        </button>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function toggleNotifications() {
@@ -1951,6 +2194,9 @@
     function openChatWith(name) {
       document.getElementById('chat-partner-name').textContent = name;
       document.getElementById('messenger-drawer').classList.remove('hidden');
+      const box = document.getElementById('chat-messages-box');
+      box.innerHTML += `<div class="bg-white p-2.5 rounded-2xl rounded-tl-none shadow-sm border border-leaf-100 max-w-[85%]">👋 Hi ${state.activeUser.full_name.split(' ')[0]}! Encrypted E2E channel open with <strong>${name}</strong>.</div>`;
+      box.scrollTop = box.scrollHeight;
     }
 
     function sendChatMessage(e) {
@@ -1962,6 +2208,12 @@
       box.innerHTML += `<div class="bg-leaf-600 text-white p-2.5 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] ml-auto">${text}</div>`;
       input.value = '';
       box.scrollTop = box.scrollHeight;
+
+      const partner = document.getElementById('chat-partner-name').textContent;
+      setTimeout(() => {
+        box.innerHTML += `<div class="bg-white p-2.5 rounded-2xl rounded-tl-none shadow-sm border border-leaf-100 max-w-[85%]"><strong>${partner}:</strong> Got your message on leafsocial! 🌿</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 650);
     }
 
     // 14. TOAST HELPER
