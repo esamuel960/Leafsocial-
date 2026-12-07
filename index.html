@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,20 +28,20 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-body: #eef3ef;
+      --bg-body: #eef3f0;
       --bg-surface: #ffffff;
-      --bg-hover: #f4f8f5;
-      --border-color: #dce6df;
-      --text-primary: #151c18;
-      --text-secondary: #56665d;
-      --brand-primary: #238b52;
-      --brand-hover: #1b6e41;
-      --brand-soft: #e4f3ea;
-      --accent: #2bb666;
-      --shadow-card: 0 4px 16px rgba(17, 29, 22, 0.06);
-      --shadow-elevated: 0 12px 32px rgba(17, 29, 22, 0.14);
-      --radius-lg: 14px;
-      --radius-md: 9px;
+      --bg-hover: #e9f2ec;
+      --border-color: #d2e0d7;
+      --text-primary: #102418;
+      --text-secondary: #4e6657;
+      --brand-primary: #14532d;
+      --brand-hover: #0f3f22;
+      --brand-soft: #e3f1e8;
+      --accent: #1b6e3d;
+      --shadow-card: 0 1px 3px rgba(13, 43, 25, 0.12), 0 1px 2px rgba(13, 43, 25, 0.08);
+      --shadow-elevated: 0 12px 28px rgba(13, 43, 25, 0.18);
+      --radius-lg: 10px;
+      --radius-md: 8px;
     }
     body.dark {
       --bg-body: #0e1310;
@@ -120,13 +121,30 @@
     .gender-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .gender-box { border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; cursor: pointer; background: var(--bg-body); }
 
-    .navbar { position: sticky; top: 0; z-index: 30; background: var(--bg-surface); border-bottom: 1px solid var(--border-color); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); padding: 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .nav-left { display: flex; align-items: center; gap: 12px; }
-    .nav-brand { font-size: 21px; font-weight: 800; color: var(--brand-primary); cursor: pointer; letter-spacing: -0.5px; }
-    .nav-search { background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 20px; padding: 8px 14px; width: 230px; font-size: 14px; color: var(--text-primary); outline: none; transition: border-color 0.15s, width 0.2s; }
-    .nav-search:focus { border-color: var(--brand-primary); width: 260px; }
-    .nav-actions { display: flex; align-items: center; gap: 7px; }
-    .nav-profile-pill { display: flex; align-items: center; gap: 8px; background: var(--brand-soft); color: var(--brand-primary); border: 1px solid var(--border-color); border-radius: 22px; padding: 4px 10px 4px 5px; font-size: 13px; font-weight: 700; cursor: pointer; max-width: 165px; }
+    /* FACEBOOK-STYLE DARK GREEN & WHITE TOP HEADER */
+    .navbar { position: sticky; top: 0; z-index: 30; background: #14532d; border-bottom: 1px solid #0f3f22; box-shadow: 0 2px 10px rgba(10, 38, 21, 0.22); padding: 0 18px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    body.dark .navbar { background: #0f3d21; border-bottom-color: #1a5c34; }
+    .nav-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .navbar .brand-logo-badge { background: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+    .navbar .brand-logo-svg path:first-child { fill: #14532d; }
+    .navbar .brand-logo-svg path:last-child { stroke: #ffffff; }
+    .nav-brand { font-size: 21px; font-weight: 800; color: #ffffff; cursor: pointer; letter-spacing: -0.5px; }
+    .nav-search { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 20px; padding: 8px 14px; width: 220px; font-size: 13.5px; color: #ffffff; outline: none; transition: background-color 0.15s, width 0.2s; }
+    .nav-search::placeholder { color: rgba(255, 255, 255, 0.78); }
+    .nav-search:focus { background: #ffffff; color: #102418; border-color: #ffffff; width: 250px; }
+    .nav-search:focus::placeholder { color: #56665d; }
+    .fb-center-tabs { display: flex; align-items: stretch; justify-content: center; gap: 4px; height: 100%; flex: 1; max-width: 440px; }
+    .fb-center-tab { flex: 1; max-width: 108px; height: 100%; background: transparent; border: none; border-bottom: 3px solid transparent; color: rgba(255, 255, 255, 0.8); font-size: 19px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px 8px 0 0; transition: background-color 0.15s, color 0.15s; position: relative; }
+    .fb-center-tab:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .fb-center-tab.active { color: #ffffff; border-bottom-color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .nav-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1; }
+    .navbar .messenger-nav-btn { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff; width: 38px; height: 38px; }
+    .navbar .messenger-nav-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .nav-profile-pill { display: flex; align-items: center; gap: 8px; background: #ffffff; color: #14532d; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 22px; padding: 3px 11px 3px 4px; font-size: 13px; font-weight: 800; cursor: pointer; max-width: 165px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+    .nav-profile-pill:hover { background: #f2f8f4; }
+    /* Explicitly hide security shields, settings, notifications tools, and analytics in top menu */
+    .top-menu-hidden-tool { display: none !important; }
+    @media (max-width: 860px) { .fb-center-tabs { display: none; } }
 
     .fb-menu-dropdown { position: fixed; top: 58px; right: 14px; width: 324px; max-width: calc(100vw - 28px); background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-elevated); z-index: 56; padding: 10px; max-height: 85vh; overflow-y: auto; }
     .fb-menu-profile-card { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body); cursor: pointer; margin-bottom: 8px; }
@@ -921,8 +939,8 @@
         <div class="brand-logo-wrap compact" onclick="openFeedView()" style="cursor:pointer;">
           <div class="brand-logo-badge" aria-hidden="true">
             <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#ffffff"/>
-              <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#166F3C" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M29.5 6.5C18.5 6.5 9.5 12.2 7.5 22.8C6.9 25.9 7.8 28.4 9.5 29.5C19.8 29.2 28.2 21.8 29.5 11.2C29.7 9.4 29.7 7.8 29.5 6.5Z" fill="#14532d"/>
+              <path d="M8.5 28.5C13.8 22.2 19.6 16.4 27.2 9.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
             </svg>
           </div>
           <span class="nav-brand">LeafSocial</span>
@@ -930,23 +948,30 @@
         <input type="text" id="searchInput" class="nav-search" aria-label="Search LeafSocial" placeholder="Search LeafSocial..." />
       </div>
 
+      <nav class="fb-center-tabs" aria-label="Primary Feed Navigation">
+        <button type="button" class="fb-center-tab active" data-fb-tab="all" title="Home Feed" onclick="selectFbCenterTab('all', this)">🏠</button>
+        <button type="button" class="fb-center-tab" data-fb-tab="friends" title="Friends" onclick="selectFbCenterTab('friends', this)">👥</button>
+        <button type="button" class="fb-center-tab" data-fb-tab="video" title="Videos &amp; Reels" onclick="selectFbCenterTab('video', this)">🎥</button>
+        <button type="button" class="fb-center-tab" data-fb-tab="music" title="Music &amp; Audio" onclick="selectFbCenterTab('music', this)">🎵</button>
+      </nav>
+
       <div class="nav-actions">
-        <button type="button" class="messenger-nav-btn" aria-label="Security and Anti-Phishing Alerts" title="Security & Anti-Phishing Alerts" onclick="openSecurityCenterModal()">
+        <button type="button" class="messenger-nav-btn top-menu-hidden-tool" aria-hidden="true" tabindex="-1" onclick="openSecurityCenterModal()">
           🛡️<span class="messenger-badge hidden" id="securityAlertsBadge">0</span>
         </button>
         <button type="button" class="messenger-nav-btn" aria-label="Share LeafSocial White Poster" title="Share LeafSocial White Poster" onclick="openShareModalForApp()">↗️</button>
         <button type="button" class="messenger-nav-btn" aria-label="Give Feedback on LeafSocial" title="Give Feedback on LeafSocial" onclick="openUserFeedbackModal()">📝</button>
-        <button type="button" class="messenger-nav-btn" id="openTrafficNavBtn" aria-label="Traffic and Referral Analytics" title="Traffic & Referral Analytics" onclick="openTrafficModal()">📊</button>
-        <button type="button" class="messenger-nav-btn" id="openNotificationsDropdownBtn" aria-label="Notifications" title="Notifications">
+        <button type="button" class="messenger-nav-btn top-menu-hidden-tool" id="openTrafficNavBtn" aria-hidden="true" tabindex="-1" onclick="openTrafficModal()">📊</button>
+        <button type="button" class="messenger-nav-btn top-menu-hidden-tool" id="openNotificationsDropdownBtn" aria-hidden="true" tabindex="-1">
           🔔<span class="messenger-badge hidden" id="notificationsUnreadBadge">0</span>
         </button>
         <button type="button" class="messenger-nav-btn" id="openMessengerDropdownBtn" aria-label="Messenger" title="Messenger">
           💬<span class="messenger-badge hidden" id="messengerUnreadBadge">0</span>
         </button>
-        <button type="button" class="nav-profile-pill" id="navAccountMenuBtn" title="Account &amp; Settings Menu">
+        <button type="button" class="nav-profile-pill" id="navAccountMenuBtn" title="Account Menu">
           <img id="navAvatarImg" class="avatar-img" src="" alt="Profile" />
           <span id="navUserBadge" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Menu</span>
-          <span style="font-size:10px; opacity:0.8;">▾</span>
+          <span style="font-size:10px; opacity:0.85;">▾</span>
         </button>
       </div>
     </header>
@@ -960,14 +985,14 @@
           <div style="font-size:12px; color:var(--brand-primary); font-weight:600;">See your profile</div>
         </div>
       </div>
-      <button type="button" class="fb-menu-item" id="menuOpenSecurityShieldBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🛡️</span><span>Anti-Phishing &amp; Threat Alerts</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item top-menu-hidden-tool" id="menuOpenSecurityShieldBtn" aria-hidden="true"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🛡️</span><span>Anti-Phishing &amp; Threat Alerts</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuShareAppBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">↗️</span><span>Share LeafSocial White Poster</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuCopyVipCreatorLinkBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🏅</span><span>Generate VIP Creator Spotlight Link</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuGiveFeedbackBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📝</span><span>Give Feedback / Suggest Feature</span></span><span>›</span></button>
-      <button type="button" class="fb-menu-item" id="menuFeedbackAnalyticsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📈</span><span>Feedback Analysis &amp; Decisions</span></span><span>›</span></button>
-      <button type="button" class="fb-menu-item" id="menuOpenTrafficBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📊</span><span>Traffic &amp; Referral Monitor</span></span><span>›</span></button>
-      <button type="button" class="fb-menu-item" id="menuOpenSettingsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">⚙️</span><span>Settings &amp; Privacy</span></span><span>›</span></button>
-      <button type="button" class="fb-menu-item" id="menuOpenSoundsBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔔</span><span>Notification Sounds &amp; Tunes (40)</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item top-menu-hidden-tool" id="menuFeedbackAnalyticsBtn" aria-hidden="true"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📈</span><span>Feedback Analysis &amp; Decisions</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item top-menu-hidden-tool" id="menuOpenTrafficBtn" aria-hidden="true"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">📊</span><span>Traffic &amp; Referral Monitor</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item top-menu-hidden-tool" id="menuOpenSettingsBtn" aria-hidden="true"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">⚙️</span><span>Settings &amp; Privacy</span></span><span>›</span></button>
+      <button type="button" class="fb-menu-item top-menu-hidden-tool" id="menuOpenSoundsBtn" aria-hidden="true"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔔</span><span>Notification Sounds &amp; Tunes (40)</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenBlockingBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🚫</span><span>Blocking &amp; Safety</span></span><span>›</span></button>
       <button type="button" class="fb-menu-item" id="menuToggleDarkBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🌙</span><span>Dark Mode</span></span><span style="font-size:11.5px; color:var(--text-secondary);" id="menuDarkModeState">Off</span></button>
       <button type="button" class="fb-menu-item" id="menuOpenPasswordBtn"><span style="display:flex; align-items:center; gap:10px;"><span class="fb-menu-icon">🔑</span><span>Change Password</span></span><span>›</span></button>
@@ -977,11 +1002,11 @@
 
     <div class="mobile-quick-bar" id="mobileQuickBar">
       <button type="button" class="media-chip" onclick="openFeedView()">🏠 Feed</button>
-      <button type="button" class="media-chip" onclick="openSecurityCenterModal()">🛡️ Security</button>
+      <button type="button" class="media-chip top-menu-hidden-tool" onclick="openSecurityCenterModal()">🛡️ Security</button>
       <button type="button" class="media-chip" onclick="openUserFeedbackModal()">📝 Feedback</button>
-      <button type="button" class="media-chip" onclick="openFeedbackAnalyticsModal()">📈 Insights</button>
+      <button type="button" class="media-chip top-menu-hidden-tool" onclick="openFeedbackAnalyticsModal()">📈 Insights</button>
       <button type="button" class="media-chip" onclick="openShareModalForApp()">↗️ White Poster</button>
-      <button type="button" class="media-chip" onclick="openTrafficModal()">📊 Traffic</button>
+      <button type="button" class="media-chip top-menu-hidden-tool" onclick="openTrafficModal()">📊 Traffic</button>
       <button type="button" class="media-chip" onclick="openFriendsListView()">👥 Friends (<span id="mobileFriendsCount">0</span>)</button>
       <button type="button" class="media-chip" onclick="openFindFriendsModal()">📇 Sync &amp; Invite</button>
       <button type="button" class="media-chip" onclick="openProfilePage(currentUser.name)">👤 Profile</button>
@@ -6262,6 +6287,21 @@
         closeAllHeaderMenus();
       });
     });
+
+    function selectFbCenterTab(tabKey, btnEl) {
+      document.querySelectorAll(".fb-center-tab").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      if (tabKey === "friends") {
+        openFriendsListView();
+        return;
+      }
+      openFeedView();
+      if (tabKey === "video" || tabKey === "music") {
+        activeFilter = tabKey;
+        document.querySelectorAll("#sidebarFilterMenu li").forEach((li) => li.classList.toggle("active", li.dataset.filter === tabKey));
+        renderPosts();
+      }
+    }
   </script>
 </body>
 </html>
