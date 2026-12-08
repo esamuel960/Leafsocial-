@@ -49,11 +49,10 @@
     <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ===================================================================== -->
-    <!-- INDIVIDUAL USER PROFILE MODAL (Photo, Cover, Actions, Mutuals, Circles) -->
+    <!-- INDIVIDUAL USER PROFILE MODAL                                         -->
     <!-- ===================================================================== -->
     <div id="user-profile-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-            <!-- Cover Photo -->
             <div class="relative h-44 sm:h-52 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#1B4332]">
                 <img id="up-cover" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80" alt="Cover photo" class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25"></div>
@@ -62,7 +61,6 @@
                 </button>
             </div>
 
-            <!-- Profile Body -->
             <div class="px-5 sm:px-6 pb-6">
                 <div class="relative flex flex-col sm:flex-row sm:items-end justify-between -mt-14 mb-3 gap-3">
                     <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
@@ -80,7 +78,6 @@
                     </div>
                 </div>
 
-                <!-- Name, Bio & Meta -->
                 <div>
                     <h2 id="up-name" class="font-display text-xl sm:text-2xl font-bold text-slate-900">Member Name</h2>
                     <p id="up-bio" class="text-sm text-slate-600 mt-1">LeafSocial member.</p>
@@ -90,7 +87,6 @@
                     </div>
                 </div>
 
-                <!-- Friendship & Safety Actions -->
                 <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
                     <button id="btn-accept-request" onclick="acceptFriendRequest()" class="hidden px-3.5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold transition items-center gap-1.5">
                         <i data-lucide="user-check" class="w-4 h-4"></i>
@@ -123,7 +119,6 @@
                     </button>
                 </div>
 
-                <!-- Relationship Circle for This User (Friend / Family / Acquaintance) -->
                 <div class="mt-4 bg-leaf-50/70 border border-leaf-200/80 rounded-xl p-3.5">
                     <label class="block text-xs font-bold text-[#14532D] mb-2">Relationship Circle</label>
                     <div class="grid grid-cols-3 gap-2">
@@ -139,7 +134,6 @@
                     </div>
                 </div>
 
-                <!-- Individual Profile's Friends (All / Friends / Family / Acquaintances) + Mutuals -->
                 <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Friends on Profile</h3>
@@ -503,12 +497,12 @@
                     <div id="feed-container" class="space-y-4"></div>
                 </div>
 
-                <!-- TAB 2: FRIENDS TAB (Tap any member to open their Individual Profile) -->
+                <!-- TAB 2: FRIENDS DIRECTORY TAB -->
                 <div id="view-friends" class="hidden space-y-4">
                     <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex items-center justify-between gap-3">
                         <div>
                             <h1 class="font-display text-lg font-bold text-slate-900">Friends</h1>
-                            <p class="text-xs text-slate-500 mt-0.5">Tap any user to open their profile and view their friends, family, acquaintances, mutuals & controls.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Tap any member to open their profile.</p>
                         </div>
                     </div>
                     <div id="friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
@@ -544,42 +538,149 @@
                     <div id="notifications-list" class="space-y-2"></div>
                 </div>
 
-                <!-- TAB 6: OWN PROFILE VIEW (With Friends / Family / Acquaintances Under Profile) -->
+                <!-- ============================================================= -->
+                <!-- TAB 6: FACEBOOK-STYLE PROFILE VIEW WITH FULL PROFILE MENU      -->
+                <!-- ============================================================= -->
                 <div id="view-profile" class="hidden space-y-4">
+                    <!-- Cover + Profile Picture + Header + Menu Bar -->
                     <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-slate-200/70">
-                        <div class="h-44 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#1B4332] relative">
-                            <img id="own-cover-img" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80" alt="My cover" class="w-full h-full object-cover">
-                            <button onclick="customizeOwnPhotos()" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-black/55 hover:bg-black/75 text-white text-xs font-semibold transition">
-                                Update Photo / Cover
+                        <!-- Cover Photo -->
+                        <div class="h-44 sm:h-56 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#1B4332] relative">
+                            <img id="own-cover-img" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80" alt="Cover photo" class="w-full h-full object-cover">
+                            <button onclick="editCoverPhoto()" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 text-xs font-semibold shadow-xs flex items-center gap-1.5 transition">
+                                <i data-lucide="camera" class="w-3.5 h-3.5 text-[#14532D]"></i>
+                                <span>Edit cover photo</span>
                             </button>
                         </div>
-                        <div class="px-6 pb-6">
-                            <div class="relative flex flex-col sm:flex-row sm:items-end justify-between -mt-12 mb-4 gap-3">
-                                <img id="profile-avatar" src="https://placehold.co/150x150/14532D/FFFFFF?text=L" alt="Profile" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md bg-white">
-                                <button id="profile-auth-action" onclick="openAuthModal()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">
-                                    Sign In
-                                </button>
-                            </div>
-                            <h1 id="profile-full-name" class="font-display text-xl font-bold text-slate-900">Guest Member</h1>
-                            <p id="profile-bio" class="text-sm text-slate-600 mt-1">Sign in with your email to load your profile.</p>
-                            <div class="flex flex-wrap gap-4 mt-4 pt-4 border-t border-slate-100 text-xs font-semibold text-slate-600">
-                                <span id="profile-location" class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> LeafSocial</span>
-                                <span id="profile-email-display" class="flex items-center gap-1.5 text-[#14532D]"><i data-lucide="mail" class="w-4 h-4"></i> Not signed in</span>
-                            </div>
 
-                            <!-- Friends / Family / Acquaintances Section Under Individual Profile -->
-                            <div class="mt-5 pt-4 border-t border-slate-100 space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <h2 class="text-sm font-bold text-slate-900">Friends</h2>
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <button type="button" onclick="setOwnFriendsFilter('all')" data-offilter="all" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#14532D] text-white">All</button>
-                                        <button type="button" onclick="setOwnFriendsFilter('Friend')" data-offilter="Friend" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Friends</button>
-                                        <button type="button" onclick="setOwnFriendsFilter('Family')" data-offilter="Family" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Family</button>
-                                        <button type="button" onclick="setOwnFriendsFilter('Acquaintance')" data-offilter="Acquaintance" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Acquaintances</button>
+                        <!-- Avatar + Name + Action Buttons -->
+                        <div class="px-5 sm:px-7 pb-3">
+                            <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-14 sm:-mt-16 mb-3 gap-4">
+                                <div class="flex flex-col sm:flex-row sm:items-end gap-3.5">
+                                    <div class="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0">
+                                        <img id="profile-avatar" src="https://placehold.co/160x160/14532D/FFFFFF?text=L" alt="Profile picture" class="w-full h-full rounded-full object-cover border-4 border-white shadow-md bg-white">
+                                        <button onclick="editProfilePhoto()" title="Edit profile picture" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-900 border-2 border-white flex items-center justify-center shadow-xs transition">
+                                            <i data-lucide="camera" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="pb-1">
+                                        <h1 id="profile-full-name" class="font-display text-2xl sm:text-[28px] font-bold text-slate-900 leading-tight">Guest Member</h1>
+                                        <p id="profile-friends-summary" class="text-xs sm:text-sm font-semibold text-slate-500 mt-0.5">0 friends</p>
+                                        <p id="profile-bio" class="text-xs sm:text-sm text-slate-600 mt-1">Member of LeafSocial.</p>
                                     </div>
                                 </div>
-                                <div id="own-profile-friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                                <div class="flex flex-wrap items-center gap-2 pb-1">
+                                    <button onclick="focusComposer()" class="px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                        <span>Add to story</span>
+                                    </button>
+                                    <button onclick="editProfileDetails()" class="px-3.5 py-2 rounded-xl bg-[#F0F2F5] hover:bg-slate-200/80 text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        <span>Edit profile</span>
+                                    </button>
+                                    <button id="profile-auth-action" onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold transition">
+                                        Sign In
+                                    </button>
+                                </div>
                             </div>
+
+                            <!-- Facebook Profile Menu Bar -->
+                            <div class="border-t border-slate-200 pt-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                                <button onclick="switchProfileSubtab('posts')" data-ptab="posts" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-[#14532D] shrink-0 transition">
+                                    Posts
+                                    <span class="ptab-line absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
+                                </button>
+                                <button onclick="switchProfileSubtab('about')" data-ptab="about" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 shrink-0 transition">
+                                    About
+                                    <span class="ptab-line hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
+                                </button>
+                                <button onclick="switchProfileSubtab('friends')" data-ptab="friends" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 shrink-0 transition">
+                                    Friends
+                                    <span class="ptab-line hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
+                                </button>
+                                <button onclick="switchProfileSubtab('photos')" data-ptab="photos" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 shrink-0 transition">
+                                    Photos
+                                    <span class="ptab-line hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
+                                </button>
+                                <button onclick="switchProfileSubtab('videos')" data-ptab="videos" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 shrink-0 transition">
+                                    Videos
+                                    <span class="ptab-line hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
+                                </button>
+                                <button onclick="switchProfileSubtab('more')" data-ptab="more" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 shrink-0 flex items-center gap-1 transition">
+                                    <span>More</span>
+                                    <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                    <span class="ptab-line hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBTAB 1: POSTS (Intro Card + Profile Feed) -->
+                    <div id="ptab-posts" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                        <div class="md:col-span-5 bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 space-y-3">
+                            <h2 class="font-display font-bold text-base text-slate-900">Intro</h2>
+                            <p id="intro-bio-text" class="text-xs sm:text-sm text-slate-600 text-center">Member of LeafSocial.</p>
+                            <div class="space-y-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                                <p id="profile-location" class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-[#166534]"></i> LeafSocial</p>
+                                <p id="profile-email-display" class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-[#166534]"></i> Not signed in</p>
+                            </div>
+                            <button onclick="editProfileDetails()" class="w-full py-2 rounded-xl bg-[#F0F2F5] hover:bg-slate-200/80 text-slate-800 text-xs font-semibold transition">
+                                Edit details
+                            </button>
+                        </div>
+                        <div id="profile-posts-feed" class="md:col-span-7 space-y-4"></div>
+                    </div>
+
+                    <!-- SUBTAB 2: ABOUT -->
+                    <div id="ptab-about" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-4">
+                        <h2 class="font-display font-bold text-base text-slate-900">About</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <p class="text-xs font-bold uppercase text-slate-400">Overview</p>
+                                <p id="about-bio-copy" class="text-slate-700 mt-1">Member of LeafSocial.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <p class="text-xs font-bold uppercase text-slate-400">Location & Contact</p>
+                                <p id="about-location-copy" class="text-slate-700 mt-1">LeafSocial Community</p>
+                                <p id="about-email-copy" class="text-xs text-[#14532D] font-medium mt-1">Not signed in</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBTAB 3: FRIENDS (All / Friends / Family / Acquaintances Under Profile) -->
+                    <div id="ptab-friends" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="font-display font-bold text-base text-slate-900">Friends</h2>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" onclick="setOwnFriendsFilter('all')" data-offilter="all" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#14532D] text-white">All</button>
+                                <button type="button" onclick="setOwnFriendsFilter('Friend')" data-offilter="Friend" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Friends</button>
+                                <button type="button" onclick="setOwnFriendsFilter('Family')" data-offilter="Family" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Family</button>
+                                <button type="button" onclick="setOwnFriendsFilter('Acquaintance')" data-offilter="Acquaintance" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Acquaintances</button>
+                            </div>
+                        </div>
+                        <div id="own-profile-friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </div>
+
+                    <!-- SUBTAB 4: PHOTOS -->
+                    <div id="ptab-photos" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-3">
+                        <h2 class="font-display font-bold text-base text-slate-900">Photos</h2>
+                        <div id="profile-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                    </div>
+
+                    <!-- SUBTAB 5: VIDEOS -->
+                    <div id="ptab-videos" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70">
+                        <h2 class="font-display font-bold text-base text-slate-900 mb-2">Videos</h2>
+                        <p class="text-xs text-slate-500">No videos uploaded yet.</p>
+                    </div>
+
+                    <!-- SUBTAB 6: MORE -->
+                    <div id="ptab-more" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-3">
+                        <h2 class="font-display font-bold text-base text-slate-900">More Profile Options</h2>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="filterFeed('saved')" class="px-4 py-2 rounded-xl bg-leaf-50 text-[#14532D] border border-leaf-200 text-xs font-semibold">Saved Posts</button>
+                            <button onclick="switchTab('communities')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold">Leaf Spaces</button>
                         </div>
                     </div>
                 </div>
@@ -647,6 +748,7 @@
         let modalUserKey = null;
         let ownFriendsFilter = "all";
         let modalFriendsFilter = "all";
+        let activeProfileSubtab = "posts";
         let chatThreads = {};
 
         let friendKeys = new Set(JSON.parse(localStorage.getItem('leaf_friends') || '[]'));
@@ -657,8 +759,8 @@
         let savedPostIds = new Set(JSON.parse(localStorage.getItem('leaf_saved_posts') || '[]'));
 
         let NOTIFICATIONS = [
-            { id: 1, text: "LeafSocial is live with a dark green & white layout.", time: "Just now", unread: true },
-            { id: 2, text: "Open any user's profile to view their friends, family & acquaintances.", time: "Today", unread: true }
+            { id: 1, text: "LeafSocial profile redesigned with cover photo, avatar & profile menu.", time: "Just now", unread: true },
+            { id: 2, text: "Switch between Posts, About, Friends, Photos, Videos & More on your profile.", time: "Today", unread: true }
         ];
 
         let selectedImagePreset = "";
@@ -711,11 +813,12 @@
         }
 
         function updateUserUI() {
-            const displayName = currentProfile?.full_name || currentProfile?.username || currentUser?.email?.split('@')[0] || "Guest Leaf";
-            const avatarUrl = localStorage.getItem('leaf_custom_avatar') || currentProfile?.avatar_url || `https://placehold.co/120x120/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
-            const coverUrl = localStorage.getItem('leaf_custom_cover') || currentProfile?.cover_url || "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80";
-            const locationText = currentProfile?.location || "LeafSocial Community";
-            const bioText = currentProfile?.bio || "Member of LeafSocial.";
+            const displayName = localStorage.getItem('leaf_custom_name') || currentProfile?.full_name || currentProfile?.username || currentUser?.email?.split('@')[0] || "Guest Leaf";
+            const avatarUrl = localStorage.getItem('leaf_custom_avatar') || currentProfile?.avatar_url || `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
+            const coverUrl = localStorage.getItem('leaf_custom_cover') || currentProfile?.cover_url || "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80";
+            const locationText = localStorage.getItem('leaf_custom_location') || currentProfile?.location || "LeafSocial Community";
+            const bioText = localStorage.getItem('leaf_custom_bio') || currentProfile?.bio || "Member of LeafSocial.";
+            const visibleFriendsCount = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key)).length;
 
             document.getElementById('sidebar-name').textContent = displayName;
             document.getElementById('sidebar-subtitle').textContent = currentUser ? locationText : "Tap Sign In to recover profile";
@@ -724,10 +827,15 @@
             document.getElementById('add-story-avatar').src = avatarUrl;
 
             document.getElementById('profile-full-name').textContent = displayName;
+            document.getElementById('profile-friends-summary').textContent = `${visibleFriendsCount} ${visibleFriendsCount === 1 ? 'friend' : 'friends'}`;
             document.getElementById('profile-avatar').src = avatarUrl;
             document.getElementById('own-cover-img').src = coverUrl;
             document.getElementById('profile-bio').textContent = bioText;
-            document.getElementById('profile-location').innerHTML = `<i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> ${escapeHTML(locationText)}`;
+            document.getElementById('intro-bio-text').textContent = bioText;
+            document.getElementById('about-bio-copy').textContent = bioText;
+            document.getElementById('about-location-copy').textContent = locationText;
+            document.getElementById('about-email-copy').textContent = currentUser?.email || "Not signed in";
+            document.getElementById('profile-location').innerHTML = `<i data-lucide="map-pin" class="w-4 h-4 text-[#166534]"></i> ${escapeHTML(locationText)}`;
             document.getElementById('profile-email-display').innerHTML = `<i data-lucide="mail" class="w-4 h-4"></i> ${escapeHTML(currentUser?.email || "Not signed in")}`;
 
             const authBtn = document.getElementById('header-auth-btn');
@@ -749,17 +857,90 @@
                 profAction.textContent = "Sign In";
                 profAction.onclick = openAuthModal;
             }
+
             renderOwnProfileFriends();
+            renderProfileSubtabs();
             lucide.createIcons();
         }
 
-        function customizeOwnPhotos() {
-            const newAvatar = prompt("Paste new profile photo URL:", localStorage.getItem('leaf_custom_avatar') || "");
-            if (newAvatar && newAvatar.trim()) localStorage.setItem('leaf_custom_avatar', newAvatar.trim());
-            const newCover = prompt("Paste new cover photo URL:", localStorage.getItem('leaf_custom_cover') || "");
-            if (newCover && newCover.trim()) localStorage.setItem('leaf_custom_cover', newCover.trim());
+        function editProfilePhoto() {
+            const url = prompt("Enter profile picture URL:", localStorage.getItem('leaf_custom_avatar') || "");
+            if (url && url.trim()) {
+                localStorage.setItem('leaf_custom_avatar', url.trim());
+                updateUserUI();
+                showToast("Profile picture updated!");
+            }
+        }
+
+        function editCoverPhoto() {
+            const url = prompt("Enter cover photo URL:", localStorage.getItem('leaf_custom_cover') || "");
+            if (url && url.trim()) {
+                localStorage.setItem('leaf_custom_cover', url.trim());
+                updateUserUI();
+                showToast("Cover photo updated!");
+            }
+        }
+
+        function editProfileDetails() {
+            const bio = prompt("Update your bio:", localStorage.getItem('leaf_custom_bio') || "");
+            if (bio !== null && bio.trim()) localStorage.setItem('leaf_custom_bio', bio.trim());
+            const loc = prompt("Update your location:", localStorage.getItem('leaf_custom_location') || "");
+            if (loc !== null && loc.trim()) localStorage.setItem('leaf_custom_location', loc.trim());
             updateUserUI();
-            showToast("Updated profile & cover photo!");
+            showToast("Profile details updated!");
+        }
+
+        function switchProfileSubtab(subtab) {
+            activeProfileSubtab = subtab;
+            ['posts', 'about', 'friends', 'photos', 'videos', 'more'].forEach(id => {
+                document.getElementById(`ptab-${id}`).classList.toggle('hidden', id !== subtab);
+            });
+            document.querySelectorAll('.ptab-btn').forEach(btn => {
+                const active = btn.dataset.ptab === subtab;
+                const line = btn.querySelector('.ptab-line');
+                btn.classList.toggle('text-[#14532D]', active);
+                btn.classList.toggle('text-slate-600', !active);
+                if (line) line.classList.toggle('hidden', !active);
+            });
+            renderProfileSubtabs();
+            lucide.createIcons();
+        }
+
+        function renderProfileSubtabs() {
+            const postsBox = document.getElementById('profile-posts-feed');
+            const photosBox = document.getElementById('profile-photos-grid');
+
+            if (postsBox) {
+                const userPosts = POSTS.slice(0, 8);
+                postsBox.innerHTML = userPosts.length === 0
+                    ? `<div class="bg-white rounded-2xl p-6 text-xs text-slate-500 border border-slate-200/70">No posts yet.</div>`
+                    : userPosts.map(p => `
+                        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <img src="${p.avatar}" alt="${escapeHTML(p.author)}" class="w-9 h-9 rounded-full object-cover">
+                                    <div>
+                                        <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHTML(p.author)}</p>
+                                        <p class="text-[11px] text-slate-500">${p.time}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line">${escapeHTML(p.content)}</p>
+                            ${p.image ? `<img src="${p.image}" alt="Photo" class="w-full max-h-64 object-cover rounded-xl">` : ''}
+                        </div>
+                    `).join('');
+            }
+
+            if (photosBox) {
+                const photoUrls = POSTS.filter(p => p.image).map(p => p.image);
+                photosBox.innerHTML = photoUrls.length === 0
+                    ? `<p class="text-xs text-slate-500 col-span-3">No photos yet.</p>`
+                    : photoUrls.map(url => `
+                        <div class="aspect-square rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70">
+                            <img src="${url}" alt="Gallery photo" class="w-full h-full object-cover">
+                        </div>
+                    `).join('');
+            }
         }
 
         function openAuthModal() {
@@ -860,6 +1041,7 @@
             }));
 
             renderPosts();
+            renderProfileSubtabs();
         }
 
         async function loadFriendsAndMembers() {
@@ -924,6 +1106,7 @@
             }
 
             renderAllPeopleViews();
+            updateUserUI();
         }
 
         async function loadSpacesFromSupabase() {
@@ -945,7 +1128,7 @@
             renderStories();
         }
 
-        // --- Individual Profile Friends / Family / Acquaintances ---
+        // --- Profile Friends / Family / Acquaintances ---
         function getCircleForKey(key) {
             if (circleMap[key]) return circleMap[key];
             const hash = Math.abs(String(key).split('').reduce((a, b) => a + b.charCodeAt(0), 0));
@@ -1265,6 +1448,7 @@
             currentFilter = "all";
             updateFilterPills();
             renderPosts();
+            renderProfileSubtabs();
             showToast("Posted to feed!");
         }
 
