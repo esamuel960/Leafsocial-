@@ -653,6 +653,9 @@
                 </nav>
 
                 <div class="flex items-center justify-end gap-2 lg:w-76">
+                    <button onclick="restoreRealUsers()" title="Restore & Sync Real Users" class="w-10 h-10 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-800 hover:text-[#14532D] flex items-center justify-center transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
                     <button onclick="focusComposer()" title="Create Post" class="w-10 h-10 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-800 hover:text-[#14532D] flex items-center justify-center transition">
                         <i data-lucide="plus" class="w-5 h-5"></i>
                     </button>
@@ -893,11 +896,15 @@
 
                     <!-- FRIENDS DIRECTORY TAB -->
                     <div id="view-friends" class="hidden space-y-4">
-                        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex items-center justify-between gap-3">
+                        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h1 class="font-display text-lg font-bold text-slate-900">Friends</h1>
-                                <p class="text-xs text-slate-500 mt-0.5">Tap any member to open their profile.</p>
+                                <p id="friends-sync-status" class="text-xs text-slate-500 mt-0.5">Tap any member to open their profile.</p>
                             </div>
+                            <button type="button" onclick="restoreRealUsers()" class="px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Restore Real Users</span>
+                            </button>
                         </div>
                         <div id="friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
                     </div>
@@ -1132,7 +1139,10 @@
                     <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
                         <div class="flex items-center justify-between mb-3">
                             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Online Friends</h3>
-                            <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="restoreRealUsers()" title="Reload real users" class="text-[11px] font-semibold text-[#166534] hover:underline">Sync</button>
+                                <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+                            </div>
                         </div>
                         <div id="online-friends-sidebar" class="space-y-1.5">
                             <p class="text-xs text-slate-400">Loading friends...</p>
@@ -1249,6 +1259,9 @@
                 await loadCurrentUserProfile();
                 applyAuthVisibilityGate();
                 updateUserUI();
+                if (currentUser) {
+                    await loadFriendsAndMembers();
+                }
                 if (event === "PASSWORD_RECOVERY" && currentUser) {
                     openRecoveryModal();
                 }
@@ -1267,6 +1280,18 @@
             applyAuthVisibilityGate();
             lucide.createIcons();
         };
+
+        // --- Restore Real Users Helper ---
+        async function restoreRealUsers() {
+            blockedKeys.clear();
+            mutedKeys.clear();
+            localStorage.removeItem('leaf_blocked_users');
+            localStorage.removeItem('leaf_muted_users');
+            await syncAuthSession();
+            await loadFriendsAndMembers();
+            renderPosts();
+            showToast(`Synced ${FRIENDS_LIST.length} member(s) and cleared local blocks/mutes.`);
+        }
 
         // --- Strict Auth Gate: No Other Page Seen From Signup/Signin Page ---
         function applyAuthVisibilityGate() {
@@ -1763,6 +1788,7 @@
             clearInterval(suResendTimer);
 
             await loadCurrentUserProfile();
+            await loadFriendsAndMembers();
             applyAuthVisibilityGate();
             updateUserUI();
             mountSignupForm('su-form-slot');
@@ -1904,6 +1930,7 @@
 
             currentUser = data?.user || null;
             await loadCurrentUserProfile();
+            await loadFriendsAndMembers();
             applyAuthVisibilityGate();
             updateUserUI();
             switchTab('home');
@@ -2521,14 +2548,16 @@
         }
 
         async function loadFriendsAndMembers() {
-            const [{ data: dirData, error: dirErr }, { data: profData }] = await Promise.all([
-                sbClient.from("member_directory").select("*").limit(50),
-                sbClient.from("profiles").select("*").limit(50)
+            const statusEl = document.getElementById('friends-sync-status');
+            const [{ data: dirData, error: dirErr }, { data: profData, error: profErr }] = await Promise.all([
+                sbClient.from("member_directory").select("*").limit(100),
+                sbClient.from("profiles").select("*").limit(100)
             ]);
 
-            if (dirErr && (!profData || profData.length === 0)) {
+            if (dirErr && profErr) {
+                if (statusEl) statusEl.textContent = `Query error: ${dirErr.message || profErr.message}`;
                 document.getElementById('online-friends-sidebar').innerHTML =
-                    `<p class="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl">Rows hidden by Supabase RLS or empty table.</p>`;
+                    `<p class="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl">Could not read members (${escapeHTML(dirErr.message || profErr.message)}).</p>`;
                 return;
             }
 
@@ -2536,8 +2565,8 @@
             const seen = new Set();
 
             (dirData || []).forEach((m, idx) => {
-                const name = m.full_name || m.email || `Member ${idx + 1}`;
-                const key = String(m.contact_key || m.email || `dir-${idx}`);
+                const name = m.full_name || m.username || m.email || `Member ${idx + 1}`;
+                const key = String(m.contact_key || m.email || m.id || `dir-${idx}`);
                 if (!seen.has(key)) {
                     seen.add(key);
                     combined.push({
@@ -2572,6 +2601,12 @@
             });
 
             FRIENDS_LIST = combined;
+
+            if (statusEl) {
+                statusEl.textContent = combined.length > 0
+                    ? `Loaded ${combined.length} member(s) from Supabase. Tap any member to open their profile.`
+                    : "0 rows returned from member_directory and profiles. Check RLS SELECT policies or sign in with your Supabase account.";
+            }
 
             if (Object.keys(circleMap).length === 0 && FRIENDS_LIST.length > 0) {
                 FRIENDS_LIST.slice(0, 3).forEach(f => { circleMap[f.key] = "Friend"; });
@@ -3238,7 +3273,7 @@
             const list = online.length > 0 ? online : visible.slice(0, 8);
 
             if (list.length === 0) {
-                box.innerHTML = `<p class="text-xs text-slate-400">No members visible.</p>`;
+                box.innerHTML = `<p class="text-xs text-slate-400">No members visible. Click Sync or sign in to check Supabase rows.</p>`;
                 return;
             }
 
@@ -3267,7 +3302,7 @@
             const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
 
             if (visible.length === 0) {
-                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70">No members found yet.</p>`;
+                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70">No members found yet. Click "Restore Real Users" above to re-query Supabase.</p>`;
                 return;
             }
 
