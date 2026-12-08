@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS Client v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -40,35 +41,12 @@
         }
     </script>
     <style>
-        /* Custom subtle scrollbars for sidebars and stories */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .thin-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .thin-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .thin-scrollbar::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 9999px;
-        }
-        .thin-scrollbar:hover::-webkit-scrollbar-thumb {
-            background: #94A3B8;
-        }
-        @keyframes pop {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.25); }
-            100% { transform: scale(1); }
-        }
-        .animate-pop {
-            animation: pop 0.25s ease-out;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .thin-scrollbar::-webkit-scrollbar { width: 6px; }
+        .thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .thin-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+        .thin-scrollbar:hover::-webkit-scrollbar-thumb { background: #94A3B8; }
     </style>
 </head>
 <body class="bg-[#F0F2F5] text-slate-900 font-sans antialiased selection:bg-leaf-800 selection:text-white">
@@ -76,16 +54,62 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- ===================================================================== -->
+    <!-- SUPABASE AUTH MODAL (Recover & Sign In Existing 12 Users)            -->
+    <!-- ===================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] p-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                        <i data-lucide="leaf" class="w-5 h-5 text-leaf-200"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-lg leading-tight">Welcome Back to LeafSocial</h2>
+                        <p class="text-xs text-leaf-100">Sign in to recover your existing profile & circle</p>
+                    </div>
+                </div>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                    <input id="auth-email" type="email" placeholder="you@example.com" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2.5 text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-slate-400 font-normal">(optional if using Magic Link)</span></label>
+                    <input id="auth-password" type="password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2.5 text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="signInWithPassword()" class="w-full py-2.5 px-4 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs sm:text-sm font-semibold transition">
+                        Sign In with Password
+                    </button>
+                    <button type="button" onclick="sendMagicLink()" class="w-full py-2.5 px-4 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs sm:text-sm font-semibold transition">
+                        Send 1-Click Magic Link
+                    </button>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>New member?</span>
+                    <button type="button" onclick="signUpNewUser()" class="font-semibold text-[#166534] hover:underline">Create Account with Email & Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Story Viewer Modal -->
     <div id="story-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="relative w-full max-w-sm bg-leaf-950 rounded-2xl overflow-hidden shadow-2xl border border-leaf-800">
-            <!-- Progress bar -->
             <div class="absolute top-3 left-3 right-3 z-20 flex gap-1.5">
                 <div class="h-1 flex-1 bg-white/30 rounded-full overflow-hidden">
                     <div id="story-progress" class="h-full bg-white w-0 transition-all duration-[4000ms] ease-linear"></div>
                 </div>
             </div>
-            <!-- Header -->
             <div class="absolute top-6 left-4 right-4 z-20 flex items-center justify-between text-white">
                 <div class="flex items-center gap-2.5">
                     <img id="story-modal-avatar" src="" alt="User" class="w-9 h-9 rounded-full object-cover border-2 border-leaf-500">
@@ -98,7 +122,6 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <!-- Content -->
             <div class="relative h-[520px] w-full flex items-end">
                 <img id="story-modal-img" src="" alt="Story" class="absolute inset-0 w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40"></div>
@@ -117,12 +140,10 @@
             
             <!-- Left: LeafSocial Brand & Search -->
             <div class="flex items-center gap-2.5 sm:gap-3 flex-1 lg:flex-initial lg:w-80">
-                <!-- Mobile Drawer Toggle -->
                 <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-full text-slate-600 hover:bg-leaf-50 hover:text-leaf-900 transition" aria-label="Menu">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
 
-                <!-- Logo -->
                 <a href="#" onclick="switchTab('home'); return false;" class="flex items-center gap-2.5 group shrink-0">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#14532D] to-[#1B4332] flex items-center justify-center text-white shadow-md shadow-leaf-900/20 group-hover:scale-105 transition-transform">
                         <svg class="w-6 h-6 text-leaf-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -135,7 +156,6 @@
                     </span>
                 </a>
 
-                <!-- Search Input -->
                 <div class="relative flex-1 max-w-xs">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input 
@@ -163,7 +183,7 @@
                 <button onclick="switchTab('notifications')" data-nav="notifications" class="nav-tab relative flex-1 h-full flex items-center justify-center gap-2 text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-xl my-1.5 transition">
                     <div class="relative">
                         <i data-lucide="bell" class="w-5 h-5"></i>
-                        <span id="notif-badge" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#166534] text-white text-[10px] font-bold flex items-center justify-center">3</span>
+                        <span id="notif-badge" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#166534] text-white text-[10px] font-bold flex items-center justify-center">2</span>
                     </div>
                     <span>Notifications</span>
                     <span class="nav-indicator hidden absolute bottom-0 left-3 right-3 h-[3px] bg-[#14532D] rounded-t-full"></span>
@@ -175,18 +195,17 @@
                 </button>
             </nav>
 
-            <!-- Right: Quick Actions & User Profile Avatar -->
+            <!-- Right: Quick Actions & Auth Status -->
             <div class="flex items-center justify-end gap-2 lg:w-80">
                 <button onclick="focusComposer()" title="Create Post" class="p-2.5 rounded-full bg-leaf-50 text-[#14532D] hover:bg-leaf-100 transition">
                     <i data-lucide="plus" class="w-5 h-5"></i>
                 </button>
-                <button onclick="switchTab('notifications')" title="Notifications" class="md:hidden relative p-2.5 rounded-full bg-[#F0F2F5] text-slate-700 hover:bg-slate-200 transition">
-                    <i data-lucide="bell" class="w-5 h-5"></i>
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#166534]"></span>
+                <button id="header-auth-btn" onclick="openAuthModal()" class="px-3.5 py-2 rounded-full bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold shadow-xs transition">
+                    Sign In
                 </button>
-                <button onclick="switchTab('profile')" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-leaf-50/80 hover:bg-leaf-100 border border-leaf-200/70 transition">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" onerror="this.src='https://placehold.co/100x100/14532D/FFFFFF?text=AM'" alt="Amara Mensah" class="w-8 h-8 rounded-full object-cover ring-2 ring-[#14532D]">
-                    <span class="text-sm font-semibold text-[#14532D] hidden xl:inline">Amara</span>
+                <button id="header-profile-btn" onclick="switchTab('profile')" class="hidden items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-leaf-50/80 hover:bg-leaf-100 border border-leaf-200/70 transition">
+                    <img id="header-avatar" src="https://placehold.co/100x100/14532D/FFFFFF?text=L" alt="User" class="w-8 h-8 rounded-full object-cover ring-2 ring-[#14532D]">
+                    <span id="header-username" class="text-sm font-semibold text-[#14532D] hidden xl:inline">Member</span>
                 </button>
             </div>
         </div>
@@ -224,9 +243,7 @@
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
-        <div id="mobile-sidebar-content" class="p-3 overflow-y-auto flex-1 space-y-1">
-            <!-- Populated via JS to mirror desktop left sidebar -->
-        </div>
+        <div id="mobile-sidebar-content" class="p-3 overflow-y-auto flex-1 space-y-1"></div>
     </aside>
 
     <!-- ===================================================================== -->
@@ -235,19 +252,14 @@
     <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-5 pb-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- =============================================================== -->
-            <!-- LEFT SIDEBAR (Shortcuts, Friends, Communities, Saved, Events)   -->
-            <!-- =============================================================== -->
+            <!-- LEFT SIDEBAR -->
             <aside class="hidden lg:block lg:col-span-3 sticky top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto thin-scrollbar pr-1 space-y-4">
-                
-                <!-- Primary Navigation Shortcuts -->
                 <div id="desktop-left-menu" class="bg-white rounded-2xl p-2.5 shadow-xs border border-slate-200/70 space-y-1">
-                    <!-- User Profile Shortcut -->
                     <button onclick="switchTab('profile')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-leaf-50 transition text-left group">
-                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" onerror="this.src='https://placehold.co/100x100/14532D/FFFFFF?text=AM'" alt="Amara Mensah" class="w-9 h-9 rounded-full object-cover ring-2 ring-leaf-800/30">
-                        <div>
-                            <p class="text-sm font-semibold text-slate-900 group-hover:text-[#14532D]">Amara Mensah</p>
-                            <p class="text-xs text-leaf-700 font-medium">Founding Member • Lagos</p>
+                        <img id="sidebar-avatar" src="https://placehold.co/100x100/14532D/FFFFFF?text=L" alt="User" class="w-9 h-9 rounded-full object-cover ring-2 ring-leaf-800/30">
+                        <div class="min-w-0">
+                            <p id="sidebar-name" class="text-sm font-semibold text-slate-900 group-hover:text-[#14532D] truncate">Guest Leaf</p>
+                            <p id="sidebar-subtitle" class="text-xs text-leaf-700 font-medium truncate">Tap Sign In to load profile</p>
                         </div>
                     </button>
 
@@ -263,16 +275,9 @@
                             <div class="w-9 h-9 rounded-xl bg-leaf-100 text-[#166534] flex items-center justify-center shrink-0">
                                 <i data-lucide="users" class="w-4 h-4"></i>
                             </div>
-                            <span>Connections</span>
+                            <span>Leaf Directory</span>
                         </div>
-                        <span class="text-xs font-semibold bg-leaf-100 text-[#14532D] px-2 py-0.5 rounded-full">12</span>
-                    </button>
-
-                    <button onclick="switchTab('communities')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 text-slate-700 font-medium text-sm transition">
-                        <div class="w-9 h-9 rounded-xl bg-leaf-100 text-[#166534] flex items-center justify-center shrink-0">
-                            <i data-lucide="sprout" class="w-4 h-4"></i>
-                        </div>
-                        <span>Green Communities</span>
+                        <span id="directory-count-badge" class="text-xs font-semibold bg-leaf-100 text-[#14532D] px-2 py-0.5 rounded-full">12</span>
                     </button>
 
                     <button onclick="filterFeed('saved')" class="sidebar-filter-btn w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 text-slate-700 font-medium text-sm transition">
@@ -282,57 +287,27 @@
                             </div>
                             <span>Saved Posts</span>
                         </div>
-                        <span id="saved-count-badge" class="text-xs font-semibold text-slate-500">1</span>
-                    </button>
-
-                    <button onclick="showToast('Leaf Events: Community Townhall starts Friday at 6:00 PM!')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 text-slate-700 font-medium text-sm transition">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#1B4332] flex items-center justify-center shrink-0">
-                            <i data-lucide="calendar-days" class="w-4 h-4"></i>
-                        </div>
-                        <span>Leaf Events</span>
+                        <span id="saved-count-badge" class="text-xs font-semibold text-slate-500">0</span>
                     </button>
                 </div>
 
-                <!-- Your Communities Shortcuts -->
+                <!-- Your Spaces Shortcuts -->
                 <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
                     <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Communities</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Leaf Spaces</h3>
                         <button onclick="switchTab('communities')" class="text-xs font-semibold text-[#166534] hover:underline">See all</button>
                     </div>
-                    <div class="space-y-2.5">
-                        <button onclick="switchTab('communities')" class="w-full flex items-center gap-3 p-1.5 rounded-xl hover:bg-leaf-50/70 transition text-left">
-                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#14532D] to-[#166534] text-white flex items-center justify-center font-bold text-xs shrink-0">UG</div>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-800 truncate">Urban Gardeners Hub</p>
-                                <p class="text-xs text-slate-500">12 active members</p>
-                            </div>
-                        </button>
-                        <button onclick="switchTab('communities')" class="w-full flex items-center gap-3 p-1.5 rounded-xl hover:bg-leaf-50/70 transition text-left">
-                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1B4332] to-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0">CT</div>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-800 truncate">Clean Tech & Builders</p>
-                                <p class="text-xs text-slate-500">9 active members</p>
-                            </div>
-                        </button>
-                        <button onclick="switchTab('communities')" class="w-full flex items-center gap-3 p-1.5 rounded-xl hover:bg-leaf-50/70 transition text-left">
-                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-800 to-teal-700 text-white flex items-center justify-center font-bold text-xs shrink-0">LW</div>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-800 truncate">Lagos Weekend Walkers</p>
-                                <p class="text-xs text-slate-500">8 active members</p>
-                            </div>
-                        </button>
+                    <div id="sidebar-spaces-list" class="space-y-2.5">
+                        <p class="text-xs text-slate-400">Loading spaces...</p>
                     </div>
                 </div>
 
-                <!-- Footer Meta -->
                 <p class="px-3 text-[11px] text-slate-400 leading-relaxed">
-                    LeafSocial v2.0 • Fresh Evergreen Edition • Built for real conversations.
+                    LeafSocial Evergreen Edition • Connected to Supabase
                 </p>
             </aside>
 
-            <!-- =============================================================== -->
-            <!-- CENTER COLUMN (News Feed, Communities View, Alerts, Profile)    -->
-            <!-- =============================================================== -->
+            <!-- CENTER COLUMN -->
             <main class="col-span-1 lg:col-span-6 space-y-5 min-w-0">
 
                 <!-- TAB 1: HOME FEED VIEW -->
@@ -348,35 +323,32 @@
                             <span class="text-xs text-slate-500 font-medium">Tap to view updates</span>
                         </div>
                         <div id="stories-container" class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-                            <!-- Add Story Card -->
-                            <div onclick="showToast('Story creator opened! Share a quick snapshot with your circle.')" class="relative w-28 sm:w-32 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 cursor-pointer group flex flex-col">
+                            <div onclick="focusComposer()" class="relative w-28 sm:w-32 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 cursor-pointer group flex flex-col">
                                 <div class="h-28 w-full overflow-hidden">
-                                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x250/14532D/FFFFFF?text=You'" alt="Your Story" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                    <img id="add-story-avatar" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=80" alt="Your Story" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                 </div>
                                 <div class="relative flex-1 bg-white flex flex-col items-center justify-end pb-2.5 px-2">
                                     <div class="absolute -top-4 w-8 h-8 rounded-full bg-[#14532D] text-white border-4 border-white flex items-center justify-center shadow-sm">
                                         <i data-lucide="plus" class="w-4 h-4"></i>
                                     </div>
-                                    <span class="text-xs font-semibold text-slate-800 text-center">Add Story</span>
+                                    <span class="text-xs font-semibold text-slate-800 text-center">Share Update</span>
                                 </div>
                             </div>
-                            <!-- Dynamic Stories rendered by JS -->
                         </div>
                     </section>
 
                     <!-- Interactive Create Post Composer -->
                     <section aria-label="Create Post" class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/70">
                         <div class="flex gap-3">
-                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" onerror="this.src='https://placehold.co/100x100/14532D/FFFFFF?text=AM'" alt="Amara" class="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-leaf-100">
+                            <img id="composer-avatar" src="https://placehold.co/100x100/14532D/FFFFFF?text=L" alt="You" class="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-leaf-100">
                             <div class="flex-1 space-y-3">
                                 <textarea 
                                     id="post-input" 
                                     rows="2" 
-                                    placeholder="What's growing on your mind today, Amara?" 
+                                    placeholder="What's growing on your mind today?" 
                                     class="w-full bg-[#F0F2F5] hover:bg-slate-200/60 focus:bg-white rounded-2xl px-4 py-3 text-sm text-slate-800 placeholder-slate-500 border border-transparent focus:border-leaf-800 focus:outline-none resize-none transition"
                                 ></textarea>
 
-                                <!-- Selected Mood Badge Preview -->
                                 <div id="selected-mood-preview" class="hidden items-center gap-2">
                                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-leaf-50 text-[#14532D] border border-leaf-200 px-3 py-1 rounded-full">
                                         <span id="selected-mood-text"></span>
@@ -384,7 +356,6 @@
                                     </span>
                                 </div>
 
-                                <!-- Selected Image Preset Preview -->
                                 <div id="selected-image-preview" class="hidden relative rounded-xl overflow-hidden border border-slate-200">
                                     <img id="composer-preview-img" src="" alt="Preset preview" class="w-full max-h-60 object-cover">
                                     <button onclick="clearImagePreset()" class="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-slate-900/70 text-white hover:bg-slate-900 transition">
@@ -392,9 +363,8 @@
                                     </button>
                                 </div>
 
-                                <!-- Image Preset Picker Drawer -->
                                 <div id="image-preset-picker" class="hidden bg-leaf-50/60 border border-leaf-200/80 rounded-xl p-3 space-y-2">
-                                    <p class="text-xs font-semibold text-[#14532D]">Choose a photo preset to attach:</p>
+                                    <p class="text-xs font-semibold text-[#14532D]">Choose a photo preset or paste an image URL:</p>
                                     <div class="grid grid-cols-3 gap-2">
                                         <button type="button" onclick="selectImagePreset('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80')" class="group relative h-20 rounded-lg overflow-hidden border-2 border-transparent hover:border-[#14532D] transition">
                                             <img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=300&q=80" alt="Garden" class="w-full h-full object-cover">
@@ -411,7 +381,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Mood Picker Drawer -->
                                 <div id="mood-picker" class="hidden bg-leaf-50/60 border border-leaf-200/80 rounded-xl p-3">
                                     <p class="text-xs font-semibold text-[#14532D] mb-2">How are you feeling?</p>
                                     <div class="flex flex-wrap gap-1.5">
@@ -424,7 +393,6 @@
                             </div>
                         </div>
 
-                        <!-- Composer Action Toolbar -->
                         <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-1 sm:gap-2">
                                 <button type="button" onclick="toggleComposerDrawer('image-preset-picker')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-leaf-50 hover:text-[#14532D] transition">
@@ -449,24 +417,20 @@
                             <button onclick="filterFeed('all')" id="pill-all" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white shadow-xs transition">All Updates</button>
                             <button onclick="filterFeed('saved')" id="pill-saved" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition">Saved</button>
                         </div>
-                        <span id="feed-status-label" class="text-xs text-slate-500 font-medium">Showing latest community posts</span>
+                        <span id="feed-status-label" class="text-xs text-slate-500 font-medium">Loading live feed...</span>
                     </div>
 
                     <!-- Dynamic News Feed Container -->
-                    <div id="feed-container" class="space-y-4">
-                        <!-- Rendered dynamically via JavaScript -->
-                    </div>
+                    <div id="feed-container" class="space-y-4"></div>
                 </div>
 
-                <!-- TAB 2: COMMUNITIES VIEW -->
+                <!-- TAB 2: COMMUNITIES & DIRECTORY VIEW -->
                 <div id="view-communities" class="hidden space-y-4">
                     <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] rounded-2xl p-6 text-white shadow-md">
-                        <h1 class="font-display text-xl font-bold">LeafSocial Communities & Circles</h1>
-                        <p class="text-sm text-leaf-100 mt-1">Join focused groups where our founding members share ideas, projects, and weekend meetups.</p>
+                        <h1 class="font-display text-xl font-bold">LeafSocial Spaces & Founding Members</h1>
+                        <p class="text-sm text-leaf-100 mt-1">Real spaces and members loaded directly from your Supabase directory.</p>
                     </div>
-                    <div id="communities-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Rendered via JS -->
-                    </div>
+                    <div id="communities-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                 </div>
 
                 <!-- TAB 3: NOTIFICATIONS VIEW -->
@@ -475,9 +439,7 @@
                         <h1 class="font-display text-lg font-bold text-slate-900">Notifications</h1>
                         <button onclick="markAllNotificationsRead()" class="text-xs font-semibold text-[#166534] hover:underline">Mark all as read</button>
                     </div>
-                    <div id="notifications-list" class="space-y-2">
-                        <!-- Rendered via JS -->
-                    </div>
+                    <div id="notifications-list" class="space-y-2"></div>
                 </div>
 
                 <!-- TAB 4: PROFILE VIEW -->
@@ -490,17 +452,18 @@
                         </div>
                         <div class="px-6 pb-6">
                             <div class="relative flex flex-col sm:flex-row sm:items-end justify-between -mt-12 mb-4 gap-3">
-                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/150x150/14532D/FFFFFF?text=AM'" alt="Amara Mensah" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md">
-                                <button onclick="switchTab('home'); focusComposer();" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">
-                                    + Share New Post
-                                </button>
+                                <img id="profile-avatar" src="https://placehold.co/150x150/14532D/FFFFFF?text=L" alt="Profile" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md">
+                                <div class="flex gap-2">
+                                    <button id="profile-auth-action" onclick="openAuthModal()" class="px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">
+                                        Sign In to Recover Account
+                                    </button>
+                                </div>
                             </div>
-                            <h1 class="font-display text-xl font-bold text-slate-900">Amara Mensah</h1>
-                            <p class="text-sm text-slate-600 mt-1">Community builder, urban gardener & product designer. Glad to see LeafSocial back and greener than ever!</p>
+                            <h1 id="profile-full-name" class="font-display text-xl font-bold text-slate-900">Guest Member</h1>
+                            <p id="profile-bio" class="text-sm text-slate-600 mt-1">Sign in with your email to load your existing profile, posts, and connections.</p>
                             <div class="flex flex-wrap gap-4 mt-4 pt-4 border-t border-slate-100 text-xs font-semibold text-slate-600">
-                                <span class="flex items-center gap-1.5 text-[#14532D]"><i data-lucide="users" class="w-4 h-4"></i> 12 Circle Connections</span>
-                                <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> Lagos, Nigeria</span>
-                                <span class="flex items-center gap-1.5"><i data-lucide="leaf" class="w-4 h-4 text-[#166534]"></i> Early Supporter</span>
+                                <span id="profile-location" class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> LeafSocial Community</span>
+                                <span id="profile-email-display" class="flex items-center gap-1.5 text-[#14532D]"><i data-lucide="mail" class="w-4 h-4"></i> Not signed in</span>
                             </div>
                         </div>
                     </div>
@@ -508,23 +471,21 @@
 
             </main>
 
-            <!-- =============================================================== -->
-            <!-- RIGHT SIDEBAR (Online Members, Trending Topics, Suggestions)    -->
-            <!-- =============================================================== -->
+            <!-- RIGHT SIDEBAR -->
             <aside class="hidden lg:block lg:col-span-3 sticky top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto thin-scrollbar pl-1 space-y-4">
                 
-                <!-- Active Community Members Online -->
+                <!-- Real Members from Supabase -->
                 <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
                     <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Circle (8 Online)</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Leaf Members</h3>
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     </div>
                     <div id="online-members-list" class="space-y-2.5">
-                        <!-- Rendered via JS -->
+                        <p class="text-xs text-slate-400">Loading directory...</p>
                     </div>
                 </div>
 
-                <!-- Trending Green & Community Topics -->
+                <!-- Trending Topics -->
                 <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
                     <div class="flex items-center gap-1.5 mb-3">
                         <i data-lucide="trending-up" class="w-4 h-4 text-[#166534]"></i>
@@ -534,27 +495,18 @@
                         <button onclick="handleSearch('LeafSocial'); document.getElementById('global-search').value='LeafSocial';" class="w-full text-left p-2 rounded-xl hover:bg-leaf-50/70 transition block">
                             <p class="text-xs text-leaf-700 font-semibold">#LeafSocialRelaunch</p>
                             <p class="text-sm font-bold text-slate-800">Fresh Dark Green & White UI</p>
-                            <p class="text-[11px] text-slate-500">12 members discussing</p>
                         </button>
-                        <button onclick="handleSearch('garden'); document.getElementById('global-search').value='garden';" class="w-full text-left p-2 rounded-xl hover:bg-leaf-50/70 transition block">
-                            <p class="text-xs text-leaf-700 font-semibold">#UrbanHarvest</p>
-                            <p class="text-sm font-bold text-slate-800">Balcony Herb & Tomato Setups</p>
-                            <p class="text-[11px] text-slate-500">9 posts today</p>
-                        </button>
-                        <button onclick="handleSearch('Saturday'); document.getElementById('global-search').value='Saturday';" class="w-full text-left p-2 rounded-xl hover:bg-leaf-50/70 transition block">
-                            <p class="text-xs text-leaf-700 font-semibold">#WeekendWalk</p>
-                            <p class="text-sm font-bold text-slate-800">Saturday Morning Park Meetup</p>
-                            <p class="text-[11px] text-slate-500">6 members going</p>
+                        <button onclick="handleSearch(''); document.getElementById('global-search').value='';" class="w-full text-left p-2 rounded-xl hover:bg-leaf-50/70 transition block">
+                            <p class="text-xs text-leaf-700 font-semibold">#FoundingMembers</p>
+                            <p class="text-sm font-bold text-slate-800">Show All Community Posts</p>
                         </button>
                     </div>
                 </div>
 
-                <!-- People You May Know (Interactive Connect Buttons) -->
+                <!-- Grow Your Circle -->
                 <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Grow Your Circle</h3>
-                    <div id="suggestions-list" class="space-y-3">
-                        <!-- Rendered via JS -->
-                    </div>
+                    <div id="suggestions-list" class="space-y-3"></div>
                 </div>
 
             </aside>
@@ -562,167 +514,451 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- APPLICATION STATE & INTERACTIVE LOGIC                                 -->
+    <!-- SUPABASE CLIENT & APPLICATION LOGIC                                   -->
     <!-- ===================================================================== -->
     <script>
-        // --- Mock Data ---
-        const STORIES = [
-            {
-                id: 1,
-                user: "Tunde Bakare",
-                time: "25m ago",
-                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
-                image: "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=600&q=80",
-                caption: "Morning watering before work! My mint and basil leaves are thriving this week 🌱"
-            },
-            {
-                id: 2,
-                user: "Chidinma Eze",
-                time: "1h ago",
-                avatar: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=150&q=80",
-                image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=600&q=80",
-                caption: "Loving how fast the new LeafSocial green theme loads on mobile!"
-            },
-            {
-                id: 3,
-                user: "Kemi Adeyemi",
-                time: "3h ago",
-                avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
-                image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=600&q=80",
-                caption: "Quick trail walk view from this morning. Who's joining Saturday?"
-            },
-            {
-                id: 4,
-                user: "David Okafor",
-                time: "5h ago",
-                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
-                image: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=600&q=80",
-                caption: "Desk setup ready for Friday's community build session."
-            }
-        ];
+        // --- 1. Live Supabase Connection (hgqcflcebwulalpatdxk) ---
+        const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
+        const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        let POSTS = [
-            {
-                id: 101,
-                author: "Tunde Bakare",
-                role: "Urban Gardeners Hub",
-                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
-                time: "18 mins ago",
-                mood: "🌿 Inspired",
-                content: "Welcome back everyone to the refreshed LeafSocial! The dark green and crisp white layout feels so clean and focused. Drop a quick hello below so we know who is online today! 👇",
-                image: "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1000&q=80",
-                likes: 11,
-                liked: true,
-                saved: true,
-                shares: 3,
-                comments: [
-                    { id: 1, author: "Chidinma Eze", text: "Here and active! Honestly love how fast and readable this new layout is.", time: "12m ago" },
-                    { id: 2, author: "David Okafor", text: "Good to see the whole crew back in one place!", time: "5m ago" }
-                ]
-            },
-            {
-                id: 102,
-                author: "Chidinma Eze",
-                role: "Lagos Weekend Walkers",
-                avatar: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=150&q=80",
-                time: "2 hours ago",
-                mood: "☀️ Grateful",
-                content: "Planning our Saturday morning walk & coffee catch-up at 7:30 AM. Even if we start with a small group of 8–12 friends, consistency makes the best community. Who's in?",
-                image: null,
-                likes: 9,
-                liked: false,
-                saved: false,
-                shares: 2,
-                comments: [
-                    { id: 3, author: "Kemi Adeyemi", text: "Count me in! I'll bring extra water bottles.", time: "1h ago" }
-                ]
-            },
-            {
-                id: 103,
-                author: "David Okafor",
-                role: "Clean Tech & Builders",
-                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
-                time: "5 hours ago",
-                mood: "🚀 Building",
-                content: "Small communities beat noisy algorithms every single time. Excited to share weekly progress updates here without distractions.",
-                image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
-                likes: 12,
-                liked: false,
-                saved: false,
-                shares: 4,
-                comments: []
-            }
-        ];
-
-        const ONLINE_MEMBERS = [
-            { name: "Tunde Bakare", status: "Active now", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" },
-            { name: "Chidinma Eze", status: "Active now", avatar: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=120&q=80" },
-            { name: "David Okafor", status: "Active now", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80" },
-            { name: "Kemi Adeyemi", status: "2m ago", avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" },
-            { name: "Seyi Martins", status: "Active now", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80" },
-            { name: "Zainab Musa", status: "5m ago", avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80" }
-        ];
-
-        const SUGGESTIONS = [
-            { id: 1, name: "Emeka Nwosu", mutuals: "6 mutual friends", avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=120&q=80", connected: false },
-            { id: 2, name: "Bisi Olawale", mutuals: "4 mutual friends", avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=120&q=80", connected: false },
-            { id: 3, name: "Femi Johnson", mutuals: "8 mutual friends", avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=120&q=80", connected: false }
-        ];
-
-        const COMMUNITIES = [
-            { id: 1, name: "Urban Gardeners Hub", members: 12, desc: "Share home garden tips, balcony setups, and seed swaps.", joined: true },
-            { id: 2, name: "Clean Tech & Builders", members: 9, desc: "Weekly demos, indie web apps, and sustainable tech discussions.", joined: true },
-            { id: 3, name: "Lagos Weekend Walkers", members: 8, desc: "Saturday morning fitness walks, parks, and coffee meetups.", joined: true },
-            { id: 4, name: "Leaf Book & Tea Club", members: 7, desc: "Monthly book picks and calm Sunday evening reflections.", joined: false }
-        ];
+        // --- App State ---
+        let currentUser = null;
+        let currentProfile = null;
+        let POSTS = [];
+        let DIRECTORY_MEMBERS = [];
+        let LEAF_SPACES = [];
+        let STORIES = [];
+        let savedPostIds = new Set(JSON.parse(localStorage.getItem('leaf_saved_posts') || '[]'));
 
         let NOTIFICATIONS = [
-            { id: 1, text: "Tunde Bakare sent a leaf reaction to your profile update.", time: "10m ago", unread: true },
-            { id: 2, text: "Chidinma Eze mentioned you in Lagos Weekend Walkers.", time: "1h ago", unread: true },
-            { id: 3, text: "Welcome to the new LeafSocial Evergreen design!", time: "3h ago", unread: true }
+            { id: 1, text: "Welcome to the refreshed Dark Green & White LeafSocial!", time: "Just now", unread: true },
+            { id: 2, text: "Sign in with your email to recover your existing profile & posts.", time: "Today", unread: true }
         ];
 
-        // --- Composer State ---
         let selectedImagePreset = "";
         let selectedMood = "";
         let currentFilter = "all";
         let currentSearch = "";
 
         // --- Initialization ---
-        window.onload = function () {
-            renderStories();
-            renderPosts();
-            renderOnlineMembers();
-            renderSuggestions();
-            renderCommunities();
+        window.onload = async function () {
+            await syncAuthSession();
+            sbClient.auth.onAuthStateChange(async (_event, session) => {
+                currentUser = session?.user || null;
+                await loadCurrentUserProfile();
+                updateUserUI();
+            });
+
+            await Promise.all([
+                loadPostsFromSupabase(),
+                loadMembersFromSupabase(),
+                loadSpacesFromSupabase(),
+                loadStoriesFromSupabase()
+            ]);
+
             renderNotifications();
             cloneMobileSidebar();
             lucide.createIcons();
         };
 
-        // --- Toast Feedback Helper (Replaces alert()) ---
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = "pointer-events-auto flex items-center gap-2.5 bg-[#14532D] text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-leaf-700 transition-all duration-300 translate-y-2 opacity-0";
-            toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-leaf-200 shrink-0"></i><span>${message}</span>`;
-            container.appendChild(toast);
-            lucide.createIcons();
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+        // --- Auth & User Profile Recovery ---
+        async function syncAuthSession() {
+            const { data } = await sbClient.auth.getSession();
+            currentUser = data?.session?.user || null;
+            await loadCurrentUserProfile();
+            updateUserUI();
         }
 
-        // --- Stories Rendering & Viewer ---
+        async function loadCurrentUserProfile() {
+            if (!currentUser) {
+                currentProfile = null;
+                return;
+            }
+            // Try profiles table first, then member_directory by email
+            const { data: prof } = await sbClient
+                .from('profiles')
+                .select('*')
+                .eq('id', currentUser.id)
+                .maybeSingle();
+
+            if (prof) {
+                currentProfile = prof;
+                return;
+            }
+
+            if (currentUser.email) {
+                const { data: dir } = await sbClient
+                    .from('member_directory')
+                    .select('*')
+                    .eq('email', currentUser.email)
+                    .maybeSingle();
+                if (dir) currentProfile = dir;
+            }
+        }
+
+        function updateUserUI() {
+            const displayName = currentProfile?.full_name || currentProfile?.username || currentUser?.email?.split('@')[0] || "Guest Leaf";
+            const avatarUrl = currentProfile?.avatar_url || `https://placehold.co/120x120/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
+            const locationText = currentProfile?.location || "LeafSocial Community";
+            const bioText = currentProfile?.bio || "Founding member of LeafSocial.";
+
+            document.getElementById('sidebar-name').textContent = displayName;
+            document.getElementById('sidebar-subtitle').textContent = currentUser ? locationText : "Tap Sign In to load profile";
+            document.getElementById('sidebar-avatar').src = avatarUrl;
+            document.getElementById('composer-avatar').src = avatarUrl;
+            document.getElementById('add-story-avatar').src = avatarUrl;
+
+            document.getElementById('profile-full-name').textContent = displayName;
+            document.getElementById('profile-avatar').src = avatarUrl;
+            document.getElementById('profile-bio').textContent = bioText;
+            document.getElementById('profile-location').innerHTML = `<i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> ${escapeHTML(locationText)}`;
+            document.getElementById('profile-email-display').innerHTML = `<i data-lucide="mail" class="w-4 h-4"></i> ${escapeHTML(currentUser?.email || "Not signed in")}`;
+
+            const authBtn = document.getElementById('header-auth-btn');
+            const profBtn = document.getElementById('header-profile-btn');
+            const profAction = document.getElementById('profile-auth-action');
+
+            if (currentUser) {
+                authBtn.classList.add('hidden');
+                profBtn.classList.remove('hidden');
+                profBtn.classList.add('flex');
+                document.getElementById('header-avatar').src = avatarUrl;
+                document.getElementById('header-username').textContent = displayName.split(' ')[0];
+                profAction.textContent = "Sign Out";
+                profAction.onclick = signOutUser;
+            } else {
+                authBtn.classList.remove('hidden');
+                profBtn.classList.add('hidden');
+                profBtn.classList.remove('flex');
+                profAction.textContent = "Sign In to Recover Account";
+                profAction.onclick = openAuthModal;
+            }
+            lucide.createIcons();
+        }
+
+        function openAuthModal() {
+            const m = document.getElementById('auth-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            const m = document.getElementById('auth-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function signInWithPassword() {
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            if (!email || !password) {
+                showToast("Enter your email and password, or tap Send 1-Click Magic Link.");
+                return;
+            }
+            const { error } = await sbClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                showToast(error.message);
+                return;
+            }
+            closeAuthModal();
+            showToast("Welcome back! Your account has been recovered.");
+        }
+
+        async function sendMagicLink() {
+            const email = document.getElementById('auth-email').value.trim();
+            if (!email) {
+                showToast("Enter your email address first.");
+                return;
+            }
+            const { error } = await sbClient.auth.signInWithOtp({
+                email,
+                options: { emailRedirectTo: window.location.origin }
+            });
+            if (error) {
+                showToast(error.message);
+                return;
+            }
+            closeAuthModal();
+            showToast("Magic login link sent! Check your email inbox.");
+        }
+
+        async function signUpNewUser() {
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            if (!email || password.length < 6) {
+                showToast("Enter an email and a password (at least 6 characters).");
+                return;
+            }
+            const { error } = await sbClient.auth.signUp({
+                email,
+                password,
+                options: { emailRedirectTo: window.location.origin }
+            });
+            if (error) {
+                showToast(error.message);
+                return;
+            }
+            closeAuthModal();
+            showToast("Account created! Check your email if confirmation is enabled.");
+        }
+
+        async function signOutUser() {
+            await sbClient.auth.signOut();
+            showToast("Signed out.");
+        }
+
+        // --- Load Data from Existing Supabase Tables ---
+        async function loadPostsFromSupabase() {
+            const { data: postsData, error } = await sbClient
+                .from("posts")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                console.error("Posts load error:", error);
+                document.getElementById('feed-status-label').textContent = "Could not load posts";
+                return;
+            }
+
+            // Also load post_comments if any exist
+            const { data: commentsData } = await sbClient
+                .from("post_comments")
+                .select("*")
+                .order("created_at", { ascending: true });
+
+            const commentsByPost = {};
+            (commentsData || []).forEach(c => {
+                const pid = c.post_id;
+                if (!commentsByPost[pid]) commentsByPost[pid] = [];
+                commentsByPost[pid].push({
+                    id: c.id,
+                    author: c.author_name || "Leaf Member",
+                    text: c.content || c.comment || "",
+                    time: formatTimeAgo(c.created_at)
+                });
+            });
+
+            POSTS = (postsData || []).map(row => ({
+                id: row.id,
+                author: row.author_name || "Leaf Member",
+                role: row.space_name || row.author_location || "LeafSocial Feed",
+                avatar: row.author_avatar || `https://placehold.co/100x100/14532D/FFFFFF?text=${encodeURIComponent((row.author_name || 'L').charAt(0))}`,
+                time: formatTimeAgo(row.created_at),
+                mood: row.mood || row.feeling || "",
+                content: row.content || "",
+                image: row.media_url || null,
+                likes: row.cheers_count || 0,
+                liked: false,
+                saved: savedPostIds.has(String(row.id)),
+                shares: row.shares_count || 0,
+                comments: commentsByPost[row.id] || []
+            }));
+
+            document.getElementById('feed-status-label').textContent = `Showing ${POSTS.length} live posts`;
+            renderPosts();
+        }
+
+        async function loadMembersFromSupabase() {
+            const { data, error } = await sbClient
+                .from("member_directory")
+                .select("*")
+                .limit(20);
+
+            if (error || !data) return;
+
+            DIRECTORY_MEMBERS = data.filter(m => m.full_name);
+            document.getElementById('directory-count-badge').textContent = DIRECTORY_MEMBERS.length;
+            renderOnlineMembers();
+            renderSuggestions();
+        }
+
+        async function loadSpacesFromSupabase() {
+            const { data } = await sbClient.from("leaf_spaces").select("*").limit(10);
+            LEAF_SPACES = data || [];
+            renderCommunities();
+        }
+
+        async function loadStoriesFromSupabase() {
+            const { data } = await sbClient
+                .from("stories")
+                .select("*")
+                .order("created_at", { ascending: false })
+                .limit(10);
+
+            STORIES = (data || []).map(s => ({
+                id: s.id,
+                user: s.author_name || "Leaf Member",
+                time: formatTimeAgo(s.created_at),
+                avatar: s.author_avatar || "https://placehold.co/100x100/166534/FFFFFF?text=L",
+                image: s.media_url || s.image_url || "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=600&q=80",
+                caption: s.caption || s.content || ""
+            }));
+            renderStories();
+        }
+
+        // --- Create Post (Matches Your Exact `posts` Columns) ---
+        async function publishPost() {
+            const input = document.getElementById('post-input');
+            const text = input.value.trim();
+
+            if (!text && !selectedImagePreset) {
+                showToast("Write a thought or pick a photo preset before posting!");
+                input.focus();
+                return;
+            }
+
+            const authorName = currentProfile?.full_name || currentProfile?.username || currentUser?.email?.split('@')[0] || "Leaf Member";
+            const authorAvatar = currentProfile?.avatar_url || null;
+            const authorLocation = currentProfile?.location || "LeafSocial";
+
+            const payload = {
+                content: text || "Shared a moment on LeafSocial",
+                mood: selectedMood || null,
+                feeling: selectedMood || null,
+                media_type: selectedImagePreset ? "image" : null,
+                media_url: selectedImagePreset || null,
+                copyright_status: "original",
+                author_name: authorName,
+                author_avatar: authorAvatar,
+                author_location: authorLocation,
+                space_name: "Community Feed",
+                cheers_count: 1,
+                shares_count: 0,
+                user_id: currentUser?.id || null,
+                author_id: currentUser?.id || null
+            };
+
+            const { data, error } = await sbClient
+                .from("posts")
+                .insert([payload])
+                .select()
+                .single();
+
+            if (error) {
+                console.error("Insert error:", error);
+                showToast("Could not save post: " + error.message);
+                return;
+            }
+
+            POSTS.unshift({
+                id: data.id,
+                author: data.author_name || authorName,
+                role: data.space_name || "Community Feed",
+                avatar: data.author_avatar || `https://placehold.co/100x100/14532D/FFFFFF?text=${encodeURIComponent(authorName.charAt(0))}`,
+                time: "Just now",
+                mood: data.mood || "",
+                content: data.content,
+                image: data.media_url || null,
+                likes: data.cheers_count || 1,
+                liked: true,
+                saved: false,
+                shares: data.shares_count || 0,
+                comments: []
+            });
+
+            input.value = "";
+            clearImagePreset();
+            clearMood();
+            currentFilter = "all";
+            updateFilterPills();
+            renderPosts();
+            showToast("Published to your live LeafSocial feed!");
+        }
+
+        // --- Reactions, Comments & Shares ---
+        async function toggleLike(postId) {
+            const post = POSTS.find(p => p.id === postId);
+            if (!post) return;
+
+            const nextLiked = !post.liked;
+            const nextLikes = Math.max(0, post.likes + (nextLiked ? 1 : -1));
+
+            const { error } = await sbClient
+                .from("posts")
+                .update({ cheers_count: nextLikes })
+                .eq("id", postId);
+
+            if (error) {
+                showToast("Could not update reaction.");
+                return;
+            }
+
+            post.liked = nextLiked;
+            post.likes = nextLikes;
+            renderPosts();
+        }
+
+        function toggleSavePost(postId) {
+            const post = POSTS.find(p => p.id === postId);
+            if (!post) return;
+            post.saved = !post.saved;
+            if (post.saved) savedPostIds.add(String(postId));
+            else savedPostIds.delete(String(postId));
+            localStorage.setItem('leaf_saved_posts', JSON.stringify([...savedPostIds]));
+            renderPosts();
+            showToast(post.saved ? "Post saved to your collection" : "Removed from saved posts");
+        }
+
+        function focusCommentInput(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            if (input) input.focus();
+        }
+
+        async function addComment(event, postId) {
+            event.preventDefault();
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const post = POSTS.find(p => p.id === postId);
+            if (!post) return;
+
+            const authorName = currentProfile?.full_name || currentUser?.email?.split('@')[0] || "Leaf Member";
+
+            const { data, error } = await sbClient
+                .from("post_comments")
+                .insert([{
+                    post_id: postId,
+                    user_id: currentUser?.id || null,
+                    author_name: authorName,
+                    content: text
+                }])
+                .select()
+                .single();
+
+            if (error) {
+                console.warn("Comment DB insert fallback:", error.message);
+            }
+
+            post.comments.push({
+                id: data?.id || Date.now(),
+                author: authorName,
+                text: text,
+                time: "Just now"
+            });
+
+            renderPosts();
+        }
+
+        async function sharePost(postId) {
+            const post = POSTS.find(p => p.id === postId);
+            if (!post) return;
+
+            const nextShares = post.shares + 1;
+            await sbClient
+                .from("posts")
+                .update({ shares_count: nextShares })
+                .eq("id", postId);
+
+            post.shares = nextShares;
+            renderPosts();
+            showToast(`Shared ${post.author}'s post with your LeafSocial circle!`);
+        }
+
+        // --- UI Renderers ---
         function renderStories() {
             const container = document.getElementById('stories-container');
-            // Keep the first "Add Story" card
             const addCard = container.firstElementChild;
             container.innerHTML = '';
             container.appendChild(addCard);
@@ -732,13 +968,280 @@
                 card.onclick = () => openStoryModal(story);
                 card.className = "relative w-28 sm:w-32 h-44 rounded-2xl overflow-hidden shrink-0 cursor-pointer group shadow-xs border border-slate-200/70";
                 card.innerHTML = `
-                    <img src="${story.image}" onerror="this.src='https://placehold.co/240x360/14532D/FFFFFF?text=Story'" alt="${story.user}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <img src="${story.image}" onerror="this.src='https://placehold.co/240x360/14532D/FFFFFF?text=Story'" alt="${escapeHTML(story.user)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
-                    <img src="${story.avatar}" onerror="this.src='https://placehold.co/80x80/166534/FFFFFF?text=U'" alt="${story.user}" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full object-cover ring-2 ring-[#22C55E]">
-                    <p class="absolute bottom-2.5 left-2.5 right-2.5 text-white text-xs font-semibold leading-tight line-clamp-2">${story.user}</p>
+                    <img src="${story.avatar}" onerror="this.src='https://placehold.co/80x80/166534/FFFFFF?text=L'" alt="${escapeHTML(story.user)}" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full object-cover ring-2 ring-[#22C55E]">
+                    <p class="absolute bottom-2.5 left-2.5 right-2.5 text-white text-xs font-semibold leading-tight line-clamp-2">${escapeHTML(story.user)}</p>
                 `;
                 container.appendChild(card);
             });
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('feed-container');
+            const savedCount = POSTS.filter(p => p.saved).length;
+            const savedBadge = document.getElementById('saved-count-badge');
+            if (savedBadge) savedBadge.textContent = savedCount;
+
+            let filtered = POSTS.filter(post => {
+                const matchesFilter = currentFilter === 'all' || (currentFilter === 'saved' && post.saved);
+                const q = currentSearch.toLowerCase();
+                const matchesQuery = !q ||
+                    post.content.toLowerCase().includes(q) ||
+                    post.author.toLowerCase().includes(q) ||
+                    (post.role && post.role.toLowerCase().includes(q));
+                return matchesFilter && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200/70 shadow-xs">
+                        <div class="w-12 h-12 rounded-full bg-leaf-50 text-[#14532D] flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="sprout" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800">No posts found</h3>
+                        <p class="text-xs text-slate-500 mt-1">Share the first update above or clear your search filter.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(post => `
+                <article class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden transition hover:border-slate-300/80">
+                    <div class="p-4 sm:px-5 sm:pt-5 pb-3 flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <img src="${post.avatar}" onerror="this.src='https://placehold.co/100x100/14532D/FFFFFF?text=L'" alt="${escapeHTML(post.author)}" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-50">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <h3 class="text-sm font-bold text-slate-900 hover:text-[#14532D] cursor-pointer">${escapeHTML(post.author)}</h3>
+                                    ${post.mood ? `<span class="text-xs font-medium text-[#166534] bg-leaf-50 px-2 py-0.5 rounded-full">${escapeHTML(post.mood)}</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
+                                    <span>${post.time}</span>
+                                    <span>•</span>
+                                    <span class="text-[#166534] font-medium">${escapeHTML(post.role)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="toggleSavePost('${post.id}')" title="${post.saved ? 'Remove from saved' : 'Save post'}" class="p-2 rounded-full hover:bg-leaf-50 ${post.saved ? 'text-[#14532D]' : 'text-slate-400'} transition">
+                            <i data-lucide="bookmark" class="w-4 h-4 ${post.saved ? 'fill-current' : ''}"></i>
+                        </button>
+                    </div>
+
+                    ${post.content ? `<div class="px-4 sm:px-5 pb-3 text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHTML(post.content)}</div>` : ''}
+
+                    ${post.image ? `
+                        <div class="bg-slate-100 border-y border-slate-100">
+                            <img src="${post.image}" onerror="this.style.display='none'" alt="Post attachment" class="w-full max-h-[420px] object-cover">
+                        </div>
+                    ` : ''}
+
+                    <div class="px-4 sm:px-5 py-2.5 flex items-center justify-between text-xs text-slate-500 border-b border-slate-100">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-[#14532D] text-white flex items-center justify-center">
+                                <i data-lucide="leaf" class="w-3 h-3"></i>
+                            </span>
+                            <span class="font-semibold text-slate-700">${post.likes}</span>
+                            <span>Leaf Reacts</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span>${post.comments.length} ${post.comments.length === 1 ? 'Comment' : 'Comments'}</span>
+                            <span>${post.shares} Shares</span>
+                        </div>
+                    </div>
+
+                    <div class="px-2 sm:px-4 py-1.5 grid grid-cols-3 gap-1 border-b border-slate-100">
+                        <button onclick="toggleLike('${post.id}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${post.liked ? 'text-[#14532D] bg-leaf-50/90' : 'text-slate-600 hover:bg-slate-50'}">
+                            <i data-lucide="leaf" class="w-4 h-4 ${post.liked ? 'fill-current text-[#166534]' : ''}"></i>
+                            <span>${post.liked ? 'Leafed' : 'Leaf React'}</span>
+                        </button>
+                        <button onclick="focusCommentInput('${post.id}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Comment</span>
+                        </button>
+                        <button onclick="sharePost('${post.id}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                            <span>Share</span>
+                        </button>
+                    </div>
+
+                    <div class="p-4 sm:px-5 bg-slate-50/60 space-y-3">
+                        ${post.comments.length > 0 ? `
+                            <div class="space-y-2.5">
+                                ${post.comments.map(c => `
+                                    <div class="flex items-start gap-2.5">
+                                        <div class="w-7 h-7 rounded-full bg-[#166534] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                            ${escapeHTML(c.author.charAt(0).toUpperCase())}
+                                        </div>
+                                        <div class="bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2 text-xs flex-1 shadow-2xs">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="font-bold text-slate-900">${escapeHTML(c.author)}</span>
+                                                <span class="text-[11px] text-slate-400">${c.time}</span>
+                                            </div>
+                                            <p class="text-slate-700 mt-0.5 leading-relaxed">${escapeHTML(c.text)}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        <form onsubmit="addComment(event, '${post.id}')" class="flex items-center gap-2">
+                            <div class="relative flex-1">
+                                <input 
+                                    id="comment-input-${post.id}"
+                                    type="text" 
+                                    placeholder="Write a reply..." 
+                                    class="w-full bg-white border border-slate-200 focus:border-[#14532D] rounded-full pl-3.5 pr-9 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none transition"
+                                >
+                                <button type="submit" aria-label="Send comment" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-[#14532D] hover:bg-leaf-50 rounded-full transition">
+                                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderOnlineMembers() {
+            const list = document.getElementById('online-members-list');
+            const topMembers = DIRECTORY_MEMBERS.slice(0, 8);
+            if (topMembers.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400">No members listed yet.</p>`;
+                return;
+            }
+            list.innerHTML = topMembers.map(member => `
+                <button onclick="handleSearch('${escapeHTML(member.full_name)}'); document.getElementById('global-search').value='${escapeHTML(member.full_name)}';" class="w-full flex items-center justify-between p-1.5 rounded-xl hover:bg-leaf-50/80 transition text-left">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="relative shrink-0">
+                            <img src="${member.avatar_url || `https://placehold.co/80x80/14532D/FFFFFF?text=${encodeURIComponent(member.full_name.charAt(0))}`}" alt="${escapeHTML(member.full_name)}" class="w-8 h-8 rounded-full object-cover">
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                        </div>
+                        <span class="text-sm font-medium text-slate-800 truncate">${escapeHTML(member.full_name)}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400 shrink-0">${escapeHTML(member.location || 'Leaf')}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderSuggestions() {
+            const list = document.getElementById('suggestions-list');
+            const picks = DIRECTORY_MEMBERS.slice(8, 13);
+            if (picks.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400">All members shown above.</p>`;
+                return;
+            }
+            list.innerHTML = picks.map((person, idx) => `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${person.avatar_url || `https://placehold.co/80x80/166534/FFFFFF?text=${encodeURIComponent(person.full_name.charAt(0))}`}" alt="${escapeHTML(person.full_name)}" class="w-9 h-9 rounded-full object-cover shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate">${escapeHTML(person.full_name)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHTML(person.interest || person.location || 'Founding Member')}</p>
+                        </div>
+                    </div>
+                    <button onclick="showToast('Connected with ${escapeHTML(person.full_name)}!')" class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 bg-[#14532D] hover:bg-[#1B4332] text-white transition">
+                        Connect
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderCommunities() {
+            const grid = document.getElementById('communities-grid');
+            const sidebarList = document.getElementById('sidebar-spaces-list');
+
+            if (LEAF_SPACES.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2">No spaces found in leaf_spaces.</p>`;
+                sidebarList.innerHTML = `<p class="text-xs text-slate-400">No spaces yet.</p>`;
+                return;
+            }
+
+            sidebarList.innerHTML = LEAF_SPACES.slice(0, 4).map(s => `
+                <button onclick="switchTab('communities')" class="w-full flex items-center gap-3 p-1.5 rounded-xl hover:bg-leaf-50/70 transition text-left">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#14532D] to-[#166534] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        ${escapeHTML((s.name || s.title || 'LS').slice(0, 2).toUpperCase())}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(s.name || s.title || 'Leaf Space')}</p>
+                        <p class="text-xs text-slate-500 truncate">${escapeHTML(s.category || 'Community Space')}</p>
+                    </div>
+                </button>
+            `).join('');
+
+            grid.innerHTML = LEAF_SPACES.map(c => `
+                <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-1 rounded-full">${escapeHTML(c.category || 'Leaf Space')}</span>
+                            <i data-lucide="sprout" class="w-4 h-4 text-[#166534]"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900">${escapeHTML(c.name || c.title || 'Leaf Space')}</h3>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHTML(c.description || 'Active community space on LeafSocial.')}</p>
+                    </div>
+                    <button onclick="showToast('Joined ${escapeHTML(c.name || c.title || 'Space')}!')" class="w-full py-2 rounded-xl text-xs font-semibold bg-[#14532D] hover:bg-[#1B4332] text-white transition">
+                        + Join Space
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notifications-list');
+            const unreadCount = NOTIFICATIONS.filter(n => n.unread).length;
+            const badge = document.getElementById('notif-badge');
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.classList.toggle('hidden', unreadCount === 0);
+            }
+            list.innerHTML = NOTIFICATIONS.map(n => `
+                <div class="flex items-start justify-between gap-3 p-3 rounded-xl ${n.unread ? 'bg-leaf-50/80 border border-leaf-200/60' : 'bg-slate-50'}">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-[#14532D] text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="leaf" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-800 ${n.unread ? 'font-semibold' : ''}">${n.text}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">${n.time}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function markAllNotificationsRead() {
+            NOTIFICATIONS.forEach(n => n.unread = false);
+            renderNotifications();
+            showToast("All notifications marked as read");
+        }
+
+        // --- Helpers & Navigation ---
+        function formatTimeAgo(iso) {
+            if (!iso) return "Recently";
+            const diffSec = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+            if (diffSec < 60) return "Just now";
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+            return `${Math.floor(diffSec / 86400)}d ago`;
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = "pointer-events-auto flex items-center gap-2.5 bg-[#14532D] text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-leaf-700 transition-all duration-300 translate-y-2 opacity-0";
+            toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-leaf-200 shrink-0"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
         }
 
         let storyTimer = null;
@@ -749,10 +1252,8 @@
             document.getElementById('story-modal-time').textContent = story.time;
             document.getElementById('story-modal-img').src = story.image;
             document.getElementById('story-modal-caption').textContent = story.caption;
-
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-
             const progress = document.getElementById('story-progress');
             progress.style.transition = 'none';
             progress.style.width = '0%';
@@ -760,7 +1261,6 @@
                 progress.style.transition = 'width 4000ms linear';
                 progress.style.width = '100%';
             });
-
             clearTimeout(storyTimer);
             storyTimer = setTimeout(closeStoryModal, 4100);
         }
@@ -772,7 +1272,6 @@
             modal.classList.remove('flex');
         }
 
-        // --- Composer Controls ---
         function focusComposer() {
             const input = document.getElementById('post-input');
             input.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -780,14 +1279,10 @@
         }
 
         function toggleComposerDrawer(drawerId) {
-            const drawers = ['image-preset-picker', 'mood-picker'];
-            drawers.forEach(id => {
+            ['image-preset-picker', 'mood-picker'].forEach(id => {
                 const el = document.getElementById(id);
-                if (id === drawerId) {
-                    el.classList.toggle('hidden');
-                } else {
-                    el.classList.add('hidden');
-                }
+                if (id === drawerId) el.classList.toggle('hidden');
+                else el.classList.add('hidden');
             });
         }
 
@@ -819,367 +1314,25 @@
             badge.classList.remove('flex');
         }
 
-        function publishPost() {
-            const input = document.getElementById('post-input');
-            const text = input.value.trim();
-
-            if (!text && !selectedImagePreset) {
-                showToast("Write a thought or pick a photo preset before posting!");
-                input.focus();
-                return;
-            }
-
-            const newPost = {
-                id: Date.now(),
-                author: "Amara Mensah",
-                role: "Founding Member",
-                avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
-                time: "Just now",
-                mood: selectedMood,
-                content: text,
-                image: selectedImagePreset || null,
-                likes: 1,
-                liked: true,
-                saved: false,
-                shares: 0,
-                comments: []
-            };
-
-            POSTS.unshift(newPost);
-            input.value = "";
-            clearImagePreset();
-            clearMood();
-            currentFilter = "all";
-            updateFilterPills();
-            renderPosts();
-            showToast("Published to your LeafSocial feed!");
-        }
-
-        // --- Feed Rendering & Interactions ---
-        function renderPosts() {
-            const container = document.getElementById('feed-container');
-            const savedCount = POSTS.filter(p => p.saved).length;
-            const savedBadge = document.getElementById('saved-count-badge');
-            if (savedBadge) savedBadge.textContent = savedCount;
-
-            let filtered = POSTS.filter(post => {
-                const matchesFilter = currentFilter === 'all' || (currentFilter === 'saved' && post.saved);
-                const q = currentSearch.toLowerCase();
-                const matchesQuery = !q ||
-                    post.content.toLowerCase().includes(q) ||
-                    post.author.toLowerCase().includes(q) ||
-                    (post.role && post.role.toLowerCase().includes(q));
-                return matchesFilter && matchesQuery;
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200/70 shadow-xs">
-                        <div class="w-12 h-12 rounded-full bg-leaf-50 text-[#14532D] flex items-center justify-center mx-auto mb-3">
-                            <i data-lucide="sprout" class="w-6 h-6"></i>
-                        </div>
-                        <h3 class="text-base font-bold text-slate-800">No posts match this view</h3>
-                        <p class="text-xs text-slate-500 mt-1">Try clearing your search or switching back to All Updates.</p>
-                    </div>
-                `;
-                lucide.createIcons();
-                return;
-            }
-
-            container.innerHTML = filtered.map(post => `
-                <article class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden transition hover:border-slate-300/80">
-                    <!-- Post Header -->
-                    <div class="p-4 sm:px-5 sm:pt-5 pb-3 flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <img src="${post.avatar}" onerror="this.src='https://placehold.co/100x100/14532D/FFFFFF?text=U'" alt="${post.author}" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-50">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <h3 class="text-sm font-bold text-slate-900 hover:text-[#14532D] cursor-pointer">${post.author}</h3>
-                                    ${post.mood ? `<span class="text-xs font-medium text-[#166534] bg-leaf-50 px-2 py-0.5 rounded-full">is ${post.mood}</span>` : ''}
-                                </div>
-                                <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
-                                    <span>${post.time}</span>
-                                    <span>•</span>
-                                    <span class="text-[#166534] font-medium">${post.role}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <button onclick="toggleSavePost(${post.id})" title="${post.saved ? 'Remove from saved' : 'Save post'}" class="p-2 rounded-full hover:bg-leaf-50 ${post.saved ? 'text-[#14532D]' : 'text-slate-400'} transition">
-                            <i data-lucide="bookmark" class="w-4 h-4 ${post.saved ? 'fill-current' : ''}"></i>
-                        </button>
-                    </div>
-
-                    <!-- Post Copy -->
-                    ${post.content ? `<div class="px-4 sm:px-5 pb-3 text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHTML(post.content)}</div>` : ''}
-
-                    <!-- Post Image -->
-                    ${post.image ? `
-                        <div class="bg-slate-100 border-y border-slate-100">
-                            <img src="${post.image}" onerror="this.src='https://placehold.co/800x450/14532D/FFFFFF?text=LeafSocial+Moment'" alt="Post attachment" class="w-full max-h-[420px] object-cover">
-                        </div>
-                    ` : ''}
-
-                    <!-- Reaction & Comment Metrics -->
-                    <div class="px-4 sm:px-5 py-2.5 flex items-center justify-between text-xs text-slate-500 border-b border-slate-100">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-[#14532D] text-white flex items-center justify-center">
-                                <i data-lucide="leaf" class="w-3 h-3"></i>
-                            </span>
-                            <span class="font-semibold text-slate-700">${post.likes}</span>
-                            <span>Leaf Reacts</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span>${post.comments.length} ${post.comments.length === 1 ? 'Comment' : 'Comments'}</span>
-                            <span>${post.shares} Shares</span>
-                        </div>
-                    </div>
-
-                    <!-- Interactive Action Bar -->
-                    <div class="px-2 sm:px-4 py-1.5 grid grid-cols-3 gap-1 border-b border-slate-100">
-                        <button onclick="toggleLike(${post.id}, this)" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${post.liked ? 'text-[#14532D] bg-leaf-50/90' : 'text-slate-600 hover:bg-slate-50'}">
-                            <i data-lucide="leaf" class="w-4 h-4 ${post.liked ? 'fill-current text-[#166534]' : ''}"></i>
-                            <span>${post.liked ? 'Leafed' : 'Leaf React'}</span>
-                        </button>
-                        <button onclick="focusCommentInput(${post.id})" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
-                            <i data-lucide="message-circle" class="w-4 h-4"></i>
-                            <span>Comment</span>
-                        </button>
-                        <button onclick="sharePost(${post.id})" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
-                            <i data-lucide="share-2" class="w-4 h-4"></i>
-                            <span>Share</span>
-                        </button>
-                    </div>
-
-                    <!-- Live Comment Thread -->
-                    <div class="p-4 sm:px-5 bg-slate-50/60 space-y-3">
-                        ${post.comments.length > 0 ? `
-                            <div class="space-y-2.5">
-                                ${post.comments.map(c => `
-                                    <div class="flex items-start gap-2.5">
-                                        <div class="w-7 h-7 rounded-full bg-[#166534] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                                            ${c.author.charAt(0)}
-                                        </div>
-                                        <div class="bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2 text-xs flex-1 shadow-2xs">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="font-bold text-slate-900">${escapeHTML(c.author)}</span>
-                                                <span class="text-[11px] text-slate-400">${c.time}</span>
-                                            </div>
-                                            <p class="text-slate-700 mt-0.5 leading-relaxed">${escapeHTML(c.text)}</p>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-
-                        <!-- Add Comment Form -->
-                        <form onsubmit="addComment(event, ${post.id})" class="flex items-center gap-2">
-                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" onerror="this.src='https://placehold.co/80x80/14532D/FFFFFF?text=AM'" alt="You" class="w-7 h-7 rounded-full object-cover shrink-0">
-                            <div class="relative flex-1">
-                                <input 
-                                    id="comment-input-${post.id}"
-                                    type="text" 
-                                    placeholder="Write a reply..." 
-                                    class="w-full bg-white border border-slate-200 focus:border-[#14532D] rounded-full pl-3.5 pr-9 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none transition"
-                                >
-                                <button type="submit" aria-label="Send comment" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-[#14532D] hover:bg-leaf-50 rounded-full transition">
-                                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </article>
-            `).join('');
-
-            lucide.createIcons();
-        }
-
-        function toggleLike(postId, btnEl) {
-            const post = POSTS.find(p => p.id === postId);
-            if (!post) return;
-            post.liked = !post.liked;
-            post.likes += post.liked ? 1 : -1;
-            renderPosts();
-        }
-
-        function toggleSavePost(postId) {
-            const post = POSTS.find(p => p.id === postId);
-            if (!post) return;
-            post.saved = !post.saved;
-            renderPosts();
-            showToast(post.saved ? "Post saved to your collection" : "Removed from saved posts");
-        }
-
-        function focusCommentInput(postId) {
-            const input = document.getElementById(`comment-input-${postId}`);
-            if (input) input.focus();
-        }
-
-        function addComment(event, postId) {
-            event.preventDefault();
-            const input = document.getElementById(`comment-input-${postId}`);
-            const text = input.value.trim();
-            if (!text) return;
-
-            const post = POSTS.find(p => p.id === postId);
-            if (!post) return;
-
-            post.comments.push({
-                id: Date.now(),
-                author: "Amara Mensah",
-                text: text,
-                time: "Just now"
-            });
-
-            renderPosts();
-        }
-
-        function sharePost(postId) {
-            const post = POSTS.find(p => p.id === postId);
-            if (!post) return;
-            post.shares += 1;
-            renderPosts();
-            showToast(`Shared ${post.author}'s post with your LeafSocial circle!`);
-        }
-
-        // --- Right Sidebar Renderers ---
-        function renderOnlineMembers() {
-            const list = document.getElementById('online-members-list');
-            list.innerHTML = ONLINE_MEMBERS.map(member => `
-                <button onclick="showToast('Direct chat with ${member.name} is ready!')" class="w-full flex items-center justify-between p-1.5 rounded-xl hover:bg-leaf-50/80 transition text-left">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="relative shrink-0">
-                            <img src="${member.avatar}" onerror="this.src='https://placehold.co/80x80/14532D/FFFFFF?text=M'" alt="${member.name}" class="w-8 h-8 rounded-full object-cover">
-                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${member.status === 'Active now' ? 'bg-emerald-500' : 'bg-amber-400'} ring-2 ring-white"></span>
-                        </div>
-                        <span class="text-sm font-medium text-slate-800 truncate">${member.name}</span>
-                    </div>
-                    <span class="text-[11px] text-slate-400 shrink-0">${member.status}</span>
-                </button>
-            `).join('');
-        }
-
-        function renderSuggestions() {
-            const list = document.getElementById('suggestions-list');
-            list.innerHTML = SUGGESTIONS.map(person => `
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${person.avatar}" onerror="this.src='https://placehold.co/80x80/166534/FFFFFF?text=F'" alt="${person.name}" class="w-9 h-9 rounded-full object-cover shrink-0">
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-900 truncate">${person.name}</p>
-                            <p class="text-[11px] text-slate-500 truncate">${person.mutuals}</p>
-                        </div>
-                    </div>
-                    <button onclick="toggleConnect(${person.id})" class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${person.connected ? 'bg-leaf-50 text-[#14532D] border border-leaf-200' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'}">
-                        ${person.connected ? 'Connected' : 'Connect'}
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function toggleConnect(id) {
-            const person = SUGGESTIONS.find(s => s.id === id);
-            if (!person) return;
-            person.connected = !person.connected;
-            renderSuggestions();
-            showToast(person.connected ? `Connected with ${person.name}!` : `Connection removed`);
-        }
-
-        // --- Secondary Views (Communities & Notifications) ---
-        function renderCommunities() {
-            const grid = document.getElementById('communities-grid');
-            grid.innerHTML = COMMUNITIES.map(c => `
-                <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-1 rounded-full">${c.members} Members</span>
-                            <i data-lucide="sprout" class="w-4 h-4 text-[#166534]"></i>
-                        </div>
-                        <h3 class="font-display font-bold text-base text-slate-900">${c.name}</h3>
-                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${c.desc}</p>
-                    </div>
-                    <button onclick="toggleJoinCommunity(${c.id})" class="w-full py-2 rounded-xl text-xs font-semibold transition ${c.joined ? 'bg-leaf-50 text-[#14532D] border border-leaf-200' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'}">
-                        ${c.joined ? '✓ Joined Circle' : '+ Join Community'}
-                    </button>
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function toggleJoinCommunity(id) {
-            const comm = COMMUNITIES.find(c => c.id === id);
-            if (!comm) return;
-            comm.joined = !comm.joined;
-            comm.members += comm.joined ? 1 : -1;
-            renderCommunities();
-            showToast(comm.joined ? `Joined ${comm.name}` : `Left ${comm.name}`);
-        }
-
-        function renderNotifications() {
-            const list = document.getElementById('notifications-list');
-            const unreadCount = NOTIFICATIONS.filter(n => n.unread).length;
-            const badge = document.getElementById('notif-badge');
-            if (badge) {
-                badge.textContent = unreadCount;
-                badge.classList.toggle('hidden', unreadCount === 0);
-            }
-
-            list.innerHTML = NOTIFICATIONS.map(n => `
-                <div class="flex items-start justify-between gap-3 p-3 rounded-xl ${n.unread ? 'bg-leaf-50/80 border border-leaf-200/60' : 'bg-slate-50'}">
-                    <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-full bg-[#14532D] text-white flex items-center justify-center shrink-0 mt-0.5">
-                            <i data-lucide="leaf" class="w-4 h-4"></i>
-                        </div>
-                        <div>
-                            <p class="text-sm text-slate-800 ${n.unread ? 'font-semibold' : ''}">${n.text}</p>
-                            <p class="text-xs text-slate-400 mt-0.5">${n.time}</p>
-                        </div>
-                    </div>
-                    ${n.unread ? '<span class="w-2 h-2 rounded-full bg-[#166534] mt-2 shrink-0"></span>' : ''}
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function markAllNotificationsRead() {
-            NOTIFICATIONS.forEach(n => n.unread = false);
-            renderNotifications();
-            showToast("All notifications marked as read");
-        }
-
-        // --- Navigation, Search, Filters & Mobile Drawer ---
         function switchTab(tabName) {
-            const views = ['home', 'communities', 'notifications', 'profile'];
-            views.forEach(v => {
+            ['home', 'communities', 'notifications', 'profile'].forEach(v => {
                 document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
             });
-
-            // Update Desktop Nav Tabs
             document.querySelectorAll('.nav-tab').forEach(btn => {
                 const isActive = btn.dataset.nav === tabName;
                 const indicator = btn.querySelector('.nav-indicator');
-                if (isActive) {
-                    btn.classList.add('text-[#14532D]');
-                    btn.classList.remove('text-slate-500');
-                    indicator.classList.remove('hidden');
-                } else {
-                    btn.classList.remove('text-[#14532D]');
-                    btn.classList.add('text-slate-500');
-                    indicator.classList.add('hidden');
-                }
+                btn.classList.toggle('text-[#14532D]', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                indicator.classList.toggle('hidden', !isActive);
             });
-
-            // Update Mobile Nav Tabs
             document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
                 const isActive = btn.dataset.navMobile === tabName;
-                if (isActive) {
-                    btn.classList.add('text-[#14532D]', 'border-[#14532D]', 'font-semibold');
-                    btn.classList.remove('text-slate-500', 'border-transparent', 'font-medium');
-                } else {
-                    btn.classList.remove('text-[#14532D]', 'border-[#14532D]', 'font-semibold');
-                    btn.classList.add('text-slate-500', 'border-transparent', 'font-medium');
-                }
+                btn.classList.toggle('text-[#14532D]', isActive);
+                btn.classList.toggle('border-[#14532D]', isActive);
+                btn.classList.toggle('font-semibold', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                btn.classList.toggle('border-transparent', !isActive);
             });
-
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1194,11 +1347,10 @@
             const allBtn = document.getElementById('pill-all');
             const savedBtn = document.getElementById('pill-saved');
             const label = document.getElementById('feed-status-label');
-
             if (currentFilter === 'all') {
                 allBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white shadow-xs transition";
                 savedBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
-                label.textContent = "Showing latest community posts";
+                label.textContent = `Showing ${POSTS.length} live posts`;
             } else {
                 savedBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white shadow-xs transition";
                 allBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
@@ -1208,9 +1360,7 @@
 
         function handleSearch(query) {
             currentSearch = query;
-            if (document.getElementById('view-home').classList.contains('hidden')) {
-                switchTab('home');
-            }
+            if (document.getElementById('view-home').classList.contains('hidden')) switchTab('home');
             renderPosts();
         }
 
@@ -1218,14 +1368,8 @@
             const drawer = document.getElementById('mobile-drawer');
             const backdrop = document.getElementById('mobile-drawer-backdrop');
             const isOpen = !drawer.classList.contains('-translate-x-full');
-
-            if (isOpen) {
-                drawer.classList.add('-translate-x-full');
-                backdrop.classList.add('hidden');
-            } else {
-                drawer.classList.remove('-translate-x-full');
-                backdrop.classList.remove('hidden');
-            }
+            drawer.classList.toggle('-translate-x-full', isOpen);
+            backdrop.classList.toggle('hidden', isOpen);
         }
 
         function cloneMobileSidebar() {
@@ -1240,7 +1384,7 @@
         }
 
         function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
+            return String(str || '').replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;',
                 '<': '&lt;',
                 '>': '&gt;',
