@@ -49,6 +49,90 @@
     <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ===================================================================== -->
+    <!-- EDIT PROFILE MODAL (Profile Picture, Cover Photo, Bio & Location)     -->
+    <!-- ===================================================================== -->
+    <div id="edit-profile-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h2 class="font-display font-bold text-lg">Edit Profile</h2>
+                    <p class="text-xs text-leaf-100">Customize your profile picture, cover photo, bio & location</p>
+                </div>
+                <button type="button" onclick="closeEditProfileModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveProfileForm(event)" class="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto thin-scrollbar">
+                <!-- Live Cover & Avatar Preview -->
+                <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                    <div class="relative h-32 bg-gradient-to-r from-[#14532D] to-[#1B4332]">
+                        <img id="ep-preview-cover" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80" alt="Cover preview" class="w-full h-full object-cover">
+                    </div>
+                    <div class="px-4 pb-3.5 flex items-end justify-between -mt-10 gap-3">
+                        <img id="ep-preview-avatar" src="https://placehold.co/150x150/14532D/FFFFFF?text=L" alt="Avatar preview" class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-md bg-white shrink-0">
+                        <span class="text-[11px] font-semibold text-[#14532D] bg-leaf-50 border border-leaf-200 px-2.5 py-1 rounded-full">Live Preview</span>
+                    </div>
+                </div>
+
+                <!-- Profile Picture URL + Quick Presets -->
+                <div class="space-y-2">
+                    <label for="ep-avatar-url" class="block text-xs font-bold text-slate-700">Profile Picture URL</label>
+                    <input id="ep-avatar-url" type="url" oninput="syncEditProfilePreview()" placeholder="https://example.com/your-photo.jpg" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800">
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span class="text-[11px] text-slate-500 font-medium mr-1">Presets:</span>
+                        <button type="button" onclick="applyAvatarPreset('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 transition">Botanical</button>
+                        <button type="button" onclick="applyAvatarPreset('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 transition">Outdoor</button>
+                        <button type="button" onclick="applyAvatarPreset('')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Initials Badge</button>
+                    </div>
+                </div>
+
+                <!-- Cover Photo URL + Quick Presets -->
+                <div class="space-y-2">
+                    <label for="ep-cover-url" class="block text-xs font-bold text-slate-700">Cover Photo URL</label>
+                    <input id="ep-cover-url" type="url" oninput="syncEditProfilePreview()" placeholder="https://example.com/your-cover.jpg" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800">
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <button type="button" onclick="applyCoverPreset('https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80')" class="relative h-14 rounded-lg overflow-hidden border border-slate-200 hover:border-[#14532D] transition">
+                            <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=80" alt="Valley" class="w-full h-full object-cover">
+                            <span class="absolute bottom-0.5 left-1 right-1 text-[10px] font-semibold text-white bg-black/55 rounded px-1 truncate">Valley</span>
+                        </button>
+                        <button type="button" onclick="applyCoverPreset('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1200&q=80')" class="relative h-14 rounded-lg overflow-hidden border border-slate-200 hover:border-[#14532D] transition">
+                            <img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=300&q=80" alt="Garden" class="w-full h-full object-cover">
+                            <span class="absolute bottom-0.5 left-1 right-1 text-[10px] font-semibold text-white bg-black/55 rounded px-1 truncate">Garden</span>
+                        </button>
+                        <button type="button" onclick="applyCoverPreset('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80')" class="relative h-14 rounded-lg overflow-hidden border border-slate-200 hover:border-[#14532D] transition">
+                            <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=300&q=80" alt="Space" class="w-full h-full object-cover">
+                            <span class="absolute bottom-0.5 left-1 right-1 text-[10px] font-semibold text-white bg-black/55 rounded px-1 truncate">Space</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div>
+                    <label for="ep-location" class="block text-xs font-bold text-slate-700 mb-1">Location</label>
+                    <input id="ep-location" type="text" placeholder="e.g., Lagos, Nigeria" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800">
+                </div>
+
+                <!-- Bio -->
+                <div>
+                    <label for="ep-bio" class="block text-xs font-bold text-slate-700 mb-1">Bio</label>
+                    <textarea id="ep-bio" rows="3" maxlength="240" placeholder="Tell people a little about yourself..." class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800 resize-none"></textarea>
+                </div>
+
+                <!-- Actions -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs sm:text-sm font-semibold transition">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- INDIVIDUAL USER PROFILE MODAL                                         -->
     <!-- ===================================================================== -->
     <div id="user-profile-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
@@ -542,12 +626,11 @@
                 <!-- TAB 6: FACEBOOK-STYLE PROFILE VIEW WITH FULL PROFILE MENU      -->
                 <!-- ============================================================= -->
                 <div id="view-profile" class="hidden space-y-4">
-                    <!-- Cover + Profile Picture + Header + Menu Bar -->
                     <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-slate-200/70">
                         <!-- Cover Photo -->
                         <div class="h-44 sm:h-56 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#1B4332] relative">
                             <img id="own-cover-img" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80" alt="Cover photo" class="w-full h-full object-cover">
-                            <button onclick="editCoverPhoto()" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 text-xs font-semibold shadow-xs flex items-center gap-1.5 transition">
+                            <button onclick="openEditProfileModal('cover')" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 text-xs font-semibold shadow-xs flex items-center gap-1.5 transition">
                                 <i data-lucide="camera" class="w-3.5 h-3.5 text-[#14532D]"></i>
                                 <span>Edit cover photo</span>
                             </button>
@@ -559,7 +642,7 @@
                                 <div class="flex flex-col sm:flex-row sm:items-end gap-3.5">
                                     <div class="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0">
                                         <img id="profile-avatar" src="https://placehold.co/160x160/14532D/FFFFFF?text=L" alt="Profile picture" class="w-full h-full rounded-full object-cover border-4 border-white shadow-md bg-white">
-                                        <button onclick="editProfilePhoto()" title="Edit profile picture" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-900 border-2 border-white flex items-center justify-center shadow-xs transition">
+                                        <button onclick="openEditProfileModal('avatar')" title="Edit profile picture" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-900 border-2 border-white flex items-center justify-center shadow-xs transition">
                                             <i data-lucide="camera" class="w-4 h-4"></i>
                                         </button>
                                     </div>
@@ -576,7 +659,7 @@
                                         <i data-lucide="plus" class="w-4 h-4"></i>
                                         <span>Add to story</span>
                                     </button>
-                                    <button onclick="editProfileDetails()" class="px-3.5 py-2 rounded-xl bg-[#F0F2F5] hover:bg-slate-200/80 text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <button onclick="openEditProfileModal('details')" class="px-3.5 py-2 rounded-xl bg-[#F0F2F5] hover:bg-slate-200/80 text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition">
                                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                         <span>Edit profile</span>
                                     </button>
@@ -617,7 +700,7 @@
                         </div>
                     </div>
 
-                    <!-- SUBTAB 1: POSTS (Intro Card + Profile Feed) -->
+                    <!-- SUBTAB 1: POSTS -->
                     <div id="ptab-posts" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                         <div class="md:col-span-5 bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 space-y-3">
                             <h2 class="font-display font-bold text-base text-slate-900">Intro</h2>
@@ -626,7 +709,7 @@
                                 <p id="profile-location" class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-[#166534]"></i> LeafSocial</p>
                                 <p id="profile-email-display" class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-[#166534]"></i> Not signed in</p>
                             </div>
-                            <button onclick="editProfileDetails()" class="w-full py-2 rounded-xl bg-[#F0F2F5] hover:bg-slate-200/80 text-slate-800 text-xs font-semibold transition">
+                            <button onclick="openEditProfileModal('details')" class="w-full py-2 rounded-xl bg-[#F0F2F5] hover:bg-slate-200/80 text-slate-800 text-xs font-semibold transition">
                                 Edit details
                             </button>
                         </div>
@@ -649,7 +732,7 @@
                         </div>
                     </div>
 
-                    <!-- SUBTAB 3: FRIENDS (All / Friends / Family / Acquaintances Under Profile) -->
+                    <!-- SUBTAB 3: FRIENDS -->
                     <div id="ptab-friends" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="font-display font-bold text-base text-slate-900">Friends</h2>
@@ -759,7 +842,7 @@
         let savedPostIds = new Set(JSON.parse(localStorage.getItem('leaf_saved_posts') || '[]'));
 
         let NOTIFICATIONS = [
-            { id: 1, text: "LeafSocial profile redesigned with cover photo, avatar & profile menu.", time: "Just now", unread: true },
+            { id: 1, text: "Edit Profile modal is ready for photo, cover, bio & location.", time: "Just now", unread: true },
             { id: 2, text: "Switch between Posts, About, Friends, Photos, Videos & More on your profile.", time: "Today", unread: true }
         ];
 
@@ -812,12 +895,17 @@
             }
         }
 
-        function updateUserUI() {
+        function getResolvedProfileData() {
             const displayName = localStorage.getItem('leaf_custom_name') || currentProfile?.full_name || currentProfile?.username || currentUser?.email?.split('@')[0] || "Guest Leaf";
             const avatarUrl = localStorage.getItem('leaf_custom_avatar') || currentProfile?.avatar_url || `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
             const coverUrl = localStorage.getItem('leaf_custom_cover') || currentProfile?.cover_url || "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80";
             const locationText = localStorage.getItem('leaf_custom_location') || currentProfile?.location || "LeafSocial Community";
             const bioText = localStorage.getItem('leaf_custom_bio') || currentProfile?.bio || "Member of LeafSocial.";
+            return { displayName, avatarUrl, coverUrl, locationText, bioText };
+        }
+
+        function updateUserUI() {
+            const { displayName, avatarUrl, coverUrl, locationText, bioText } = getResolvedProfileData();
             const visibleFriendsCount = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key)).length;
 
             document.getElementById('sidebar-name').textContent = displayName;
@@ -863,31 +951,86 @@
             lucide.createIcons();
         }
 
-        function editProfilePhoto() {
-            const url = prompt("Enter profile picture URL:", localStorage.getItem('leaf_custom_avatar') || "");
-            if (url && url.trim()) {
-                localStorage.setItem('leaf_custom_avatar', url.trim());
-                updateUserUI();
-                showToast("Profile picture updated!");
-            }
+        // --- Edit Profile Modal ---
+        function openEditProfileModal(focusField) {
+            const { avatarUrl, coverUrl, locationText, bioText } = getResolvedProfileData();
+            const savedAvatar = localStorage.getItem('leaf_custom_avatar') || (currentProfile?.avatar_url || "");
+            const savedCover = localStorage.getItem('leaf_custom_cover') || (currentProfile?.cover_url || "");
+
+            document.getElementById('ep-avatar-url').value = savedAvatar;
+            document.getElementById('ep-cover-url').value = savedCover;
+            document.getElementById('ep-location').value = locationText === "LeafSocial Community" && !localStorage.getItem('leaf_custom_location') ? "" : locationText;
+            document.getElementById('ep-bio').value = bioText === "Member of LeafSocial." && !localStorage.getItem('leaf_custom_bio') ? "" : bioText;
+
+            document.getElementById('ep-preview-avatar').src = avatarUrl;
+            document.getElementById('ep-preview-cover').src = coverUrl;
+
+            const modal = document.getElementById('edit-profile-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+
+            if (focusField === 'avatar') document.getElementById('ep-avatar-url').focus();
+            else if (focusField === 'cover') document.getElementById('ep-cover-url').focus();
+            else if (focusField === 'details') document.getElementById('ep-bio').focus();
         }
 
-        function editCoverPhoto() {
-            const url = prompt("Enter cover photo URL:", localStorage.getItem('leaf_custom_cover') || "");
-            if (url && url.trim()) {
-                localStorage.setItem('leaf_custom_cover', url.trim());
-                updateUserUI();
-                showToast("Cover photo updated!");
-            }
+        function closeEditProfileModal() {
+            const modal = document.getElementById('edit-profile-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
-        function editProfileDetails() {
-            const bio = prompt("Update your bio:", localStorage.getItem('leaf_custom_bio') || "");
-            if (bio !== null && bio.trim()) localStorage.setItem('leaf_custom_bio', bio.trim());
-            const loc = prompt("Update your location:", localStorage.getItem('leaf_custom_location') || "");
-            if (loc !== null && loc.trim()) localStorage.setItem('leaf_custom_location', loc.trim());
+        function syncEditProfilePreview() {
+            const { displayName, avatarUrl, coverUrl } = getResolvedProfileData();
+            const nextAvatar = document.getElementById('ep-avatar-url').value.trim();
+            const nextCover = document.getElementById('ep-cover-url').value.trim();
+
+            document.getElementById('ep-preview-avatar').src = nextAvatar || avatarUrl || `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
+            document.getElementById('ep-preview-cover').src = nextCover || coverUrl || "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80";
+        }
+
+        function applyAvatarPreset(url) {
+            document.getElementById('ep-avatar-url').value = url;
+            syncEditProfilePreview();
+        }
+
+        function applyCoverPreset(url) {
+            document.getElementById('ep-cover-url').value = url;
+            syncEditProfilePreview();
+        }
+
+        async function saveProfileForm(event) {
+            event.preventDefault();
+            const avatarInput = document.getElementById('ep-avatar-url').value.trim();
+            const coverInput = document.getElementById('ep-cover-url').value.trim();
+            const locationInput = document.getElementById('ep-location').value.trim();
+            const bioInput = document.getElementById('ep-bio').value.trim();
+
+            if (avatarInput) localStorage.setItem('leaf_custom_avatar', avatarInput);
+            else localStorage.removeItem('leaf_custom_avatar');
+
+            if (coverInput) localStorage.setItem('leaf_custom_cover', coverInput);
+            else localStorage.removeItem('leaf_custom_cover');
+
+            if (locationInput) localStorage.setItem('leaf_custom_location', locationInput);
+            else localStorage.removeItem('leaf_custom_location');
+
+            if (bioInput) localStorage.setItem('leaf_custom_bio', bioInput);
+            else localStorage.removeItem('leaf_custom_bio');
+
+            if (currentUser?.id) {
+                await sbClient.from('profiles').update({
+                    avatar_url: avatarInput || null,
+                    cover_url: coverInput || null,
+                    location: locationInput || null,
+                    bio: bioInput || null
+                }).eq('id', currentUser.id);
+            }
+
             updateUserUI();
-            showToast("Profile details updated!");
+            closeEditProfileModal();
+            showToast("Profile updated!");
         }
 
         function switchProfileSubtab(subtab) {
@@ -1415,7 +1558,7 @@
                 copyright_status: "original",
                 author_name: authorName,
                 author_avatar: localStorage.getItem('leaf_custom_avatar') || currentProfile?.avatar_url || null,
-                author_location: currentProfile?.location || "LeafSocial",
+                author_location: localStorage.getItem('leaf_custom_location') || currentProfile?.location || "LeafSocial",
                 space_name: "News Feed",
                 cheers_count: 1,
                 shares_count: 0,
