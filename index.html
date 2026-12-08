@@ -49,7 +49,7 @@
     <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ===================================================================== -->
-    <!-- INDIVIDUAL USER PROFILE MODAL (Photo, Cover, Friend/Family/Acquaintance, Actions) -->
+    <!-- INDIVIDUAL USER PROFILE MODAL (Photo, Cover, Actions, Mutuals, Circles) -->
     <!-- ===================================================================== -->
     <div id="user-profile-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
@@ -90,8 +90,8 @@
                     </div>
                 </div>
 
-                <!-- Primary Friendship & Safety Controls -->
-                <div id="up-actions-bar" class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+                <!-- Friendship & Safety Actions -->
+                <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
                     <button id="btn-accept-request" onclick="acceptFriendRequest()" class="hidden px-3.5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold transition items-center gap-1.5">
                         <i data-lucide="user-check" class="w-4 h-4"></i>
                         <span>Accept Friend Request</span>
@@ -123,7 +123,7 @@
                     </button>
                 </div>
 
-                <!-- Circle Classification: Friend / Family / Acquaintance -->
+                <!-- Relationship Circle for This User (Friend / Family / Acquaintance) -->
                 <div class="mt-4 bg-leaf-50/70 border border-leaf-200/80 rounded-xl p-3.5">
                     <label class="block text-xs font-bold text-[#14532D] mb-2">Relationship Circle</label>
                     <div class="grid grid-cols-3 gap-2">
@@ -139,10 +139,23 @@
                     </div>
                 </div>
 
-                <!-- Mutual Friends List -->
-                <div class="mt-4">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Mutual Friends</h3>
-                    <div id="up-mutuals-list" class="flex flex-wrap gap-2"></div>
+                <!-- Individual Profile's Friends (All / Friends / Family / Acquaintances) + Mutuals -->
+                <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Friends on Profile</h3>
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <button type="button" onclick="setModalFriendsFilter('all')" data-mffilter="all" class="mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#14532D] text-white">All</button>
+                            <button type="button" onclick="setModalFriendsFilter('Friend')" data-mffilter="Friend" class="mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">Friends</button>
+                            <button type="button" onclick="setModalFriendsFilter('Family')" data-mffilter="Family" class="mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">Family</button>
+                            <button type="button" onclick="setModalFriendsFilter('Acquaintance')" data-mffilter="Acquaintance" class="mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">Acquaintances</button>
+                        </div>
+                    </div>
+                    <div id="up-friends-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto thin-scrollbar"></div>
+
+                    <div>
+                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Mutual Friends</h4>
+                        <div id="up-mutuals-list" class="flex flex-wrap gap-2"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -352,7 +365,7 @@
                             <div class="w-9 h-9 rounded-full bg-leaf-100 text-[#14532D] flex items-center justify-center shrink-0">
                                 <i data-lucide="users" class="w-4 h-4"></i>
                             </div>
-                            <span>Friends & Members</span>
+                            <span>Friends</span>
                         </div>
                         <span id="friends-count-badge" class="text-xs font-bold bg-leaf-100 text-[#14532D] px-2 py-0.5 rounded-full">0</span>
                     </button>
@@ -490,18 +503,12 @@
                     <div id="feed-container" class="space-y-4"></div>
                 </div>
 
-                <!-- TAB 2: FRIENDS & CIRCLES VIEW -->
+                <!-- TAB 2: FRIENDS TAB (Tap any member to open their Individual Profile) -->
                 <div id="view-friends" class="hidden space-y-4">
-                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex items-center justify-between gap-3">
                         <div>
-                            <h1 class="font-display text-lg font-bold text-slate-900">Friends, Family & Acquaintances</h1>
-                            <p class="text-xs text-slate-500 mt-0.5">Tap any member to open their full profile, cover photo, mutual friends, and relationship controls.</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <button onclick="setFriendsFilter('all')" data-ffilter="all" class="ffilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white">All</button>
-                            <button onclick="setFriendsFilter('Friend')" data-ffilter="Friend" class="ffilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Friends</button>
-                            <button onclick="setFriendsFilter('Family')" data-ffilter="Family" class="ffilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Family</button>
-                            <button onclick="setFriendsFilter('Acquaintance')" data-ffilter="Acquaintance" class="ffilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Acquaintances</button>
+                            <h1 class="font-display text-lg font-bold text-slate-900">Friends</h1>
+                            <p class="text-xs text-slate-500 mt-0.5">Tap any user to open their profile and view their friends, family, acquaintances, mutuals & controls.</p>
                         </div>
                     </div>
                     <div id="friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
@@ -537,7 +544,7 @@
                     <div id="notifications-list" class="space-y-2"></div>
                 </div>
 
-                <!-- TAB 6: OWN PROFILE VIEW (With Editable Photo & Cover Photo) -->
+                <!-- TAB 6: OWN PROFILE VIEW (With Friends / Family / Acquaintances Under Profile) -->
                 <div id="view-profile" class="hidden space-y-4">
                     <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-slate-200/70">
                         <div class="h-44 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#1B4332] relative">
@@ -558,6 +565,20 @@
                             <div class="flex flex-wrap gap-4 mt-4 pt-4 border-t border-slate-100 text-xs font-semibold text-slate-600">
                                 <span id="profile-location" class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> LeafSocial</span>
                                 <span id="profile-email-display" class="flex items-center gap-1.5 text-[#14532D]"><i data-lucide="mail" class="w-4 h-4"></i> Not signed in</span>
+                            </div>
+
+                            <!-- Friends / Family / Acquaintances Section Under Individual Profile -->
+                            <div class="mt-5 pt-4 border-t border-slate-100 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h2 class="text-sm font-bold text-slate-900">Friends</h2>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <button type="button" onclick="setOwnFriendsFilter('all')" data-offilter="all" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#14532D] text-white">All</button>
+                                        <button type="button" onclick="setOwnFriendsFilter('Friend')" data-offilter="Friend" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Friends</button>
+                                        <button type="button" onclick="setOwnFriendsFilter('Family')" data-offilter="Family" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Family</button>
+                                        <button type="button" onclick="setOwnFriendsFilter('Acquaintance')" data-offilter="Acquaintance" class="offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Acquaintances</button>
+                                    </div>
+                                </div>
+                                <div id="own-profile-friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                             </div>
                         </div>
                     </div>
@@ -624,20 +645,20 @@
         let STORIES = [];
         let activeChatIndex = 0;
         let modalUserKey = null;
-        let friendsFilter = "all";
+        let ownFriendsFilter = "all";
+        let modalFriendsFilter = "all";
         let chatThreads = {};
 
-        // Relationship states stored in localStorage
         let friendKeys = new Set(JSON.parse(localStorage.getItem('leaf_friends') || '[]'));
         let incomingRequestKeys = new Set(JSON.parse(localStorage.getItem('leaf_incoming_requests') || '[]'));
         let blockedKeys = new Set(JSON.parse(localStorage.getItem('leaf_blocked_users') || '[]'));
         let mutedKeys = new Set(JSON.parse(localStorage.getItem('leaf_muted_users') || '[]'));
-        let circleMap = JSON.parse(localStorage.getItem('leaf_circles') || '{}'); // { [key]: 'Friend' | 'Family' | 'Acquaintance' }
+        let circleMap = JSON.parse(localStorage.getItem('leaf_circles') || '{}');
         let savedPostIds = new Set(JSON.parse(localStorage.getItem('leaf_saved_posts') || '[]'));
 
         let NOTIFICATIONS = [
             { id: 1, text: "LeafSocial is live with a dark green & white layout.", time: "Just now", unread: true },
-            { id: 2, text: "Sign in with your email to recover your profile and posts.", time: "Today", unread: true }
+            { id: 2, text: "Open any user's profile to view their friends, family & acquaintances.", time: "Today", unread: true }
         ];
 
         let selectedImagePreset = "";
@@ -728,18 +749,15 @@
                 profAction.textContent = "Sign In";
                 profAction.onclick = openAuthModal;
             }
+            renderOwnProfileFriends();
             lucide.createIcons();
         }
 
         function customizeOwnPhotos() {
-            const newAvatar = prompt("Paste new profile photo URL (or leave blank to keep current):", localStorage.getItem('leaf_custom_avatar') || "");
-            if (newAvatar && newAvatar.trim()) {
-                localStorage.setItem('leaf_custom_avatar', newAvatar.trim());
-            }
-            const newCover = prompt("Paste new cover photo URL (or leave blank to keep current):", localStorage.getItem('leaf_custom_cover') || "");
-            if (newCover && newCover.trim()) {
-                localStorage.setItem('leaf_custom_cover', newCover.trim());
-            }
+            const newAvatar = prompt("Paste new profile photo URL:", localStorage.getItem('leaf_custom_avatar') || "");
+            if (newAvatar && newAvatar.trim()) localStorage.setItem('leaf_custom_avatar', newAvatar.trim());
+            const newCover = prompt("Paste new cover photo URL:", localStorage.getItem('leaf_custom_cover') || "");
+            if (newCover && newCover.trim()) localStorage.setItem('leaf_custom_cover', newCover.trim());
             updateUserUI();
             showToast("Updated profile & cover photo!");
         }
@@ -797,7 +815,7 @@
             showToast("Signed out.");
         }
 
-        // --- Load Tables from Supabase ---
+        // --- Load Data from Supabase ---
         async function loadPostsFromSupabase() {
             const { data: postsData, error } = await sbClient
                 .from("posts")
@@ -805,7 +823,7 @@
                 .order("created_at", { ascending: false });
 
             if (error) {
-                document.getElementById('feed-status-label').textContent = "Check Supabase RLS policies on posts";
+                document.getElementById('feed-status-label').textContent = "Could not load posts";
                 return;
             }
 
@@ -845,7 +863,6 @@
         }
 
         async function loadFriendsAndMembers() {
-            // Pull from member_directory and profiles so no existing users are missed
             const [{ data: dirData, error: dirErr }, { data: profData }] = await Promise.all([
                 sbClient.from("member_directory").select("*").limit(50),
                 sbClient.from("profiles").select("*").limit(50)
@@ -853,7 +870,7 @@
 
             if (dirErr && (!profData || profData.length === 0)) {
                 document.getElementById('online-friends-sidebar').innerHTML =
-                    `<p class="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl">Rows hidden by Supabase RLS or empty table. Check RLS SELECT policy on member_directory & profiles.</p>`;
+                    `<p class="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl">Rows hidden by Supabase RLS or empty table.</p>`;
                 return;
             }
 
@@ -898,7 +915,6 @@
 
             FRIENDS_LIST = combined;
 
-            // Seed default circle tags & one sample incoming request if none saved yet
             if (Object.keys(circleMap).length === 0 && FRIENDS_LIST.length > 0) {
                 FRIENDS_LIST.slice(0, 3).forEach(f => { circleMap[f.key] = "Friend"; });
                 if (FRIENDS_LIST[3]) circleMap[FRIENDS_LIST[3].key] = "Family";
@@ -907,10 +923,7 @@
                 localStorage.setItem('leaf_incoming_requests', JSON.stringify([...incomingRequestKeys]));
             }
 
-            document.getElementById('friends-count-badge').textContent = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key)).length;
-            renderOnlineFriendsSidebar();
-            renderFriendsGrid();
-            renderMessagesContacts();
+            renderAllPeopleViews();
         }
 
         async function loadSpacesFromSupabase() {
@@ -932,7 +945,96 @@
             renderStories();
         }
 
-        // --- Individual User Profile Modal & Relationship Actions ---
+        // --- Individual Profile Friends / Family / Acquaintances ---
+        function getCircleForKey(key) {
+            if (circleMap[key]) return circleMap[key];
+            const hash = Math.abs(String(key).split('').reduce((a, b) => a + b.charCodeAt(0), 0));
+            if (hash % 3 === 0) return "Friend";
+            if (hash % 3 === 1) return "Family";
+            return "Acquaintance";
+        }
+
+        function setOwnFriendsFilter(type) {
+            ownFriendsFilter = type;
+            document.querySelectorAll('.offilter-btn').forEach(btn => {
+                const active = btn.dataset.offilter === type;
+                btn.className = active
+                    ? "offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#14532D] text-white"
+                    : "offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-leaf-50";
+            });
+            renderOwnProfileFriends();
+        }
+
+        function renderOwnProfileFriends() {
+            const grid = document.getElementById('own-profile-friends-grid');
+            if (!grid) return;
+            const visible = FRIENDS_LIST.filter(f => {
+                if (blockedKeys.has(f.key)) return false;
+                if (ownFriendsFilter === "all") return true;
+                return getCircleForKey(f.key) === ownFriendsFilter;
+            });
+
+            if (visible.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2">No people in this category yet.</p>`;
+                return;
+            }
+
+            grid.innerHTML = visible.map(f => {
+                const rel = getCircleForKey(f.key);
+                return `
+                    <button onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 hover:bg-leaf-50 border border-slate-200/70 text-left transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-9 h-9 rounded-full object-cover shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-900 truncate">${escapeHTML(f.name)}</p>
+                                <p class="text-[11px] text-[#166534] font-medium">${escapeHTML(rel)}</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function setModalFriendsFilter(type) {
+            modalFriendsFilter = type;
+            document.querySelectorAll('.mffilter-btn').forEach(btn => {
+                const active = btn.dataset.mffilter === type;
+                btn.className = active
+                    ? "mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#14532D] text-white"
+                    : "mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-leaf-50";
+            });
+            renderModalProfileFriends();
+        }
+
+        function renderModalProfileFriends() {
+            const box = document.getElementById('up-friends-list');
+            if (!box || !modalUserKey) return;
+            const others = FRIENDS_LIST.filter(f => f.key !== modalUserKey && !blockedKeys.has(f.key)).filter(f => {
+                if (modalFriendsFilter === "all") return true;
+                return getCircleForKey(f.key) === modalFriendsFilter;
+            });
+
+            if (others.length === 0) {
+                box.innerHTML = `<p class="text-xs text-slate-400 col-span-2">No people in this filter.</p>`;
+                return;
+            }
+
+            box.innerHTML = others.slice(0, 8).map(f => `
+                <button type="button" onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 hover:bg-leaf-50 border border-slate-200/70 text-left transition">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-8 h-8 rounded-full object-cover shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(f.name)}</p>
+                            <p class="text-[10px] text-[#166534] font-medium">${escapeHTML(getCircleForKey(f.key))}</p>
+                        </div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        // --- Individual User Profile Modal Actions ---
         function openUserProfileModal(key) {
             const user = FRIENDS_LIST.find(f => f.key === key);
             if (!user) return;
@@ -951,7 +1053,6 @@
             document.getElementById('up-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#166534]"></i> ${escapeHTML(user.location)}`;
             document.getElementById('up-online-dot').classList.toggle('hidden', !user.online || isBlocked);
 
-            // Mutual friends calculation
             const mutualCandidates = FRIENDS_LIST.filter(m => m.key !== key && !blockedKeys.has(m.key));
             const mutualCount = Math.min(mutualCandidates.length, (Math.abs(key.split('').reduce((a, b) => a + b.charCodeAt(0), 0)) % 6) + 1);
             const mutuals = mutualCandidates.slice(0, mutualCount);
@@ -964,7 +1065,6 @@
                 </button>
             `).join('');
 
-            // Status & Circle Badges
             const statusPill = document.getElementById('up-status-pill');
             if (isBlocked) {
                 statusPill.textContent = "Blocked";
@@ -980,10 +1080,8 @@
                 statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
             }
 
-            const circlePill = document.getElementById('up-circle-pill');
-            circlePill.textContent = circleType;
+            document.getElementById('up-circle-pill').textContent = circleType;
 
-            // Action Buttons Visibility
             const acceptBtn = document.getElementById('btn-accept-request');
             const addBtn = document.getElementById('btn-add-friend');
             const unfriendBtn = document.getElementById('btn-unfriend');
@@ -998,13 +1096,14 @@
             document.getElementById('btn-mute-label').textContent = isMuted ? "Unmute" : "Mute";
             document.getElementById('btn-block-label').textContent = isBlocked ? "Unblock User" : "Block User";
 
-            // Highlight active circle button
             document.querySelectorAll('.circle-type-btn').forEach(btn => {
                 const active = btn.dataset.circleBtn === circleType;
                 btn.className = active
                     ? "circle-type-btn py-2 px-3 rounded-xl text-xs font-bold border border-[#14532D] bg-[#14532D] text-white transition"
                     : "circle-type-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-leaf-50 transition";
             });
+
+            renderModalProfileFriends();
 
             const modal = document.getElementById('user-profile-modal');
             modal.classList.remove('hidden');
@@ -1026,7 +1125,7 @@
             circleMap[modalUserKey] = "Friend";
             persistRelationships();
             openUserProfileModal(modalUserKey);
-            renderFriendsGrid();
+            renderAllPeopleViews();
             showToast("Friend request accepted!");
         }
 
@@ -1036,7 +1135,7 @@
             if (!circleMap[modalUserKey]) circleMap[modalUserKey] = "Friend";
             persistRelationships();
             openUserProfileModal(modalUserKey);
-            renderFriendsGrid();
+            renderAllPeopleViews();
             showToast("Added to friends!");
         }
 
@@ -1046,7 +1145,7 @@
             if (circleMap[modalUserKey] === "Friend") circleMap[modalUserKey] = "Acquaintance";
             persistRelationships();
             openUserProfileModal(modalUserKey);
-            renderFriendsGrid();
+            renderAllPeopleViews();
             showToast("Removed from friends.");
         }
 
@@ -1057,7 +1156,7 @@
                 showToast("User unmuted.");
             } else {
                 mutedKeys.add(modalUserKey);
-                showToast("User muted. Their posts will be hidden from your feed.");
+                showToast("User muted.");
             }
             persistRelationships();
             openUserProfileModal(modalUserKey);
@@ -1090,7 +1189,7 @@
             }
             persistRelationships();
             openUserProfileModal(modalUserKey);
-            renderFriendsGrid();
+            renderAllPeopleViews();
             showToast(`Marked as ${type}`);
         }
 
@@ -1113,6 +1212,7 @@
             document.getElementById('friends-count-badge').textContent = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key)).length;
             renderOnlineFriendsSidebar();
             renderFriendsGrid();
+            renderOwnProfileFriends();
             renderMessagesContacts();
         }
 
@@ -1232,18 +1332,7 @@
             showToast("Shared post!");
         }
 
-        // --- Friends Grid, Online Sidebar & Chat ---
-        function setFriendsFilter(type) {
-            friendsFilter = type;
-            document.querySelectorAll('.ffilter-btn').forEach(btn => {
-                const active = btn.dataset.ffilter === type;
-                btn.className = active
-                    ? "ffilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white"
-                    : "ffilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-leaf-50";
-            });
-            renderFriendsGrid();
-        }
-
+        // --- Friends Tab, Online Sidebar & Chat ---
         function renderOnlineFriendsSidebar() {
             const box = document.getElementById('online-friends-sidebar');
             const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
@@ -1277,33 +1366,27 @@
 
         function renderFriendsGrid() {
             const grid = document.getElementById('friends-grid');
-            const visible = FRIENDS_LIST.filter(f => {
-                if (blockedKeys.has(f.key)) return false;
-                if (friendsFilter === "all") return true;
-                return (circleMap[f.key] || "Acquaintance") === friendsFilter;
-            });
+            const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
 
             if (visible.length === 0) {
-                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70">No members in this filter.</p>`;
+                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70">No members found yet.</p>`;
                 return;
             }
 
             grid.innerHTML = visible.map(f => {
                 const idx = FRIENDS_LIST.findIndex(x => x.key === f.key);
-                const circleLabel = circleMap[f.key] || "Acquaintance";
-                const isReq = incomingRequestKeys.has(f.key);
                 return `
                     <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-3">
                         <button onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex items-center gap-3 text-left group">
                             <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-leaf-100">
                             <div class="min-w-0">
                                 <p class="text-sm font-bold text-slate-900 group-hover:text-[#14532D] truncate">${escapeHTML(f.name)}</p>
-                                <p class="text-xs text-slate-500 truncate">${escapeHTML(f.location)} • <span class="font-semibold text-[#166534]">${escapeHTML(circleLabel)}</span></p>
+                                <p class="text-xs text-slate-500 truncate">${escapeHTML(f.location)} • ${escapeHTML(f.interest)}</p>
                             </div>
                         </button>
                         <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
                             <button onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex-1 py-1.5 px-3 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold transition">
-                                ${isReq ? 'Respond Request' : 'View Profile'}
+                                View Profile
                             </button>
                             <button onclick="openChatWithIndex(${idx})" class="py-1.5 px-3 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">
                                 Chat
