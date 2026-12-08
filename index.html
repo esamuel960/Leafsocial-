@@ -49,14 +49,14 @@
     <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ===================================================================== -->
-    <!-- EDIT PROFILE MODAL (Profile Picture, Cover Photo, Bio & Location)     -->
+    <!-- EDIT PROFILE MODAL (Direct File Upload, Cover, Bio & Location)       -->
     <!-- ===================================================================== -->
     <div id="edit-profile-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
             <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] px-5 py-4 text-white flex items-center justify-between">
                 <div>
                     <h2 class="font-display font-bold text-lg">Edit Profile</h2>
-                    <p class="text-xs text-leaf-100">Customize your profile picture, cover photo, bio & location</p>
+                    <p class="text-xs text-leaf-100">Upload photos from your device, update bio & location</p>
                 </div>
                 <button type="button" onclick="closeEditProfileModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -75,36 +75,38 @@
                     </div>
                 </div>
 
-                <!-- Profile Picture URL + Quick Presets -->
-                <div class="space-y-2">
-                    <label for="ep-avatar-url" class="block text-xs font-bold text-slate-700">Profile Picture URL</label>
-                    <input id="ep-avatar-url" type="url" oninput="syncEditProfilePreview()" placeholder="https://example.com/your-photo.jpg" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800">
-                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                        <span class="text-[11px] text-slate-500 font-medium mr-1">Presets:</span>
-                        <button type="button" onclick="applyAvatarPreset('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 transition">Botanical</button>
-                        <button type="button" onclick="applyAvatarPreset('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 transition">Outdoor</button>
-                        <button type="button" onclick="applyAvatarPreset('')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Initials Badge</button>
+                <!-- Profile Picture Upload (No URL Needed) -->
+                <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-bold text-slate-800">Profile Picture</label>
+                        <button type="button" onclick="resetAvatarSelection()" class="text-[11px] font-semibold text-slate-500 hover:text-red-600 transition">Reset</button>
                     </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="ep-avatar-file" class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Upload Photo</span>
+                        </label>
+                        <input id="ep-avatar-file" type="file" accept="image/*" onchange="handlePhotoFileChange(event, 'avatar')" class="hidden">
+                        <span id="ep-avatar-filename" class="text-xs text-slate-500 truncate max-w-[200px]">No file chosen</span>
+                    </div>
+                    <input id="ep-avatar-url" type="url" oninput="handleManualUrlChange('avatar')" placeholder="Optional: paste image URL instead" class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#14532D] focus:outline-none px-3 py-1.5 text-xs text-slate-700">
                 </div>
 
-                <!-- Cover Photo URL + Quick Presets -->
-                <div class="space-y-2">
-                    <label for="ep-cover-url" class="block text-xs font-bold text-slate-700">Cover Photo URL</label>
-                    <input id="ep-cover-url" type="url" oninput="syncEditProfilePreview()" placeholder="https://example.com/your-cover.jpg" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800">
-                    <div class="grid grid-cols-3 gap-2 pt-1">
-                        <button type="button" onclick="applyCoverPreset('https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80')" class="relative h-14 rounded-lg overflow-hidden border border-slate-200 hover:border-[#14532D] transition">
-                            <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=80" alt="Valley" class="w-full h-full object-cover">
-                            <span class="absolute bottom-0.5 left-1 right-1 text-[10px] font-semibold text-white bg-black/55 rounded px-1 truncate">Valley</span>
-                        </button>
-                        <button type="button" onclick="applyCoverPreset('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1200&q=80')" class="relative h-14 rounded-lg overflow-hidden border border-slate-200 hover:border-[#14532D] transition">
-                            <img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=300&q=80" alt="Garden" class="w-full h-full object-cover">
-                            <span class="absolute bottom-0.5 left-1 right-1 text-[10px] font-semibold text-white bg-black/55 rounded px-1 truncate">Garden</span>
-                        </button>
-                        <button type="button" onclick="applyCoverPreset('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80')" class="relative h-14 rounded-lg overflow-hidden border border-slate-200 hover:border-[#14532D] transition">
-                            <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=300&q=80" alt="Space" class="w-full h-full object-cover">
-                            <span class="absolute bottom-0.5 left-1 right-1 text-[10px] font-semibold text-white bg-black/55 rounded px-1 truncate">Space</span>
-                        </button>
+                <!-- Cover Photo Upload (No URL Needed) -->
+                <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-bold text-slate-800">Cover Photo</label>
+                        <button type="button" onclick="resetCoverSelection()" class="text-[11px] font-semibold text-slate-500 hover:text-red-600 transition">Reset</button>
                     </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="ep-cover-file" class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Upload Cover</span>
+                        </label>
+                        <input id="ep-cover-file" type="file" accept="image/*" onchange="handlePhotoFileChange(event, 'cover')" class="hidden">
+                        <span id="ep-cover-filename" class="text-xs text-slate-500 truncate max-w-[200px]">No file chosen</span>
+                    </div>
+                    <input id="ep-cover-url" type="url" oninput="handleManualUrlChange('cover')" placeholder="Optional: paste cover URL instead" class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#14532D] focus:outline-none px-3 py-1.5 text-xs text-slate-700">
                 </div>
 
                 <!-- Location -->
@@ -834,6 +836,11 @@
         let activeProfileSubtab = "posts";
         let chatThreads = {};
 
+        let pendingAvatarDataUrl = null;
+        let pendingAvatarFile = null;
+        let pendingCoverDataUrl = null;
+        let pendingCoverFile = null;
+
         let friendKeys = new Set(JSON.parse(localStorage.getItem('leaf_friends') || '[]'));
         let incomingRequestKeys = new Set(JSON.parse(localStorage.getItem('leaf_incoming_requests') || '[]'));
         let blockedKeys = new Set(JSON.parse(localStorage.getItem('leaf_blocked_users') || '[]'));
@@ -842,7 +849,7 @@
         let savedPostIds = new Set(JSON.parse(localStorage.getItem('leaf_saved_posts') || '[]'));
 
         let NOTIFICATIONS = [
-            { id: 1, text: "Edit Profile modal is ready for photo, cover, bio & location.", time: "Just now", unread: true },
+            { id: 1, text: "Upload profile and cover photos directly from your device without a URL.", time: "Just now", unread: true },
             { id: 2, text: "Switch between Posts, About, Friends, Photos, Videos & More on your profile.", time: "Today", unread: true }
         ];
 
@@ -951,14 +958,24 @@
             lucide.createIcons();
         }
 
-        // --- Edit Profile Modal ---
+        // --- Edit Profile Modal with Direct Photo Upload ---
         function openEditProfileModal(focusField) {
             const { avatarUrl, coverUrl, locationText, bioText } = getResolvedProfileData();
-            const savedAvatar = localStorage.getItem('leaf_custom_avatar') || (currentProfile?.avatar_url || "");
-            const savedCover = localStorage.getItem('leaf_custom_cover') || (currentProfile?.cover_url || "");
+            const savedAvatar = localStorage.getItem('leaf_custom_avatar') || currentProfile?.avatar_url || "";
+            const savedCover = localStorage.getItem('leaf_custom_cover') || currentProfile?.cover_url || "";
 
-            document.getElementById('ep-avatar-url').value = savedAvatar;
-            document.getElementById('ep-cover-url').value = savedCover;
+            pendingAvatarDataUrl = savedAvatar.startsWith('data:image') ? savedAvatar : null;
+            pendingAvatarFile = null;
+            pendingCoverDataUrl = savedCover.startsWith('data:image') ? savedCover : null;
+            pendingCoverFile = null;
+
+            document.getElementById('ep-avatar-file').value = "";
+            document.getElementById('ep-cover-file').value = "";
+            document.getElementById('ep-avatar-filename').textContent = pendingAvatarDataUrl ? "Uploaded photo saved" : "No file chosen";
+            document.getElementById('ep-cover-filename').textContent = pendingCoverDataUrl ? "Uploaded cover saved" : "No file chosen";
+
+            document.getElementById('ep-avatar-url').value = savedAvatar.startsWith('data:image') ? "" : savedAvatar;
+            document.getElementById('ep-cover-url').value = savedCover.startsWith('data:image') ? "" : savedCover;
             document.getElementById('ep-location').value = locationText === "LeafSocial Community" && !localStorage.getItem('leaf_custom_location') ? "" : locationText;
             document.getElementById('ep-bio').value = bioText === "Member of LeafSocial." && !localStorage.getItem('leaf_custom_bio') ? "" : bioText;
 
@@ -970,8 +987,8 @@
             modal.classList.add('flex');
             lucide.createIcons();
 
-            if (focusField === 'avatar') document.getElementById('ep-avatar-url').focus();
-            else if (focusField === 'cover') document.getElementById('ep-cover-url').focus();
+            if (focusField === 'avatar') document.getElementById('ep-avatar-file').click();
+            else if (focusField === 'cover') document.getElementById('ep-cover-file').click();
             else if (focusField === 'details') document.getElementById('ep-bio').focus();
         }
 
@@ -981,36 +998,116 @@
             modal.classList.remove('flex');
         }
 
-        function syncEditProfilePreview() {
+        function handlePhotoFileChange(event, kind) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) return showToast("Please choose an image file.");
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const dataUrl = e.target?.result;
+                if (typeof dataUrl !== 'string') return;
+                if (kind === 'avatar') {
+                    pendingAvatarDataUrl = dataUrl;
+                    pendingAvatarFile = file;
+                    document.getElementById('ep-avatar-url').value = "";
+                    document.getElementById('ep-avatar-filename').textContent = file.name;
+                    document.getElementById('ep-preview-avatar').src = dataUrl;
+                } else {
+                    pendingCoverDataUrl = dataUrl;
+                    pendingCoverFile = file;
+                    document.getElementById('ep-cover-url').value = "";
+                    document.getElementById('ep-cover-filename').textContent = file.name;
+                    document.getElementById('ep-preview-cover').src = dataUrl;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleManualUrlChange(kind) {
             const { displayName, avatarUrl, coverUrl } = getResolvedProfileData();
-            const nextAvatar = document.getElementById('ep-avatar-url').value.trim();
-            const nextCover = document.getElementById('ep-cover-url').value.trim();
-
-            document.getElementById('ep-preview-avatar').src = nextAvatar || avatarUrl || `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
-            document.getElementById('ep-preview-cover').src = nextCover || coverUrl || "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80";
+            if (kind === 'avatar') {
+                const val = document.getElementById('ep-avatar-url').value.trim();
+                if (val) {
+                    pendingAvatarDataUrl = null;
+                    pendingAvatarFile = null;
+                    document.getElementById('ep-avatar-file').value = "";
+                    document.getElementById('ep-avatar-filename').textContent = "Using link";
+                    document.getElementById('ep-preview-avatar').src = val;
+                } else if (!pendingAvatarDataUrl) {
+                    document.getElementById('ep-preview-avatar').src = avatarUrl || `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
+                }
+            } else {
+                const val = document.getElementById('ep-cover-url').value.trim();
+                if (val) {
+                    pendingCoverDataUrl = null;
+                    pendingCoverFile = null;
+                    document.getElementById('ep-cover-file').value = "";
+                    document.getElementById('ep-cover-filename').textContent = "Using link";
+                    document.getElementById('ep-preview-cover').src = val;
+                } else if (!pendingCoverDataUrl) {
+                    document.getElementById('ep-preview-cover').src = coverUrl;
+                }
+            }
         }
 
-        function applyAvatarPreset(url) {
-            document.getElementById('ep-avatar-url').value = url;
-            syncEditProfilePreview();
+        function resetAvatarSelection() {
+            const name = getResolvedProfileData().displayName;
+            pendingAvatarDataUrl = null;
+            pendingAvatarFile = null;
+            document.getElementById('ep-avatar-file').value = "";
+            document.getElementById('ep-avatar-url').value = "";
+            document.getElementById('ep-avatar-filename').textContent = "Reset to default";
+            document.getElementById('ep-preview-avatar').src = `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(name.charAt(0).toUpperCase())}`;
         }
 
-        function applyCoverPreset(url) {
-            document.getElementById('ep-cover-url').value = url;
-            syncEditProfilePreview();
+        function resetCoverSelection() {
+            const defaultCover = "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80";
+            pendingCoverDataUrl = null;
+            pendingCoverFile = null;
+            document.getElementById('ep-cover-file').value = "";
+            document.getElementById('ep-cover-url').value = "";
+            document.getElementById('ep-cover-filename').textContent = "Reset to default";
+            document.getElementById('ep-preview-cover').src = defaultCover;
+        }
+
+        async function uploadFileIfPossible(file, folder) {
+            if (!file || !currentUser?.id) return null;
+            try {
+                const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+                const path = `${currentUser.id}/${folder}-${Date.now()}.${ext}`;
+                const { error } = await sbClient.storage.from('profile-media').upload(path, file, { upsert: true });
+                if (error) return null;
+                const { data } = sbClient.storage.from('profile-media').getPublicUrl(path);
+                return data?.publicUrl || null;
+            } catch {
+                return null;
+            }
         }
 
         async function saveProfileForm(event) {
             event.preventDefault();
-            const avatarInput = document.getElementById('ep-avatar-url').value.trim();
-            const coverInput = document.getElementById('ep-cover-url').value.trim();
+            const manualAvatarUrl = document.getElementById('ep-avatar-url').value.trim();
+            const manualCoverUrl = document.getElementById('ep-cover-url').value.trim();
             const locationInput = document.getElementById('ep-location').value.trim();
             const bioInput = document.getElementById('ep-bio').value.trim();
 
-            if (avatarInput) localStorage.setItem('leaf_custom_avatar', avatarInput);
+            let finalAvatar = manualAvatarUrl || pendingAvatarDataUrl || "";
+            if (pendingAvatarFile) {
+                const uploadedUrl = await uploadFileIfPossible(pendingAvatarFile, 'avatar');
+                finalAvatar = uploadedUrl || pendingAvatarDataUrl || "";
+            }
+
+            let finalCover = manualCoverUrl || pendingCoverDataUrl || "";
+            if (pendingCoverFile) {
+                const uploadedCoverUrl = await uploadFileIfPossible(pendingCoverFile, 'cover');
+                finalCover = uploadedCoverUrl || pendingCoverDataUrl || "";
+            }
+
+            if (finalAvatar) localStorage.setItem('leaf_custom_avatar', finalAvatar);
             else localStorage.removeItem('leaf_custom_avatar');
 
-            if (coverInput) localStorage.setItem('leaf_custom_cover', coverInput);
+            if (finalCover) localStorage.setItem('leaf_custom_cover', finalCover);
             else localStorage.removeItem('leaf_custom_cover');
 
             if (locationInput) localStorage.setItem('leaf_custom_location', locationInput);
@@ -1020,9 +1117,11 @@
             else localStorage.removeItem('leaf_custom_bio');
 
             if (currentUser?.id) {
+                const dbAvatar = finalAvatar && !finalAvatar.startsWith('data:') ? finalAvatar : null;
+                const dbCover = finalCover && !finalCover.startsWith('data:') ? finalCover : null;
                 await sbClient.from('profiles').update({
-                    avatar_url: avatarInput || null,
-                    cover_url: coverInput || null,
+                    ...(dbAvatar ? { avatar_url: dbAvatar } : {}),
+                    ...(dbCover ? { cover_url: dbCover } : {}),
                     location: locationInput || null,
                     bio: bioInput || null
                 }).eq('id', currentUser.id);
