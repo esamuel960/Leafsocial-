@@ -49,6 +49,52 @@
     <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ===================================================================== -->
+    <!-- CREATE STORY MODAL (FB / IG Style)                                    -->
+    <!-- ===================================================================== -->
+    <div id="create-story-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h2 class="font-display font-bold text-lg">Create Your Story</h2>
+                    <p class="text-xs text-leaf-100">Share a quick moment visible for 24 hours</p>
+                </div>
+                <button type="button" onclick="closeCreateStoryModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="publishStory(event)" class="p-5 space-y-4">
+                <div class="relative h-64 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 flex items-end">
+                    <img id="cs-preview-img" src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80" alt="Story preview" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25"></div>
+                    <p id="cs-preview-caption" class="relative z-10 p-4 text-white text-sm font-medium">Your story caption appears here...</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="cs-file-input" class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Upload Photo</span>
+                    </label>
+                    <input id="cs-file-input" type="file" accept="image/*" onchange="handleStoryFileChange(event)" class="hidden">
+                    <button type="button" onclick="selectStoryPreset('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80')" class="px-2.5 py-1.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold border border-leaf-200">Garden</button>
+                    <button type="button" onclick="selectStoryPreset('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80')" class="px-2.5 py-1.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold border border-leaf-200">Meetup</button>
+                    <button type="button" onclick="selectStoryPreset('https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=80')" class="px-2.5 py-1.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold border border-leaf-200">Valley</button>
+                </div>
+
+                <div>
+                    <label for="cs-caption-input" class="block text-xs font-bold text-slate-700 mb-1">Caption</label>
+                    <input id="cs-caption-input" type="text" maxlength="160" oninput="syncStoryPreviewCaption()" placeholder="What's happening right now?" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeCreateStoryModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold">Share Story</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- EDIT PROFILE MODAL (Direct File Upload, Cover, Bio & Location)       -->
     <!-- ===================================================================== -->
     <div id="edit-profile-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
@@ -64,7 +110,6 @@
             </div>
 
             <form onsubmit="saveProfileForm(event)" class="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto thin-scrollbar">
-                <!-- Live Cover & Avatar Preview -->
                 <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
                     <div class="relative h-32 bg-gradient-to-r from-[#14532D] to-[#1B4332]">
                         <img id="ep-preview-cover" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80" alt="Cover preview" class="w-full h-full object-cover">
@@ -75,7 +120,6 @@
                     </div>
                 </div>
 
-                <!-- Profile Picture Upload (No URL Needed) -->
                 <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                     <div class="flex items-center justify-between gap-2">
                         <label class="block text-xs font-bold text-slate-800">Profile Picture</label>
@@ -92,7 +136,6 @@
                     <input id="ep-avatar-url" type="url" oninput="handleManualUrlChange('avatar')" placeholder="Optional: paste image URL instead" class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#14532D] focus:outline-none px-3 py-1.5 text-xs text-slate-700">
                 </div>
 
-                <!-- Cover Photo Upload (No URL Needed) -->
                 <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                     <div class="flex items-center justify-between gap-2">
                         <label class="block text-xs font-bold text-slate-800">Cover Photo</label>
@@ -109,19 +152,16 @@
                     <input id="ep-cover-url" type="url" oninput="handleManualUrlChange('cover')" placeholder="Optional: paste cover URL instead" class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#14532D] focus:outline-none px-3 py-1.5 text-xs text-slate-700">
                 </div>
 
-                <!-- Location -->
                 <div>
                     <label for="ep-location" class="block text-xs font-bold text-slate-700 mb-1">Location</label>
                     <input id="ep-location" type="text" placeholder="e.g., Lagos, Nigeria" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800">
                 </div>
 
-                <!-- Bio -->
                 <div>
                     <label for="ep-bio" class="block text-xs font-bold text-slate-700 mb-1">Bio</label>
                     <textarea id="ep-bio" rows="3" maxlength="240" placeholder="Tell people a little about yourself..." class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800 resize-none"></textarea>
                 </div>
 
-                <!-- Actions -->
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
                         Cancel
@@ -242,14 +282,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- SUPABASE AUTH MODAL                                                   -->
+    <!-- SUPABASE AUTH & ACCOUNT RECOVERY MODAL                                -->
     <!-- ===================================================================== -->
     <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
             <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] p-5 text-white flex items-center justify-between">
                 <div>
-                    <h2 class="font-display font-bold text-lg">Sign In to LeafSocial</h2>
-                    <p class="text-xs text-leaf-100">Recover your profile, friends & feed</p>
+                    <h2 class="font-display font-bold text-lg">Sign In & Recover Account</h2>
+                    <p class="text-xs text-leaf-100">Access your saved profile, friends & feed on any device</p>
                 </div>
                 <button onclick="closeAuthModal()" class="p-1.5 rounded-lg hover:bg-white/10">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -261,7 +301,10 @@
                     <input id="auth-email" type="email" placeholder="you@example.com" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-slate-700">Password</label>
+                        <button type="button" onclick="sendPasswordResetEmail()" class="text-xs font-semibold text-[#166534] hover:underline">Forgot password?</button>
+                    </div>
                     <input id="auth-password" type="password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2.5 text-sm">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -280,31 +323,87 @@
         </div>
     </div>
 
-    <!-- Story Viewer Modal -->
-    <div id="story-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="relative w-full max-w-sm bg-leaf-950 rounded-2xl overflow-hidden shadow-2xl border border-leaf-800">
-            <div class="absolute top-3 left-3 right-3 z-20 flex gap-1.5">
-                <div class="h-1 flex-1 bg-white/30 rounded-full overflow-hidden">
-                    <div id="story-progress" class="h-full bg-white w-0 transition-all duration-[4000ms] ease-linear"></div>
+    <!-- ===================================================================== -->
+    <!-- PASSWORD RECOVERY MODAL (Shown on PASSWORD_RECOVERY link click)       -->
+    <!-- ===================================================================== -->
+    <div id="recovery-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] p-5 text-white flex items-center justify-between">
+                <div>
+                    <h2 class="font-display font-bold text-lg">Reset Your Password</h2>
+                    <p class="text-xs text-leaf-100">Enter a new password to finish recovering your account</p>
                 </div>
-            </div>
-            <div class="absolute top-6 left-4 right-4 z-20 flex items-center justify-between text-white">
-                <div class="flex items-center gap-2.5">
-                    <img id="story-modal-avatar" src="" alt="User" class="w-9 h-9 rounded-full object-cover border-2 border-leaf-500">
-                    <div>
-                        <p id="story-modal-user" class="text-sm font-semibold leading-tight"></p>
-                        <p id="story-modal-time" class="text-xs text-leaf-200"></p>
-                    </div>
-                </div>
-                <button onclick="closeStoryModal()" class="p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition">
+                <button onclick="closeRecoveryModal()" class="p-1.5 rounded-lg hover:bg-white/10">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="relative h-[520px] w-full flex items-end">
+            <form onsubmit="completePasswordRecovery(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="recovery-new-password" class="block text-xs font-semibold text-slate-700 mb-1">New Password (6+ characters)</label>
+                    <input id="recovery-new-password" type="password" minlength="6" required placeholder="Enter new password" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2.5 text-sm">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-sm font-semibold transition">
+                    Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FACEBOOK & INSTAGRAM-STYLE STORY VIEWER MODAL                        -->
+    <!-- ===================================================================== -->
+    <div id="story-modal" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+        <div class="relative w-full max-w-sm bg-leaf-950 rounded-3xl overflow-hidden shadow-2xl border border-leaf-800 select-none">
+            <!-- Segmented Progress Bars -->
+            <div id="story-segments" class="absolute top-3 left-3 right-3 z-30 flex gap-1.5"></div>
+
+            <!-- Story Header -->
+            <div class="absolute top-6 left-4 right-4 z-30 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="story-modal-avatar" src="" alt="User" class="w-9 h-9 rounded-full object-cover border-2 border-[#22C55E] shrink-0">
+                    <div class="min-w-0">
+                        <p id="story-modal-user" class="text-sm font-bold leading-tight truncate"></p>
+                        <p id="story-modal-time" class="text-[11px] text-leaf-200"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="toggleStoryPause()" title="Pause / Play" class="p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition">
+                        <i id="story-pause-icon" data-lucide="pause" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="closeStoryModal()" title="Close" class="p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Left / Right Tap Zones -->
+            <button type="button" onclick="prevStory()" aria-label="Previous story" class="absolute inset-y-16 left-0 w-1/3 z-20 cursor-pointer focus:outline-none"></button>
+            <button type="button" onclick="nextStory()" aria-label="Next story" class="absolute inset-y-16 right-0 w-2/3 z-20 cursor-pointer focus:outline-none"></button>
+
+            <!-- Story Media + Caption + Quick Reactions & Reply -->
+            <div class="relative h-[540px] w-full flex flex-col justify-end">
                 <img id="story-modal-img" src="" alt="Story" class="absolute inset-0 w-full h-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40"></div>
-                <div class="relative z-10 p-6 w-full">
-                    <p id="story-modal-caption" class="text-white text-base font-medium leading-snug"></p>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/45"></div>
+
+                <div class="relative z-30 p-4 space-y-3 w-full">
+                    <p id="story-modal-caption" class="text-white text-sm sm:text-base font-medium leading-snug"></p>
+
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="reactToStory('🌿')" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-sm transition">🌿</button>
+                            <button type="button" onclick="reactToStory('❤️')" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-sm transition">❤️</button>
+                            <button type="button" onclick="reactToStory('🔥')" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-sm transition">🔥</button>
+                            <button type="button" onclick="reactToStory('😂')" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-sm transition">😂</button>
+                        </div>
+                        <span id="story-reaction-pill" class="text-xs font-semibold text-leaf-200"></span>
+                    </div>
+
+                    <form onsubmit="sendStoryReply(event)" class="flex items-center gap-2">
+                        <input id="story-reply-input" type="text" placeholder="Reply to story..." class="flex-1 bg-white/15 focus:bg-white text-white focus:text-slate-900 placeholder-white/75 rounded-full px-3.5 py-2 text-xs border border-white/25 focus:outline-none transition">
+                        <button type="submit" class="w-8 h-8 rounded-full bg-[#22C55E] hover:bg-[#16A34A] text-slate-950 flex items-center justify-center shrink-0 transition">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -491,9 +590,10 @@
 
                 <!-- TAB 1: HOME FEED -->
                 <div id="view-home" class="space-y-4">
+                    <!-- Facebook & Instagram Style Story Strip -->
                     <section aria-label="Stories" class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/70">
                         <div id="stories-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
-                            <div onclick="focusComposer()" class="relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 cursor-pointer group flex flex-col">
+                            <div onclick="openCreateStoryModal()" class="relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 cursor-pointer group flex flex-col">
                                 <div class="h-28 w-full overflow-hidden">
                                     <img id="add-story-avatar" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=80" alt="Create Story" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                 </div>
@@ -501,7 +601,7 @@
                                     <div class="absolute -top-4 w-8 h-8 rounded-full bg-[#14532D] text-white border-3 border-white flex items-center justify-center shadow-xs">
                                         <i data-lucide="plus" class="w-4 h-4"></i>
                                     </div>
-                                    <span class="text-[11px] font-bold text-slate-800 text-center leading-tight">Create Post</span>
+                                    <span class="text-[11px] font-bold text-slate-800 text-center leading-tight">Create Story</span>
                                 </div>
                             </div>
                         </div>
@@ -624,12 +724,9 @@
                     <div id="notifications-list" class="space-y-2"></div>
                 </div>
 
-                <!-- ============================================================= -->
-                <!-- TAB 6: FACEBOOK-STYLE PROFILE VIEW WITH FULL PROFILE MENU      -->
-                <!-- ============================================================= -->
+                <!-- TAB 6: PROFILE VIEW -->
                 <div id="view-profile" class="hidden space-y-4">
                     <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-slate-200/70">
-                        <!-- Cover Photo -->
                         <div class="h-44 sm:h-56 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#1B4332] relative">
                             <img id="own-cover-img" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80" alt="Cover photo" class="w-full h-full object-cover">
                             <button onclick="openEditProfileModal('cover')" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 text-xs font-semibold shadow-xs flex items-center gap-1.5 transition">
@@ -638,7 +735,6 @@
                             </button>
                         </div>
 
-                        <!-- Avatar + Name + Action Buttons -->
                         <div class="px-5 sm:px-7 pb-3">
                             <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-14 sm:-mt-16 mb-3 gap-4">
                                 <div class="flex flex-col sm:flex-row sm:items-end gap-3.5">
@@ -657,7 +753,7 @@
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-2 pb-1">
-                                    <button onclick="focusComposer()" class="px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <button onclick="openCreateStoryModal()" class="px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold flex items-center gap-1.5 transition">
                                         <i data-lucide="plus" class="w-4 h-4"></i>
                                         <span>Add to story</span>
                                     </button>
@@ -671,7 +767,6 @@
                                 </div>
                             </div>
 
-                            <!-- Facebook Profile Menu Bar -->
                             <div class="border-t border-slate-200 pt-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
                                 <button onclick="switchProfileSubtab('posts')" data-ptab="posts" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-[#14532D] shrink-0 transition">
                                     Posts
@@ -702,7 +797,6 @@
                         </div>
                     </div>
 
-                    <!-- SUBTAB 1: POSTS -->
                     <div id="ptab-posts" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                         <div class="md:col-span-5 bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 space-y-3">
                             <h2 class="font-display font-bold text-base text-slate-900">Intro</h2>
@@ -718,7 +812,6 @@
                         <div id="profile-posts-feed" class="md:col-span-7 space-y-4"></div>
                     </div>
 
-                    <!-- SUBTAB 2: ABOUT -->
                     <div id="ptab-about" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-4">
                         <h2 class="font-display font-bold text-base text-slate-900">About</h2>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
@@ -734,7 +827,6 @@
                         </div>
                     </div>
 
-                    <!-- SUBTAB 3: FRIENDS -->
                     <div id="ptab-friends" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="font-display font-bold text-base text-slate-900">Friends</h2>
@@ -748,19 +840,16 @@
                         <div id="own-profile-friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                     </div>
 
-                    <!-- SUBTAB 4: PHOTOS -->
                     <div id="ptab-photos" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-3">
                         <h2 class="font-display font-bold text-base text-slate-900">Photos</h2>
                         <div id="profile-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
                     </div>
 
-                    <!-- SUBTAB 5: VIDEOS -->
                     <div id="ptab-videos" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70">
                         <h2 class="font-display font-bold text-base text-slate-900 mb-2">Videos</h2>
                         <p class="text-xs text-slate-500">No videos uploaded yet.</p>
                     </div>
 
-                    <!-- SUBTAB 6: MORE -->
                     <div id="ptab-more" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-3">
                         <h2 class="font-display font-bold text-base text-slate-900">More Profile Options</h2>
                         <div class="flex flex-wrap gap-2">
@@ -841,6 +930,14 @@
         let pendingCoverDataUrl = null;
         let pendingCoverFile = null;
 
+        let storyPhotoDataUrl = "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80";
+        let storyPhotoFile = null;
+        let activeStoryIdx = 0;
+        let storyPaused = false;
+        let storyInterval = null;
+        let storyElapsedMs = 0;
+        const STORY_DURATION_MS = 4500;
+
         let friendKeys = new Set(JSON.parse(localStorage.getItem('leaf_friends') || '[]'));
         let incomingRequestKeys = new Set(JSON.parse(localStorage.getItem('leaf_incoming_requests') || '[]'));
         let blockedKeys = new Set(JSON.parse(localStorage.getItem('leaf_blocked_users') || '[]'));
@@ -849,8 +946,8 @@
         let savedPostIds = new Set(JSON.parse(localStorage.getItem('leaf_saved_posts') || '[]'));
 
         let NOTIFICATIONS = [
-            { id: 1, text: "Upload profile and cover photos directly from your device without a URL.", time: "Just now", unread: true },
-            { id: 2, text: "Switch between Posts, About, Friends, Photos, Videos & More on your profile.", time: "Today", unread: true }
+            { id: 1, text: "Sign in with Magic Link or Forgot Password to recover your account across devices.", time: "Just now", unread: true },
+            { id: 2, text: "Tap any Story to view segmented progress bars, tap left/right, react, or reply.", time: "Today", unread: true }
         ];
 
         let selectedImagePreset = "";
@@ -860,8 +957,11 @@
 
         window.onload = async function () {
             await syncAuthSession();
-            sbClient.auth.onAuthStateChange(async (_event, session) => {
+            sbClient.auth.onAuthStateChange(async (event, session) => {
                 currentUser = session?.user || null;
+                if (event === "PASSWORD_RECOVERY") {
+                    openRecoveryModal();
+                }
                 await loadCurrentUserProfile();
                 updateUserUI();
             });
@@ -878,7 +978,7 @@
             lucide.createIcons();
         };
 
-        // --- Auth & Own Profile ---
+        // --- Auth & Account Recovery ---
         async function syncAuthSession() {
             const { data } = await sbClient.auth.getSession();
             currentUser = data?.session?.user || null;
@@ -956,6 +1056,310 @@
             renderOwnProfileFriends();
             renderProfileSubtabs();
             lucide.createIcons();
+        }
+
+        function openAuthModal() {
+            const m = document.getElementById('auth-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            const m = document.getElementById('auth-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function openRecoveryModal() {
+            closeAuthModal();
+            const m = document.getElementById('recovery-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeRecoveryModal() {
+            const m = document.getElementById('recovery-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function signInWithPassword() {
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            if (!email || !password) return showToast("Enter email and password, or use Magic Link.");
+            const { error } = await sbClient.auth.signInWithPassword({ email, password });
+            if (error) return showToast(error.message);
+            closeAuthModal();
+            showToast("Signed in!");
+        }
+
+        async function sendMagicLink() {
+            const email = document.getElementById('auth-email').value.trim();
+            if (!email) return showToast("Enter your email address first.");
+            const { error } = await sbClient.auth.signInWithOtp({
+                email,
+                options: { emailRedirectTo: window.location.origin }
+            });
+            if (error) return showToast(error.message);
+            closeAuthModal();
+            showToast("Magic link sent! Check your email.");
+        }
+
+        async function sendPasswordResetEmail() {
+            const email = document.getElementById('auth-email').value.trim();
+            if (!email) return showToast("Enter your account email first, then tap Forgot password?");
+            const { error } = await sbClient.auth.resetPasswordForEmail(email, {
+                redirectTo: window.location.origin
+            });
+            if (error) return showToast(error.message);
+            closeAuthModal();
+            showToast("Password recovery link sent to your email!");
+        }
+
+        async function completePasswordRecovery(event) {
+            event.preventDefault();
+            const newPassword = document.getElementById('recovery-new-password').value;
+            if (!newPassword || newPassword.length < 6) return showToast("Use at least 6 characters.");
+            const { error } = await sbClient.auth.updateUser({ password: newPassword });
+            if (error) return showToast(error.message);
+            document.getElementById('recovery-new-password').value = "";
+            closeRecoveryModal();
+            showToast("Password updated! Account recovered.");
+        }
+
+        async function signUpNewUser() {
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            if (!email || password.length < 6) return showToast("Enter an email and password (6+ chars).");
+            const { error } = await sbClient.auth.signUp({
+                email,
+                password,
+                options: { emailRedirectTo: window.location.origin }
+            });
+            if (error) return showToast(error.message);
+            closeAuthModal();
+            showToast("Account created! Check your email.");
+        }
+
+        async function signOutUser() {
+            await sbClient.auth.signOut();
+            showToast("Signed out.");
+        }
+
+        // --- Facebook & Instagram Style Story Feed ---
+        function openCreateStoryModal() {
+            const { avatarUrl } = getResolvedProfileData();
+            storyPhotoDataUrl = avatarUrl || "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80";
+            storyPhotoFile = null;
+            document.getElementById('cs-file-input').value = "";
+            document.getElementById('cs-caption-input').value = "";
+            document.getElementById('cs-preview-img').src = storyPhotoDataUrl;
+            document.getElementById('cs-preview-caption').textContent = "Your story caption appears here...";
+            const m = document.getElementById('create-story-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCreateStoryModal() {
+            const m = document.getElementById('create-story-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function handleStoryFileChange(event) {
+            const file = event.target.files?.[0];
+            if (!file || !file.type.startsWith('image/')) return;
+            storyPhotoFile = file;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                if (typeof e.target?.result === 'string') {
+                    storyPhotoDataUrl = e.target.result;
+                    document.getElementById('cs-preview-img').src = storyPhotoDataUrl;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function selectStoryPreset(url) {
+            storyPhotoFile = null;
+            storyPhotoDataUrl = url;
+            document.getElementById('cs-file-input').value = "";
+            document.getElementById('cs-preview-img').src = url;
+        }
+
+        function syncStoryPreviewCaption() {
+            const val = document.getElementById('cs-caption-input').value.trim();
+            document.getElementById('cs-preview-caption').textContent = val || "Your story caption appears here...";
+        }
+
+        async function publishStory(event) {
+            event.preventDefault();
+            const caption = document.getElementById('cs-caption-input').value.trim() || "Shared a story";
+            const { displayName, avatarUrl } = getResolvedProfileData();
+
+            let mediaUrl = storyPhotoDataUrl;
+            if (storyPhotoFile && currentUser?.id) {
+                const uploaded = await uploadFileIfPossible(storyPhotoFile, 'story');
+                if (uploaded) mediaUrl = uploaded;
+            }
+
+            let savedRecord = null;
+            if (!mediaUrl.startsWith('data:')) {
+                const { data } = await sbClient.from('stories').insert([{
+                    author_name: displayName,
+                    author_avatar: avatarUrl,
+                    media_url: mediaUrl,
+                    caption,
+                    user_id: currentUser?.id || null
+                }]).select().single();
+                savedRecord = data;
+            }
+
+            STORIES.unshift({
+                id: savedRecord?.id || `local-story-${Date.now()}`,
+                user: displayName,
+                time: "Just now",
+                avatar: avatarUrl,
+                image: mediaUrl,
+                caption,
+                reaction: ""
+            });
+
+            renderStories();
+            closeCreateStoryModal();
+            showToast("Story shared!");
+        }
+
+        function renderStories() {
+            const container = document.getElementById('stories-container');
+            const addCard = container.firstElementChild;
+            container.innerHTML = '';
+            container.appendChild(addCard);
+
+            STORIES.forEach((story, idx) => {
+                const card = document.createElement('div');
+                card.onclick = () => openStoryModalAtIndex(idx);
+                card.className = "relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden shrink-0 cursor-pointer group shadow-xs border border-slate-200/70";
+                card.innerHTML = `
+                    <img src="${story.image}" onerror="this.src='https://placehold.co/240x360/14532D/FFFFFF?text=Story'" alt="${escapeHTML(story.user)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+                    <img src="${story.avatar}" alt="${escapeHTML(story.user)}" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full object-cover ring-2 ring-[#22C55E]">
+                    <p class="absolute bottom-2.5 left-2.5 right-2.5 text-white text-xs font-semibold leading-tight line-clamp-2">${escapeHTML(story.user)}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openStoryModalAtIndex(idx) {
+            if (STORIES.length === 0) return;
+            activeStoryIdx = ((idx % STORIES.length) + STORIES.length) % STORIES.length;
+            storyPaused = false;
+            storyElapsedMs = 0;
+
+            const modal = document.getElementById('story-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            renderActiveStorySlide();
+            startStoryTimer();
+            lucide.createIcons();
+        }
+
+        function renderActiveStorySlide() {
+            const story = STORIES[activeStoryIdx];
+            if (!story) return;
+
+            document.getElementById('story-modal-avatar').src = story.avatar;
+            document.getElementById('story-modal-user').textContent = story.user;
+            document.getElementById('story-modal-time').textContent = story.time;
+            document.getElementById('story-modal-img').src = story.image;
+            document.getElementById('story-modal-caption').textContent = story.caption;
+            document.getElementById('story-reaction-pill').textContent = story.reaction ? `Reacted ${story.reaction}` : "";
+            document.getElementById('story-reply-input').value = "";
+
+            const icon = document.getElementById('story-pause-icon');
+            if (icon) icon.setAttribute('data-lucide', storyPaused ? 'play' : 'pause');
+
+            const segBox = document.getElementById('story-segments');
+            segBox.innerHTML = STORIES.map((_s, i) => {
+                let pct = 0;
+                if (i < activeStoryIdx) pct = 100;
+                else if (i === activeStoryIdx) pct = Math.min(100, (storyElapsedMs / STORY_DURATION_MS) * 100);
+                return `
+                    <div class="h-1 flex-1 bg-white/30 rounded-full overflow-hidden">
+                        <div id="story-seg-fill-${i}" class="h-full bg-white rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function startStoryTimer() {
+            clearInterval(storyInterval);
+            const tickMs = 50;
+            storyInterval = setInterval(() => {
+                if (storyPaused) return;
+                storyElapsedMs += tickMs;
+                const pct = Math.min(100, (storyElapsedMs / STORY_DURATION_MS) * 100);
+                const fill = document.getElementById(`story-seg-fill-${activeStoryIdx}`);
+                if (fill) fill.style.width = `${pct}%`;
+
+                if (storyElapsedMs >= STORY_DURATION_MS) {
+                    nextStory();
+                }
+            }, tickMs);
+        }
+
+        function toggleStoryPause() {
+            storyPaused = !storyPaused;
+            renderActiveStorySlide();
+        }
+
+        function nextStory() {
+            storyElapsedMs = 0;
+            if (activeStoryIdx + 1 < STORIES.length) {
+                activeStoryIdx += 1;
+                renderActiveStorySlide();
+            } else {
+                closeStoryModal();
+            }
+        }
+
+        function prevStory() {
+            storyElapsedMs = 0;
+            if (activeStoryIdx - 1 >= 0) {
+                activeStoryIdx -= 1;
+                renderActiveStorySlide();
+            } else {
+                renderActiveStorySlide();
+            }
+        }
+
+        function reactToStory(emoji) {
+            const story = STORIES[activeStoryIdx];
+            if (!story) return;
+            story.reaction = emoji;
+            renderActiveStorySlide();
+            showToast(`Reacted ${emoji} to ${story.user}'s story`);
+        }
+
+        function sendStoryReply(event) {
+            event.preventDefault();
+            const input = document.getElementById('story-reply-input');
+            const text = input.value.trim();
+            const story = STORIES[activeStoryIdx];
+            if (!text || !story) return;
+            input.value = "";
+            showToast(`Replied to ${story.user}: "${text}"`);
+        }
+
+        function closeStoryModal() {
+            clearInterval(storyInterval);
+            const modal = document.getElementById('story-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         // --- Edit Profile Modal with Direct Photo Upload ---
@@ -1185,59 +1589,6 @@
             }
         }
 
-        function openAuthModal() {
-            const m = document.getElementById('auth-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        function closeAuthModal() {
-            const m = document.getElementById('auth-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        async function signInWithPassword() {
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            if (!email || !password) return showToast("Enter email and password, or use Magic Link.");
-            const { error } = await sbClient.auth.signInWithPassword({ email, password });
-            if (error) return showToast(error.message);
-            closeAuthModal();
-            showToast("Signed in!");
-        }
-
-        async function sendMagicLink() {
-            const email = document.getElementById('auth-email').value.trim();
-            if (!email) return showToast("Enter your email address first.");
-            const { error } = await sbClient.auth.signInWithOtp({
-                email,
-                options: { emailRedirectTo: window.location.origin }
-            });
-            if (error) return showToast(error.message);
-            closeAuthModal();
-            showToast("Magic link sent! Check your email.");
-        }
-
-        async function signUpNewUser() {
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            if (!email || password.length < 6) return showToast("Enter an email and password (6+ chars).");
-            const { error } = await sbClient.auth.signUp({
-                email,
-                password,
-                options: { emailRedirectTo: window.location.origin }
-            });
-            if (error) return showToast(error.message);
-            closeAuthModal();
-            showToast("Account created! Check your email.");
-        }
-
-        async function signOutUser() {
-            await sbClient.auth.signOut();
-            showToast("Signed out.");
-        }
-
         // --- Load Data from Supabase ---
         async function loadPostsFromSupabase() {
             const { data: postsData, error } = await sbClient
@@ -1358,14 +1709,15 @@
         }
 
         async function loadStoriesFromSupabase() {
-            const { data } = await sbClient.from("stories").select("*").order("created_at", { ascending: false }).limit(10);
+            const { data } = await sbClient.from("stories").select("*").order("created_at", { ascending: false }).limit(12);
             STORIES = (data || []).map(s => ({
                 id: s.id,
                 user: s.author_name || "Leaf Member",
                 time: formatTimeAgo(s.created_at),
                 avatar: s.author_avatar || "https://placehold.co/100x100/166534/FFFFFF?text=L",
                 image: s.media_url || s.image_url || "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=600&q=80",
-                caption: s.caption || s.content || ""
+                caption: s.caption || s.content || "",
+                reaction: ""
             }));
             renderStories();
         }
@@ -1908,27 +2260,6 @@
             }
         }
 
-        // --- Stories, Feed, Spaces, Notifications ---
-        function renderStories() {
-            const container = document.getElementById('stories-container');
-            const addCard = container.firstElementChild;
-            container.innerHTML = '';
-            container.appendChild(addCard);
-
-            STORIES.forEach(story => {
-                const card = document.createElement('div');
-                card.onclick = () => openStoryModal(story);
-                card.className = "relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden shrink-0 cursor-pointer group shadow-xs border border-slate-200/70";
-                card.innerHTML = `
-                    <img src="${story.image}" onerror="this.src='https://placehold.co/240x360/14532D/FFFFFF?text=Story'" alt="${escapeHTML(story.user)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
-                    <img src="${story.avatar}" alt="${escapeHTML(story.user)}" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full object-cover ring-2 ring-[#22C55E]">
-                    <p class="absolute bottom-2.5 left-2.5 right-2.5 text-white text-xs font-semibold leading-tight line-clamp-2">${escapeHTML(story.user)}</p>
-                `;
-                container.appendChild(card);
-            });
-        }
-
         function renderPosts() {
             const container = document.getElementById('feed-container');
             const savedCount = POSTS.filter(p => p.saved).length;
@@ -2129,34 +2460,6 @@
                 toast.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
             }, 2800);
-        }
-
-        let storyTimer = null;
-        function openStoryModal(story) {
-            const modal = document.getElementById('story-modal');
-            document.getElementById('story-modal-avatar').src = story.avatar;
-            document.getElementById('story-modal-user').textContent = story.user;
-            document.getElementById('story-modal-time').textContent = story.time;
-            document.getElementById('story-modal-img').src = story.image;
-            document.getElementById('story-modal-caption').textContent = story.caption;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            const progress = document.getElementById('story-progress');
-            progress.style.transition = 'none';
-            progress.style.width = '0%';
-            requestAnimationFrame(() => {
-                progress.style.transition = 'width 4000ms linear';
-                progress.style.width = '100%';
-            });
-            clearTimeout(storyTimer);
-            storyTimer = setTimeout(closeStoryModal, 4100);
-        }
-
-        function closeStoryModal() {
-            clearTimeout(storyTimer);
-            const modal = document.getElementById('story-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
         }
 
         function focusComposer() {
