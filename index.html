@@ -80,7 +80,7 @@
                     </div>
 
                     <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight text-white">
-                        One gateway for friends, chat, stories & spaces.
+                        One gateway for posts, groups, communities & chat.
                     </h2>
                     <p class="text-xs sm:text-sm text-leaf-100/90 leading-relaxed">
                         Sign in to your existing LeafSocial account or create a new one with instant email or phone verification.
@@ -126,15 +126,15 @@
                 <div class="relative z-10 grid grid-cols-3 gap-2 text-center">
                     <div class="rounded-xl bg-white/10 border border-white/10 p-2">
                         <p class="font-display font-extrabold text-xs text-white">Feed & Stories</p>
-                        <p class="text-[10px] text-leaf-200 mt-0.5">Photos & 24h</p>
+                        <p class="text-[10px] text-leaf-200 mt-0.5">Notes & 24h</p>
                     </div>
                     <div class="rounded-xl bg-white/10 border border-white/10 p-2">
-                        <p class="font-display font-extrabold text-xs text-white">Direct Chat</p>
-                        <p class="text-[10px] text-leaf-200 mt-0.5">Instant replies</p>
+                        <p class="font-display font-extrabold text-xs text-white">Groups</p>
+                        <p class="text-[10px] text-leaf-200 mt-0.5">Create & join</p>
                     </div>
                     <div class="rounded-xl bg-white/10 border border-white/10 p-2">
-                        <p class="font-display font-extrabold text-xs text-white">Circles</p>
-                        <p class="text-[10px] text-leaf-200 mt-0.5">Friends & Family</p>
+                        <p class="font-display font-extrabold text-xs text-white">Communities</p>
+                        <p class="text-[10px] text-leaf-200 mt-0.5">Shared spaces</p>
                     </div>
                 </div>
             </div>
@@ -165,7 +165,7 @@
                     <div id="auth-panel-signin" class="hidden space-y-4">
                         <div class="mb-2">
                             <h1 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">Welcome back</h1>
-                            <p class="text-sm text-slate-600 mt-0.5">Sign in to access your profile, friends, chat & feed.</p>
+                            <p class="text-sm text-slate-600 mt-0.5">Sign in to access your profile, groups, communities & feed.</p>
                         </div>
 
                         <form onsubmit="handleInlineSignIn(event)" class="space-y-3.5">
@@ -208,6 +208,87 @@
     <!-- MAIN APP SHELL (HIDDEN ON SIGN UP / SIGN IN PAGE)                     -->
     <!-- ===================================================================== -->
     <div id="app-shell" class="hidden">
+
+        <!-- CREATE GROUP / COMMUNITY MODAL -->
+        <div id="create-group-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] px-5 py-4 text-white flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display font-bold text-lg">Create Group or Community</h2>
+                        <p class="text-xs text-leaf-100">Start a space for members to discuss and collaborate</p>
+                    </div>
+                    <button type="button" onclick="closeCreateGroupModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="createGroupOrCommunity(event)" class="p-5 space-y-4">
+                    <div>
+                        <label for="cg-name" class="block text-xs font-bold text-slate-700 mb-1">Group or Community Name</label>
+                        <input id="cg-name" type="text" required maxlength="80" placeholder="e.g., Lagos Builders Collective" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="cg-type" class="block text-xs font-bold text-slate-700 mb-1">Type</label>
+                            <select id="cg-type" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3 py-2 text-sm bg-white">
+                                <option value="Group">Group</option>
+                                <option value="Community">Community</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="cg-privacy" class="block text-xs font-bold text-slate-700 mb-1">Privacy</label>
+                            <select id="cg-privacy" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3 py-2 text-sm bg-white">
+                                <option value="Public">Public</option>
+                                <option value="Private">Private</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="cg-category" class="block text-xs font-bold text-slate-700 mb-1">Topic / Category</label>
+                        <input id="cg-category" type="text" maxlength="50" placeholder="e.g., Tech, Local, Study, Wellness" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm">
+                    </div>
+
+                    <div>
+                        <label for="cg-description" class="block text-xs font-bold text-slate-700 mb-1">Description</label>
+                        <textarea id="cg-description" rows="3" required maxlength="280" placeholder="What is this group or community about?" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm resize-none"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeCreateGroupModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- CREATE NOTE MODAL -->
+        <div id="create-note-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] px-5 py-4 text-white flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display font-bold text-lg">Post a Quick Note</h2>
+                        <p class="text-xs text-leaf-100">Share a short status note with your network</p>
+                    </div>
+                    <button type="button" onclick="closeCreateNoteModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="publishNote(event)" class="p-5 space-y-4">
+                    <div>
+                        <label for="cn-text-input" class="block text-xs font-bold text-slate-700 mb-1">Status Note</label>
+                        <textarea id="cn-text-input" rows="3" maxlength="180" required placeholder="What's on your mind right now?" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm resize-none"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeCreateNoteModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold">Share Note</button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         <!-- CREATE STORY MODAL -->
         <div id="create-story-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
@@ -259,7 +340,7 @@
                 <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] px-5 py-4 text-white flex items-center justify-between">
                     <div>
                         <h2 class="font-display font-bold text-lg">Edit Profile</h2>
-                        <p class="text-xs text-leaf-100">Upload photos from your device, update bio & location</p>
+                        <p class="text-xs text-leaf-100">Update your name, photos, bio & location</p>
                     </div>
                     <button type="button" onclick="closeEditProfileModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
                         <i data-lucide="x" class="w-5 h-5"></i>
@@ -275,6 +356,11 @@
                             <img id="ep-preview-avatar" src="https://placehold.co/150x150/14532D/FFFFFF?text=L" alt="Avatar preview" class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-md bg-white shrink-0">
                             <span class="text-[11px] font-semibold text-[#14532D] bg-leaf-50 border border-leaf-200 px-2.5 py-1 rounded-full">Live Preview</span>
                         </div>
+                    </div>
+
+                    <div>
+                        <label for="ep-name" class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+                        <input id="ep-name" type="text" required maxlength="80" placeholder="Your full name" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm text-slate-800">
                     </div>
 
                     <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -549,7 +635,7 @@
                         <i data-lucide="users" class="w-6 h-6"></i>
                         <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
                     </button>
-                    <button onclick="switchTab('communities')" data-nav="communities" title="Spaces" class="nav-tab relative flex-1 h-full flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-xl my-1 transition">
+                    <button onclick="switchTab('communities')" data-nav="communities" title="Groups & Communities" class="nav-tab relative flex-1 h-full flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-xl my-1 transition">
                         <i data-lucide="sprout" class="w-6 h-6"></i>
                         <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
                     </button>
@@ -593,13 +679,13 @@
                     <i data-lucide="users" class="w-4 h-4"></i>
                     <span>Friends</span>
                 </button>
+                <button onclick="switchTab('communities')" data-nav-mobile="communities" class="mobile-nav-tab flex-1 py-2 flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 border-b-2 border-transparent">
+                    <i data-lucide="sprout" class="w-4 h-4"></i>
+                    <span>Groups</span>
+                </button>
                 <button onclick="switchTab('messages')" data-nav-mobile="messages" class="mobile-nav-tab flex-1 py-2 flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 border-b-2 border-transparent">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                     <span>Chat</span>
-                </button>
-                <button onclick="switchTab('communities')" data-nav-mobile="communities" class="mobile-nav-tab flex-1 py-2 flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 border-b-2 border-transparent">
-                    <i data-lucide="sprout" class="w-4 h-4"></i>
-                    <span>Spaces</span>
                 </button>
                 <button onclick="switchTab('profile')" data-nav-mobile="profile" class="mobile-nav-tab flex-1 py-2 flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 border-b-2 border-transparent">
                     <i data-lucide="user" class="w-4 h-4"></i>
@@ -631,7 +717,7 @@
                 <aside class="hidden lg:block lg:col-span-3 sticky top-19 max-h-[calc(100vh-5.25rem)] overflow-y-auto thin-scrollbar pr-1 space-y-3">
                     <div id="desktop-left-menu" class="bg-white rounded-2xl p-2 shadow-xs border border-slate-200/70 space-y-0.5">
                         <button onclick="switchTab('profile')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-leaf-50 transition text-left group">
-                            <img id="sidebar-avatar" src="https://placehold.co/100x100/14532D/FFFFFF?text=L" alt="User" class="w-9 h-9 rounded-full object-cover ring-2 ring-leaf-800/30">
+                            <img id="sidebar-avatar" src="https://placehold.co/100x100/14532D/FFFFFF?text=L" alt="User" class="w-9 h-9 rounded-full object-cover ring-2 ring-leaf-800/30 shrink-0">
                             <div class="min-w-0">
                                 <p id="sidebar-name" class="text-sm font-bold text-slate-900 group-hover:text-[#14532D] truncate">Member</p>
                                 <p id="sidebar-subtitle" class="text-xs text-[#166534] font-medium truncate">LeafSocial Community</p>
@@ -662,11 +748,14 @@
                             <span>Messages</span>
                         </button>
 
-                        <button onclick="switchTab('communities')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-leaf-50 text-slate-800 font-semibold text-sm transition">
-                            <div class="w-9 h-9 rounded-full bg-leaf-100 text-[#14532D] flex items-center justify-center shrink-0">
-                                <i data-lucide="sprout" class="w-4 h-4"></i>
+                        <button onclick="switchTab('communities')" class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-leaf-50 text-slate-800 font-semibold text-sm transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-leaf-100 text-[#14532D] flex items-center justify-center shrink-0">
+                                    <i data-lucide="sprout" class="w-4 h-4"></i>
+                                </div>
+                                <span>Groups & Communities</span>
                             </div>
-                            <span>Leaf Spaces</span>
+                            <span id="groups-count-badge" class="text-xs font-bold bg-leaf-100 text-[#14532D] px-2 py-0.5 rounded-full">0</span>
                         </button>
 
                         <button onclick="filterFeed('saved')" class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-leaf-50 text-slate-800 font-semibold text-sm transition">
@@ -682,7 +771,7 @@
 
                     <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
                         <div class="flex items-center justify-between mb-3">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Shortcuts</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Groups & Spaces</h3>
                             <button onclick="switchTab('communities')" class="text-xs font-semibold text-[#166534] hover:underline">See all</button>
                         </div>
                         <div id="sidebar-spaces-list" class="space-y-2">
@@ -696,6 +785,7 @@
 
                     <!-- HOME FEED -->
                     <div id="view-home" class="space-y-4">
+                        <!-- Stories Strip -->
                         <section aria-label="Stories" class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/70">
                             <div id="stories-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
                                 <div onclick="openCreateStoryModal()" class="relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 cursor-pointer group flex flex-col">
@@ -712,6 +802,19 @@
                             </div>
                         </section>
 
+                        <!-- Quick Text Notes Strip -->
+                        <section aria-label="Status Notes" class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/70">
+                            <div id="notes-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+                                <button type="button" onclick="openCreateNoteModal()" class="w-36 h-24 rounded-2xl border border-dashed border-leaf-300 bg-leaf-50/70 hover:bg-leaf-100/70 shrink-0 cursor-pointer flex flex-col items-center justify-center gap-1 p-3 text-center transition">
+                                    <span class="w-7 h-7 rounded-full bg-[#14532D] text-white flex items-center justify-center">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                    </span>
+                                    <span class="text-xs font-bold text-[#14532D]">New Note</span>
+                                </button>
+                            </div>
+                        </section>
+
+                        <!-- Post Composer -->
                         <section aria-label="Create Post" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
                             <div class="flex gap-3 items-center">
                                 <img id="composer-avatar" src="https://placehold.co/100x100/14532D/FFFFFF?text=L" alt="You" class="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-leaf-100">
@@ -811,12 +914,55 @@
                         <div id="messages-contacts-list" class="divide-y divide-slate-100"></div>
                     </div>
 
-                    <!-- COMMUNITIES VIEW -->
+                    <!-- GROUPS & COMMUNITIES VIEW -->
                     <div id="view-communities" class="hidden space-y-4">
-                        <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] rounded-2xl p-6 text-white shadow-md">
-                            <h1 class="font-display text-xl font-bold">Leaf Spaces</h1>
-                            <p class="text-sm text-leaf-100 mt-1">Community spaces on LeafSocial.</p>
+                        <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h1 class="font-display text-xl font-bold">Groups & Communities</h1>
+                                <p class="text-sm text-leaf-100 mt-1">Create, join, and post inside groups, communities & Leaf spaces.</p>
+                            </div>
+                            <button type="button" onclick="openCreateGroupModal()" class="px-4 py-2.5 rounded-xl bg-white text-[#14532D] hover:bg-leaf-50 font-display font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Create Group / Community</span>
+                            </button>
                         </div>
+
+                        <!-- Filter Bar -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" onclick="setGroupFilter('all')" data-gfilter="all" class="gfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition">All</button>
+                                <button type="button" onclick="setGroupFilter('Group')" data-gfilter="Group" class="gfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition">Groups</button>
+                                <button type="button" onclick="setGroupFilter('Community')" data-gfilter="Community" class="gfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition">Communities</button>
+                                <button type="button" onclick="setGroupFilter('joined')" data-gfilter="joined" class="gfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition">Joined</button>
+                            </div>
+                        </div>
+
+                        <!-- Active Group Detail & Discussion Panel -->
+                        <div id="active-group-panel" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-leaf-200 space-y-4">
+                            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span id="ag-type-badge" class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-0.5 rounded-full">Group</span>
+                                        <span id="ag-privacy-badge" class="text-xs font-semibold text-slate-500">Public</span>
+                                    </div>
+                                    <h2 id="ag-name" class="font-display text-lg font-bold text-slate-900 mt-1">Group Name</h2>
+                                    <p id="ag-desc" class="text-xs text-slate-600 mt-0.5"></p>
+                                </div>
+                                <button type="button" onclick="closeActiveGroupPanel()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <form onsubmit="publishGroupPost(event)" class="flex items-center gap-2">
+                                <input id="ag-post-input" type="text" required placeholder="Share a discussion post in this space..." class="flex-1 bg-[#F0F2F5] focus:bg-white rounded-full px-4 py-2 text-xs sm:text-sm text-slate-800 border border-transparent focus:border-[#14532D] focus:outline-none">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">
+                                    Post
+                                </button>
+                            </form>
+
+                            <div id="ag-posts-list" class="space-y-2.5"></div>
+                        </div>
+
                         <div id="communities-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                     </div>
 
@@ -852,7 +998,7 @@
 
                                         <div class="pb-1">
                                             <h1 id="profile-full-name" class="font-display text-2xl sm:text-[28px] font-bold text-slate-900 leading-tight">Member</h1>
-                                            <p id="profile-friends-summary" class="text-xs sm:text-sm font-semibold text-slate-500 mt-0.5">0 friends</p>
+                                            <p id="profile-friends-summary" class="text-xs sm:text-sm font-semibold text-slate-500 mt-0.5">0 friends • 0 groups</p>
                                             <p id="profile-bio" class="text-xs sm:text-sm text-slate-600 mt-1">Member of LeafSocial.</p>
                                         </div>
                                     </div>
@@ -862,11 +1008,15 @@
                                             <i data-lucide="plus" class="w-4 h-4"></i>
                                             <span>Add to story</span>
                                         </button>
+                                        <button onclick="openCreateNoteModal()" class="px-3.5 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                                            <i data-lucide="sticky-note" class="w-4 h-4"></i>
+                                            <span>New note</span>
+                                        </button>
                                         <button onclick="openEditProfileModal('details')" class="px-3.5 py-2 rounded-xl bg-[#F0F2F5] hover:bg-slate-200/80 text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition">
                                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                             <span>Edit profile</span>
                                         </button>
-                                        <button onclick="signOutUser()" class="px-3.5 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold transition">
+                                        <button onclick="signOutUser()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                                             Sign Out
                                         </button>
                                     </div>
@@ -883,6 +1033,10 @@
                                     </button>
                                     <button onclick="switchProfileSubtab('friends')" data-ptab="friends" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 shrink-0 transition">
                                         Friends
+                                        <span class="ptab-line hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
+                                    </button>
+                                    <button onclick="switchProfileSubtab('groups')" data-ptab="groups" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 shrink-0 transition">
+                                        Groups
                                         <span class="ptab-line hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
                                     </button>
                                     <button onclick="switchProfileSubtab('photos')" data-ptab="photos" class="ptab-btn relative px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 shrink-0 transition">
@@ -947,6 +1101,11 @@
                             <div id="own-profile-friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                         </div>
 
+                        <div id="ptab-groups" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-3">
+                            <h2 class="font-display font-bold text-base text-slate-900">Joined Groups & Communities</h2>
+                            <div id="profile-groups-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        </div>
+
                         <div id="ptab-photos" class="hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-3">
                             <h2 class="font-display font-bold text-base text-slate-900">Photos</h2>
                             <div id="profile-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -961,7 +1120,7 @@
                             <h2 class="font-display font-bold text-base text-slate-900">More Profile Options</h2>
                             <div class="flex flex-wrap gap-2">
                                 <button onclick="filterFeed('saved')" class="px-4 py-2 rounded-xl bg-leaf-50 text-[#14532D] border border-leaf-200 text-xs font-semibold">Saved Posts</button>
-                                <button onclick="switchTab('communities')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold">Leaf Spaces</button>
+                                <button onclick="switchTab('communities')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold">Groups & Communities</button>
                             </div>
                         </div>
                     </div>
@@ -1024,11 +1183,14 @@
         let currentProfile = null;
         let authMode = "signup"; // "signup" | "signin"
         let POSTS = [];
+        let NOTES = [];
         let FRIENDS_LIST = [];
-        let LEAF_SPACES = [];
+        let GROUPS_AND_COMMUNITIES = [];
         let STORIES = [];
         let activeChatIndex = 0;
         let modalUserKey = null;
+        let activeGroupId = null;
+        let groupFilter = "all";
         let ownFriendsFilter = "all";
         let modalFriendsFilter = "all";
         let activeProfileSubtab = "posts";
@@ -1061,10 +1223,12 @@
         let mutedKeys = new Set(JSON.parse(localStorage.getItem('leaf_muted_users') || '[]'));
         let circleMap = JSON.parse(localStorage.getItem('leaf_circles') || '{}');
         let savedPostIds = new Set(JSON.parse(localStorage.getItem('leaf_saved_posts') || '[]'));
+        let joinedGroupIds = new Set(JSON.parse(localStorage.getItem('leaf_joined_groups') || '[]'));
+        let groupPostsMap = JSON.parse(localStorage.getItem('leaf_group_posts') || '{}');
 
         let NOTIFICATIONS = [
             { id: 1, text: "Sign up with your email or phone number and confirm via a 6-digit verification code.", time: "Just now", unread: true },
-            { id: 2, text: "Tap any Story to view segmented progress bars, tap left/right, react, or reply.", time: "Today", unread: true }
+            { id: 2, text: "Create or join Groups & Communities and post quick status notes.", time: "Today", unread: true }
         ];
 
         let selectedImagePreset = "";
@@ -1093,10 +1257,11 @@
             await Promise.all([
                 loadPostsFromSupabase(),
                 loadFriendsAndMembers(),
-                loadSpacesFromSupabase(),
+                loadGroupsAndCommunitiesFromSupabase(),
                 loadStoriesFromSupabase()
             ]);
 
+            renderNotes();
             renderNotifications();
             cloneMobileSidebar();
             applyAuthVisibilityGate();
@@ -1114,6 +1279,8 @@
                 if (appShell) appShell.classList.add('hidden');
                 closeChatDock();
                 closeStoryModal();
+                closeCreateGroupModal();
+                closeCreateNoteModal();
                 closeEditProfileModal();
                 closeUserProfileModal();
                 closeRecoveryModal();
@@ -1663,6 +1830,12 @@
             }
         }
 
+        function getInitials(name) {
+            const parts = String(name || "M").trim().split(/\s+/).filter(Boolean);
+            if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            return (parts[0]?.[0] || "M").toUpperCase();
+        }
+
         function getResolvedProfileData() {
             const displayName = localStorage.getItem('leaf_custom_name') || currentProfile?.full_name || currentProfile?.username || currentUser?.email?.split('@')[0] || currentUser?.phone || "Member";
             const avatarUrl = localStorage.getItem('leaf_custom_avatar') || currentProfile?.avatar_url || `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
@@ -1678,6 +1851,7 @@
             if (!currentUser) return;
             const { displayName, avatarUrl, coverUrl, locationText, bioText, birthdayText, contactText } = getResolvedProfileData();
             const visibleFriendsCount = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key)).length;
+            const joinedCount = joinedGroupIds.size;
 
             document.getElementById('sidebar-name').textContent = displayName;
             document.getElementById('sidebar-subtitle').textContent = locationText;
@@ -1686,7 +1860,7 @@
             document.getElementById('add-story-avatar').src = avatarUrl;
 
             document.getElementById('profile-full-name').textContent = displayName;
-            document.getElementById('profile-friends-summary').textContent = `${visibleFriendsCount} ${visibleFriendsCount === 1 ? 'friend' : 'friends'}`;
+            document.getElementById('profile-friends-summary').textContent = `${visibleFriendsCount} ${visibleFriendsCount === 1 ? 'friend' : 'friends'} • ${joinedCount} ${joinedCount === 1 ? 'group' : 'groups'}`;
             document.getElementById('profile-avatar').src = avatarUrl;
             document.getElementById('own-cover-img').src = coverUrl;
             document.getElementById('profile-bio').textContent = bioText;
@@ -1784,7 +1958,59 @@
             showToast("Signed out.");
         }
 
-        // --- Facebook & Instagram Style Story Feed ---
+        // --- Quick Text Notes ---
+        function openCreateNoteModal() {
+            document.getElementById('cn-text-input').value = "";
+            const m = document.getElementById('create-note-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCreateNoteModal() {
+            const m = document.getElementById('create-note-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function publishNote(event) {
+            event.preventDefault();
+            const text = document.getElementById('cn-text-input').value.trim();
+            if (!text) return;
+            const { displayName } = getResolvedProfileData();
+            NOTES.unshift({
+                id: `note-${Date.now()}`,
+                author: displayName,
+                text,
+                time: "Just now"
+            });
+            renderNotes();
+            closeCreateNoteModal();
+            showToast("Note posted!");
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notes-container');
+            if (!container) return;
+            const newBtn = container.firstElementChild;
+            container.innerHTML = '';
+            container.appendChild(newBtn);
+
+            NOTES.forEach(note => {
+                const card = document.createElement('div');
+                card.className = "w-44 h-24 rounded-2xl border border-slate-200 bg-slate-50/80 shrink-0 p-3 flex flex-col justify-between";
+                card.innerHTML = `
+                    <p class="text-xs font-medium text-slate-800 line-clamp-2 leading-snug">${escapeHTML(note.text)}</p>
+                    <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-200/60">
+                        <span class="text-[11px] font-bold text-[#14532D] truncate">${escapeHTML(note.author)}</span>
+                        <span class="text-[10px] text-slate-400 shrink-0">${escapeHTML(note.time)}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- Story Feed ---
         function openCreateStoryModal() {
             const { avatarUrl } = getResolvedProfileData();
             storyPhotoDataUrl = avatarUrl || "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80";
@@ -2000,9 +2226,9 @@
             modal.classList.remove('flex');
         }
 
-        // --- Edit Profile Modal with Direct Photo Upload ---
+        // --- Edit Profile Modal with Name, Bio, Location & Photo Upload ---
         function openEditProfileModal(focusField) {
-            const { avatarUrl, coverUrl, locationText, bioText } = getResolvedProfileData();
+            const { displayName, avatarUrl, coverUrl, locationText, bioText } = getResolvedProfileData();
             const savedAvatar = localStorage.getItem('leaf_custom_avatar') || currentProfile?.avatar_url || "";
             const savedCover = localStorage.getItem('leaf_custom_cover') || currentProfile?.cover_url || "";
 
@@ -2016,6 +2242,7 @@
             document.getElementById('ep-avatar-filename').textContent = pendingAvatarDataUrl ? "Uploaded photo saved" : "No file chosen";
             document.getElementById('ep-cover-filename').textContent = pendingCoverDataUrl ? "Uploaded cover saved" : "No file chosen";
 
+            document.getElementById('ep-name').value = displayName;
             document.getElementById('ep-avatar-url').value = savedAvatar.startsWith('data:image') ? "" : savedAvatar;
             document.getElementById('ep-cover-url').value = savedCover.startsWith('data:image') ? "" : savedCover;
             document.getElementById('ep-location').value = locationText === "LeafSocial Community" && !localStorage.getItem('leaf_custom_location') ? "" : locationText;
@@ -2094,7 +2321,7 @@
         }
 
         function resetAvatarSelection() {
-            const name = getResolvedProfileData().displayName;
+            const name = document.getElementById('ep-name').value.trim() || getResolvedProfileData().displayName;
             pendingAvatarDataUrl = null;
             pendingAvatarFile = null;
             document.getElementById('ep-avatar-file').value = "";
@@ -2129,10 +2356,13 @@
 
         async function saveProfileForm(event) {
             event.preventDefault();
+            const nameInput = document.getElementById('ep-name').value.trim();
             const manualAvatarUrl = document.getElementById('ep-avatar-url').value.trim();
             const manualCoverUrl = document.getElementById('ep-cover-url').value.trim();
             const locationInput = document.getElementById('ep-location').value.trim();
             const bioInput = document.getElementById('ep-bio').value.trim();
+
+            if (nameInput) localStorage.setItem('leaf_custom_name', nameInput);
 
             let finalAvatar = manualAvatarUrl || pendingAvatarDataUrl || "";
             if (pendingAvatarFile) {
@@ -2162,6 +2392,7 @@
                 const dbAvatar = finalAvatar && !finalAvatar.startsWith('data:') ? finalAvatar : null;
                 const dbCover = finalCover && !finalCover.startsWith('data:') ? finalCover : null;
                 await sbClient.from('profiles').update({
+                    ...(nameInput ? { full_name: nameInput } : {}),
                     ...(dbAvatar ? { avatar_url: dbAvatar } : {}),
                     ...(dbCover ? { cover_url: dbCover } : {}),
                     location: locationInput || null,
@@ -2176,7 +2407,7 @@
 
         function switchProfileSubtab(subtab) {
             activeProfileSubtab = subtab;
-            ['posts', 'about', 'friends', 'photos', 'videos', 'more'].forEach(id => {
+            ['posts', 'about', 'friends', 'groups', 'photos', 'videos', 'more'].forEach(id => {
                 document.getElementById(`ptab-${id}`).classList.toggle('hidden', id !== subtab);
             });
             document.querySelectorAll('.ptab-btn').forEach(btn => {
@@ -2193,6 +2424,7 @@
         function renderProfileSubtabs() {
             const postsBox = document.getElementById('profile-posts-feed');
             const photosBox = document.getElementById('profile-photos-grid');
+            const groupsBox = document.getElementById('profile-groups-list');
 
             if (postsBox) {
                 const userPosts = POSTS.slice(0, 8);
@@ -2212,6 +2444,19 @@
                             <p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line">${escapeHTML(p.content)}</p>
                             ${p.image ? `<img src="${p.image}" alt="Photo" class="w-full max-h-64 object-cover rounded-xl">` : ''}
                         </div>
+                    `).join('');
+            }
+
+            if (groupsBox) {
+                const joinedGroups = GROUPS_AND_COMMUNITIES.filter(g => joinedGroupIds.has(String(g.id)));
+                groupsBox.innerHTML = joinedGroups.length === 0
+                    ? `<p class="text-xs text-slate-500 col-span-2">You haven't joined any groups or communities yet.</p>`
+                    : joinedGroups.map(g => `
+                        <button type="button" onclick="switchTab('communities'); openGroupSpace('${escapeHTML(String(g.id))}');" class="p-3.5 rounded-xl bg-slate-50 hover:bg-leaf-50 border border-slate-200/80 text-left transition">
+                            <span class="text-[10px] font-bold uppercase text-[#14532D]">${escapeHTML(g.kind)}</span>
+                            <p class="text-sm font-bold text-slate-900 mt-0.5">${escapeHTML(g.name)}</p>
+                            <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">${escapeHTML(g.description)}</p>
+                        </button>
                     `).join('');
             }
 
@@ -2340,10 +2585,29 @@
             updateUserUI();
         }
 
-        async function loadSpacesFromSupabase() {
-            const { data } = await sbClient.from("leaf_spaces").select("*").limit(12);
-            LEAF_SPACES = data || [];
-            renderCommunities();
+        async function loadGroupsAndCommunitiesFromSupabase() {
+            const { data } = await sbClient.from("leaf_spaces").select("*").limit(50);
+            const fromDb = (data || []).map(row => ({
+                id: String(row.id),
+                name: row.name || row.title || "Leaf Space",
+                kind: row.kind === "Group" ? "Group" : "Community",
+                privacy: row.privacy || "Public",
+                category: row.category || "Leaf Space",
+                description: row.description || "Active community space on LeafSocial."
+            }));
+
+            const localGroups = JSON.parse(localStorage.getItem('leaf_custom_groups') || '[]');
+            const seenIds = new Set(fromDb.map(g => String(g.id)));
+            const merged = [...fromDb];
+            localGroups.forEach(g => {
+                if (!seenIds.has(String(g.id))) {
+                    seenIds.add(String(g.id));
+                    merged.unshift(g);
+                }
+            });
+
+            GROUPS_AND_COMMUNITIES = merged;
+            renderGroupsAndCommunities();
         }
 
         async function loadStoriesFromSupabase() {
@@ -2358,6 +2622,224 @@
                 reaction: ""
             }));
             renderStories();
+        }
+
+        // --- Groups & Communities Feature ---
+        function openCreateGroupModal() {
+            document.getElementById('cg-name').value = "";
+            document.getElementById('cg-type').value = "Group";
+            document.getElementById('cg-privacy').value = "Public";
+            document.getElementById('cg-category').value = "";
+            document.getElementById('cg-description').value = "";
+            const m = document.getElementById('create-group-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCreateGroupModal() {
+            const m = document.getElementById('create-group-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function createGroupOrCommunity(event) {
+            event.preventDefault();
+            const name = document.getElementById('cg-name').value.trim();
+            const kind = document.getElementById('cg-type').value;
+            const privacy = document.getElementById('cg-privacy').value;
+            const category = document.getElementById('cg-category').value.trim() || "General";
+            const description = document.getElementById('cg-description').value.trim();
+
+            if (!name || !description) return;
+
+            let newId = `grp-${Date.now()}`;
+            if (currentUser?.id && !String(currentUser.id).startsWith('local-')) {
+                const { data } = await sbClient.from("leaf_spaces").insert([{
+                    name,
+                    title: name,
+                    category,
+                    description
+                }]).select().single();
+                if (data?.id) newId = String(data.id);
+            }
+
+            const newItem = {
+                id: newId,
+                name,
+                kind,
+                privacy,
+                category,
+                description
+            };
+
+            const existingLocal = JSON.parse(localStorage.getItem('leaf_custom_groups') || '[]');
+            existingLocal.unshift(newItem);
+            localStorage.setItem('leaf_custom_groups', JSON.stringify(existingLocal));
+
+            joinedGroupIds.add(newId);
+            localStorage.setItem('leaf_joined_groups', JSON.stringify([...joinedGroupIds]));
+
+            GROUPS_AND_COMMUNITIES.unshift(newItem);
+            activeGroupId = newId;
+            closeCreateGroupModal();
+            renderGroupsAndCommunities();
+            openGroupSpace(newId);
+            updateUserUI();
+            showToast(`${kind} "${name}" created and joined!`);
+        }
+
+        function setGroupFilter(filterVal) {
+            groupFilter = filterVal;
+            document.querySelectorAll('.gfilter-btn').forEach(btn => {
+                const active = btn.dataset.gfilter === filterVal;
+                btn.className = active
+                    ? "gfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition"
+                    : "gfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
+            });
+            renderGroupsAndCommunities();
+        }
+
+        function toggleJoinGroup(groupId) {
+            const idStr = String(groupId);
+            if (joinedGroupIds.has(idStr)) {
+                joinedGroupIds.delete(idStr);
+                showToast("Left group/community.");
+            } else {
+                joinedGroupIds.add(idStr);
+                showToast("Joined group/community!");
+            }
+            localStorage.setItem('leaf_joined_groups', JSON.stringify([...joinedGroupIds]));
+            renderGroupsAndCommunities();
+            updateUserUI();
+        }
+
+        function openGroupSpace(groupId) {
+            const item = GROUPS_AND_COMMUNITIES.find(g => String(g.id) === String(groupId));
+            if (!item) return;
+            activeGroupId = String(item.id);
+            document.getElementById('ag-type-badge').textContent = item.kind;
+            document.getElementById('ag-privacy-badge').textContent = `${item.privacy} • ${item.category}`;
+            document.getElementById('ag-name').textContent = item.name;
+            document.getElementById('ag-desc').textContent = item.description;
+            document.getElementById('ag-post-input').value = "";
+            document.getElementById('active-group-panel').classList.remove('hidden');
+            renderGroupPosts(activeGroupId);
+            lucide.createIcons();
+        }
+
+        function closeActiveGroupPanel() {
+            activeGroupId = null;
+            document.getElementById('active-group-panel').classList.add('hidden');
+        }
+
+        function publishGroupPost(event) {
+            event.preventDefault();
+            if (!activeGroupId) return;
+            const input = document.getElementById('ag-post-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const { displayName } = getResolvedProfileData();
+            if (!groupPostsMap[activeGroupId]) groupPostsMap[activeGroupId] = [];
+            groupPostsMap[activeGroupId].unshift({
+                id: `gp-${Date.now()}`,
+                author: displayName,
+                text,
+                time: "Just now"
+            });
+            localStorage.setItem('leaf_group_posts', JSON.stringify(groupPostsMap));
+            input.value = "";
+            renderGroupPosts(activeGroupId);
+            showToast("Posted to space!");
+        }
+
+        function renderGroupPosts(groupId) {
+            const list = document.getElementById('ag-posts-list');
+            const posts = groupPostsMap[groupId] || [];
+            if (posts.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400">No posts in this space yet. Start the conversation above.</p>`;
+                return;
+            }
+            list.innerHTML = posts.map(p => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-900">${escapeHTML(p.author)}</span>
+                        <span class="text-[11px] text-slate-400">${escapeHTML(p.time)}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 mt-1 whitespace-pre-line">${escapeHTML(p.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderGroupsAndCommunities() {
+            const grid = document.getElementById('communities-grid');
+            const sidebarList = document.getElementById('sidebar-spaces-list');
+            const badge = document.getElementById('groups-count-badge');
+
+            if (badge) badge.textContent = GROUPS_AND_COMMUNITIES.length;
+
+            if (GROUPS_AND_COMMUNITIES.length === 0) {
+                sidebarList.innerHTML = `<p class="text-xs text-slate-400">No spaces yet.</p>`;
+            } else {
+                sidebarList.innerHTML = GROUPS_AND_COMMUNITIES.slice(0, 5).map(s => `
+                    <button onclick="switchTab('communities'); openGroupSpace('${escapeHTML(String(s.id))}');" class="w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-leaf-50 transition text-left">
+                        <div class="w-8 h-8 rounded-xl bg-[#14532D] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                            ${escapeHTML(getInitials(s.name))}
+                        </div>
+                        <span class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(s.name)}</span>
+                    </button>
+                `).join('');
+            }
+
+            const filtered = GROUPS_AND_COMMUNITIES.filter(g => {
+                const q = currentSearch.toLowerCase();
+                const matchesSearch = !q ||
+                    g.name.toLowerCase().includes(q) ||
+                    g.description.toLowerCase().includes(q) ||
+                    g.category.toLowerCase().includes(q);
+                if (!matchesSearch) return false;
+                if (groupFilter === "all") return true;
+                if (groupFilter === "joined") return joinedGroupIds.has(String(g.id));
+                return g.kind === groupFilter;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/70 col-span-2">
+                        <p class="text-sm font-bold text-slate-800">No groups or communities found</p>
+                        <p class="text-xs text-slate-500 mt-1">Click "Create Group / Community" to start one.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => {
+                const isJoined = joinedGroupIds.has(String(c.id));
+                const postCount = (groupPostsMap[String(c.id)] || []).length;
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-1 rounded-full">${escapeHTML(c.kind)} • ${escapeHTML(c.category)}</span>
+                                <span class="text-[11px] font-medium text-slate-400">${escapeHTML(c.privacy)}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-base text-slate-900 mt-2.5">${escapeHTML(c.name)}</h3>
+                            <p class="text-xs text-slate-600 mt-1">${escapeHTML(c.description)}</p>
+                            <p class="text-[11px] text-slate-400 mt-2">${postCount} ${postCount === 1 ? 'post' : 'posts'}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openGroupSpace('${escapeHTML(String(c.id))}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 transition">
+                                Open Space
+                            </button>
+                            <button type="button" onclick="toggleJoinGroup('${escapeHTML(String(c.id))}')" class="py-2 px-3.5 rounded-xl text-xs font-semibold transition ${isJoined ? 'bg-slate-100 hover:bg-slate-200 text-slate-800' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'}">
+                                ${isJoined ? 'Joined' : 'Join'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
         }
 
         // --- Profile Friends / Family / Acquaintances ---
@@ -3019,40 +3501,6 @@
             lucide.createIcons();
         }
 
-        function renderCommunities() {
-            const grid = document.getElementById('communities-grid');
-            const sidebarList = document.getElementById('sidebar-spaces-list');
-
-            if (LEAF_SPACES.length === 0) {
-                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2">No spaces found.</p>`;
-                sidebarList.innerHTML = `<p class="text-xs text-slate-400">No spaces yet.</p>`;
-                return;
-            }
-
-            sidebarList.innerHTML = LEAF_SPACES.slice(0, 4).map(s => `
-                <button onclick="switchTab('communities')" class="w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-leaf-50 transition text-left">
-                    <div class="w-8 h-8 rounded-xl bg-[#14532D] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        ${escapeHTML((s.name || s.title || 'LS').slice(0, 2).toUpperCase())}
-                    </div>
-                    <span class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(s.name || s.title || 'Leaf Space')}</span>
-                </button>
-            `).join('');
-
-            grid.innerHTML = LEAF_SPACES.map(c => `
-                <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
-                    <div>
-                        <span class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-1 rounded-full">${escapeHTML(c.category || 'Leaf Space')}</span>
-                        <h3 class="font-display font-bold text-base text-slate-900 mt-2">${escapeHTML(c.name || c.title || 'Leaf Space')}</h3>
-                        <p class="text-xs text-slate-600 mt-1">${escapeHTML(c.description || 'Active community space on LeafSocial.')}</p>
-                    </div>
-                    <button onclick="showToast('Joined ${escapeHTML(c.name || c.title || 'Space')}!')" class="w-full py-2 rounded-xl text-xs font-semibold bg-[#14532D] hover:bg-[#1B4332] text-white transition">
-                        Join Space
-                    </button>
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
-
         function renderNotifications() {
             const list = document.getElementById('notifications-list');
             const unreadCount = NOTIFICATIONS.filter(n => n.unread).length;
@@ -3064,8 +3512,8 @@
             list.innerHTML = NOTIFICATIONS.map(n => `
                 <div class="flex items-start justify-between gap-3 p-3 rounded-xl ${n.unread ? 'bg-leaf-50/80 border border-leaf-200/60' : 'bg-slate-50'}">
                     <div>
-                        <p class="text-sm text-slate-800 ${n.unread ? 'font-semibold' : ''}">${n.text}</p>
-                        <p class="text-xs text-slate-400 mt-0.5">${n.time}</p>
+                        <p class="text-sm text-slate-800 ${n.unread ? 'font-semibold' : ''}">${escapeHTML(n.text)}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(n.time)}</p>
                     </div>
                 </div>
             `).join('');
@@ -3192,6 +3640,10 @@
 
         function handleSearch(query) {
             currentSearch = query;
+            if (!document.getElementById('view-communities').classList.contains('hidden')) {
+                renderGroupsAndCommunities();
+                return;
+            }
             if (document.getElementById('view-home').classList.contains('hidden')) switchTab('home');
             renderPosts();
         }
