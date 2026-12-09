@@ -1955,6 +1955,8 @@
             document.getElementById('cs-preview-caption').textContent = val || "Your story caption appears here...";
         }
 
+        let isPublishingStory = false;
+
         async function publishStory(event) {
             event.preventDefault();
             if (isPublishingStory) return;
@@ -1998,9 +2000,10 @@
 
         function renderStories() {
             const container = document.getElementById('stories-container');
+            if (!container) return;
             const addCard = container.firstElementChild;
             container.innerHTML = '';
-            container.appendChild(addCard);
+            if (addCard) container.appendChild(addCard);
 
             STORIES.forEach((story, idx) => {
                 const card = document.createElement('div');
@@ -2362,7 +2365,8 @@
                 .order("created_at", { ascending: false });
 
             if (error) {
-                document.getElementById('feed-status-label').textContent = "Could not load posts";
+                const label = document.getElementById('feed-status-label');
+                if (label) label.textContent = "Could not load posts";
                 return;
             }
 
@@ -2406,7 +2410,6 @@
         let cachedRpcSpaces = null;
 
         async function fetchDirectoryDirect() {
-            // Direct GET to PostgREST RPC using clean anon key (bypasses any stale auth JWT in localStorage)
             const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_leafsocial_directory`, {
                 method: "GET",
                 headers: {
@@ -2436,7 +2439,6 @@
                 }
             } catch (e) {
                 lastProfilesDebugMsg = `${e?.message || e}`;
-                // Fallback direct table fetch with clean anon headers
                 try {
                     const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*&limit=100`, {
                         headers: {
@@ -2613,7 +2615,7 @@
             try {
                 const res = await sbClient.from("stories").select("*").order("created_at", { ascending: false }).limit(20);
                 data = res.data || [];
-            } catch (e) { data = []; }
+            } catch (_e) { data = []; }
             STORIES = (data || []).map(s => ({
                 id: s.id,
                 user: s.author_name || s.user_name || "Leaf Member",
@@ -2890,7 +2892,8 @@
         }
 
         function renderAllPeopleViews() {
-            document.getElementById('friends-count-badge').textContent = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key)).length;
+            const badge = document.getElementById('friends-count-badge');
+            if (badge) badge.textContent = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key)).length;
             renderOnlineFriendsSidebar();
             renderFriendsGrid();
             renderOwnProfileFriends();
@@ -2899,7 +2902,6 @@
 
         // --- Post Publishing, Reactions, Comments & Shares ---
         let isPublishingPost = false;
-        let isPublishingStory = false;
 
         async function publishPost() {
             if (isPublishingPost) return;
@@ -3025,6 +3027,7 @@
         // --- Friends Tab, Online Sidebar & Chat ---
         function renderOnlineFriendsSidebar() {
             const box = document.getElementById('online-friends-sidebar');
+            if (!box) return;
             const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
             const online = visible.filter(f => f.online);
             const list = online.length > 0 ? online : visible.slice(0, 8);
@@ -3056,6 +3059,7 @@
 
         function renderFriendsGrid() {
             const grid = document.getElementById('friends-grid');
+            if (!grid) return;
             const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
 
             if (visible.length === 0) {
@@ -3095,6 +3099,7 @@
 
         function renderMessagesContacts() {
             const list = document.getElementById('messages-contacts-list');
+            if (!list) return;
             const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
             if (visible.length === 0) {
                 list.innerHTML = `<p class="p-5 text-xs text-slate-400">No contacts available.</p>`;
@@ -3123,7 +3128,8 @@
         }
 
         function openChatWithIndex(idx) {
-            activeChatIndex = idx % FRIENDS_LIST.length;
+            if (FRIENDS_LIST.length === 0) return;
+            activeChatIndex = ((idx % FRIENDS_LIST.length) + FRIENDS_LIST.length) % FRIENDS_LIST.length;
             const friend = FRIENDS_LIST[activeChatIndex];
             document.getElementById('chat-peer-name').textContent = friend.name;
             document.getElementById('chat-peer-avatar').src = friend.avatar;
@@ -3140,12 +3146,14 @@
 
         function closeChatDock() {
             const dock = document.getElementById('chat-dock');
+            if (!dock) return;
             dock.classList.add('hidden');
             dock.classList.remove('flex');
         }
 
         function renderChatThread(peerKey) {
             const box = document.getElementById('chat-messages-box');
+            if (!box) return;
             const msgs = chatThreads[peerKey] || [];
             if (msgs.length === 0) {
                 box.innerHTML = `<p class="text-center text-slate-400 py-6">No messages yet. Say hi!</p>`;
@@ -3180,6 +3188,7 @@
 
         function renderPosts() {
             const container = document.getElementById('feed-container');
+            if (!container) return;
             const savedCount = POSTS.filter(p => p.saved).length;
             const savedBadge = document.getElementById('saved-count-badge');
             if (savedBadge) savedBadge.textContent = savedCount;
@@ -3199,7 +3208,8 @@
                 return matchesFilter && matchesQuery;
             });
 
-            document.getElementById('feed-status-label').textContent = `${filtered.length} posts in feed`;
+            const statusLabel = document.getElementById('feed-status-label');
+            if (statusLabel) statusLabel.textContent = `${filtered.length} posts in feed`;
 
             if (filtered.length === 0) {
                 container.innerHTML = `
@@ -3302,12 +3312,13 @@
         function renderCommunities() {
             const grid = document.getElementById('communities-grid');
             const sidebarList = document.getElementById('sidebar-spaces-list');
+            if (!grid || !sidebarList) return;
 
             if (LEAF_SPACES.length === 0) {
                 grid.innerHTML = `
                     <div class="col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70 space-y-2.5">
                         <p class="text-sm font-bold text-slate-800">No groups or communities visible yet</p>
-                        <p class="text-xs text-slate-500">Make sure your Supabase <code class="bg-slate-100 px-1.5 py-0.5 rounded">public.leaf_spaces</code> (or <code class="bg-slate-100 px-1.5 py-0.5 rounded">communities</code> / <code class="bg-slate-100 px-1.5 py-0.5 rounded">groups</code>) table has a SELECT RLS policy allowing reads, or create a new group above.</p>
+                        <p class="text-xs text-slate-500">Make sure your Supabase <code class="bg-slate-100 px-1.5 py-0.5 rounded">public.leaf_spaces</code> table has a SELECT RLS policy allowing reads, or create a new group above.</p>
                         ${lastSpacesDebugMsg ? `<p class="text-[11px] font-mono text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 break-all">${escapeHTML(lastSpacesDebugMsg)}</p>` : ''}
                         <div class="flex flex-wrap gap-2 pt-1">
                             <button onclick="loadSpacesFromSupabase()" class="px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-semibold">Refresh Groups</button>
@@ -3335,7 +3346,7 @@
                     <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-1 rounded-full">${escapeHTML(c.category || (c._sourceTable === 'groups' ? 'Group' : 'Community'))}</span>
+                                <span class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-1 rounded-full">${escapeHTML(c.category || 'Community')}</span>
                                 ${isJoined ? `<span class="text-[11px] font-bold text-[#166534]">Joined ✓</span>` : ''}
                             </div>
                             <h3 class="font-display font-bold text-base text-slate-900 mt-2">${escapeHTML(title)}</h3>
@@ -3352,6 +3363,7 @@
 
         function renderNotifications() {
             const list = document.getElementById('notifications-list');
+            if (!list) return;
             const unreadCount = NOTIFICATIONS.filter(n => n.unread).length;
             const badge = document.getElementById('notif-badge');
             if (badge) {
@@ -3361,8 +3373,8 @@
             list.innerHTML = NOTIFICATIONS.map(n => `
                 <div class="flex items-start justify-between gap-3 p-3 rounded-xl ${n.unread ? 'bg-leaf-50/80 border border-leaf-200/60' : 'bg-slate-50'}">
                     <div>
-                        <p class="text-sm text-slate-800 ${n.unread ? 'font-semibold' : ''}">${n.text}</p>
-                        <p class="text-xs text-slate-400 mt-0.5">${n.time}</p>
+                        <p class="text-sm text-slate-800 ${n.unread ? 'font-semibold' : ''}">${escapeHTML(n.text)}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(n.time)}</p>
                     </div>
                 </div>
             `).join('');
@@ -3409,6 +3421,7 @@
 
         function showToast(message) {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             toast.className = "pointer-events-auto flex items-center gap-2 bg-[#14532D] text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg transition-all duration-300 translate-y-2 opacity-0";
             toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
@@ -3423,6 +3436,7 @@
         function focusComposer() {
             switchTab('home');
             const input = document.getElementById('post-input');
+            if (!input) return;
             input.scrollIntoView({ behavior: 'smooth', block: 'center' });
             input.focus();
         }
@@ -3430,6 +3444,7 @@
         function toggleComposerDrawer(drawerId) {
             ['image-preset-picker', 'mood-picker'].forEach(id => {
                 const el = document.getElementById(id);
+                if (!el) return;
                 if (id === drawerId) el.classList.toggle('hidden');
                 else el.classList.add('hidden');
             });
@@ -3501,6 +3516,7 @@
         function updateFilterPills() {
             const allBtn = document.getElementById('pill-all');
             const savedBtn = document.getElementById('pill-saved');
+            if (!allBtn || !savedBtn) return;
             if (currentFilter === 'all') {
                 allBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition";
                 savedBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
@@ -3519,6 +3535,7 @@
         function toggleMobileSidebar() {
             const drawer = document.getElementById('mobile-drawer');
             const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (!drawer || !backdrop) return;
             const isOpen = !drawer.classList.contains('-translate-x-full');
             drawer.classList.toggle('-translate-x-full', isOpen);
             backdrop.classList.toggle('hidden', isOpen);
