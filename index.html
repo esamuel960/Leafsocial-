@@ -42,57 +42,48 @@
         .thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .thin-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
 
-        @keyframes leafWindSway {
+        @keyframes leafTaskWind {
             0%, 100% {
-                transform: rotate(-3.5deg) translateY(0px) translateX(0px);
+                transform: rotate(-10deg) translateY(0px) translateX(0px);
             }
             25% {
-                transform: rotate(4.5deg) translateY(-3px) translateX(2.5px);
+                transform: rotate(12deg) translateY(-3px) translateX(3px);
             }
             50% {
-                transform: rotate(-1.5deg) translateY(-5px) translateX(4px);
+                transform: rotate(-6deg) translateY(-5px) translateX(5px);
             }
             75% {
-                transform: rotate(3.5deg) translateY(-2px) translateX(1.5px);
+                transform: rotate(10deg) translateY(-2px) translateX(2px);
             }
         }
 
-        @keyframes leafBreezeGlow {
-            0%, 100% {
-                box-shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.22);
-            }
-            50% {
-                box-shadow: 0 14px 32px -4px rgba(74, 222, 128, 0.45), 0 0 0 1px rgba(187, 247, 208, 0.4);
-            }
-        }
-
-        @keyframes authPageEntrance {
-            0% {
-                opacity: 0;
-                transform: translateY(14px) scale(0.99);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .leaf-wind-sway {
+        .leaf-task-loader-sway {
             transform-origin: 22% 84%;
-            animation: leafWindSway 6.5s ease-in-out infinite;
+            animation: leafTaskWind 1.8s ease-in-out infinite;
             will-change: transform;
-        }
-
-        .leaf-logo-badge-wind {
-            animation: leafBreezeGlow 6.5s ease-in-out infinite;
-        }
-
-        .auth-gate-enter {
-            animation: authPageEntrance 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
     </style>
 </head>
 <body class="bg-[#F0F2F5] text-slate-900 font-sans antialiased selection:bg-leaf-800 selection:text-white">
+
+    <!-- Task Loading Indicator (Moving Leaf in Wind) -->
+    <div id="leaf-task-loader" class="fixed top-4 right-4 z-[60] hidden items-center gap-2.5 bg-[#14532D]/95 backdrop-blur-xs text-white pl-3 pr-4 py-2 rounded-full shadow-xl border border-leaf-500/40 pointer-events-none">
+        <div class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 48 48" class="w-5 h-5 leaf-task-loader-sway" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="loaderLeafBody" x1="8" y1="40" x2="40" y2="8" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#22C55E"/>
+                        <stop offset="55%" stop-color="#86EFAC"/>
+                        <stop offset="100%" stop-color="#DCFCE7"/>
+                    </linearGradient>
+                </defs>
+                <path d="M7.5 41.5C9.5 38.8 12.2 36.2 15 33.8" stroke="#BBF7D0" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M13.5 34.5C11.2 24.5 18.8 11.2 39.5 8.5C38.2 28.8 25.5 37.8 13.5 34.5Z" fill="url(#loaderLeafBody)"/>
+                <path d="M13.8 34.2C21.5 26.2 29.8 17.8 38.2 9.8" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <span id="leaf-task-loader-text" class="text-xs font-semibold tracking-wide text-leaf-50">Loading...</span>
+    </div>
 
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -101,7 +92,7 @@
     <!-- STANDALONE UNIFIED SIGN UP / SIGN IN PAGE (NO OTHER PAGES VISIBLE)    -->
     <!-- ===================================================================== -->
     <section id="view-auth" class="min-h-screen w-full bg-gradient-to-br from-leaf-950 via-leaf-900 to-leaf-800 flex items-center justify-center p-3 sm:p-6">
-        <div class="auth-gate-enter w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-white/20 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-white/20 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             <!-- Left Poster Column -->
             <div class="lg:col-span-6 bg-gradient-to-br from-leaf-950 via-leaf-900 to-leaf-800 text-white p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
                 <div class="pointer-events-none absolute -top-14 -right-14 w-52 h-52 rounded-full bg-leaf-500/20 blur-2xl"></div>
@@ -110,8 +101,8 @@
                 <div class="relative z-10 space-y-4">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/25 flex items-center justify-center shrink-0 leaf-logo-badge-wind">
-                                <svg viewBox="0 0 48 48" class="w-8 h-8 leaf-wind-sway" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/25 flex items-center justify-center shrink-0">
+                                <svg viewBox="0 0 48 48" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <defs>
                                         <linearGradient id="authLeafBody" x1="8" y1="40" x2="40" y2="8" gradientUnits="userSpaceOnUse">
                                             <stop offset="0%" stop-color="#15803D"/>
@@ -629,7 +620,7 @@
                     </button>
                     <a href="#" onclick="switchTab('home'); return false;" class="flex items-center gap-2 group shrink-0">
                         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#1B4332] flex items-center justify-center text-white shadow-sm border border-leaf-700/40">
-                            <svg viewBox="0 0 48 48" class="w-7 h-7 leaf-wind-sway" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <svg viewBox="0 0 48 48" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="hdrLeafBody" x1="8" y1="40" x2="40" y2="8" gradientUnits="userSpaceOnUse">
                                         <stop offset="0%" stop-color="#16A34A"/>
@@ -1849,11 +1840,13 @@
 
         async function handleInlineSignIn(event) {
             event.preventDefault();
+            showTaskLoader("Signing in...");
             const email = document.getElementById('si-email').value.trim();
             const password = document.getElementById('si-password').value;
             if (!email || !password) return showToast("Enter your email and password.");
 
             const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+            hideTaskLoader();
             if (error) return showToast(error.message);
 
             currentUser = data?.user || null;
@@ -2409,6 +2402,7 @@
         let lastProfilesDebugMsg = "";
 
         async function loadFriendsAndMembers() {
+            showTaskLoader("Loading members...");
             let profData = [];
             lastProfilesDebugMsg = "";
             try {
@@ -2487,12 +2481,14 @@
 
             renderAllPeopleViews();
             updateUserUI();
+            hideTaskLoader();
         }
 
         let lastSpacesDebugMsg = "";
         let joinedSpaceIds = new Set(JSON.parse(localStorage.getItem('leaf_joined_spaces') || '[]'));
 
         async function loadSpacesFromSupabase() {
+            showTaskLoader("Loading groups...");
             lastSpacesDebugMsg = "";
             const candidateTables = ["leaf_spaces", "communities", "groups"];
             let collected = [];
@@ -2522,6 +2518,7 @@
             }
             LEAF_SPACES = collected;
             renderCommunities();
+            hideTaskLoader();
         }
 
         function openCreateSpaceModal() {
@@ -2904,8 +2901,10 @@
                 author_id: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null
             };
 
+            showTaskLoader("Publishing post...");
             const { data, error } = await sbClient.from("posts").insert([payload]).select().single();
-            if (error) return showToast("Could not post: " + error.message);
+            hideTaskLoader();
+            if (error) { isPublishingPost = false; return showToast("Could not post: " + error.message); }
 
             POSTS.unshift({
                 id: data.id,
@@ -3348,6 +3347,29 @@
             NOTIFICATIONS.forEach(n => n.unread = false);
             renderNotifications();
             showToast("All notifications marked as read");
+        }
+
+        // --- Task Loading Indicator ---
+        let activeTaskCount = 0;
+        function showTaskLoader(label = "Working...") {
+            activeTaskCount += 1;
+            const el = document.getElementById('leaf-task-loader');
+            const txt = document.getElementById('leaf-task-loader-text');
+            if (txt) txt.textContent = label;
+            if (el) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+        }
+        function hideTaskLoader() {
+            activeTaskCount = Math.max(0, activeTaskCount - 1);
+            if (activeTaskCount === 0) {
+                const el = document.getElementById('leaf-task-loader');
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            }
         }
 
         // --- Helpers ---
