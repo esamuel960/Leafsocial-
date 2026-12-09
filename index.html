@@ -41,6 +41,55 @@
         .thin-scrollbar::-webkit-scrollbar { width: 6px; }
         .thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .thin-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+
+        @keyframes leafWindSway {
+            0%, 100% {
+                transform: rotate(-3.5deg) translateY(0px) translateX(0px);
+            }
+            25% {
+                transform: rotate(4.5deg) translateY(-3px) translateX(2.5px);
+            }
+            50% {
+                transform: rotate(-1.5deg) translateY(-5px) translateX(4px);
+            }
+            75% {
+                transform: rotate(3.5deg) translateY(-2px) translateX(1.5px);
+            }
+        }
+
+        @keyframes leafBreezeGlow {
+            0%, 100% {
+                box-shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.22);
+            }
+            50% {
+                box-shadow: 0 14px 32px -4px rgba(74, 222, 128, 0.45), 0 0 0 1px rgba(187, 247, 208, 0.4);
+            }
+        }
+
+        @keyframes authPageEntrance {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.99);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .leaf-wind-sway {
+            transform-origin: 22% 84%;
+            animation: leafWindSway 6.5s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .leaf-logo-badge-wind {
+            animation: leafBreezeGlow 6.5s ease-in-out infinite;
+        }
+
+        .auth-gate-enter {
+            animation: authPageEntrance 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
     </style>
 </head>
 <body class="bg-[#F0F2F5] text-slate-900 font-sans antialiased selection:bg-leaf-800 selection:text-white">
@@ -52,7 +101,7 @@
     <!-- STANDALONE UNIFIED SIGN UP / SIGN IN PAGE (NO OTHER PAGES VISIBLE)    -->
     <!-- ===================================================================== -->
     <section id="view-auth" class="min-h-screen w-full bg-gradient-to-br from-leaf-950 via-leaf-900 to-leaf-800 flex items-center justify-center p-3 sm:p-6">
-        <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-white/20 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div class="auth-gate-enter w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-white/20 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             <!-- Left Poster Column -->
             <div class="lg:col-span-6 bg-gradient-to-br from-leaf-950 via-leaf-900 to-leaf-800 text-white p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
                 <div class="pointer-events-none absolute -top-14 -right-14 w-52 h-52 rounded-full bg-leaf-500/20 blur-2xl"></div>
@@ -60,18 +109,37 @@
 
                 <div class="relative z-10 space-y-4">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                                <svg viewBox="0 0 40 40" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <circle cx="29" cy="11" r="5" fill="#4ADE80" fill-opacity="0.35"/>
-                                    <path d="M10 30C10 18.5 19.5 10 31 10C31 21.5 22.5 31 11 31" stroke="#DCFCE7" stroke-width="2.5" stroke-linecap="round"/>
-                                    <path d="M10 30L24 16" stroke="#86EFAC" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M16 24V19M16 24H21" stroke="#DCFCE7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/25 flex items-center justify-center shrink-0 leaf-logo-badge-wind">
+                                <svg viewBox="0 0 48 48" class="w-8 h-8 leaf-wind-sway" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="authLeafBody" x1="8" y1="40" x2="40" y2="8" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#15803D"/>
+                                            <stop offset="48%" stop-color="#22C55E"/>
+                                            <stop offset="100%" stop-color="#BBF7D0"/>
+                                        </linearGradient>
+                                        <linearGradient id="authLeafShadow" x1="12" y1="36" x2="36" y2="12" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#052E16" stop-opacity="0.45"/>
+                                            <stop offset="100%" stop-color="#16A34A" stop-opacity="0.05"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M7.5 41.5C9.5 38.8 12.2 36.2 15 33.8" stroke="#A7F3D0" stroke-width="2.3" stroke-linecap="round"/>
+                                    <path d="M13.5 34.5C11.2 24.5 18.8 11.2 39.5 8.5C38.2 28.8 25.5 37.8 13.5 34.5Z" fill="url(#authLeafBody)"/>
+                                    <path d="M13.5 34.5C22.5 26 30.8 17.5 39.5 8.5C38.2 28.8 25.5 37.8 13.5 34.5Z" fill="url(#authLeafShadow)"/>
+                                    <path d="M13.8 34.2C21.5 26.2 29.8 17.8 38.2 9.8" stroke="#ECFDF5" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.9"/>
+                                    <path d="M19.5 28.4C18.6 24.4 19.2 21.2 21.2 18.5" stroke="#DCFCE7" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.75"/>
+                                    <path d="M25.5 22.4C24.8 18.8 25.5 15.8 27.4 13.6" stroke="#DCFCE7" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.75"/>
+                                    <path d="M21.2 26.8C25.2 27.6 28.4 27 31.2 25.1" stroke="#DCFCE7" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.7"/>
+                                    <path d="M27.2 20.8C30.6 21.4 33.2 20.8 35.4 19.2" stroke="#DCFCE7" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.7"/>
+                                    <circle cx="29.5" cy="14.5" r="1.4" fill="#FFFFFF" fill-opacity="0.85"/>
                                 </svg>
                             </div>
-                            <span class="font-display font-extrabold text-xl tracking-tight text-white">
-                                leaf<span class="text-leaf-500">social</span>
-                            </span>
+                            <div>
+                                <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white block leading-none">
+                                    leaf<span class="text-leaf-400">social</span>
+                                </span>
+                                <span class="text-[10px] font-medium tracking-wider uppercase text-leaf-200/80">Grow Together</span>
+                            </div>
                         </div>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-leaf-100 text-[11px] font-semibold">
                             <i data-lucide="shield" class="w-3.5 h-3.5 text-leaf-500"></i>
@@ -208,6 +276,44 @@
     <!-- MAIN APP SHELL (HIDDEN ON SIGN UP / SIGN IN PAGE)                     -->
     <!-- ===================================================================== -->
     <div id="app-shell" class="hidden">
+
+        <!-- CREATE GROUP / COMMUNITY MODAL -->
+        <div id="create-space-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] px-5 py-4 text-white flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display font-bold text-lg">Create Group or Community</h2>
+                        <p class="text-xs text-leaf-100">Start a new space for members to connect</p>
+                    </div>
+                    <button type="button" onclick="closeCreateSpaceModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <form onsubmit="createNewSpace(event)" class="p-5 space-y-4">
+                    <div>
+                        <label for="space-name-input" class="block text-xs font-bold text-slate-700 mb-1">Group / Community Name</label>
+                        <input id="space-name-input" type="text" required placeholder="e.g., Lagos Creators & Builders" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="space-category-input" class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                        <select id="space-category-input" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm bg-white">
+                            <option value="Community">Community</option>
+                            <option value="Group">Group</option>
+                            <option value="Interest Club">Interest Club</option>
+                            <option value="Local Circle">Local Circle</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="space-desc-input" class="block text-xs font-bold text-slate-700 mb-1">Description</label>
+                        <textarea id="space-desc-input" rows="3" placeholder="What is this group or community about?" class="w-full rounded-xl border border-slate-300 focus:border-[#14532D] focus:outline-none px-3.5 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeCreateSpaceModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold">Create Group</button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         <!-- CREATE STORY MODAL -->
         <div id="create-story-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
@@ -522,12 +628,27 @@
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                     <a href="#" onclick="switchTab('home'); return false;" class="flex items-center gap-2 group shrink-0">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#1B4332] flex items-center justify-center text-white shadow-sm">
-                            <svg viewBox="0 0 40 40" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="29" cy="11" r="5" fill="#4ADE80" fill-opacity="0.35"/>
-                                <path d="M10 30C10 18.5 19.5 10 31 10C31 21.5 22.5 31 11 31" stroke="#DCFCE7" stroke-width="2.5" stroke-linecap="round"/>
-                                <path d="M10 30L24 16" stroke="#86EFAC" stroke-width="2.2" stroke-linecap="round"/>
-                                <path d="M16 24V19M16 24H21" stroke="#DCFCE7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#1B4332] flex items-center justify-center text-white shadow-sm border border-leaf-700/40">
+                            <svg viewBox="0 0 48 48" class="w-7 h-7 leaf-wind-sway" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="hdrLeafBody" x1="8" y1="40" x2="40" y2="8" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#16A34A"/>
+                                        <stop offset="52%" stop-color="#4ADE80"/>
+                                        <stop offset="100%" stop-color="#DCFCE7"/>
+                                    </linearGradient>
+                                    <linearGradient id="hdrLeafShadow" x1="12" y1="36" x2="36" y2="12" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#052E16" stop-opacity="0.4"/>
+                                        <stop offset="100%" stop-color="#15803D" stop-opacity="0.05"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M7.5 41.5C9.5 38.8 12.2 36.2 15 33.8" stroke="#BBF7D0" stroke-width="2.3" stroke-linecap="round"/>
+                                <path d="M13.5 34.5C11.2 24.5 18.8 11.2 39.5 8.5C38.2 28.8 25.5 37.8 13.5 34.5Z" fill="url(#hdrLeafBody)"/>
+                                <path d="M13.5 34.5C22.5 26 30.8 17.5 39.5 8.5C38.2 28.8 25.5 37.8 13.5 34.5Z" fill="url(#hdrLeafShadow)"/>
+                                <path d="M13.8 34.2C21.5 26.2 29.8 17.8 38.2 9.8" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.92"/>
+                                <path d="M19.5 28.4C18.6 24.4 19.2 21.2 21.2 18.5" stroke="#ECFDF5" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.8"/>
+                                <path d="M25.5 22.4C24.8 18.8 25.5 15.8 27.4 13.6" stroke="#ECFDF5" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.8"/>
+                                <path d="M21.2 26.8C25.2 27.6 28.4 27 31.2 25.1" stroke="#ECFDF5" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.75"/>
+                                <circle cx="29.5" cy="14.5" r="1.4" fill="#FFFFFF" fill-opacity="0.9"/>
                             </svg>
                         </div>
                         <span class="font-display font-extrabold text-xl tracking-tight text-[#14532D] hidden sm:inline">
@@ -549,7 +670,7 @@
                         <i data-lucide="users" class="w-6 h-6"></i>
                         <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
                     </button>
-                    <button onclick="switchTab('communities')" data-nav="communities" title="Spaces" class="nav-tab relative flex-1 h-full flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-xl my-1 transition">
+                    <button onclick="switchTab('communities')" data-nav="communities" title="Groups & Communities" class="nav-tab relative flex-1 h-full flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-xl my-1 transition">
                         <i data-lucide="sprout" class="w-6 h-6"></i>
                         <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-[3px] bg-[#14532D] rounded-t-full"></span>
                     </button>
@@ -599,7 +720,7 @@
                 </button>
                 <button onclick="switchTab('communities')" data-nav-mobile="communities" class="mobile-nav-tab flex-1 py-2 flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 border-b-2 border-transparent">
                     <i data-lucide="sprout" class="w-4 h-4"></i>
-                    <span>Spaces</span>
+                    <span>Groups</span>
                 </button>
                 <button onclick="switchTab('profile')" data-nav-mobile="profile" class="mobile-nav-tab flex-1 py-2 flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 border-b-2 border-transparent">
                     <i data-lucide="user" class="w-4 h-4"></i>
@@ -666,7 +787,7 @@
                             <div class="w-9 h-9 rounded-full bg-leaf-100 text-[#14532D] flex items-center justify-center shrink-0">
                                 <i data-lucide="sprout" class="w-4 h-4"></i>
                             </div>
-                            <span>Leaf Spaces</span>
+                            <span>Groups & Communities</span>
                         </button>
 
                         <button onclick="filterFeed('saved')" class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-leaf-50 text-slate-800 font-semibold text-sm transition">
@@ -811,11 +932,17 @@
                         <div id="messages-contacts-list" class="divide-y divide-slate-100"></div>
                     </div>
 
-                    <!-- COMMUNITIES VIEW -->
+                    <!-- COMMUNITIES & GROUPS VIEW -->
                     <div id="view-communities" class="hidden space-y-4">
-                        <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] rounded-2xl p-6 text-white shadow-md">
-                            <h1 class="font-display text-xl font-bold">Leaf Spaces</h1>
-                            <p class="text-sm text-leaf-100 mt-1">Community spaces on LeafSocial.</p>
+                        <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h1 class="font-display text-xl font-bold">Groups & Communities</h1>
+                                <p class="text-sm text-leaf-100 mt-1">Explore your LeafSocial groups, clubs, and community spaces.</p>
+                            </div>
+                            <button type="button" onclick="openCreateSpaceModal()" class="px-4 py-2.5 rounded-xl bg-white text-[#14532D] hover:bg-leaf-50 font-display font-bold text-xs sm:text-sm shadow-xs inline-flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Create Group</span>
+                            </button>
                         </div>
                         <div id="communities-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                     </div>
@@ -2362,9 +2489,100 @@
             updateUserUI();
         }
 
+        let lastSpacesDebugMsg = "";
+        let joinedSpaceIds = new Set(JSON.parse(localStorage.getItem('leaf_joined_spaces') || '[]'));
+
         async function loadSpacesFromSupabase() {
-            const { data } = await sbClient.from("leaf_spaces").select("*").limit(12);
-            LEAF_SPACES = data || [];
+            lastSpacesDebugMsg = "";
+            const candidateTables = ["leaf_spaces", "communities", "groups"];
+            let collected = [];
+            let errors = [];
+
+            for (const tbl of candidateTables) {
+                try {
+                    const { data, error } = await sbClient.from(tbl).select("*").limit(50);
+                    if (!error && Array.isArray(data) && data.length > 0) {
+                        data.forEach(item => {
+                            collected.push({
+                                ...item,
+                                _sourceTable: tbl,
+                                _uid: `${tbl}-${item.id || item.name || item.title || Math.random()}`
+                            });
+                        });
+                    } else if (error) {
+                        errors.push(`${tbl}: ${error.message}`);
+                    }
+                } catch (e) {
+                    errors.push(`${tbl}: ${e?.message || e}`);
+                }
+            }
+
+            if (collected.length === 0 && errors.length > 0) {
+                lastSpacesDebugMsg = errors.join(" | ");
+            }
+            LEAF_SPACES = collected;
+            renderCommunities();
+        }
+
+        function openCreateSpaceModal() {
+            const m = document.getElementById('create-space-modal');
+            if (!m) return;
+            document.getElementById('space-name-input').value = "";
+            document.getElementById('space-desc-input').value = "";
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCreateSpaceModal() {
+            const m = document.getElementById('create-space-modal');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function createNewSpace(event) {
+            event.preventDefault();
+            const name = document.getElementById('space-name-input').value.trim();
+            const category = document.getElementById('space-category-input').value;
+            const description = document.getElementById('space-desc-input').value.trim() || "Community space on LeafSocial.";
+            if (!name) return;
+
+            const payload = {
+                name,
+                category,
+                description,
+                created_by: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null
+            };
+
+            const { data, error } = await sbClient.from("leaf_spaces").insert([payload]).select().single();
+            if (error) {
+                showToast("Could not save to database: " + error.message);
+                return;
+            }
+
+            const newItem = {
+                ...(data || payload),
+                _sourceTable: "leaf_spaces",
+                _uid: `leaf_spaces-${data?.id || Date.now()}`
+            };
+            LEAF_SPACES.unshift(newItem);
+            joinedSpaceIds.add(newItem._uid);
+            localStorage.setItem('leaf_joined_spaces', JSON.stringify([...joinedSpaceIds]));
+            renderCommunities();
+            closeCreateSpaceModal();
+            showToast(`Created "${name}"!`);
+        }
+
+        function toggleJoinSpace(uid, title) {
+            if (joinedSpaceIds.has(uid)) {
+                joinedSpaceIds.delete(uid);
+                showToast(`Left ${title}`);
+            } else {
+                joinedSpaceIds.add(uid);
+                showToast(`Joined ${title}!`);
+            }
+            localStorage.setItem('leaf_joined_spaces', JSON.stringify([...joinedSpaceIds]));
             renderCommunities();
         }
 
@@ -3062,12 +3280,21 @@
             const sidebarList = document.getElementById('sidebar-spaces-list');
 
             if (LEAF_SPACES.length === 0) {
-                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2">No spaces found.</p>`;
-                sidebarList.innerHTML = `<p class="text-xs text-slate-400">No spaces yet.</p>`;
+                grid.innerHTML = `
+                    <div class="col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70 space-y-2.5">
+                        <p class="text-sm font-bold text-slate-800">No groups or communities visible yet</p>
+                        <p class="text-xs text-slate-500">Make sure your Supabase <code class="bg-slate-100 px-1.5 py-0.5 rounded">public.leaf_spaces</code> (or <code class="bg-slate-100 px-1.5 py-0.5 rounded">communities</code> / <code class="bg-slate-100 px-1.5 py-0.5 rounded">groups</code>) table has a SELECT RLS policy allowing reads, or create a new group above.</p>
+                        ${lastSpacesDebugMsg ? `<p class="text-[11px] font-mono text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 break-all">${escapeHTML(lastSpacesDebugMsg)}</p>` : ''}
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button onclick="loadSpacesFromSupabase()" class="px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-semibold">Refresh Groups</button>
+                            <button onclick="openCreateSpaceModal()" class="px-4 py-2 rounded-xl bg-leaf-50 text-[#14532D] border border-leaf-200 text-xs font-semibold">+ Create Group</button>
+                        </div>
+                    </div>`;
+                sidebarList.innerHTML = `<button onclick="switchTab('communities')" class="text-xs font-semibold text-[#166534] hover:underline">Open Groups & Communities</button>`;
                 return;
             }
 
-            sidebarList.innerHTML = LEAF_SPACES.slice(0, 4).map(s => `
+            sidebarList.innerHTML = LEAF_SPACES.slice(0, 5).map(s => `
                 <button onclick="switchTab('communities')" class="w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-leaf-50 transition text-left">
                     <div class="w-8 h-8 rounded-xl bg-[#14532D] text-white flex items-center justify-center font-bold text-xs shrink-0">
                         ${escapeHTML((s.name || s.title || 'LS').slice(0, 2).toUpperCase())}
@@ -3076,18 +3303,26 @@
                 </button>
             `).join('');
 
-            grid.innerHTML = LEAF_SPACES.map(c => `
-                <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
-                    <div>
-                        <span class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-1 rounded-full">${escapeHTML(c.category || 'Leaf Space')}</span>
-                        <h3 class="font-display font-bold text-base text-slate-900 mt-2">${escapeHTML(c.name || c.title || 'Leaf Space')}</h3>
-                        <p class="text-xs text-slate-600 mt-1">${escapeHTML(c.description || 'Active community space on LeafSocial.')}</p>
+            grid.innerHTML = LEAF_SPACES.map(c => {
+                const title = c.name || c.title || 'Leaf Space';
+                const uid = c._uid || String(c.id || title);
+                const isJoined = joinedSpaceIds.has(uid);
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-[#14532D] bg-leaf-50 px-2.5 py-1 rounded-full">${escapeHTML(c.category || (c._sourceTable === 'groups' ? 'Group' : 'Community'))}</span>
+                                ${isJoined ? `<span class="text-[11px] font-bold text-[#166534]">Joined ✓</span>` : ''}
+                            </div>
+                            <h3 class="font-display font-bold text-base text-slate-900 mt-2">${escapeHTML(title)}</h3>
+                            <p class="text-xs text-slate-600 mt-1">${escapeHTML(c.description || 'Active community space on LeafSocial.')}</p>
+                        </div>
+                        <button onclick="toggleJoinSpace('${escapeHTML(uid)}', '${escapeHTML(title)}')" class="w-full py-2 rounded-xl text-xs font-semibold transition ${isJoined ? 'bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'}">
+                            ${isJoined ? 'Joined' : 'Join Space'}
+                        </button>
                     </div>
-                    <button onclick="showToast('Joined ${escapeHTML(c.name || c.title || 'Space')}!')" class="w-full py-2 rounded-xl text-xs font-semibold bg-[#14532D] hover:bg-[#1B4332] text-white transition">
-                        Join Space
-                    </button>
-                </div>
-            `).join('');
+                `;
+            }).join('');
             lucide.createIcons();
         }
 
