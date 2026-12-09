@@ -2279,18 +2279,30 @@
             renderProfileSubtabs();
         }
 
+        let lastProfilesDebugMsg = "";
+
         async function loadFriendsAndMembers() {
             let profData = [];
+            lastProfilesDebugMsg = "";
             try {
-                const { data, error } = await sbClient
+                const { data, error, status } = await sbClient
                     .from("profiles")
                     .select("*")
                     .limit(100);
-                if (!error && Array.isArray(data)) {
+                if (error) {
+                    lastProfilesDebugMsg = `Supabase profiles error (${status || 'err'}): ${error.message}`;
+                } else if (Array.isArray(data) && data.length > 0) {
                     profData = data;
+                } else {
+                    const dirRes = await sbClient.from("member_directory").select("*").limit(100);
+                    if (!dirRes.error && Array.isArray(dirRes.data) && dirRes.data.length > 0) {
+                        profData = dirRes.data;
+                    } else {
+                        lastProfilesDebugMsg = `profiles returned 0 rows (HTTP ${status || 200})${dirRes.error ? ' | member_directory: ' + dirRes.error.message : ''}`;
+                    }
                 }
             } catch (e) {
-                console.warn("Profiles fetch exception:", e);
+                lastProfilesDebugMsg = `Fetch exception: ${e?.message || e}`;
             }
 
             const combined = [];
@@ -2809,6 +2821,7 @@
                     <div class="col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70 space-y-2">
                         <p class="text-sm font-bold text-slate-800">No members visible yet</p>
                         <p class="text-xs text-slate-500">Make sure your Supabase <code class="bg-slate-100 px-1.5 py-0.5 rounded">public.profiles</code> table has a SELECT RLS policy allowing reads, or tap Refresh below.</p>
+                        ${lastProfilesDebugMsg ? `<p class="text-[11px] font-mono text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 break-all">${escapeHTML(lastProfilesDebugMsg)}</p>` : ''}
                         <button onclick="loadFriendsAndMembers()" class="mt-2 px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-semibold">Refresh Members</button>
                     </div>`;
                 return;
