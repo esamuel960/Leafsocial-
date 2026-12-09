@@ -1090,8 +1090,8 @@
                 }
             });
 
+            await loadPostsFromSupabase();
             await Promise.all([
-                loadPostsFromSupabase(),
                 loadFriendsAndMembers(),
                 loadSpacesFromSupabase(),
                 loadStoriesFromSupabase()
@@ -1584,11 +1584,12 @@
             if (currentUser?.id && !String(currentUser.id).startsWith('local-')) {
                 await sbClient.from('profiles').upsert({
                     id: currentUser.id,
-                    ...(channel === "email" ? { email: contact } : {}),
                     full_name: fullName,
-                    location
+                    location,
+                    bio: "Member of LeafSocial."
                 }, { onConflict: 'id' });
             }
+            await loadFriendsAndMembers();
 
             suAwaitingCode = false;
             suPendingAccount = null;
@@ -2279,22 +2280,24 @@
         }
 
         async function loadFriendsAndMembers() {
-            const { data: profData, error: profErr } = await sbClient
-                .from("profiles")
-                .select("*")
-                .limit(100);
-
-            if (profErr) {
-                document.getElementById('online-friends-sidebar').innerHTML =
-                    `<p class="text-xs text-red-700 bg-red-50 p-2.5 rounded-xl">Query error: ${escapeHTML(profErr.message)}</p>`;
-                return;
+            let profData = [];
+            try {
+                const { data, error } = await sbClient
+                    .from("profiles")
+                    .select("*")
+                    .limit(100);
+                if (!error && Array.isArray(data)) {
+                    profData = data;
+                }
+            } catch (e) {
+                console.warn("Profiles fetch exception:", e);
             }
 
             const combined = [];
             const seen = new Set();
 
-            (profData || []).forEach((p, idx) => {
-                const name = p.full_name || p.handle || p.username || p.email || `User ${idx + 1}`;
+            profData.forEach((p, idx) => {
+                const name = p.full_name || p.handle || p.username || p.email || `Member ${idx + 1}`;
                 const key = String(p.id || p.handle || p.email || `prof-${idx}`);
                 if (!seen.has(key)) {
                     seen.add(key);
@@ -2303,11 +2306,33 @@
                         name,
                         bio: p.bio || "LeafSocial member.",
                         location: p.location || "LeafSocial",
-                        interest: p.handle ? `@${p.handle}` : (p.interest || "Founding Circle"),
+                        interest: p.handle ? `@${p.handle}` : (p.interest || "Community"),
                         avatar: p.avatar_url || `https://placehold.co/100x100/14532D/FFFFFF?text=${encodeURIComponent(name.charAt(0).toUpperCase())}`,
                         cover: p.cover_url || "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80",
                         online: idx < 8
                     });
+                }
+            });
+
+            (POSTS || []).forEach((post, idx) => {
+                const author = (post.author || "").trim();
+                if (!author) return;
+                const alreadyExists = combined.some(u => u.name.toLowerCase() === author.toLowerCase());
+                if (!alreadyExists) {
+                    const key = `post-author-${author.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        combined.push({
+                            key,
+                            name: author,
+                            bio: "Active LeafSocial contributor.",
+                            location: post.role || "LeafSocial",
+                            interest: "Member",
+                            avatar: post.avatar || `https://placehold.co/100x100/14532D/FFFFFF?text=${encodeURIComponent(author.charAt(0).toUpperCase())}`,
+                            cover: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1000&q=80",
+                            online: idx < 5
+                        });
+                    }
                 }
             });
 
@@ -2332,7 +2357,11 @@
         }
 
         async function loadStoriesFromSupabase() {
-            const { data } = await sbClient.from("stories").select("*").order("created_at", { ascending: false }).limit(20).catch(() => ({ data: [] }));
+            let data = [];
+            try {
+                const res = await sbClient.from("stories").select("*").order("created_at", { ascending: false }).limit(20);
+                data = res.data || [];
+            } catch (e) { data = []; }
             STORIES = (data || []).map(s => ({
                 id: s.id,
                 user: s.author_name || s.user_name || "Leaf Member",
@@ -2776,7 +2805,12 @@
             const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
 
             if (visible.length === 0) {
-                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70">No members found yet.</p>`;
+                grid.innerHTML = `
+                    <div class="col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70 space-y-2">
+                        <p class="text-sm font-bold text-slate-800">No members visible yet</p>
+                        <p class="text-xs text-slate-500">Make sure your Supabase <code class="bg-slate-100 px-1.5 py-0.5 rounded">public.profiles</code> table has a SELECT RLS policy allowing reads, or tap Refresh below.</p>
+                        <button onclick="loadFriendsAndMembers()" class="mt-2 px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-semibold">Refresh Members</button>
+                    </div>`;
                 return;
             }
 
