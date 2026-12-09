@@ -2400,26 +2400,37 @@
         }
 
         let lastProfilesDebugMsg = "";
+        let cachedRpcSpaces = null;
 
         async function loadFriendsAndMembers() {
             showTaskLoader("Loading members...");
             let profData = [];
             lastProfilesDebugMsg = "";
             try {
-                const { data, error, status } = await sbClient
-                    .from("profiles")
-                    .select("*")
-                    .limit(100);
-                if (error) {
-                    lastProfilesDebugMsg = `Supabase profiles error (${status || 'err'}): ${error.message}${error.details ? ' | details: ' + error.details : ''}${error.hint ? ' | hint: ' + error.hint : ''}`;
-                } else if (Array.isArray(data) && data.length > 0) {
-                    profData = data;
+                // 1. Try SECURITY DEFINER RPC first (bypasses any broken FOR ALL RLS policies)
+                const rpcRes = await sbClient.rpc("get_leafsocial_directory");
+                if (!rpcRes.error && rpcRes.data && Array.isArray(rpcRes.data.profiles)) {
+                    profData = rpcRes.data.profiles;
+                    if (Array.isArray(rpcRes.data.spaces)) {
+                        cachedRpcSpaces = rpcRes.data.spaces;
+                    }
                 } else {
-                    const dirRes = await sbClient.from("member_directory").select("*").limit(100);
-                    if (!dirRes.error && Array.isArray(dirRes.data) && dirRes.data.length > 0) {
-                        profData = dirRes.data;
+                    // 2. Fallback to direct table select
+                    const { data, error, status } = await sbClient
+                        .from("profiles")
+                        .select("*")
+                        .limit(100);
+                    if (error) {
+                        lastProfilesDebugMsg = `Supabase profiles error (${status || 'err'} | ${error.code || ''}): ${error.message}${error.details ? ' | details: ' + error.details : ''}${error.hint ? ' | hint: ' + error.hint : ''}`;
+                    } else if (Array.isArray(data) && data.length > 0) {
+                        profData = data;
                     } else {
-                        lastProfilesDebugMsg = `profiles returned 0 rows (HTTP ${status || 200})${dirRes.error ? ' | member_directory: ' + dirRes.error.message : ''}`;
+                        const dirRes = await sbClient.from("member_directory").select("*").limit(100);
+                        if (!dirRes.error && Array.isArray(dirRes.data) && dirRes.data.length > 0) {
+                            profData = dirRes.data;
+                        } else {
+                            lastProfilesDebugMsg = `profiles returned 0 rows (HTTP ${status || 200})${dirRes.error ? ' | member_directory: ' + dirRes.error.message : ''}`;
+                        }
                     }
                 }
             } catch (e) {
@@ -2490,26 +2501,47 @@
         async function loadSpacesFromSupabase() {
             showTaskLoader("Loading groups...");
             lastSpacesDebugMsg = "";
-            const candidateTables = ["leaf_spaces", "communities", "groups"];
             let collected = [];
             let errors = [];
 
-            for (const tbl of candidateTables) {
+            // 1. Use RPC result if available or call RPC directly
+            let rpcSpaces = cachedRpcSpaces;
+            if (!rpcSpaces) {
                 try {
-                    const { data, error } = await sbClient.from(tbl).select("*").limit(50);
-                    if (!error && Array.isArray(data) && data.length > 0) {
-                        data.forEach(item => {
-                            collected.push({
-                                ...item,
-                                _sourceTable: tbl,
-                                _uid: `${tbl}-${item.id || item.name || item.title || Math.random()}`
-                            });
-                        });
-                    } else if (error) {
-                        errors.push(`${tbl}: ${error.message}`);
+                    const rpcRes = await sbClient.rpc("get_leafsocial_directory");
+                    if (!rpcRes.error && rpcRes.data && Array.isArray(rpcRes.data.spaces)) {
+                        rpcSpaces = rpcRes.data.spaces;
                     }
-                } catch (e) {
-                    errors.push(`${tbl}: ${e?.message || e}`);
+                } catch (_e) {}
+            }
+
+            if (Array.isArray(rpcSpaces) && rpcSpaces.length > 0) {
+                rpcSpaces.forEach(item => {
+                    collected.push({
+                        ...item,
+                        _sourceTable: "leaf_spaces",
+                        _uid: `leaf_spaces-${item.id || item.name || item.title || Math.random()}`
+                    });
+                });
+            } else {
+                const candidateTables = ["leaf_spaces", "communities", "groups"];
+                for (const tbl of candidateTables) {
+                    try {
+                        const { data, error } = await sbClient.from(tbl).select("*").limit(50);
+                        if (!error && Array.isArray(data) && data.length > 0) {
+                            data.forEach(item => {
+                                collected.push({
+                                    ...item,
+                                    _sourceTable: tbl,
+                                    _uid: `${tbl}-${item.id || item.name || item.title || Math.random()}`
+                                });
+                            });
+                        } else if (error) {
+                            errors.push(`${tbl} (${error.code || ''}): ${error.message}`);
+                        }
+                    } catch (e) {
+                        errors.push(`${tbl}: ${e?.message || e}`);
+                    }
                 }
             }
 
