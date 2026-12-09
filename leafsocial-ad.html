@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeafSocial — 30s Video Advertisement</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0b1912;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #ffffff;
+      padding: 16px;
+    }
+    .ad-wrapper {
+      width: 100%;
+      max-width: 780px;
+      background: #112219;
+      border: 1px solid rgba(74, 222, 128, 0.25);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 20% 20%, #1b4332, #0d261a 70%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(45px);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: transform 0.8s ease;
+    }
+    .orb-1 { width: 240px; height: 240px; background: #22c55e; top: -60px; right: -50px; }
+    .orb-2 { width: 220px; height: 220px; background: #86efac; bottom: -70px; left: -40px; }
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .brand span { color: #4ade80; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .scene-box {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+    }
+    .scene-kicker {
+      color: #86efac;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .scene-title {
+      font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .scene-copy {
+      color: #dcfce7;
+      font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+      line-height: 1.5;
+    }
+    .cta-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .join-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .join-link:hover { background: #4ade80; transform: translateY(-1px); }
+    .url-pill {
+      font-size: 0.85rem;
+      color: #bbf7d0;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(187, 247, 208, 0.2);
+    }
+    .progress-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      transition: width 0.1s linear;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: #0d1a13;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-group { display: flex; gap: 8px; }
+    button {
+      background: #1b4332;
+      color: #fff;
+      border: 1px solid rgba(134, 239, 172, 0.25);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #265c45; }
+    .timer { font-size: 0.85rem; color: #bbf7d0; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="ad-wrapper">
+    <div class="stage" id="stage">
+      <div class="orb orb-1" id="orb1"></div>
+      <div class="orb orb-2" id="orb2"></div>
+
+      <div class="top-bar">
+        <div class="brand">
+          <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
+            <path d="M13.5 34.5C11.2 24.5 18.8 11.2 39.5 8.5C38.2 28.8 25.5 37.8 13.5 34.5Z" fill="#22C55E"/>
+            <path d="M13.8 34.2C21.5 26.2 29.8 17.8 38.2 9.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>leaf<span>social</span></span>
+        </div>
+        <div class="badge" id="scene-badge">Scene 1 of 4</div>
+      </div>
+
+      <div class="scene-box">
+        <div class="scene-kicker" id="scene-kicker">Stories</div>
+        <h1 class="scene-title" id="scene-title">Share Every Photo &amp; Video Story</h1>
+        <p class="scene-copy" id="scene-copy">Post photos and videos to your story feed and connect with friends, family, and communities.</p>
+      </div>
+
+      <div class="cta-row">
+        <a class="join-link" href="https://leafsocial.app" target="_blank" rel="noopener noreferrer">
+          Join LeafSocial Now →
+        </a>
+        <span class="url-pill">https://leafsocial.app</span>
+      </div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group">
+        <button type="button" id="toggle-play" onclick="togglePlay()">Pause</button>
+        <button type="button" onclick="restartAd()">Replay</button>
+      </div>
+      <div class="timer" id="timer">00:00 / 00:30</div>
+    </div>
+  </div>
+
+  <script>
+    const DURATION = 30; // seconds
+    const SCENES = [
+      {
+        start: 0,
+        badge: "Scene 1 of 4",
+        kicker: "All-User Story Feed",
+        title: "Share Every Photo & Video Story",
+        copy: "Upload photos or videos to your story feed and watch moments from people across LeafSocial.",
+        x1: "10px", y1: "-10px"
+      },
+      {
+        start: 7.5,
+        badge: "Scene 2 of 4",
+        kicker: "Public & Ad Media Hub",
+        title: "Upload & Download Music, Audio, Video & Photos",
+        copy: "Find and share ready-to-use music, audio, video, and photo assets made for public or advertisements.",
+        x1: "-25px", y1: "20px"
+      },
+      {
+        start: 15,
+        badge: "Scene 3 of 4",
+        kicker: "Friends & Communities",
+        title: "Grow Your Circle Together",
+        copy: "Organize friends, family, and acquaintances, join groups, and chat in real time.",
+        x1: "20px", y1: "15px"
+      },
+      {
+        start: 22.5,
+        badge: "Scene 4 of 4",
+        kicker: "Get Started Free",
+        title: "Join LeafSocial Today",
+        copy: "Create your account in seconds and start sharing stories and media with your community.",
+        x1: "0px", y1: "0px"
+      }
+    ];
+
+    let elapsed = 0;
+    let playing = true;
+    let lastTick = performance.now();
+
+    function formatTime(sec) {
+      const s = Math.min(DURATION, Math.floor(sec));
+      return `00:${String(s).padStart(2, "0")} / 00:30`;
+    }
+
+    function applyScene(t) {
+      let current = SCENES[0];
+      for (const sc of SCENES) {
+        if (t >= sc.start) current = sc;
+      }
+      document.getElementById("scene-badge").textContent = current.badge;
+      document.getElementById("scene-kicker").textContent = current.kicker;
+      document.getElementById("scene-title").textContent = current.title;
+      document.getElementById("scene-copy").textContent = current.copy;
+      document.getElementById("orb1").style.transform = `translate(${current.x1}, ${current.y1})`;
+      document.getElementById("progress-fill").style.width = `${Math.min(100, (t / DURATION) * 100)}%`;
+      document.getElementById("timer").textContent = formatTime(t);
+    }
+
+    function loop(now) {
+      const dt = (now - lastTick) / 1000;
+      lastTick = now;
+      if (playing) {
+        elapsed += dt;
+        if (elapsed >= DURATION) {
+          elapsed = DURATION;
+          playing = false;
+          document.getElementById("toggle-play").textContent = "Play";
+        }
+        applyScene(elapsed);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function togglePlay() {
+      if (elapsed >= DURATION) elapsed = 0;
+      playing = !playing;
+      lastTick = performance.now();
+      document.getElementById("toggle-play").textContent = playing ? "Pause" : "Play";
+    }
+
+    function restartAd() {
+      elapsed = 0;
+      playing = true;
+      lastTick = performance.now();
+      document.getElementById("toggle-play").textContent = "Pause";
+      applyScene(0);
+    }
+
+    applyScene(0);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
