@@ -632,12 +632,15 @@
                     </button>
                 </nav>
 
-                <div class="flex items-center justify-end gap-2 lg:w-76">
-                    <button onclick="focusComposer()" title="Create Post" class="w-10 h-10 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-800 hover:text-[#14532D] flex items-center justify-center transition">
+                <div class="flex items-center justify-end gap-1.5 sm:gap-2 lg:w-76">
+                    <button onclick="focusComposer()" title="Create Post" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-800 hover:text-[#14532D] flex items-center justify-center transition">
                         <i data-lucide="plus" class="w-5 h-5"></i>
                     </button>
-                    <button onclick="switchTab('media')" title="Media Hub" class="w-10 h-10 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-800 hover:text-[#14532D] flex items-center justify-center transition">
-                        <i data-lucide="music" class="w-4 h-4"></i>
+                    <button onclick="inviteViaWhatsApp()" title="Invite via WhatsApp" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200/80 flex items-center justify-center transition cursor-pointer">
+                        <i data-lucide="share" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="copyInviteLink()" title="Copy Invite Link" class="hidden sm:flex w-10 h-10 rounded-full bg-[#F0F2F5] hover:bg-leaf-100 text-slate-800 hover:text-[#14532D] items-center justify-center transition cursor-pointer">
+                        <i data-lucide="link-2" class="w-4 h-4"></i>
                     </button>
                     <button id="header-profile-btn" onclick="switchTab('profile')" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-leaf-50 hover:bg-leaf-100 border border-leaf-200/80 transition">
                         <img id="header-avatar" src="https://placehold.co/100x100/14532D/FFFFFF?text=L" alt="User" class="w-8 h-8 rounded-full object-cover ring-2 ring-[#14532D]">
@@ -754,6 +757,22 @@
                             </div>
                             <span id="saved-count-badge" class="text-xs font-semibold text-slate-500">0</span>
                         </button>
+                    </div>
+
+                    <!-- Invite Friends Card -->
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Invite Friends</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Grow your circle on LeafSocial.</p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="inviteViaWhatsApp()" class="flex-1 py-2 px-3 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="share" class="w-3.5 h-3.5"></i>
+                                <span>WhatsApp</span>
+                            </button>
+                            <button type="button" onclick="copyInviteLink()" class="py-2 px-3 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold inline-flex items-center justify-center gap-1 transition cursor-pointer">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copy</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
@@ -942,10 +961,20 @@
 
                     <!-- FRIENDS DIRECTORY TAB -->
                     <div id="view-friends" class="hidden space-y-4">
-                        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex items-center justify-between gap-3">
+                        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h1 class="font-display text-lg font-bold text-slate-900">Friends</h1>
-                                <p class="text-xs text-slate-500 mt-0.5">Tap any member to open their profile.</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Tap any member to open their profile or invite more friends.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="inviteViaWhatsApp()" class="px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+                                    <i data-lucide="share" class="w-3.5 h-3.5"></i>
+                                    <span>Invite via WhatsApp</span>
+                                </button>
+                                <button type="button" onclick="copyInviteLink()" class="px-3.5 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copy Link</span>
+                                </button>
                             </div>
                         </div>
                         <div id="friends-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
@@ -1024,7 +1053,11 @@
                                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                             <span>Edit profile</span>
                                         </button>
-                                        <button onclick="signOutUser()" class="px-3.5 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold transition">
+                                        <button onclick="inviteViaWhatsApp()" class="px-3.5 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                                            <i data-lucide="share" class="w-3.5 h-3.5"></i>
+                                            <span>Invite</span>
+                                        </button>
+                                        <button onclick="signOutUser()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                                             Sign Out
                                         </button>
                                     </div>
@@ -1164,6 +1197,114 @@
         const SUPABASE_URL = "https://hgqcflcebwulalpatdxk.supabase.co";
         const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8";
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabase = sbClient;
+
+        const LEAFSOCIAL_URL = 'https://leafsocial-lilac.vercel.app/';
+
+        function inviteViaWhatsApp() {
+            const userName = currentUserProfile?.full_name || getResolvedProfileData().displayName || 'Your friend';
+            const message = `${userName} invited you to join LeafSocial! Connect, share stories, and chat with friends here: ${LEAFSOCIAL_URL}`;
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function sharePostToWhatsApp(authorName, postSnippet) {
+            const preview = postSnippet ? `"${postSnippet.slice(0, 100)}..." ` : '';
+            const message = `Check out this post from ${authorName} on LeafSocial: ${preview}${LEAFSOCIAL_URL}`;
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        async function copyInviteLink() {
+            try {
+                await navigator.clipboard.writeText(LEAFSOCIAL_URL);
+                showToast('LeafSocial invite link copied!');
+            } catch {
+                showToast(LEAFSOCIAL_URL);
+            }
+        }
+
+        // Clean, zero-friction Email + Password Sign Up & Sign In
+        async function handleAuthSubmit(mode) {
+            const email = (
+                document.getElementById('authEmail')?.value ||
+                document.getElementById('si-email')?.value ||
+                document.getElementById('su-contact')?.value ||
+                ''
+            ).trim().toLowerCase();
+            const password = (
+                document.getElementById('authPassword')?.value ||
+                document.getElementById('si-password')?.value ||
+                document.getElementById('su-password')?.value ||
+                ''
+            );
+            const fullName = (
+                document.getElementById('authFullName')?.value ||
+                document.getElementById('su-full-name')?.value ||
+                ''
+            ).trim();
+            const location = (
+                document.getElementById('authLocation')?.value ||
+                document.getElementById('su-location')?.value ||
+                ''
+            ).trim();
+
+            if (!email || !password) {
+                showToast('Please enter both your email address and password.');
+                return { error: new Error('Missing email or password') };
+            }
+
+            if (mode === 'signup') {
+                if (!fullName) {
+                    showToast('Please enter your full name.');
+                    return { error: new Error('Missing full name') };
+                }
+
+                const resolvedLocation = location || 'Lagos, Nigeria';
+                const { data, error } = await supabase.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        emailRedirectTo: LEAFSOCIAL_URL,
+                        data: {
+                            full_name: fullName,
+                            location: resolvedLocation
+                        }
+                    }
+                });
+
+                if (error) {
+                    showToast(error.message);
+                    return { data, error };
+                }
+
+                localStorage.setItem('leaf_custom_name', fullName);
+                localStorage.setItem('leaf_custom_location', resolvedLocation);
+
+                if (data?.user) {
+                    await supabase.from('profiles').upsert({
+                        id: data.user.id,
+                        full_name: fullName,
+                        location: resolvedLocation,
+                        bio: 'New member on LeafSocial'
+                    });
+                    showToast('Welcome to LeafSocial!');
+                }
+                return { data, error: null };
+            } else {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    showToast(error.message);
+                    return { data, error };
+                }
+                showToast('Signed in successfully!');
+                return { data, error: null };
+            }
+        }
 
         // Supabase Storage Bucket Upload Helper
         async function uploadMediaToBucket(supabase, file, bucketName = "media", folder = "posts") {
@@ -1210,6 +1351,7 @@
 
         let currentUser = null;
         let currentProfile = null;
+        let currentUserProfile = null;
         let manualSignOutRequested = false;
         let authMode = "signup";
         let POSTS = [];
@@ -1324,6 +1466,7 @@
                 } else if (event === 'SIGNED_OUT' || manualSignOutRequested) {
                     currentUser = null;
                     currentProfile = null;
+                    currentUserProfile = null;
                 } else {
                     currentUser = null;
                 }
@@ -1701,7 +1844,7 @@
 
             const channel = isEmail ? "email" : "phone";
             const normalizedPhone = isPhone ? normalizeWhatsAppPhone(contact, "+234") : "";
-            const normalizedContact = isEmail ? contact : normalizedPhone;
+            const normalizedContact = isEmail ? contact.toLowerCase() : normalizedPhone;
 
             if (isPhone && (!normalizedPhone || normalizedPhone.replace(/\D/g, "").length < 8)) {
                 return showToast("Enter a valid WhatsApp number including country code (e.g. +2348012345678).");
@@ -1718,71 +1861,69 @@
             showTaskLoader("Creating account...");
 
             try {
-                let authResult;
                 if (channel === "email") {
-                    authResult = await sbClient.auth.signUp({
-                        email: normalizedContact,
-                        password,
-                        options: {
-                            emailRedirectTo: window.location.origin,
-                            data: { full_name: fullName, location, birthday, channel: "email" }
-                        }
-                    });
+                    const { data, error } = await handleAuthSubmit('signup');
+                    if (error) return;
+
+                    localStorage.setItem('leaf_custom_name', fullName);
+                    localStorage.setItem('leaf_custom_location', location);
+                    localStorage.setItem('leaf_custom_birthday', birthday);
+                    localStorage.setItem('leaf_verified_contact', normalizedContact);
+                    localStorage.setItem('leaf_verified_channel', channel);
+
+                    if (data?.session && data?.user) {
+                        currentUser = data.user;
+                        suAwaitingEmailLink = false;
+                        suPendingAccount = null;
+
+                        await loadCurrentUserProfile();
+                        applyAuthVisibilityGate();
+                        updateUserUI();
+                        await Promise.all([
+                            loadPostsFromSupabase(),
+                            loadFriendsAndMembers(),
+                            loadSpacesFromSupabase(),
+                            loadStoriesFromSupabase()
+                        ]);
+                        switchTab('home');
+                    } else {
+                        suAwaitingEmailLink = true;
+                        startResendCooldown(30);
+                        mountSignupForm('su-form-slot');
+                        showToast(`Confirmation link sent to ${normalizedContact}!`);
+                    }
                 } else {
-                    authResult = await sbClient.auth.signUp({
+                    const { data, error } = await sbClient.auth.signUp({
                         phone: normalizedPhone,
                         password,
                         options: {
                             data: { full_name: fullName, location, birthday, channel: "whatsapp" }
                         }
                     });
-                }
 
-                const { data, error } = authResult;
-                if (error) {
-                    showToast(error.message);
-                    return;
-                }
+                    if (error) {
+                        showToast(error.message);
+                        return;
+                    }
 
-                localStorage.setItem('leaf_custom_name', fullName);
-                localStorage.setItem('leaf_custom_location', location);
-                localStorage.setItem('leaf_custom_birthday', birthday);
-                localStorage.setItem('leaf_verified_contact', normalizedContact);
-                localStorage.setItem('leaf_verified_channel', channel);
+                    localStorage.setItem('leaf_custom_name', fullName);
+                    localStorage.setItem('leaf_custom_location', location);
+                    localStorage.setItem('leaf_custom_birthday', birthday);
+                    localStorage.setItem('leaf_verified_contact', normalizedContact);
+                    localStorage.setItem('leaf_verified_channel', channel);
 
-                if (data?.session && data?.user) {
-                    currentUser = data.user;
-                    await sbClient.from('profiles').upsert({
-                        id: data.user.id,
-                        full_name: fullName,
-                        location,
-                        bio: "Member of LeafSocial."
-                    }, { onConflict: 'id' });
+                    if (data?.session && data?.user) {
+                        currentUser = data.user;
+                        await sbClient.from('profiles').upsert({
+                            id: data.user.id,
+                            full_name: fullName,
+                            location,
+                            bio: "New member on LeafSocial"
+                        }, { onConflict: 'id' });
 
-                    suAwaitingEmailLink = false;
-                    suPendingAccount = null;
-
-                    await loadCurrentUserProfile();
-                    applyAuthVisibilityGate();
-                    updateUserUI();
-                    await Promise.all([
-                        loadPostsFromSupabase(),
-                        loadFriendsAndMembers(),
-                        loadSpacesFromSupabase(),
-                        loadStoriesFromSupabase()
-                    ]);
-                    switchTab('home');
-                    showToast(`Welcome to LeafSocial, ${fullName.split(' ')[0]}!`);
-                } else if (channel === "phone") {
-                    // If Phone confirmations were still turned ON in Supabase, sign in right away with password
-                    const signInRes = await sbClient.auth.signInWithPassword({
-                        phone: normalizedPhone,
-                        password
-                    });
-                    if (signInRes.data?.session && signInRes.data?.user) {
-                        currentUser = signInRes.data.user;
                         suAwaitingEmailLink = false;
                         suPendingAccount = null;
+
                         await loadCurrentUserProfile();
                         applyAuthVisibilityGate();
                         updateUserUI();
@@ -1795,13 +1936,29 @@
                         switchTab('home');
                         showToast(`Welcome to LeafSocial, ${fullName.split(' ')[0]}!`);
                     } else {
-                        showToast("Account created! Turn off Phone confirmations in Supabase Auth if not signed in automatically.");
+                        const signInRes = await sbClient.auth.signInWithPassword({
+                            phone: normalizedPhone,
+                            password
+                        });
+                        if (signInRes.data?.session && signInRes.data?.user) {
+                            currentUser = signInRes.data.user;
+                            suAwaitingEmailLink = false;
+                            suPendingAccount = null;
+                            await loadCurrentUserProfile();
+                            applyAuthVisibilityGate();
+                            updateUserUI();
+                            await Promise.all([
+                                loadPostsFromSupabase(),
+                                loadFriendsAndMembers(),
+                                loadSpacesFromSupabase(),
+                                loadStoriesFromSupabase()
+                            ]);
+                            switchTab('home');
+                            showToast(`Welcome to LeafSocial, ${fullName.split(' ')[0]}!`);
+                        } else {
+                            showToast("Account created! Turn off Phone confirmations in Supabase Auth if not signed in automatically.");
+                        }
                     }
-                } else {
-                    suAwaitingEmailLink = true;
-                    startResendCooldown(30);
-                    mountSignupForm('su-form-slot');
-                    showToast(`Confirmation link sent to ${normalizedContact}!`);
                 }
             } catch (err) {
                 showToast("Signup error: " + (err?.message || "Please try again."));
@@ -1820,7 +1977,7 @@
                 email: suPendingAccount.contact,
                 password: suPendingAccount.password,
                 options: {
-                    emailRedirectTo: window.location.origin,
+                    emailRedirectTo: LEAFSOCIAL_URL,
                     data: {
                         full_name: suPendingAccount.fullName,
                         location: suPendingAccount.location,
@@ -1871,16 +2028,21 @@
         async function loadCurrentUserProfile() {
             if (!currentUser) {
                 currentProfile = null;
+                currentUserProfile = null;
                 return;
             }
             const { data: prof } = await sbClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
             if (prof) {
                 currentProfile = prof;
+                currentUserProfile = prof;
                 return;
             }
             if (currentUser.email) {
                 const { data: dir } = await sbClient.from('member_directory').select('*').eq('email', currentUser.email).maybeSingle();
-                if (dir) currentProfile = dir;
+                if (dir) {
+                    currentProfile = dir;
+                    currentUserProfile = dir;
+                }
             }
         }
 
@@ -1950,9 +2112,9 @@
                 return showToast("Enter your email and password.");
             }
 
-            const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+            const { data, error } = await handleAuthSubmit('signin');
             hideTaskLoader();
-            if (error) return showToast(error.message);
+            if (error) return;
 
             manualSignOutRequested = false;
             currentUser = data?.user || null;
@@ -1964,7 +2126,6 @@
                 loadStoriesFromSupabase()
             ]);
             switchTab('home');
-            showToast("Signed in!");
         }
 
         async function sendInlineMagicLink() {
@@ -1972,7 +2133,7 @@
             if (!email) return showToast("Enter your email address first.");
             const { error } = await sbClient.auth.signInWithOtp({
                 email,
-                options: { emailRedirectTo: window.location.origin }
+                options: { emailRedirectTo: LEAFSOCIAL_URL }
             });
             if (error) return showToast(error.message);
             showToast("Magic link sent! Check your email.");
@@ -1982,7 +2143,7 @@
             const email = document.getElementById('si-email').value.trim();
             if (!email) return showToast("Enter your account email first, then tap Forgot password?");
             const { error } = await sbClient.auth.resetPasswordForEmail(email, {
-                redirectTo: window.location.origin
+                redirectTo: LEAFSOCIAL_URL
             });
             if (error) return showToast(error.message);
             showToast("Password recovery link sent to your email!");
@@ -2006,6 +2167,7 @@
             }
             currentUser = null;
             currentProfile = null;
+            currentUserProfile = null;
             suAwaitingEmailLink = false;
             suPendingAccount = null;
             clearInterval(suResendTimer);
@@ -2679,6 +2841,7 @@
                 }).eq('id', currentUser.id);
             }
 
+            await loadCurrentUserProfile();
             updateUserUI();
             closeEditProfileModal();
             showToast("Profile updated!");
@@ -3564,7 +3727,7 @@
             await sbClient.from("posts").update({ shares_count: nextShares }).eq("id", postId);
             post.shares = nextShares;
             renderPosts();
-            showToast("Shared post!");
+            sharePostToWhatsApp(post.author, post.content);
         }
 
         // --- Friends Tab, Online Sidebar & Chat ---
