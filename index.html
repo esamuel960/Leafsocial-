@@ -2143,22 +2143,35 @@
             const finalType = detectMediaTypeFromSource(mediaUrl, storyMediaType);
 
             if (storyMediaFile) {
+                showTaskLoader("Uploading story...");
                 try {
                     const uploaded = await uploadMediaToBucket(sbClient, storyMediaFile, "media", "stories");
-                    if (uploaded?.publicUrl) mediaUrl = uploaded.publicUrl;
-                } catch (_e) {}
+                    mediaUrl = uploaded.publicUrl;
+                } catch (err) {
+                    hideTaskLoader();
+                    isPublishingStory = false;
+                    return showToast("Story upload failed: " + err.message);
+                }
+                hideTaskLoader();
             }
 
-            let savedRecord = null;
-            if (!mediaUrl.startsWith('data:')) {
-                const { data } = await sbClient.from('stories').insert([{
-                    author_name: displayName,
-                    author_avatar: avatarUrl,
-                    media_url: mediaUrl,
-                    caption,
-                    user_id: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null
-                }]).select().single();
-                savedRecord = data;
+            if (mediaUrl.startsWith('data:')) {
+                isPublishingStory = false;
+                return showToast("Could not upload story media. Try a smaller file or direct URL.");
+            }
+
+            const { data: savedRecord, error: insertError } = await sbClient.from('stories').insert([{
+                author_name: displayName,
+                author_avatar: avatarUrl,
+                media_url: mediaUrl,
+                media_type: finalType,
+                caption,
+                user_id: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null
+            }]).select().single();
+
+            if (insertError) {
+                isPublishingStory = false;
+                return showToast("Could not save story: " + insertError.message);
             }
 
             STORIES.unshift({
