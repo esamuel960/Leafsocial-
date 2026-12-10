@@ -1226,10 +1226,9 @@
         // Composer Media State (Accepts All Media)
         let selectedComposerMedia = null;
 
-        // Signup & Verification State
+        // Signup State
         let suContactChannel = "email";
-        let suAwaitingCode = false;
-        let suGeneratedCode = "";
+        let suAwaitingEmailLink = false;
         let suPendingAccount = null;
         let suResendTimer = null;
         let suResendSecondsLeft = 0;
@@ -1325,8 +1324,6 @@
                 } else if (event === 'SIGNED_OUT' || manualSignOutRequested) {
                     currentUser = null;
                     currentProfile = null;
-                } else if (currentUser && String(currentUser.id).startsWith('local-')) {
-                    // Preserve verified local session across mobile file picker events
                 } else {
                     currentUser = null;
                 }
@@ -1421,7 +1418,7 @@
             setAuthMode(authMode === "signup" ? "signin" : "signup");
         }
 
-        // --- Signup & Verification Code Flow ---
+        // --- Signup Flow ---
         function mountSignupForm(targetId) {
             const target = document.getElementById(targetId);
             if (!target) return;
@@ -1440,18 +1437,18 @@
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <label id="su-contact-label" for="su-contact" class="text-[11px] font-semibold text-slate-600">
-                                Mobile number or email address
+                                WhatsApp number or email address
                             </label>
                             <div class="inline-flex rounded-md bg-slate-100 p-0.5 border border-slate-200/80">
                                 <button type="button" id="su-tab-email" onclick="setSignupContactChannel('email')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white text-leaf-900 shadow-2xs transition">
                                     Email
                                 </button>
                                 <button type="button" id="su-tab-phone" onclick="setSignupContactChannel('phone')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-600 hover:text-slate-900 transition">
-                                    Phone
+                                    WhatsApp
                                 </button>
                             </div>
                         </div>
-                        <input id="su-contact" type="text" required value="" oninput="autoDetectContactChannel(this.value)" placeholder="Mobile number or email address" class="w-full rounded-md border border-slate-300 bg-white focus:border-leaf-800 focus:ring-2 focus:ring-leaf-800/15 focus:outline-none px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition">
+                        <input id="su-contact" type="text" required value="" oninput="autoDetectContactChannel(this.value)" placeholder="WhatsApp number or email address" class="w-full rounded-md border border-slate-300 bg-white focus:border-leaf-800 focus:ring-2 focus:ring-leaf-800/15 focus:outline-none px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition">
                     </div>
 
                     <div>
@@ -1500,7 +1497,7 @@
                         <label class="flex items-start gap-2 cursor-pointer select-none">
                             <input id="su-privacy" type="checkbox" required checked class="mt-0.5 w-3.5 h-3.5 rounded border-slate-300 text-leaf-900 focus:ring-leaf-900">
                             <span class="text-[11px] text-slate-600 leading-snug">
-                                I accept the <button type="button" onclick="showLegalNotice('Privacy Policy')" class="font-semibold text-leaf-800 hover:underline">Privacy Policy</button> and may receive verification codes via email or SMS.
+                                I accept the <button type="button" onclick="showLegalNotice('Privacy Policy')" class="font-semibold text-leaf-800 hover:underline">Privacy Policy</button>.
                             </span>
                         </label>
                     </div>
@@ -1512,64 +1509,33 @@
                     </div>
                 </form>
 
-                <div id="su-verify-panel" class="${suAwaitingCode ? 'space-y-4' : 'hidden space-y-4'}">
+                <div id="su-email-wait-panel" class="${suAwaitingEmailLink ? 'space-y-4' : 'hidden space-y-4'}">
                     <div class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 flex items-start gap-3">
                         <div class="w-10 h-10 rounded-xl bg-leaf-900 text-white flex items-center justify-center shrink-0">
-                            <i data-lucide="${suPendingAccount?.channel === 'phone' ? 'smartphone' : 'mail-check'}" class="w-5 h-5"></i>
+                            <i data-lucide="mail-check" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-sm font-bold text-leaf-950">
-                                ${suPendingAccount?.channel === 'phone' ? 'Confirm your phone number' : 'Confirm your email address'}
-                            </p>
+                            <p class="text-sm font-bold text-leaf-950">Check your inbox to confirm your email</p>
                             <p class="text-xs text-slate-600 mt-0.5">
-                                We sent a 6-digit verification code to <span class="font-bold text-slate-900">${escapeHTML(suPendingAccount?.contact || '')}</span>.
-                            </p>
-                            <p class="text-[11px] font-semibold text-leaf-800 mt-1.5">
-                                Verification code: <span id="su-demo-code-badge" class="px-2 py-0.5 rounded bg-white border border-leaf-200 font-mono tracking-wider">${escapeHTML(suGeneratedCode)}</span>
+                                We sent a confirmation link to <span class="font-bold text-slate-900">${escapeHTML(suPendingAccount?.contact || '')}</span>.
                             </p>
                         </div>
                     </div>
 
-                    <form onsubmit="confirmSignupVerificationCode(event)" class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                                Enter 6-Digit Verification Code
-                            </label>
-                            <div id="su-otp-boxes" class="grid grid-cols-6 gap-2 max-w-xs">
-                                ${[0, 1, 2, 3, 4, 5].map(i => `
-                                    <input
-                                        id="su-otp-${i}"
-                                        type="text"
-                                        inputmode="numeric"
-                                        maxlength="1"
-                                        oninput="handleOtpDigitInput(event, ${i})"
-                                        onkeydown="handleOtpDigitKeydown(event, ${i})"
-                                        class="w-full h-11 text-center font-display font-extrabold text-base rounded-md border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-leaf-900 focus:ring-2 focus:ring-leaf-900/20 focus:outline-none transition"
-                                    >
-                                `).join('')}
-                            </div>
-                        </div>
-
-                        <button type="submit" class="px-6 py-2.5 rounded-md bg-gradient-to-b from-leaf-600 to-leaf-700 hover:from-leaf-500 hover:to-leaf-600 text-white font-display font-bold text-sm shadow-sm border border-leaf-800/40 inline-flex items-center gap-2 transition cursor-pointer">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            <span>Confirm Code</span>
-                        </button>
-                    </form>
-
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
-                        <button type="button" onclick="editSignupDetailsFromOtp()" class="font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1">
+                        <button type="button" onclick="editSignupDetails()" class="font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1">
                             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                            <span>Change ${suPendingAccount?.channel === 'phone' ? 'phone number' : 'email'}</span>
+                            <span>Edit details</span>
                         </button>
 
-                        <button id="su-resend-btn" type="button" onclick="resendSignupVerificationCode()" class="font-bold text-leaf-900 hover:underline disabled:opacity-50 disabled:no-underline">
-                            ${suResendSecondsLeft > 0 ? `Resend code in ${suResendSecondsLeft}s` : 'Resend code'}
+                        <button id="su-resend-btn" type="button" onclick="resendSignupConfirmationEmail()" class="font-bold text-leaf-900 hover:underline disabled:opacity-50 disabled:no-underline">
+                            ${suResendSecondsLeft > 0 ? `Resend link in ${suResendSecondsLeft}s` : 'Resend confirmation link'}
                         </button>
                     </div>
                 </div>
             `;
 
-            if (suAwaitingCode) {
+            if (suAwaitingEmailLink) {
                 document.getElementById('su-auth-form')?.classList.add('hidden');
             }
 
@@ -1611,14 +1577,14 @@
                 ? "px-2 py-0.5 rounded text-[10px] font-bold bg-white text-leaf-900 shadow-2xs transition"
                 : "px-2 py-0.5 rounded text-[10px] font-semibold text-slate-600 hover:text-slate-900 transition";
 
-            label.textContent = isPhone ? "Phone number" : "Mobile number or email address";
+            label.textContent = isPhone ? "WhatsApp number" : "WhatsApp number or email address";
             input.type = isPhone ? "tel" : "text";
-            input.placeholder = isPhone ? "+234 801 234 5678" : "Mobile number or email address";
+            input.placeholder = isPhone ? "+234 801 234 5678" : "WhatsApp number or email address";
             if (clearInput) input.value = "";
         }
 
         function showLegalNotice(docTitle) {
-            showToast(`${docTitle}: LeafSocial protects your profile, birthday & verification code.`);
+            showToast(`${docTitle}: LeafSocial protects your profile, birthday & account details.`);
         }
 
         function toggleSignupPasswordVisibility() {
@@ -1651,10 +1617,6 @@
             }
         }
 
-        function generateSixDigitCode() {
-            return String(Math.floor(100000 + Math.random() * 900000));
-        }
-
         function startResendCooldown(seconds = 30) {
             clearInterval(suResendTimer);
             suResendSecondsLeft = seconds;
@@ -1674,10 +1636,10 @@
             if (!btn) return;
             if (suResendSecondsLeft > 0) {
                 btn.disabled = true;
-                btn.textContent = `Resend code in ${suResendSecondsLeft}s`;
+                btn.textContent = `Resend link in ${suResendSecondsLeft}s`;
             } else {
                 btn.disabled = false;
-                btn.textContent = "Resend code";
+                btn.textContent = "Resend confirmation link";
             }
         }
 
@@ -1686,6 +1648,26 @@
             const m = String(document.getElementById('su-bday-month')?.value || '10').padStart(2, '0');
             const y = document.getElementById('su-bday-year')?.value || '1998';
             return `${y}-${m}-${d}`;
+        }
+
+        function normalizeWhatsAppPhone(rawInput, defaultCountryCode = "+234") {
+            const cleaned = String(rawInput || "").replace(/[^\d+]/g, "");
+            if (!cleaned) return "";
+            if (cleaned.startsWith("+")) {
+                return "+" + cleaned.slice(1).replace(/\D/g, "");
+            }
+            if (cleaned.startsWith("00") && cleaned.length > 4) {
+                return "+" + cleaned.slice(2).replace(/\D/g, "");
+            }
+            if (defaultCountryCode === "+234" && /^0[789]\d{9}$/.test(cleaned)) {
+                return "+234" + cleaned.slice(1);
+            }
+            if (defaultCountryCode === "+234" && /^234[789]\d{9}$/.test(cleaned)) {
+                return "+" + cleaned;
+            }
+            const digitsOnly = cleaned.replace(/\D/g, "");
+            const ccDigits = String(defaultCountryCode || "+234").replace(/\D/g, "");
+            return `+${ccDigits}${digitsOnly}`;
         }
 
         async function handleSignupStepSubmit(event) {
@@ -1700,13 +1682,13 @@
             const privacyAccepted = !!document.getElementById('su-privacy')?.checked;
 
             if (!fullName) return showToast("Please enter your full name.");
-            if (!contact) return showToast("Please enter your mobile number or email address.");
+            if (!contact) return showToast("Please enter your email address or WhatsApp number.");
 
             const isEmail = contact.includes("@");
-            const isPhone = /^\+?[\d\s()-]{7,18}$/.test(contact);
+            const isPhone = !isEmail && /^\+?[\d\s()-]{7,18}$/.test(contact);
 
             if (!isEmail && !isPhone) {
-                return showToast("Enter a valid email address or phone number.");
+                return showToast("Enter a valid email address or WhatsApp number.");
             }
             if (password.length < 8) {
                 document.getElementById('su-password')?.focus();
@@ -1718,49 +1700,113 @@
             }
 
             const channel = isEmail ? "email" : "phone";
+            const normalizedPhone = isPhone ? normalizeWhatsAppPhone(contact, "+234") : "";
+            const normalizedContact = isEmail ? contact : normalizedPhone;
+
+            if (isPhone && (!normalizedPhone || normalizedPhone.replace(/\D/g, "").length < 8)) {
+                return showToast("Enter a valid WhatsApp number including country code (e.g. +2348012345678).");
+            }
+
             suContactChannel = channel;
-            suPendingAccount = { fullName, location, contact, password, birthday, channel };
+            suPendingAccount = { fullName, location, contact: normalizedContact, password, birthday, channel };
 
             const btn = document.getElementById('su-submit-btn');
             if (btn) {
                 btn.disabled = true;
                 btn.classList.add('opacity-75');
             }
+            showTaskLoader("Creating account...");
 
             try {
-                suGeneratedCode = generateSixDigitCode();
-
+                let authResult;
                 if (channel === "email") {
-                    await sbClient.auth.signUp({
-                        email: contact,
+                    authResult = await sbClient.auth.signUp({
+                        email: normalizedContact,
                         password,
                         options: {
                             emailRedirectTo: window.location.origin,
-                            data: { full_name: fullName, location, birthday }
+                            data: { full_name: fullName, location, birthday, channel: "email" }
                         }
                     });
                 } else {
-                    const normalizedPhone = contact.replace(/[\s()-]/g, '');
-                    await sbClient.auth.signUp({
-                        phone: normalizedPhone.startsWith('+') ? normalizedPhone : `+${normalizedPhone}`,
+                    authResult = await sbClient.auth.signUp({
+                        phone: normalizedPhone,
                         password,
                         options: {
-                            data: { full_name: fullName, location, birthday }
+                            data: { full_name: fullName, location, birthday, channel: "whatsapp" }
                         }
                     });
                 }
 
-                suAwaitingCode = true;
-                startResendCooldown(30);
-                mountSignupForm('su-form-slot');
-                setTimeout(() => document.getElementById('su-otp-0')?.focus(), 40);
-                showToast(`6-digit verification code sent to your ${channel}!`);
-            } catch (_err) {
-                suAwaitingCode = true;
-                startResendCooldown(30);
-                mountSignupForm('su-form-slot');
-                showToast(`Verification code ready for ${contact}`);
+                const { data, error } = authResult;
+                if (error) {
+                    showToast(error.message);
+                    return;
+                }
+
+                localStorage.setItem('leaf_custom_name', fullName);
+                localStorage.setItem('leaf_custom_location', location);
+                localStorage.setItem('leaf_custom_birthday', birthday);
+                localStorage.setItem('leaf_verified_contact', normalizedContact);
+                localStorage.setItem('leaf_verified_channel', channel);
+
+                if (data?.session && data?.user) {
+                    currentUser = data.user;
+                    await sbClient.from('profiles').upsert({
+                        id: data.user.id,
+                        full_name: fullName,
+                        location,
+                        bio: "Member of LeafSocial."
+                    }, { onConflict: 'id' });
+
+                    suAwaitingEmailLink = false;
+                    suPendingAccount = null;
+
+                    await loadCurrentUserProfile();
+                    applyAuthVisibilityGate();
+                    updateUserUI();
+                    await Promise.all([
+                        loadPostsFromSupabase(),
+                        loadFriendsAndMembers(),
+                        loadSpacesFromSupabase(),
+                        loadStoriesFromSupabase()
+                    ]);
+                    switchTab('home');
+                    showToast(`Welcome to LeafSocial, ${fullName.split(' ')[0]}!`);
+                } else if (channel === "phone") {
+                    // If Phone confirmations were still turned ON in Supabase, sign in right away with password
+                    const signInRes = await sbClient.auth.signInWithPassword({
+                        phone: normalizedPhone,
+                        password
+                    });
+                    if (signInRes.data?.session && signInRes.data?.user) {
+                        currentUser = signInRes.data.user;
+                        suAwaitingEmailLink = false;
+                        suPendingAccount = null;
+                        await loadCurrentUserProfile();
+                        applyAuthVisibilityGate();
+                        updateUserUI();
+                        await Promise.all([
+                            loadPostsFromSupabase(),
+                            loadFriendsAndMembers(),
+                            loadSpacesFromSupabase(),
+                            loadStoriesFromSupabase()
+                        ]);
+                        switchTab('home');
+                        showToast(`Welcome to LeafSocial, ${fullName.split(' ')[0]}!`);
+                    } else {
+                        showToast("Account created! Turn off Phone confirmations in Supabase Auth if not signed in automatically.");
+                    }
+                } else {
+                    suAwaitingEmailLink = true;
+                    startResendCooldown(30);
+                    mountSignupForm('su-form-slot');
+                    showToast(`Confirmation link sent to ${normalizedContact}!`);
+                }
+            } catch (err) {
+                showToast("Signup error: " + (err?.message || "Please try again."));
             } finally {
+                hideTaskLoader();
                 if (btn) {
                     btn.disabled = false;
                     btn.classList.remove('opacity-75');
@@ -1768,110 +1814,28 @@
             }
         }
 
-        function handleOtpDigitInput(event, index) {
-            const input = event.target;
-            const digitsOnly = input.value.replace(/\D/g, '');
-            if (digitsOnly.length > 1) {
-                digitsOnly.split('').slice(0, 6 - index).forEach((ch, offset) => {
-                    const box = document.getElementById(`su-otp-${index + offset}`);
-                    if (box) box.value = ch;
-                });
-                const nextIdx = Math.min(index + digitsOnly.length, 5);
-                document.getElementById(`su-otp-${nextIdx}`)?.focus();
-                return;
-            }
-            input.value = digitsOnly;
-            if (digitsOnly && index < 5) {
-                document.getElementById(`su-otp-${index + 1}`)?.focus();
-            }
-        }
-
-        function handleOtpDigitKeydown(event, index) {
-            if (event.key === "Backspace" && !event.target.value && index > 0) {
-                document.getElementById(`su-otp-${index - 1}`)?.focus();
-            }
-        }
-
-        function getEnteredOtpCode() {
-            let code = "";
-            for (let i = 0; i < 6; i++) {
-                code += (document.getElementById(`su-otp-${i}`)?.value || "").trim();
-            }
-            return code;
-        }
-
-        async function confirmSignupVerificationCode(event) {
-            event.preventDefault();
-            if (!suPendingAccount) return;
-
-            const entered = getEnteredOtpCode();
-            if (entered.length < 6) {
-                return showToast("Enter all 6 digits of your verification code.");
-            }
-            if (entered !== suGeneratedCode) {
-                return showToast("Invalid code. Check the 6-digit code and try again.");
-            }
-
-            const { fullName, location, contact, birthday, channel } = suPendingAccount;
-
-            localStorage.setItem('leaf_custom_name', fullName);
-            localStorage.setItem('leaf_custom_location', location);
-            localStorage.setItem('leaf_custom_birthday', birthday);
-            localStorage.setItem('leaf_verified_contact', contact);
-            localStorage.setItem('leaf_verified_channel', channel);
-
-            manualSignOutRequested = false;
-            if (!currentUser) {
-                currentUser = {
-                    id: `local-${Date.now()}`,
-                    email: channel === "email" ? contact : null,
-                    phone: channel === "phone" ? contact : null
-                };
-            }
-
-            if (currentUser?.id && !String(currentUser.id).startsWith('local-')) {
-                await sbClient.from('profiles').upsert({
-                    id: currentUser.id,
-                    full_name: fullName,
-                    location,
-                    bio: "Member of LeafSocial."
-                }, { onConflict: 'id' });
-            }
-            await loadFriendsAndMembers();
-
-            suAwaitingCode = false;
-            suPendingAccount = null;
-            suGeneratedCode = "";
-            clearInterval(suResendTimer);
-
-            await loadCurrentUserProfile();
-            applyAuthVisibilityGate();
-            updateUserUI();
-            await Promise.all([
-                loadPostsFromSupabase(),
-                loadStoriesFromSupabase()
-            ]);
-            mountSignupForm('su-form-slot');
-            switchTab('home');
-            showToast(`Account confirmed! Welcome to LeafSocial, ${fullName.split(' ')[0]}!`);
-        }
-
-        function resendSignupVerificationCode() {
+        async function resendSignupConfirmationEmail() {
             if (!suPendingAccount || suResendSecondsLeft > 0) return;
-            suGeneratedCode = generateSixDigitCode();
-            const badge = document.getElementById('su-demo-code-badge');
-            if (badge) badge.textContent = suGeneratedCode;
-            for (let i = 0; i < 6; i++) {
-                const box = document.getElementById(`su-otp-${i}`);
-                if (box) box.value = "";
-            }
-            document.getElementById('su-otp-0')?.focus();
+            const { error } = await sbClient.auth.signUp({
+                email: suPendingAccount.contact,
+                password: suPendingAccount.password,
+                options: {
+                    emailRedirectTo: window.location.origin,
+                    data: {
+                        full_name: suPendingAccount.fullName,
+                        location: suPendingAccount.location,
+                        birthday: suPendingAccount.birthday,
+                        channel: "email"
+                    }
+                }
+            });
+            if (error) return showToast(error.message);
             startResendCooldown(30);
-            showToast(`New 6-digit code sent to your ${suPendingAccount.channel}!`);
+            showToast(`Confirmation link resent to ${suPendingAccount.contact}!`);
         }
 
-        function editSignupDetailsFromOtp() {
-            suAwaitingCode = false;
+        function editSignupDetails() {
+            suAwaitingEmailLink = false;
             clearInterval(suResendTimer);
             const draft = suPendingAccount;
             mountSignupForm('su-form-slot');
@@ -1909,7 +1873,6 @@
                 currentProfile = null;
                 return;
             }
-            if (String(currentUser.id).startsWith('local-')) return;
             const { data: prof } = await sbClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
             if (prof) {
                 currentProfile = prof;
@@ -2038,14 +2001,13 @@
 
         async function signOutUser() {
             manualSignOutRequested = true;
-            if (currentUser && !String(currentUser.id).startsWith('local-')) {
+            if (currentUser) {
                 await sbClient.auth.signOut();
             }
             currentUser = null;
             currentProfile = null;
-            suAwaitingCode = false;
+            suAwaitingEmailLink = false;
             suPendingAccount = null;
-            suGeneratedCode = "";
             clearInterval(suResendTimer);
             mountSignupForm('su-form-slot');
             setAuthMode("signin");
@@ -2192,7 +2154,7 @@
                 media_url: mediaUrl,
                 media_type: finalType,
                 caption,
-                user_id: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null
+                user_id: currentUser?.id || null
             }]).select().single();
 
             if (insertError) {
@@ -2706,7 +2668,7 @@
             if (bioInput) localStorage.setItem('leaf_custom_bio', bioInput);
             else localStorage.removeItem('leaf_custom_bio');
 
-            if (currentUser?.id && !String(currentUser.id).startsWith('local-')) {
+            if (currentUser?.id) {
                 const dbAvatar = finalAvatar && !finalAvatar.startsWith('data:') ? finalAvatar : null;
                 const dbCover = finalCover && !finalCover.startsWith('data:') ? finalCover : null;
                 await sbClient.from('profiles').update({
@@ -2995,7 +2957,7 @@
                 name,
                 category,
                 description,
-                created_by: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null
+                created_by: currentUser?.id || null
             };
 
             const { data, error } = await sbClient.from("leaf_spaces").insert([payload]).select().single();
@@ -3504,8 +3466,8 @@
                 space_name: "News Feed",
                 cheers_count: 1,
                 shares_count: 0,
-                user_id: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null,
-                author_id: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null
+                user_id: currentUser?.id || null,
+                author_id: currentUser?.id || null
             };
 
             showTaskLoader("Publishing post...");
@@ -3581,7 +3543,7 @@
             const authorName = getResolvedProfileData().displayName;
             const { data } = await sbClient.from("post_comments").insert([{
                 post_id: postId,
-                user_id: currentUser?.id && !String(currentUser.id).startsWith('local-') ? currentUser.id : null,
+                user_id: currentUser?.id || null,
                 author_name: authorName,
                 content: text
             }]).select().single();
@@ -3760,7 +3722,7 @@
             input.value = "";
             renderChatThread(friend.key);
 
-            if (currentUser?.id && !String(currentUser.id).startsWith('local-')) {
+            if (currentUser?.id) {
                 await sbClient.from("messages").insert([{ sender_id: currentUser.id, content: text }]);
             }
         }
