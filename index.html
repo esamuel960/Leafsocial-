@@ -770,24 +770,25 @@
                 <!-- CENTER COLUMN -->
                 <main class="col-span-1 lg:col-span-6 space-y-4 min-w-0">
 
-                    <!-- HOME FEED -->
-                    <div id="view-home" class="space-y-4">
-                        <section aria-label="Stories" class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/70">
-                            <div id="stories-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
-                                <div onclick="openCreateStoryModal()" class="relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 cursor-pointer group flex flex-col">
-                                    <div class="h-28 w-full overflow-hidden">
-                                        <img id="add-story-avatar" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=80" alt="Create Story" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <!-- PERSISTENT STORIES STRIP (VISIBLE ACROSS TABS) -->
+                    <section aria-label="Stories" class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/70">
+                        <div id="stories-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+                            <div onclick="openCreateStoryModal()" class="relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 cursor-pointer group flex flex-col">
+                                <div class="h-28 w-full overflow-hidden">
+                                    <img id="add-story-avatar" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=80" alt="Create Story" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                </div>
+                                <div class="relative flex-1 bg-white flex flex-col items-center justify-end pb-2 px-1.5">
+                                    <div class="absolute -top-4 w-8 h-8 rounded-full bg-[#14532D] text-white border-3 border-white flex items-center justify-center shadow-xs">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
                                     </div>
-                                    <div class="relative flex-1 bg-white flex flex-col items-center justify-end pb-2 px-1.5">
-                                        <div class="absolute -top-4 w-8 h-8 rounded-full bg-[#14532D] text-white border-3 border-white flex items-center justify-center shadow-xs">
-                                            <i data-lucide="plus" class="w-4 h-4"></i>
-                                        </div>
-                                        <span class="text-[11px] font-bold text-slate-800 text-center leading-tight">Create Story</span>
-                                    </div>
+                                    <span class="text-[11px] font-bold text-slate-800 text-center leading-tight">Create Story</span>
                                 </div>
                             </div>
-                        </section>
+                        </div>
+                    </section>
 
+                    <!-- HOME FEED -->
+                    <div id="view-home" class="space-y-4">
                         <section aria-label="Create Post" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
                             <div class="flex gap-3 items-center">
                                 <img id="composer-avatar" src="https://placehold.co/100x100/14532D/FFFFFF?text=L" alt="You" class="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-leaf-100">
@@ -1262,6 +1263,12 @@
                 await loadCurrentUserProfile();
                 applyAuthVisibilityGate();
                 updateUserUI();
+                if (currentUser) {
+                    await Promise.all([
+                        loadPostsFromSupabase(),
+                        loadStoriesFromSupabase()
+                    ]);
+                }
                 if (event === "PASSWORD_RECOVERY" && currentUser) {
                     openRecoveryModal();
                 }
@@ -1768,6 +1775,10 @@
             await loadCurrentUserProfile();
             applyAuthVisibilityGate();
             updateUserUI();
+            await Promise.all([
+                loadPostsFromSupabase(),
+                loadStoriesFromSupabase()
+            ]);
             mountSignupForm('su-form-slot');
             switchTab('home');
             showToast(`Account confirmed! Welcome to LeafSocial, ${fullName.split(' ')[0]}!`);
@@ -1907,6 +1918,10 @@
             await loadCurrentUserProfile();
             applyAuthVisibilityGate();
             updateUserUI();
+            await Promise.all([
+                loadPostsFromSupabase(),
+                loadStoriesFromSupabase()
+            ]);
             switchTab('home');
             showToast("Signed in!");
         }
@@ -1960,6 +1975,13 @@
         }
 
         // --- All-User Photo & Video Story Feed ---
+        function persistLocalStories() {
+            try {
+                const serializable = STORIES.filter(s => typeof s.mediaUrl === 'string' && !s.mediaUrl.startsWith('data:'));
+                localStorage.setItem('leaf_stories', JSON.stringify(serializable.slice(0, 20)));
+            } catch (_e) {}
+        }
+
         function applyStoryModalPreview(url, type) {
             const imgEl = document.getElementById('cs-preview-img');
             const vidEl = document.getElementById('cs-preview-video');
@@ -2090,6 +2112,7 @@
                 reaction: ""
             });
 
+            persistLocalStories();
             renderStories();
             closeCreateStoryModal();
             isPublishingStory = false;
@@ -2230,6 +2253,7 @@
             const story = STORIES[activeStoryIdx];
             if (!story) return;
             story.reaction = emoji;
+            persistLocalStories();
             renderActiveStorySlide();
             showToast(`Reacted ${emoji} to ${story.user}'s story`);
         }
@@ -2892,7 +2916,8 @@
                 const res = await sbClient.from("stories").select("*").order("created_at", { ascending: false }).limit(20);
                 data = res.data || [];
             } catch (_e) { data = []; }
-            STORIES = (data || []).map(s => {
+
+            const remoteStories = (data || []).map(s => {
                 const mediaUrl = s.media_url || s.image_url || "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=600&q=80";
                 return {
                     id: s.id,
@@ -2905,6 +2930,25 @@
                     reaction: ""
                 };
             });
+
+            let savedLocal = [];
+            try {
+                savedLocal = JSON.parse(localStorage.getItem('leaf_stories') || '[]');
+            } catch (_e) { savedLocal = []; }
+
+            const seenIds = new Set(remoteStories.map(r => String(r.id)));
+            const merged = [...remoteStories];
+            for (const item of savedLocal) {
+                if (item && !seenIds.has(String(item.id))) {
+                    seenIds.add(String(item.id));
+                    merged.unshift({
+                        ...item,
+                        mediaType: item.mediaType || detectMediaTypeFromSource(item.mediaUrl, 'image')
+                    });
+                }
+            }
+
+            STORIES = merged;
             renderStories();
         }
 
