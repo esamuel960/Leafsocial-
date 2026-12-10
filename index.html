@@ -278,7 +278,7 @@
 
                 <form onsubmit="publishStory(event)" class="p-5 space-y-4">
                     <div class="relative h-64 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 flex items-end">
-                        <img id="cs-preview-img" src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80" alt="Story preview" class="absolute inset-0 w-full h-full object-cover">
+                        <img id="cs-preview-img" src="https://placehold.co/600x800/14532D/FFFFFF?text=LeafSocial+Story" alt="Story preview" class="absolute inset-0 w-full h-full object-cover">
                         <video id="cs-preview-video" src="" controls playsinline muted loop class="hidden absolute inset-0 w-full h-full object-cover bg-black"></video>
                         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25"></div>
                         <p id="cs-preview-caption" class="pointer-events-none relative z-10 p-4 text-white text-sm font-medium">Your story caption appears here...</p>
@@ -289,7 +289,7 @@
                             <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                             <span>Upload Photo / Video</span>
                         </label>
-                        <input id="cs-file-input" type="file" accept="*/*" onchange="handleStoryFileChange(event)" class="hidden">
+                        <input id="cs-file-input" type="file" accept="image/*,video/*" onchange="handleStoryFileChange(event)" class="hidden">
                         <button type="button" onclick="selectStoryPreset('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80', 'image')" class="px-2.5 py-1.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold border border-leaf-200">Garden Photo</button>
                         <button type="button" onclick="selectStoryPreset('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', 'video')" class="px-2.5 py-1.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold border border-leaf-200">Sample Video</button>
                     </div>
@@ -346,7 +346,7 @@
                                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                                 <span>Upload Photo</span>
                             </label>
-                            <input id="ep-avatar-file" type="file" accept="*/*" onchange="handlePhotoFileChange(event, 'avatar')" class="hidden">
+                            <input id="ep-avatar-file" type="file" accept="image/*" onchange="handlePhotoFileChange(event, 'avatar')" class="hidden">
                             <span id="ep-avatar-filename" class="text-xs text-slate-500 truncate max-w-[200px]">No file chosen</span>
                         </div>
                         <input id="ep-avatar-url" type="url" oninput="handleManualUrlChange('avatar')" placeholder="Optional: paste image URL instead" class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#14532D] focus:outline-none px-3 py-1.5 text-xs text-slate-700">
@@ -362,7 +362,7 @@
                                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                                 <span>Upload Cover</span>
                             </label>
-                            <input id="ep-cover-file" type="file" accept="*/*" onchange="handlePhotoFileChange(event, 'cover')" class="hidden">
+                            <input id="ep-cover-file" type="file" accept="image/*" onchange="handlePhotoFileChange(event, 'cover')" class="hidden">
                             <span id="ep-cover-filename" class="text-xs text-slate-500 truncate max-w-[200px]">No file chosen</span>
                         </div>
                         <input id="ep-cover-url" type="url" oninput="handleManualUrlChange('cover')" placeholder="Optional: paste cover URL instead" class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#14532D] focus:outline-none px-3 py-1.5 text-xs text-slate-700">
@@ -1210,6 +1210,7 @@
 
         let currentUser = null;
         let currentProfile = null;
+        let manualSignOutRequested = false;
         let authMode = "signup";
         let POSTS = [];
         let FRIENDS_LIST = [];
@@ -1223,7 +1224,7 @@
         let chatThreads = {};
 
         // Composer Media State (Accepts All Media)
-        let selectedComposerMedia = null; // { url, file, kind, name, isObjectUrl }
+        let selectedComposerMedia = null;
 
         // Signup & Verification State
         let suContactChannel = "email";
@@ -1239,8 +1240,9 @@
         let pendingCoverFile = null;
 
         // Story Media State (Any Photo or Video for All Users)
-        let storyMediaUrl = "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80";
-        let storyMediaType = "image"; // "image" | "video"
+        const DEFAULT_STORY_PLACEHOLDER = "https://placehold.co/600x800/14532D/FFFFFF?text=LeafSocial+Story";
+        let storyMediaUrl = DEFAULT_STORY_PLACEHOLDER;
+        let storyMediaType = "image";
         let storyMediaFile = null;
         let activeStoryIdx = 0;
         let storyPaused = false;
@@ -1317,7 +1319,18 @@
 
             await syncAuthSession();
             sbClient.auth.onAuthStateChange(async (event, session) => {
-                currentUser = session?.user || null;
+                if (session?.user) {
+                    currentUser = session.user;
+                    manualSignOutRequested = false;
+                } else if (event === 'SIGNED_OUT' || manualSignOutRequested) {
+                    currentUser = null;
+                    currentProfile = null;
+                } else if (currentUser && String(currentUser.id).startsWith('local-')) {
+                    // Preserve verified local session across mobile file picker events
+                } else {
+                    currentUser = null;
+                }
+
                 await loadCurrentUserProfile();
                 applyAuthVisibilityGate();
                 updateUserUI();
@@ -1807,6 +1820,7 @@
             localStorage.setItem('leaf_verified_contact', contact);
             localStorage.setItem('leaf_verified_channel', channel);
 
+            manualSignOutRequested = false;
             if (!currentUser) {
                 currentUser = {
                     id: `local-${Date.now()}`,
@@ -1879,7 +1893,12 @@
         // --- Auth & Account Recovery ---
         async function syncAuthSession() {
             const { data } = await sbClient.auth.getSession();
-            currentUser = data?.session?.user || null;
+            if (data?.session?.user) {
+                currentUser = data.session.user;
+                manualSignOutRequested = false;
+            } else if (manualSignOutRequested) {
+                currentUser = null;
+            }
             await loadCurrentUserProfile();
             applyAuthVisibilityGate();
             updateUserUI();
@@ -1972,6 +1991,7 @@
             hideTaskLoader();
             if (error) return showToast(error.message);
 
+            manualSignOutRequested = false;
             currentUser = data?.user || null;
             await loadCurrentUserProfile();
             applyAuthVisibilityGate();
@@ -2017,6 +2037,7 @@
         }
 
         async function signOutUser() {
+            manualSignOutRequested = true;
             if (currentUser && !String(currentUser.id).startsWith('local-')) {
                 await sbClient.auth.signOut();
             }
@@ -2043,22 +2064,27 @@
         function applyStoryModalPreview(url, type) {
             const imgEl = document.getElementById('cs-preview-img');
             const vidEl = document.getElementById('cs-preview-video');
+            const safeUrl = url || DEFAULT_STORY_PLACEHOLDER;
             if (type === 'video') {
                 imgEl.classList.add('hidden');
-                vidEl.src = url;
+                vidEl.src = safeUrl;
                 vidEl.classList.remove('hidden');
                 vidEl.load();
             } else {
                 vidEl.pause();
                 vidEl.classList.add('hidden');
-                imgEl.src = url;
+                imgEl.onerror = function () {
+                    this.onerror = null;
+                    this.src = DEFAULT_STORY_PLACEHOLDER;
+                };
+                imgEl.src = safeUrl;
                 imgEl.classList.remove('hidden');
             }
         }
 
         function openCreateStoryModal() {
             storyMediaType = "image";
-            storyMediaUrl = "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80";
+            storyMediaUrl = DEFAULT_STORY_PLACEHOLDER;
             storyMediaFile = null;
             document.getElementById('cs-file-input').value = "";
             document.getElementById('cs-media-url').value = "";
@@ -2155,7 +2181,7 @@
                 hideTaskLoader();
             }
 
-            if (mediaUrl.startsWith('data:')) {
+            if (!mediaUrl || mediaUrl.startsWith('data:')) {
                 isPublishingStory = false;
                 return showToast("Could not upload story media. Try a smaller file or direct URL.");
             }
@@ -2205,7 +2231,7 @@
                 card.className = "relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden shrink-0 cursor-pointer group shadow-xs border border-slate-200/70 bg-slate-900";
                 const mediaThumb = story.mediaType === 'video'
                     ? `<video src="${story.mediaUrl}" muted playsinline preload="metadata" class="w-full h-full object-cover group-hover:scale-105 transition duration-300"></video>`
-                    : `<img src="${story.mediaUrl}" onerror="this.src='https://placehold.co/240x360/14532D/FFFFFF?text=Story'" alt="${escapeHTML(story.user)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">`;
+                    : `<img src="${story.mediaUrl}" onerror="this.src='${DEFAULT_STORY_PLACEHOLDER}'" alt="${escapeHTML(story.user)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">`;
 
                 card.innerHTML = `
                     ${mediaThumb}
@@ -2379,10 +2405,16 @@
 
         async function uploadMediaAsset(event) {
             event.preventDefault();
-            const title = document.getElementById('mh-title').value.trim();
-            const kind = document.getElementById('mh-kind').value;
-            const purpose = document.getElementById('mh-purpose').value;
-            const manualUrl = document.getElementById('mh-url').value.trim();
+            const titleInput = document.getElementById('mh-title');
+            const kindInput = document.getElementById('mh-kind');
+            const purposeInput = document.getElementById('mh-purpose');
+            const urlInput = document.getElementById('mh-url');
+            const fileInput = document.getElementById('mh-file');
+
+            const title = titleInput.value.trim();
+            const kind = kindInput.value;
+            const purpose = purposeInput.value;
+            const manualUrl = urlInput.value.trim();
 
             let finalUrl = manualUrl || "";
             if (pendingMediaFile) {
@@ -2392,7 +2424,7 @@
                     finalUrl = uploaded.publicUrl;
                 } catch (err) {
                     finalUrl = pendingMediaDataUrl || URL.createObjectURL(pendingMediaFile);
-                    showToast(err.message);
+                    showToast("Saved locally (bucket check): " + err.message);
                 } finally {
                     hideTaskLoader();
                 }
@@ -2416,12 +2448,15 @@
                 url: finalUrl
             });
             try {
-                localStorage.setItem('leaf_media_assets', JSON.stringify(MEDIA_ASSETS.filter(a => !String(a.url).startsWith('blob:') && !String(a.url).startsWith('data:'))));
+                localStorage.setItem(
+                    'leaf_media_assets',
+                    JSON.stringify(MEDIA_ASSETS.filter(a => a.url && !String(a.url).startsWith('blob:') && !String(a.url).startsWith('data:')))
+                );
             } catch (_e) {}
 
-            document.getElementById('mh-title').value = "";
-            document.getElementById('mh-file').value = "";
-            document.getElementById('mh-url').value = "";
+            titleInput.value = "";
+            if (fileInput) fileInput.value = "";
+            urlInput.value = "";
             pendingMediaFile = null;
             pendingMediaDataUrl = null;
 
@@ -2490,7 +2525,7 @@
                 } else if (item.kind === 'video') {
                     playerHtml = `<video controls playsinline src="${item.url}" class="w-full max-h-60 rounded-xl mt-2.5 bg-black"></video>`;
                 } else {
-                    playerHtml = `<img src="${item.url}" alt="${escapeHTML(item.title)}" class="w-full max-h-60 object-cover rounded-xl mt-2.5">`;
+                    playerHtml = `<img src="${item.url}" onerror="this.src='${DEFAULT_STORY_PLACEHOLDER}'" alt="${escapeHTML(item.title)}" class="w-full max-h-60 object-cover rounded-xl mt-2.5">`;
                 }
 
                 return `
