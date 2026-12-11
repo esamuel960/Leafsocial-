@@ -376,7 +376,7 @@
                 <div class="bg-gradient-to-r from-[#14532D] to-[#1B4332] px-5 py-4 text-white flex items-center justify-between">
                     <div>
                         <h2 class="font-display font-bold text-lg">Edit Profile</h2>
-                        <p class="text-xs text-leaf-100">Photos upload directly to cloud storage and stay permanently</p>
+                        <p class="text-xs text-leaf-100">Photos &amp; profile details save directly to Supabase</p>
                     </div>
                     <button type="button" onclick="closeEditProfileModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
                         <i data-lucide="x" class="w-5 h-5"></i>
@@ -856,7 +856,7 @@
                             <div id="stories-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
                                 <div onclick="openCreateStoryModal()" class="relative w-28 sm:w-30 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 cursor-pointer group flex flex-col">
                                     <div class="h-28 w-full overflow-hidden">
-                                        <img id="add-story-avatar" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=80" alt="Create Story" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                        <img id="add-story-avatar" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=300&q=80" alt="Create Story" class="user-avatar-img w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                     </div>
                                     <div class="relative flex-1 bg-white flex flex-col items-center justify-end pb-2 px-1.5">
                                         <div class="absolute -top-4 w-8 h-8 rounded-full bg-[#14532D] text-white border-3 border-white flex items-center justify-center shadow-xs">
@@ -1264,6 +1264,12 @@
             return UUID_REGEX.test(String(val || ''));
         }
 
+        function withCacheBust(url) {
+            if (!url) return url;
+            const sep = url.includes('?') ? '&' : '?';
+            return `${url}${sep}t=${Date.now()}`;
+        }
+
         function insertEmojiIntoInput(inputId, emoji) {
             const el = document.getElementById(inputId);
             if (!el) return;
@@ -1295,71 +1301,97 @@
 
             if (uploadError) {
                 console.error(`Storage upload error (${bucketName}):`, uploadError);
-                throw uploadError;
+                throw new Error(`[${bucketName}] ${uploadError.message}`);
             }
 
             const { data } = sbClient.storage.from(bucketName).getPublicUrl(filePath);
             return data.publicUrl;
         }
 
-        async function updateProfileMediaAndStatus({ avatarFile, coverFile, statusText }) {
-            const { data: { user } } = await sbClient.auth.getUser();
-            const activeUser = user || (currentUser && isValidUuid(currentUser.id) ? currentUser : null);
-            if (!activeUser) {
-                showToast('Please sign in with an active account to save profile media.');
-                return null;
-            }
+        async function saveProfileForm(event) {
+            event.preventDefault();
+            const { data: authData } = await sbClient.auth.getUser();
+            const activeUser = authData?.user || (currentUser && isValidUuid(currentUser.id) ? currentUser : null);
 
-            const updates = { updated_at: new Date().toISOString() };
+            if (!activeUser || !isValidUuid(activeUser.id)) {
+                return showToast("Please sign in with an active email/password account first.");
+            }
+            currentUser = activeUser;
 
-            if (avatarFile) {
-                updates.avatar_url = await uploadMediaToStorage('avatars', avatarFile, activeUser.id);
-            }
-            if (coverFile) {
-                updates.cover_url = await uploadMediaToStorage('covers', coverFile, activeUser.id);
-            }
-            if (typeof statusText === 'string') {
-                updates.status_text = statusText.trim();
-            }
+            const manualAvatarUrl = document.getElementById('ep-avatar-url').value.trim();
+            const manualCoverUrl = document.getElementById('ep-cover-url').value.trim();
+            const statusInput = document.getElementById('ep-status').value.trim();
+            const locationInput = document.getElementById('ep-location').value.trim();
+            const bioInput = document.getElementById('ep-bio').value.trim();
+            const existingName = getResolvedProfileData().displayName;
 
-            const { data, error } = await sbClient
-                .from('profiles')
-                .update(updates)
-                .eq('id', activeUser.id)
-                .select()
-                .single();
+            showTaskLoader("Saving profile & photos...");
+            try {
+                let finalAvatarUrl = currentProfile?.avatar_url || null;
+                let finalCoverUrl = currentProfile?.cover_url || null;
 
-            if (error) {
-                console.error('Profile update failed:', error);
-                showToast('Could not save profile changes: ' + error.message);
-                return null;
-            }
+                if (pendingAvatarFile) {
+                    finalAvatarUrl = await uploadMediaToStorage('avatars', pendingAvatarFile, activeUser.id);
+                } else if (manualAvatarUrl) {
+                    finalAvatarUrl = manualAvatarUrl;
+                }
 
-            if (data) {
-                currentProfile = { ...(currentProfile || {}), ...data };
-            }
+                if (pendingCoverFile) {
+                    finalCoverUrl = await uploadMediaToStorage('covers', pendingCoverFile, activeUser.id);
+                } else if (manualCoverUrl) {
+                    finalCoverUrl = manualCoverUrl;
+                }
 
-            if (data?.avatar_url) {
-                document.querySelectorAll('.user-avatar-img').forEach(img => {
-                    img.src = `${data.avatar_url}?t=${Date.now()}`;
-                });
-            }
-            if (data?.cover_url) {
-                const coverEl = document.getElementById('profile-cover-img');
-                if (coverEl) coverEl.src = `${data.cover_url}?t=${Date.now()}`;
-            }
-            if (data?.status_text !== undefined) {
-                const statusEl = document.getElementById('profile-status-display');
-                if (statusEl) statusEl.textContent = data.status_text;
-            }
+                const upsertPayload = {
+                    id: activeUser.id,
+                    full_name: currentProfile?.full_name || existingName,
+                    avatar_url: finalAvatarUrl,
+                    cover_url: finalCoverUrl,
+                    status_text: statusInput,
+                    location: locationInput || null,
+                    bio: bioInput || "Member of LeafSocial.",
+                    updated_at: new Date().toISOString()
+                };
 
-            return data;
+                const { data: savedRow, error: dbError } = await sbClient
+                    .from('profiles')
+                    .upsert(upsertPayload, { onConflict: 'id' })
+                    .select()
+                    .maybeSingle();
+
+                if (dbError) {
+                    console.error("Profile upsert error:", dbError);
+                    showToast("Profile save failed: " + dbError.message);
+                    return;
+                }
+
+                currentProfile = { ...(currentProfile || {}), ...(savedRow || upsertPayload) };
+
+                if (locationInput) localStorage.setItem('leaf_custom_location', locationInput);
+                if (bioInput) localStorage.setItem('leaf_custom_bio', bioInput);
+
+                pendingAvatarFile = null;
+                pendingAvatarDataUrl = null;
+                pendingCoverFile = null;
+                pendingCoverDataUrl = null;
+
+                updateUserUI(true);
+                await loadStoriesFeed();
+                await loadFriendsAndMembers();
+                closeEditProfileModal();
+                showToast("Profile, status & photos saved!");
+            } catch (err) {
+                console.error("saveProfileForm exception:", err);
+                showToast("Save error: " + (err?.message || "Check storage & RLS policies."));
+            } finally {
+                hideTaskLoader();
+            }
         }
 
         async function createStory(file, caption = '') {
             const { data: { user } } = await sbClient.auth.getUser();
             const activeUser = user || (currentUser && isValidUuid(currentUser.id) ? currentUser : null);
-            if (!activeUser || !file) return;
+            if (!activeUser || !file) throw new Error("Sign in and choose a photo or video first.");
 
             const mediaType = file.type && file.type.startsWith('video/') ? 'video' : 'image';
             const mediaUrl = await uploadMediaToStorage('stories', file, activeUser.id);
@@ -1375,8 +1407,7 @@
 
             if (error) {
                 console.error('Story save failed:', error);
-                showToast('Story failed to save: ' + error.message);
-                return;
+                throw new Error(error.message);
             }
 
             await loadStoriesFeed();
@@ -1394,22 +1425,38 @@
 
         async function loadStoriesFeed() {
             const nowIso = new Date().toISOString();
-            const { data: stories, error } = await sbClient
+            let { data: stories, error } = await sbClient
                 .from('stories')
                 .select('id, user_id, media_url, media_type, caption, views_count, created_at, expires_at, profiles(full_name, avatar_url)')
                 .gt('expires_at', nowIso)
                 .order('created_at', { ascending: false });
 
             if (error) {
+                console.warn('Joined stories query fallback:', error.message);
+                const fallback = await sbClient
+                    .from('stories')
+                    .select('id, user_id, media_url, media_type, caption, views_count, created_at, expires_at')
+                    .gt('expires_at', nowIso)
+                    .order('created_at', { ascending: false });
+                stories = fallback.data;
+                error = fallback.error;
+            }
+
+            if (error) {
                 console.error('Error loading stories:', error);
                 return;
             }
 
-            const mapped = (stories || []).filter(s => new Date(s.expires_at).getTime() > Date.now()).map(s => {
+            const mapped = (stories || []).filter(s => !s.expires_at || new Date(s.expires_at).getTime() > Date.now()).map(s => {
                 const profileObj = Array.isArray(s.profiles) ? s.profiles[0] : s.profiles;
-                const authorName = profileObj?.full_name || "Leaf Member";
-                const authorAvatar = profileObj?.avatar_url || `https://placehold.co/100x100/14532D/FFFFFF?text=${encodeURIComponent(authorName.charAt(0).toUpperCase())}`;
+                const isOwn = currentUser && String(s.user_id) === String(currentUser.id);
+                const ownResolved = isOwn ? getResolvedProfileData() : null;
+                const memberMatch = FRIENDS_LIST.find(f => String(f.key) === String(s.user_id));
+
+                const authorName = profileObj?.full_name || ownResolved?.displayName || memberMatch?.name || "Leaf Member";
+                const authorAvatar = profileObj?.avatar_url || ownResolved?.avatarUrl || memberMatch?.avatar || `https://placehold.co/100x100/14532D/FFFFFF?text=${encodeURIComponent(authorName.charAt(0).toUpperCase())}`;
                 const mediaUrl = s.media_url || "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=600&q=80";
+
                 return {
                     id: s.id,
                     user_id: s.user_id,
@@ -1540,6 +1587,7 @@
                 await loadCurrentUserProfile();
                 applyAuthVisibilityGate();
                 updateUserUI();
+                await loadStoriesFeed();
                 if (event === "PASSWORD_RECOVERY" && currentUser) {
                     openRecoveryModal();
                 }
@@ -2110,21 +2158,26 @@
                 currentProfile = null;
                 return;
             }
-            const { data: prof } = await sbClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
-            if (prof) {
+            const { data: prof, error } = await sbClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+            if (!error && prof) {
                 currentProfile = prof;
                 return;
             }
-            if (currentUser.email) {
-                const { data: dir } = await sbClient.from('member_directory').select('*').eq('email', currentUser.email).maybeSingle();
-                if (dir) currentProfile = dir;
-            }
+            const fallbackName = currentUser.user_metadata?.full_name || localStorage.getItem('leaf_custom_name') || currentUser.email?.split('@')[0] || "Leaf Member";
+            const { data: createdProf } = await sbClient
+                .from('profiles')
+                .upsert({ id: currentUser.id, full_name: fallbackName, bio: "Member of LeafSocial." }, { onConflict: 'id' })
+                .select()
+                .maybeSingle();
+            if (createdProf) currentProfile = createdProf;
         }
 
-        function getResolvedProfileData() {
+        function getResolvedProfileData(bustCache = false) {
             const displayName = currentProfile?.full_name || currentProfile?.username || localStorage.getItem('leaf_custom_name') || currentUser?.email?.split('@')[0] || currentUser?.phone || "Member";
-            const avatarUrl = currentProfile?.avatar_url || `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
-            const coverUrl = currentProfile?.cover_url || "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80";
+            const rawAvatar = currentProfile?.avatar_url || `https://placehold.co/160x160/14532D/FFFFFF?text=${encodeURIComponent(displayName.charAt(0).toUpperCase())}`;
+            const rawCover = currentProfile?.cover_url || "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1200&q=80";
+            const avatarUrl = bustCache && currentProfile?.avatar_url ? withCacheBust(rawAvatar) : rawAvatar;
+            const coverUrl = bustCache && currentProfile?.cover_url ? withCacheBust(rawCover) : rawCover;
             const locationText = currentProfile?.location || localStorage.getItem('leaf_custom_location') || "LeafSocial Community";
             const bioText = currentProfile?.bio || localStorage.getItem('leaf_custom_bio') || "Member of LeafSocial.";
             const statusText = currentProfile?.status_text ?? "";
@@ -2133,16 +2186,20 @@
             return { displayName, avatarUrl, coverUrl, locationText, bioText, statusText, birthdayText, contactText };
         }
 
-        function updateUserUI() {
+        function updateUserUI(bustCache = false) {
             if (!currentUser) return;
-            const { displayName, avatarUrl, coverUrl, locationText, bioText, statusText, birthdayText, contactText } = getResolvedProfileData();
+            const { displayName, avatarUrl, coverUrl, locationText, bioText, statusText, birthdayText, contactText } = getResolvedProfileData(bustCache);
             const visibleFriendsCount = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key)).length;
 
             document.getElementById('sidebar-name').textContent = displayName;
-            document.getElementById('sidebar-subtitle').textContent = locationText;
+            document.getElementById('sidebar-subtitle').textContent = statusText || locationText;
             document.getElementById('sidebar-avatar').src = avatarUrl;
             document.getElementById('composer-avatar').src = avatarUrl;
             document.getElementById('add-story-avatar').src = avatarUrl;
+
+            document.querySelectorAll('.user-avatar-img').forEach(img => {
+                img.src = avatarUrl;
+            });
 
             document.getElementById('profile-full-name').textContent = displayName;
             const statusEl = document.getElementById('profile-status-display');
@@ -2201,6 +2258,7 @@
             await loadCurrentUserProfile();
             applyAuthVisibilityGate();
             updateUserUI();
+            await loadStoriesFeed();
             switchTab('home');
             showToast("Signed in!");
         }
@@ -2397,9 +2455,13 @@
         async function publishStory(event) {
             event.preventDefault();
             if (isPublishingStory) return;
-            if (!currentUser || !isValidUuid(currentUser.id)) {
+            const { data: authData } = await sbClient.auth.getUser();
+            const activeUser = authData?.user || (currentUser && isValidUuid(currentUser.id) ? currentUser : null);
+            if (!activeUser || !isValidUuid(activeUser.id)) {
                 return showToast("Please sign in with an active account to share stories.");
             }
+            currentUser = activeUser;
+
             isPublishingStory = true;
             const caption = document.getElementById('cs-caption-input').value.trim();
             let finalType = detectMediaTypeFromSource(storyMediaUrl, storyMediaType);
@@ -2409,7 +2471,7 @@
                 if (editingStoryId) {
                     let updatedMediaUrl = storyMediaUrl;
                     if (storyMediaFile) {
-                        updatedMediaUrl = await uploadMediaToStorage('stories', storyMediaFile, currentUser.id);
+                        updatedMediaUrl = await uploadMediaToStorage('stories', storyMediaFile, activeUser.id);
                         finalType = storyMediaFile.type.startsWith('video/') ? 'video' : 'image';
                     }
                     const { error } = await sbClient
@@ -2420,7 +2482,7 @@
                             caption
                         })
                         .eq('id', editingStoryId)
-                        .eq('user_id', currentUser.id);
+                        .eq('user_id', activeUser.id);
 
                     if (error) {
                         showToast('Could not update story: ' + error.message);
@@ -2435,7 +2497,7 @@
                     showToast(`${finalType === 'video' ? 'Video' : 'Photo'} story shared for 24 hours!`);
                 } else {
                     const { error } = await sbClient.from('stories').insert({
-                        user_id: currentUser.id,
+                        user_id: activeUser.id,
                         media_url: storyMediaUrl,
                         media_type: finalType,
                         caption,
@@ -2450,6 +2512,8 @@
                     closeCreateStoryModal();
                     showToast(`${finalType === 'video' ? 'Video' : 'Photo'} story shared for 24 hours!`);
                 }
+            } catch (err) {
+                showToast("Story error: " + (err?.message || "Check storage & RLS policies."));
             } finally {
                 hideTaskLoader();
                 isPublishingStory = false;
@@ -2956,53 +3020,6 @@
             document.getElementById('ep-cover-url').value = "";
             document.getElementById('ep-cover-filename').textContent = "Reset to default";
             document.getElementById('ep-preview-cover').src = defaultCover;
-        }
-
-        async function saveProfileForm(event) {
-            event.preventDefault();
-            if (!currentUser || !isValidUuid(currentUser.id)) {
-                return showToast("Please sign in with an active account to update your profile.");
-            }
-
-            const manualAvatarUrl = document.getElementById('ep-avatar-url').value.trim();
-            const manualCoverUrl = document.getElementById('ep-cover-url').value.trim();
-            const statusInput = document.getElementById('ep-status').value.trim();
-            const locationInput = document.getElementById('ep-location').value.trim();
-            const bioInput = document.getElementById('ep-bio').value.trim();
-
-            showTaskLoader("Saving profile to cloud...");
-            try {
-                await updateProfileMediaAndStatus({
-                    avatarFile: pendingAvatarFile,
-                    coverFile: pendingCoverFile,
-                    statusText: statusInput
-                });
-
-                const profileUpdates = {
-                    status_text: statusInput,
-                    location: locationInput || null,
-                    bio: bioInput || null
-                };
-                if (!pendingAvatarFile && manualAvatarUrl) profileUpdates.avatar_url = manualAvatarUrl;
-                if (!pendingCoverFile && manualCoverUrl) profileUpdates.cover_url = manualCoverUrl;
-
-                const { data } = await sbClient
-                    .from('profiles')
-                    .update(profileUpdates)
-                    .eq('id', currentUser.id)
-                    .select()
-                    .single();
-
-                if (data) {
-                    currentProfile = { ...(currentProfile || {}), ...data };
-                }
-
-                updateUserUI();
-                closeEditProfileModal();
-                showToast("Profile & photos saved permanently!");
-            } finally {
-                hideTaskLoader();
-            }
         }
 
         function switchProfileSubtab(subtab) {
@@ -3627,9 +3644,12 @@
 
         async function publishPost() {
             if (isPublishingPost) return;
-            if (!currentUser || !isValidUuid(currentUser.id)) {
+            const { data: authData } = await sbClient.auth.getUser();
+            const activeUser = authData?.user || (currentUser && isValidUuid(currentUser.id) ? currentUser : null);
+            if (!activeUser || !isValidUuid(activeUser.id)) {
                 return showToast("Please sign in with an active account to post.");
             }
+            currentUser = activeUser;
 
             const input = document.getElementById('post-input');
             const text = input.value.trim();
@@ -3645,7 +3665,7 @@
                 let finalMediaTitle = pendingPostMediaTitle || null;
 
                 if (pendingPostMediaFile) {
-                    finalMediaUrl = await uploadMediaToStorage('posts', pendingPostMediaFile, currentUser.id);
+                    finalMediaUrl = await uploadMediaToStorage('posts', pendingPostMediaFile, activeUser.id);
                     finalMediaType = pendingPostMediaType || 'image';
                 }
 
@@ -3665,8 +3685,8 @@
                     views_count: 1,
                     cheers_count: 0,
                     shares_count: 0,
-                    user_id: currentUser.id,
-                    author_id: currentUser.id
+                    user_id: activeUser.id,
+                    author_id: activeUser.id
                 };
 
                 const { data, error } = await sbClient.from("posts").insert([payload]).select().single();
@@ -3678,7 +3698,7 @@
                 viewedPostIds.add(String(data.id));
                 POSTS.unshift({
                     id: data.id,
-                    user_id: currentUser.id,
+                    user_id: activeUser.id,
                     author: data.author_name || displayName,
                     role: data.space_name || "News Feed",
                     avatar: data.author_avatar || avatarUrl,
@@ -4093,7 +4113,7 @@
                     <div class="max-w-[78%] px-3.5 py-2 rounded-2xl ${m.mine ? 'bg-[#14532D] text-white' : 'bg-white text-slate-800 border border-slate-200'}">
                         <p>${escapeHTML(m.text)}</p>
                     </div>
-                    ${m.time ? `<span class="text-[10px] text-slate-400 mt-0.5 px-1">${escapeHTML(m.time)}</span>` : ''}
+                    <span class="text-[10px] text-slate-400 mt-0.5 px-1">${m.time}</span>
                 </div>
             `).join('');
             box.scrollTop = box.scrollHeight;
@@ -4104,178 +4124,153 @@
             if (!currentUser || !isValidUuid(currentUser.id)) {
                 return showToast("Please sign in with an active account to send messages.");
             }
-
+            if (FRIENDS_LIST.length === 0) return;
             const input = document.getElementById('chat-message-input');
             const text = input.value.trim();
-            if (!text || FRIENDS_LIST.length === 0) return;
+            if (!text) return;
 
             const friend = FRIENDS_LIST[activeChatIndex];
-            const senderName = getResolvedProfileData().displayName;
-            input.value = "";
-
             const payload = {
                 sender_id: currentUser.id,
                 receiver_id: isValidUuid(friend.key) ? friend.key : null,
                 recipient_key: friend.key,
-                sender_name: senderName,
                 content: text
             };
 
             const { data, error } = await sbClient
-                .from("messages")
+                .from('messages')
                 .insert([payload])
                 .select()
                 .single();
 
             if (error) {
-                showToast("Could not save message: " + error.message);
-                return;
+                return showToast("Could not send message: " + error.message);
             }
 
             if (!chatThreads[friend.key]) chatThreads[friend.key] = [];
             chatThreads[friend.key].push({
-                id: data?.id || Date.now(),
-                text,
+                id: data.id,
+                text: data.content,
                 mine: true,
                 time: "Just now"
             });
+
+            input.value = "";
             renderChatThread(friend.key);
         }
 
         function renderPosts() {
             const container = document.getElementById('feed-container');
-            const statusLabel = document.getElementById('feed-status-label');
             const savedBadge = document.getElementById('saved-count-badge');
-            if (savedBadge) savedBadge.textContent = POSTS.filter(p => p.saved).length;
-            if (!container) return;
+            const statusLabel = document.getElementById('feed-status-label');
+            const savedCount = POSTS.filter(p => p.saved).length;
+            if (savedBadge) savedBadge.textContent = savedCount;
 
-            const blockedNames = new Set(FRIENDS_LIST.filter(f => blockedKeys.has(f.key)).map(f => f.name.toLowerCase()));
-            const mutedNames = new Set(FRIENDS_LIST.filter(f => mutedKeys.has(f.key)).map(f => f.name.toLowerCase()));
+            const filtered = POSTS.filter(post => {
+                const authorKey = FRIENDS_LIST.find(f => f.name.toLowerCase() === (post.author || "").toLowerCase())?.key;
+                if (authorKey && (blockedKeys.has(authorKey) || mutedKeys.has(authorKey))) return false;
+                if (currentFilter === "saved" && !post.saved) return false;
+                if (currentSearch.trim() !== "") {
+                    const q = currentSearch.toLowerCase();
+                    if (!post.content.toLowerCase().includes(q) && !post.author.toLowerCase().includes(q)) return false;
+                }
+                return true;
+            });
 
-            let filtered = POSTS.filter(p => !blockedNames.has((p.author || "").toLowerCase()));
-            if (currentFilter === "saved") filtered = filtered.filter(p => p.saved);
-            if (currentSearch.trim() !== "") {
-                const q = currentSearch.toLowerCase();
-                filtered = filtered.filter(p =>
-                    (p.author || "").toLowerCase().includes(q) ||
-                    (p.content || "").toLowerCase().includes(q)
-                );
+            if (statusLabel) {
+                statusLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}`;
             }
 
-            if (statusLabel) statusLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}`;
+            if (!container) return;
+
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200/70 shadow-xs text-sm text-slate-500">No posts found.</div>`;
+                container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200/70"><p class="text-sm text-slate-600">No posts match this view yet.</p></div>`;
                 return;
             }
 
             container.innerHTML = filtered.map(post => {
-                const isMuted = mutedNames.has((post.author || "").toLowerCase());
-                const owner = isPostOwner(post);
-                const mediaHtml = renderPostMediaHTML(post);
+                const matchedMember = FRIENDS_LIST.find(f => f.name.toLowerCase() === (post.author || "").toLowerCase());
+                const authorClickAttr = matchedMember ? `onclick="openUserProfileModal('${escapeHTML(matchedMember.key)}')"` : `onclick="switchTab('profile')"`;
+                const mine = isPostOwner(post);
 
                 return `
-                    <article class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden ${isMuted ? 'opacity-65' : ''}">
+                    <article class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden">
                         <div class="p-4 pb-3 flex items-start justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
-                                <img src="${post.avatar}" alt="${escapeHTML(post.author)}" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100 shrink-0">
+                                <button ${authorClickAttr} class="shrink-0">
+                                    <img src="${post.avatar}" alt="${escapeHTML(post.author)}" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100">
+                                </button>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
-                                        <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(post.author)}</h3>
+                                        <button ${authorClickAttr} class="font-bold text-sm text-slate-900 hover:text-[#14532D] hover:underline truncate">${escapeHTML(post.author)}</button>
                                         ${post.mood ? `<span class="text-xs font-medium text-[#166534] bg-leaf-50 px-2 py-0.5 rounded-full">is ${escapeHTML(post.mood)}</span>` : ''}
-                                        ${isMuted ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Muted</span>` : ''}
                                     </div>
-                                    <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                                        <span>${escapeHTML(post.role)}</span>
-                                        <span>•</span>
-                                        <span>${post.time}</span>
-                                    </p>
+                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(post.role)} • ${post.time}</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${owner ? `
-                                    <button type="button" onclick="openEditPostModal('${escapeHTML(post.id)}')" title="Edit Status Update" class="p-2 rounded-full text-slate-500 hover:bg-leaf-50 hover:text-[#14532D] transition">
+                            <div class="flex items-center gap-1">
+                                ${mine ? `
+                                    <button onclick="openEditPostModal('${post.id}')" title="Edit Status Update" class="p-2 rounded-full text-slate-500 hover:bg-leaf-50 hover:text-[#14532D] transition">
                                         <i data-lucide="pencil" class="w-4 h-4"></i>
                                     </button>
-                                    <button type="button" onclick="deletePost('${escapeHTML(post.id)}')" title="Delete Status Update" class="p-2 rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600 transition">
+                                    <button onclick="deletePost('${post.id}')" title="Delete Status Update" class="p-2 rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600 transition">
                                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                                     </button>
                                 ` : ''}
-                                <button type="button" onclick="toggleSavePost('${escapeHTML(post.id)}')" title="Save Post" class="p-2 rounded-full hover:bg-slate-100 text-slate-500 transition">
-                                    <i data-lucide="bookmark" class="w-4 h-4 ${post.saved ? 'fill-[#14532D] text-[#14532D]' : ''}"></i>
+                                <button onclick="toggleSavePost('${post.id}')" title="${post.saved ? 'Saved' : 'Save'}" class="p-2 rounded-full hover:bg-leaf-50 ${post.saved ? 'text-[#14532D]' : 'text-slate-400'} transition">
+                                    <i data-lucide="bookmark" class="w-4 h-4 ${post.saved ? 'fill-[#14532D]' : ''}"></i>
                                 </button>
                             </div>
                         </div>
-
-                        <div class="px-4 pb-3 space-y-3">
-                            ${post.content ? `<p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHTML(post.content)}</p>` : ''}
-                            ${mediaHtml}
-                        </div>
-
-                        <div class="px-4 py-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        ${post.content ? `<div class="px-4 pb-3"><p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHTML(post.content)}</p></div>` : ''}
+                        ${post.media_url ? `<div class="px-4 pb-3">${renderPostMediaHTML(post)}</div>` : ''}
+                        <div class="px-4 py-2.5 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
                             <div class="flex items-center gap-3">
-                                <span class="inline-flex items-center gap-1 font-medium text-slate-600">
-                                    <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-400"></i>
-                                    ${post.views || 0} views
-                                </span>
-                                <span class="inline-flex items-center gap-1 font-medium text-slate-600">
-                                    <span class="w-4 h-4 rounded-full bg-[#14532D] text-white inline-flex items-center justify-center text-[9px]">👍</span>
-                                    ${post.likes || 0} likes
-                                </span>
+                                <span class="font-semibold text-[#14532D]">${post.likes} ${post.likes === 1 ? 'Like' : 'Likes'}</span>
+                                <span>•</span>
+                                <span title="Post Views">👁 ${post.views || 0} ${(post.views || 0) === 1 ? 'view' : 'views'}</span>
                             </div>
-                            <div class="flex items-center gap-3">
-                                <span>${post.comments.length} ${post.comments.length === 1 ? 'comment' : 'comments'}</span>
-                                <span>${post.shares || 0} ${post.shares === 1 ? 'share' : 'shares'}</span>
-                            </div>
+                            <div>${post.comments.length} ${post.comments.length === 1 ? 'comment' : 'comments'} • ${post.shares} ${post.shares === 1 ? 'share' : 'shares'}</div>
                         </div>
-
                         <div class="px-2 py-1 border-t border-slate-100 grid grid-cols-3 gap-1">
-                            <button type="button" onclick="toggleLike('${escapeHTML(post.id)}')" class="py-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition ${post.liked ? 'text-[#14532D] bg-leaf-50' : 'text-slate-600 hover:bg-slate-100'}">
-                                <i data-lucide="thumbs-up" class="w-4 h-4 ${post.liked ? 'fill-[#14532D] text-[#14532D]' : ''}"></i>
+                            <button onclick="toggleLike('${post.id}')" class="py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold ${post.liked ? 'bg-leaf-50 text-[#14532D]' : 'text-slate-600 hover:bg-slate-50'} transition">
+                                <i data-lucide="thumbs-up" class="w-4 h-4"></i>
                                 <span>Like</span>
                             </button>
-                            <button type="button" onclick="focusCommentInput('${escapeHTML(post.id)}')" class="py-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
-                                <i data-lucide="message-square" class="w-4 h-4"></i>
+                            <button onclick="focusCommentInput('${post.id}')" class="py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
                                 <span>Comment</span>
                             </button>
-                            <button type="button" onclick="sharePost('${escapeHTML(post.id)}')" class="py-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                            <button onclick="sharePost('${post.id}')" class="py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
                                 <i data-lucide="share-2" class="w-4 h-4"></i>
                                 <span>Share</span>
                             </button>
                         </div>
-
-                        <div class="bg-slate-50/70 px-4 py-3 border-t border-slate-100 space-y-2.5">
+                        <div class="bg-[#F7F8FA] px-4 py-3 border-t border-slate-100 space-y-2.5">
                             ${post.comments.map(c => {
-                                const canDeleteComment = currentUser && (String(c.user_id) === String(currentUser.id) || owner);
+                                const canRemoveComment = currentUser && (String(c.user_id) === String(currentUser.id) || mine);
                                 return `
-                                    <div class="flex items-start justify-between gap-2 text-xs group">
-                                        <div class="bg-white border border-slate-200/80 rounded-2xl px-3 py-2 flex-1">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="font-bold text-slate-900">${escapeHTML(c.author)}</span>
-                                                <span class="text-[10px] text-slate-400">${escapeHTML(c.time || '')}</span>
-                                            </div>
-                                            <p class="text-slate-700 mt-0.5 whitespace-pre-line">${escapeHTML(c.text)}</p>
+                                    <div class="flex items-start justify-between gap-2 text-xs">
+                                        <div class="bg-white rounded-2xl px-3.5 py-2 border border-slate-200/70 shadow-2xs">
+                                            <span class="font-bold text-slate-900 mr-1.5">${escapeHTML(c.author)}</span>
+                                            <span class="text-slate-700">${escapeHTML(c.text)}</span>
+                                            <span class="text-[10px] text-slate-400 ml-2">${c.time}</span>
                                         </div>
-                                        ${canDeleteComment ? `
-                                            <button type="button" onclick="deleteComment('${escapeHTML(post.id)}', '${escapeHTML(c.id)}')" title="Delete comment" class="p-1.5 text-slate-400 hover:text-red-600 transition">
-                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                        ` : ''}
+                                        ${canRemoveComment ? `<button type="button" onclick="deleteComment('${post.id}', '${c.id}')" title="Remove comment" class="text-[11px] text-slate-400 hover:text-red-600 px-1.5 py-1">✕</button>` : ''}
                                     </div>
                                 `;
                             }).join('')}
-
-                            <!-- Comment Emoji Quick-Insert Bar -->
-                            <div class="flex items-center gap-1 pl-1">
-                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '👍')" class="px-1.5 py-0.5 rounded hover:bg-leaf-100 text-xs">👍</button>
-                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '❤️')" class="px-1.5 py-0.5 rounded hover:bg-leaf-100 text-xs">❤️</button>
-                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '😂')" class="px-1.5 py-0.5 rounded hover:bg-leaf-100 text-xs">😂</button>
-                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '🔥')" class="px-1.5 py-0.5 rounded hover:bg-leaf-100 text-xs">🔥</button>
-                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '🌿')" class="px-1.5 py-0.5 rounded hover:bg-leaf-100 text-xs">🌿</button>
-                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '👏')" class="px-1.5 py-0.5 rounded hover:bg-leaf-100 text-xs">👏</button>
+                            <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                                <span class="text-[10px] text-slate-400 mr-1">Quick emoji:</span>
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${post.id}', '🌿')" class="px-1.5 py-0.5 rounded bg-white border border-slate-200/70 hover:bg-leaf-50 text-xs">🌿</button>
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${post.id}', '❤️')" class="px-1.5 py-0.5 rounded bg-white border border-slate-200/70 hover:bg-leaf-50 text-xs">❤️</button>
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${post.id}', '😂')" class="px-1.5 py-0.5 rounded bg-white border border-slate-200/70 hover:bg-leaf-50 text-xs">😂</button>
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${post.id}', '🔥')" class="px-1.5 py-0.5 rounded bg-white border border-slate-200/70 hover:bg-leaf-50 text-xs">🔥</button>
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${post.id}', '👏')" class="px-1.5 py-0.5 rounded bg-white border border-slate-200/70 hover:bg-leaf-50 text-xs">👏</button>
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${post.id}', '🙌')" class="px-1.5 py-0.5 rounded bg-white border border-slate-200/70 hover:bg-leaf-50 text-xs">🙌</button>
                             </div>
-
-                            <form onsubmit="addComment(event, '${escapeHTML(post.id)}')" class="flex items-center gap-2">
-                                <input id="comment-input-${escapeHTML(post.id)}" type="text" placeholder="Write a comment or add emojis..." class="flex-1 bg-white border border-slate-200 focus:border-[#14532D] rounded-full px-3.5 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
+                            <form onsubmit="addComment(event, '${post.id}')" class="flex items-center gap-2 pt-0.5">
+                                <input id="comment-input-${post.id}" type="text" placeholder="Write a comment or add emojis..." class="flex-1 bg-white rounded-full px-3.5 py-1.5 text-xs text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-[#14532D] focus:outline-none">
                                 <button type="submit" class="px-3 py-1.5 rounded-full bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">Send</button>
                             </form>
                         </div>
@@ -4288,84 +4283,76 @@
 
         function renderCommunities() {
             const grid = document.getElementById('communities-grid');
-            const sidebar = document.getElementById('sidebar-spaces-list');
+            const sidebarList = document.getElementById('sidebar-spaces-list');
+
+            if (sidebarList) {
+                if (LEAF_SPACES.length === 0) {
+                    sidebarList.innerHTML = `<p class="text-xs text-slate-400">No groups yet.</p>`;
+                } else {
+                    sidebarList.innerHTML = LEAF_SPACES.slice(0, 6).map(item => {
+                        const title = item.name || item.title || item.space_name || "Group";
+                        return `
+                            <button onclick="switchTab('communities')" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-leaf-50 text-left transition">
+                                <div class="w-8 h-8 rounded-lg bg-leaf-100 text-[#14532D] flex items-center justify-center shrink-0">
+                                    <i data-lucide="sprout" class="w-4 h-4"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(title)}</span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+
             if (!grid) return;
 
-            if (!LEAF_SPACES || LEAF_SPACES.length === 0) {
-                const emptyState = `
+            if (LEAF_SPACES.length === 0) {
+                grid.innerHTML = `
                     <div class="col-span-2 bg-white p-6 rounded-2xl border border-slate-200/70 space-y-2">
-                        <p class="text-sm font-bold text-slate-800">No groups or communities created yet</p>
-                        <p class="text-xs text-slate-500">Tap <strong>Create Group</strong> above to start the first group or community.</p>
-                        <div class="flex flex-wrap gap-2 pt-2">
-                            <button onclick="openCreateSpaceModal()" class="px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-semibold">Create Group</button>
-                            <button onclick="loadSpacesFromSupabase()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Refresh</button>
+                        <p class="text-sm font-bold text-slate-800">No groups or communities yet</p>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <button type="button" onclick="openCreateSpaceModal()" class="px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-semibold">Create First Group</button>
+                            <button type="button" onclick="loadSpacesFromSupabase()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Refresh</button>
                         </div>
-                    </div>
-                `;
-                grid.innerHTML = emptyState;
-                if (sidebar) sidebar.innerHTML = `<p class="text-xs text-slate-400">No groups yet.</p>`;
+                    </div>`;
                 return;
             }
 
-            grid.innerHTML = LEAF_SPACES.map(space => {
-                const uid = space._uid || String(space.id || Math.random());
-                const title = space.name || space.title || space.group_name || space.community_name || "Community Group";
-                const desc = space.description || space.about || space.bio || "LeafSocial group & community space.";
-                const category = space.category || space.type || "Group";
-                const members = space.members_count || space.member_count || "";
-                const joined = joinedSpaceIds.has(uid);
-
+            grid.innerHTML = LEAF_SPACES.map(item => {
+                const title = item.name || item.title || item.space_name || "Leaf Space";
+                const desc = item.description || item.bio || item.summary || "Community space on LeafSocial.";
+                const tag = item.category || item.topic || item.type || "Community";
+                const uid = item._uid || `${item._sourceTable}-${item.id || title}`;
+                const isJoined = joinedSpaceIds.has(uid);
                 return `
                     <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-start gap-3.5 min-w-0">
-                                <div class="w-11 h-11 rounded-xl bg-leaf-100 text-[#14532D] flex items-center justify-center shrink-0">
-                                    <i data-lucide="sprout" class="w-5 h-5"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-leaf-50 text-[#166534] border border-leaf-200/80 mb-1">${escapeHTML(category)}</span>
-                                    <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHTML(title)}</h3>
-                                    <p class="text-xs text-slate-600 mt-1 leading-relaxed line-clamp-2">${escapeHTML(desc)}</p>
-                                    ${members ? `<p class="text-[11px] font-semibold text-slate-400 mt-1.5">${escapeHTML(String(members))} members</p>` : ''}
-                                </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-leaf-50 text-[#14532D] border border-leaf-200">${escapeHTML(tag)}</span>
                             </div>
+                            <h3 class="font-display font-bold text-base text-slate-900">${escapeHTML(title)}</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(desc)}</p>
                         </div>
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <button type="button" onclick="toggleJoinSpace('${escapeHTML(uid)}', '${escapeHTML(title)}')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold transition cursor-pointer ${joined ? 'bg-leaf-100 text-[#14532D]' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'}">
-                                ${joined ? 'Joined ✓' : 'Join Group'}
-                            </button>
-                        </div>
+                        <button type="button" onclick="toggleJoinSpace('${escapeHTML(uid)}', '${escapeHTML(title)}')" class="w-full py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${isJoined ? 'bg-leaf-100 text-[#14532D] border border-leaf-300' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'}">
+                            ${isJoined ? 'Joined ✓' : 'Join Group'}
+                        </button>
                     </div>
                 `;
             }).join('');
 
-            if (sidebar) {
-                sidebar.innerHTML = LEAF_SPACES.slice(0, 6).map(space => {
-                    const title = space.name || space.title || space.group_name || space.community_name || "Group";
-                    return `
-                        <button onclick="switchTab('communities')" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-leaf-50 text-left transition">
-                            <div class="w-7 h-7 rounded-lg bg-leaf-100 text-[#14532D] flex items-center justify-center shrink-0">
-                                <i data-lucide="sprout" class="w-3.5 h-3.5"></i>
-                            </div>
-                            <span class="text-xs font-semibold text-slate-700 truncate">${escapeHTML(title)}</span>
-                        </button>
-                    `;
-                }).join('');
-            }
             if (window.lucide) lucide.createIcons();
         }
 
         function renderNotifications() {
             const list = document.getElementById('notifications-list');
             const badge = document.getElementById('notif-badge');
-            const unread = NOTIFICATIONS.filter(n => n.unread).length;
+            const unreadCount = NOTIFICATIONS.filter(n => n.unread).length;
             if (badge) {
-                badge.textContent = unread;
-                badge.classList.toggle('hidden', unread === 0);
+                badge.textContent = unreadCount;
+                badge.classList.toggle('hidden', unreadCount === 0);
             }
             if (!list) return;
             list.innerHTML = NOTIFICATIONS.map(n => `
-                <div class="p-3 rounded-xl flex items-start justify-between gap-3 ${n.unread ? 'bg-leaf-50/70 border border-leaf-200/70' : 'bg-slate-50'}">
+                <div class="p-3.5 rounded-xl flex items-start justify-between gap-3 ${n.unread ? 'bg-leaf-50/70 border border-leaf-200/70' : 'bg-slate-50'}">
                     <p class="text-xs sm:text-sm text-slate-800">${escapeHTML(n.text)}</p>
                     <span class="text-[11px] text-slate-400 shrink-0">${n.time}</span>
                 </div>
@@ -4377,11 +4364,42 @@
             renderNotifications();
         }
 
+        function switchTab(tab) {
+            if (!currentUser) {
+                applyAuthVisibilityGate();
+                return;
+            }
+            ['home', 'media', 'friends', 'messages', 'communities', 'notifications', 'profile'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+            });
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const active = btn.dataset.nav === tab;
+                const indicator = btn.querySelector('.nav-indicator');
+                btn.classList.toggle('text-[#14532D]', active);
+                btn.classList.toggle('text-slate-500', !active);
+                if (indicator) indicator.classList.toggle('hidden', !active);
+            });
+
+            document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+                const active = btn.dataset.navMobile === tab;
+                btn.classList.toggle('text-[#14532D]', active);
+                btn.classList.toggle('border-[#14532D]', active);
+                btn.classList.toggle('text-slate-500', !active);
+                btn.classList.toggle('border-transparent', !active);
+            });
+
+            const drawer = document.getElementById('mobile-drawer');
+            if (drawer && !drawer.classList.contains('-translate-x-full')) toggleMobileSidebar();
+            if (window.lucide) lucide.createIcons();
+        }
+
         function toggleComposerDrawer(id) {
-            const target = document.getElementById(id);
-            const other = id === 'image-preset-picker' ? document.getElementById('mood-picker') : document.getElementById('image-preset-picker');
-            other.classList.add('hidden');
-            target.classList.toggle('hidden');
+            ['image-preset-picker', 'mood-picker'].forEach(d => {
+                const el = document.getElementById(d);
+                if (d === id) el.classList.toggle('hidden');
+                else el.classList.add('hidden');
+            });
         }
 
         function selectImagePreset(url) {
@@ -4389,11 +4407,12 @@
             pendingPostMediaFile = null;
             pendingPostMediaType = 'image';
             pendingPostMediaTitle = null;
+            document.getElementById('post-media-file').value = "";
             document.getElementById('composer-preview-video').classList.add('hidden');
             document.getElementById('composer-preview-audio-box').classList.add('hidden');
-            const img = document.getElementById('composer-preview-img');
-            img.src = url;
-            img.classList.remove('hidden');
+            const imgEl = document.getElementById('composer-preview-img');
+            imgEl.src = url;
+            imgEl.classList.remove('hidden');
             document.getElementById('selected-image-preview').classList.remove('hidden');
             document.getElementById('image-preset-picker').classList.add('hidden');
         }
@@ -4403,53 +4422,32 @@
             pendingPostMediaFile = null;
             pendingPostMediaType = null;
             pendingPostMediaTitle = null;
-            const fileInput = document.getElementById('post-media-file');
-            if (fileInput) fileInput.value = "";
+            document.getElementById('post-media-file').value = "";
+            document.getElementById('composer-preview-img').src = "";
             document.getElementById('composer-preview-video').pause();
+            document.getElementById('composer-preview-video').src = "";
             document.getElementById('selected-image-preview').classList.add('hidden');
         }
 
         function selectMood(mood) {
             selectedMood = mood;
-            document.getElementById('selected-mood-text').textContent = `Feeling ${mood}`;
-            document.getElementById('selected-mood-preview').classList.remove('hidden');
-            document.getElementById('selected-mood-preview').classList.add('flex');
+            document.getElementById('selected-mood-text').textContent = mood;
+            const prev = document.getElementById('selected-mood-preview');
+            prev.classList.remove('hidden');
+            prev.classList.add('flex');
             document.getElementById('mood-picker').classList.add('hidden');
         }
 
         function clearMood() {
             selectedMood = "";
-            document.getElementById('selected-mood-preview').classList.add('hidden');
-            document.getElementById('selected-mood-preview').classList.remove('flex');
+            const prev = document.getElementById('selected-mood-preview');
+            prev.classList.add('hidden');
+            prev.classList.remove('flex');
         }
 
         function focusComposer() {
             switchTab('home');
-            setTimeout(() => document.getElementById('post-input').focus(), 80);
-        }
-
-        function switchTab(tab) {
-            ['home', 'media', 'friends', 'messages', 'communities', 'notifications', 'profile'].forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                if (el) el.classList.toggle('hidden', v !== tab);
-            });
-            document.querySelectorAll('.nav-tab').forEach(btn => {
-                const active = btn.dataset.nav === tab;
-                const ind = btn.querySelector('.nav-indicator');
-                btn.classList.toggle('text-[#14532D]', active);
-                btn.classList.toggle('text-slate-500', !active);
-                if (ind) ind.classList.toggle('hidden', !active);
-            });
-            document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
-                const active = btn.dataset.navMobile === tab;
-                btn.classList.toggle('text-[#14532D]', active);
-                btn.classList.toggle('border-[#14532D]', active);
-                btn.classList.toggle('text-slate-500', !active);
-                btn.classList.toggle('border-transparent', !active);
-            });
-            if (tab === 'profile') renderProfileSubtabs();
-            if (tab === 'media') renderMediaHub();
-            if (window.lucide) lucide.createIcons();
+            document.getElementById('post-input').focus();
         }
 
         function filterFeed(filter) {
@@ -4460,48 +4458,51 @@
         }
 
         function updateFilterPills() {
-            const allBtn = document.getElementById('pill-all');
-            const savedBtn = document.getElementById('pill-saved');
-            allBtn.className = currentFilter === "all"
-                ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition"
-                : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
-            savedBtn.className = currentFilter === "saved"
-                ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition"
-                : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
+            ['all', 'saved'].forEach(p => {
+                const el = document.getElementById(`pill-${p}`);
+                if (!el) return;
+                el.className = p === currentFilter
+                    ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition"
+                    : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
+            });
         }
 
-        function handleSearch(query) {
-            currentSearch = query;
-            switchTab('home');
+        function handleSearch(val) {
+            currentSearch = val;
             renderPosts();
         }
 
         function toggleMobileSidebar() {
             const drawer = document.getElementById('mobile-drawer');
             const backdrop = document.getElementById('mobile-drawer-backdrop');
-            const isOpen = !drawer.classList.contains('-translate-x-full');
-            drawer.classList.toggle('-translate-x-full', isOpen);
-            backdrop.classList.toggle('hidden', isOpen);
+            drawer.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
         }
 
         function cloneMobileSidebar() {
             const desktopMenu = document.getElementById('desktop-left-menu');
             const mobileTarget = document.getElementById('mobile-sidebar-content');
-            if (!desktopMenu || !mobileTarget) return;
-            mobileTarget.innerHTML = desktopMenu.innerHTML;
-            mobileTarget.querySelectorAll('button').forEach(btn => {
-                const orig = btn.getAttribute('onclick');
-                if (orig) btn.setAttribute('onclick', `${orig}; toggleMobileSidebar();`);
-            });
+            if (desktopMenu && mobileTarget) {
+                mobileTarget.innerHTML = desktopMenu.innerHTML;
+            }
         }
 
-        let taskLoaderCount = 0;
+        function formatTimeAgo(isoString) {
+            if (!isoString) return "Recently";
+            const diffSec = Math.max(1, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+            if (diffSec < 60) return "Just now";
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+            return `${Math.floor(diffSec / 86400)}d ago`;
+        }
+
+        let activeTaskLoaderCount = 0;
 
         function showTaskLoader(label = "Loading...") {
-            taskLoaderCount += 1;
+            activeTaskLoaderCount += 1;
             const el = document.getElementById('leaf-task-loader');
             const txt = document.getElementById('leaf-task-loader-text');
-            if (txt) txt.textContent = label;
+            if (txt && label) txt.textContent = label;
             if (el) {
                 el.classList.remove('hidden');
                 el.classList.add('flex');
@@ -4509,8 +4510,8 @@
         }
 
         function hideTaskLoader() {
-            taskLoaderCount = Math.max(0, taskLoaderCount - 1);
-            if (taskLoaderCount === 0) {
+            activeTaskLoaderCount = Math.max(0, activeTaskLoaderCount - 1);
+            if (activeTaskLoaderCount === 0) {
                 const el = document.getElementById('leaf-task-loader');
                 if (el) {
                     el.classList.add('hidden');
@@ -4522,23 +4523,15 @@
         function showToast(message) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            toast.className = "bg-[#14532D] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-leaf-700";
-            toast.textContent = message;
+            toast.className = "bg-[#14532D] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-leaf-700 flex items-center gap-2";
+            toast.innerHTML = `<i data-lucide="leaf" class="w-4 h-4 text-[#22C55E] shrink-0"></i><span>${escapeHTML(message)}</span>`;
             container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3200);
-        }
-
-        function formatTimeAgo(isoDate) {
-            if (!isoDate) return "Recently";
-            const diffSec = Math.max(1, Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000));
-            if (diffSec < 60) return "Just now";
-            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-            return `${Math.floor(diffSec / 86400)}d ago`;
+            if (window.lucide) lucide.createIcons();
+            setTimeout(() => toast.remove(), 3500);
         }
 
         function escapeHTML(str) {
-            return String(str ?? "")
+            return String(str)
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
