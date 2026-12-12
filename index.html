@@ -1339,7 +1339,7 @@
             return data.publicUrl;
         }
 
-        // --- INTEGRATED JAVASCRIPT BLOCK 1: Object URL tracking, Profile & Cover upload with fallback + avatar sync ---
+        // Object URL tracking, Profile & Cover upload with fallback + avatar sync
         let activePreviewObjectUrls = [];
         function trackObjectUrl(file) {
             const url = URL.createObjectURL(file);
@@ -1479,7 +1479,6 @@
                 hideTaskLoader();
             }
         }
-        // --- END INTEGRATED JAVASCRIPT BLOCK 1 ---
 
         async function insertStoryRow(activeUserId, mediaUrl, mediaType, caption) {
             const fullStory = {
@@ -3759,7 +3758,7 @@
             renderMessagesContacts();
         }
 
-        // --- INTEGRATED JAVASCRIPT BLOCK 2: Memory-safe media picker/clear + resilient addComment ---
+        // Memory-safe media picker/clear + resilient addComment
         function handlePostMediaFileChange(event) {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -3871,7 +3870,6 @@
             renderPosts();
             showToast("Comment posted!");
         }
-        // --- END INTEGRATED JAVASCRIPT BLOCK 2 ---
 
         let isPublishingPost = false;
 
@@ -4209,8 +4207,8 @@
                             </div>
                             <span class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(friend.name)}</span>
                         </button>
-                        <button onclick="openChatWithIndex(${idx})" title="Message ${escapeHTML(friend.name)}" class="p-1.5 rounded-lg text-slate-400 hover:text-[#14532D] hover:bg-leaf-100/70 transition shrink-0">
-                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                        <button onclick="openChatWithIndex(${idx})" title="Message ${escapeHTML(friend.name)}" class="p-1.5 rounded-lg text-slate-400 hover:text-[#14532D] hover:bg-leaf-100 transition shrink-0">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
                         </button>
                     </div>
                 `;
@@ -4224,99 +4222,78 @@
             const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
 
             if (visible.length === 0) {
-                grid.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-200/70 col-span-2">No members found.</div>`;
+                grid.innerHTML = `<div class="bg-white rounded-2xl p-6 text-xs text-slate-500 border border-slate-200/70 col-span-2">No members found.</div>`;
                 return;
             }
 
-            grid.innerHTML = visible.map(f => {
-                const idx = FRIENDS_LIST.findIndex(x => x.key === f.key);
-                const isFriend = friendKeys.has(f.key) || circleMap[f.key] === "Friend";
+            grid.innerHTML = visible.map(friend => {
+                const idx = FRIENDS_LIST.findIndex(x => x.key === friend.key);
+                const rel = getCircleForKey(friend.key);
                 return `
-                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-3">
-                        <button onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex items-center gap-3 text-left group">
-                            <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-12 h-12 rounded-full object-cover ring-2 ring-leaf-100 shrink-0">
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 flex items-center justify-between gap-3">
+                        <button onclick="openUserProfileModal('${escapeHTML(friend.key)}')" class="flex items-center gap-3 min-w-0 flex-1 text-left group">
+                            <img src="${friend.avatar}" alt="${escapeHTML(friend.name)}" class="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-leaf-100">
                             <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-900 group-hover:text-[#14532D] truncate">${escapeHTML(f.name)}</p>
-                                <p class="text-xs text-slate-500 truncate">${escapeHTML(f.location)}</p>
-                                <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${isFriend ? 'bg-leaf-100 text-[#14532D]' : 'bg-slate-100 text-slate-600'}">
-                                    ${isFriend ? 'Friends' : escapeHTML(f.interest)}
-                                </span>
+                                <p class="text-sm font-bold text-slate-900 group-hover:text-[#14532D] truncate">${escapeHTML(friend.name)}</p>
+                                <p class="text-xs text-[#166534] font-medium truncate">${escapeHTML(rel)} • ${escapeHTML(friend.location)}</p>
                             </div>
                         </button>
-                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-                            <button onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex-1 py-1.5 px-3 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold transition">
-                                View Profile
-                            </button>
-                            <button onclick="openChatWithIndex(${idx})" class="py-1.5 px-3 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">
-                                Message
-                            </button>
-                        </div>
+                        <button onclick="openChatWithIndex(${idx})" class="px-3 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold shrink-0 transition">
+                            Chat
+                        </button>
                     </div>
                 `;
             }).join('');
         }
 
-        function renderCommunities() {
-            const grid = document.getElementById('communities-grid');
-            const sidebarList = document.getElementById('sidebar-spaces-list');
+        function renderMessagesContacts() {
+            const box = document.getElementById('messages-contacts-list');
+            if (!box) return;
+            const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
 
-            if (sidebarList) {
-                if (LEAF_SPACES.length === 0) {
-                    sidebarList.innerHTML = `<p class="text-xs text-slate-400">No groups yet. Create one in Groups &amp; Communities.</p>`;
-                } else {
-                    sidebarList.innerHTML = LEAF_SPACES.slice(0, 6).map(sp => {
-                        const title = sp.name || sp.title || "Community Space";
-                        return `
-                            <button onclick="switchTab('communities')" class="w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-leaf-50 text-left transition">
-                                <div class="w-8 h-8 rounded-lg bg-leaf-100 text-[#14532D] flex items-center justify-center font-bold text-xs shrink-0">
-                                    ${escapeHTML(title.charAt(0).toUpperCase())}
-                                </div>
-                                <span class="text-xs font-semibold text-slate-700 truncate">${escapeHTML(title)}</span>
-                            </button>
-                        `;
-                    }).join('');
-                }
-            }
-
-            if (!grid) return;
-
-            if (LEAF_SPACES.length === 0) {
-                grid.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-200/70 col-span-2">No groups or communities yet. Tap "Create Group" above to start one.</div>`;
+            if (visible.length === 0) {
+                box.innerHTML = `<div class="p-6 text-xs text-slate-500">No contacts available yet.</div>`;
                 return;
             }
 
-            grid.innerHTML = LEAF_SPACES.map(sp => {
-                const title = sp.name || sp.title || "Community Space";
-                const desc = sp.description || sp.bio || sp.category || "LeafSocial group";
-                const joined = joinedSpaceIds.has(sp._uid);
+            box.innerHTML = visible.map(friend => {
+                const idx = FRIENDS_LIST.findIndex(x => x.key === friend.key);
+                const msgs = chatThreads[friend.key] || [];
+                const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1].text : "Tap to start a conversation";
                 return `
-                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
-                        <div>
-                            <div class="w-11 h-11 rounded-2xl bg-leaf-100 text-[#14532D] flex items-center justify-center font-display font-bold text-lg mb-3">
-                                ${escapeHTML(title.charAt(0).toUpperCase())}
+                    <button onclick="openChatWithIndex(${idx})" class="w-full p-4 hover:bg-leaf-50/70 flex items-center justify-between gap-3 text-left transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${friend.avatar}" alt="${escapeHTML(friend.name)}" class="w-11 h-11 rounded-full object-cover shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(friend.name)}</p>
+                                <p class="text-xs text-slate-500 truncate">${escapeHTML(lastMsg)}</p>
                             </div>
-                            <h3 class="font-display font-bold text-base text-slate-900">${escapeHTML(title)}</h3>
-                            <p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHTML(desc)}</p>
                         </div>
-                        <button onclick="toggleJoinSpace('${escapeHTML(sp._uid)}', '${escapeHTML(title)}')" class="w-full py-2 rounded-xl text-xs font-semibold transition ${joined ? 'bg-leaf-100 text-[#14532D] hover:bg-leaf-200' : 'bg-[#14532D] text-white hover:bg-[#1B4332]'}">
-                            ${joined ? 'Joined ✓' : 'Join Group'}
-                        </button>
-                    </div>
+                        <span class="px-3 py-1.5 rounded-xl bg-leaf-50 text-[#14532D] text-xs font-semibold shrink-0">Message</span>
+                    </button>
                 `;
             }).join('');
         }
 
-        async function openChatWithIndex(idx) {
-            if (!FRIENDS_LIST[idx]) return;
+        function openChatWithIndex(idx) {
+            if (idx < 0 || idx >= FRIENDS_LIST.length) return;
             activeChatIndex = idx;
-            const friend = FRIENDS_LIST[idx];
+            const friend = FRIENDS_LIST[activeChatIndex];
+            if (blockedKeys.has(friend.key)) {
+                return showToast(`${friend.name} is blocked.`);
+            }
             document.getElementById('chat-peer-name').textContent = friend.name;
             document.getElementById('chat-peer-avatar').src = friend.avatar;
             const dock = document.getElementById('chat-dock');
             dock.classList.remove('hidden');
             dock.classList.add('flex');
-            await loadMessagesForFriend(friend);
-            renderChatMessages();
+            loadChatHistoryFromSupabase(friend.key);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function cycleChatFriend() {
+            if (FRIENDS_LIST.length === 0) return;
+            openChatWithIndex((activeChatIndex + 1) % FRIENDS_LIST.length);
         }
 
         function closeChatDock() {
@@ -4325,47 +4302,53 @@
             dock.classList.remove('flex');
         }
 
-        function cycleChatFriend() {
-            if (FRIENDS_LIST.length === 0) return;
-            openChatWithIndex((activeChatIndex + 1) % FRIENDS_LIST.length);
-        }
-
-        async function loadMessagesForFriend(friend) {
-            if (!friend) return;
-            const key = friend.key;
-            if (isValidUuid(key)) {
-                const { data, error } = await sbClient
-                    .from("messages")
-                    .select("*")
-                    .or(`sender_id.eq.${key},recipient_id.eq.${key}`)
-                    .order("created_at", { ascending: true });
-                if (!error && Array.isArray(data)) {
-                    chatThreads[key] = data.map(m => ({
-                        fromMe: currentUser && m.sender_id === currentUser.id,
-                        text: m.content || m.body || m.message || "",
-                        time: formatTimeAgo(m.created_at)
-                    }));
-                    return;
-                }
-            }
-            if (!chatThreads[key]) chatThreads[key] = [];
-        }
-
-        function renderChatMessages() {
+        async function loadChatHistoryFromSupabase(peerKey) {
             const box = document.getElementById('chat-messages-box');
-            const friend = FRIENDS_LIST[activeChatIndex];
-            if (!box || !friend) return;
-            const msgs = chatThreads[friend.key] || [];
+            if (!box) return;
+            box.innerHTML = `<p class="text-center text-slate-400 text-[11px] py-4">Loading messages...</p>`;
+
+            const activeUser = await getVerifiedWriteUser();
+            if (!activeUser || !isValidUuid(peerKey)) {
+                chatThreads[peerKey] = chatThreads[peerKey] || [];
+                renderChatThread(peerKey);
+                return;
+            }
+
+            const { data, error } = await sbClient
+                .from("messages")
+                .select("*")
+                .or(`and(sender_id.eq.${activeUser.id},receiver_id.eq.${peerKey}),and(sender_id.eq.${peerKey},receiver_id.eq.${activeUser.id})`)
+                .order("created_at", { ascending: true });
+
+            if (error) {
+                chatThreads[peerKey] = chatThreads[peerKey] || [];
+                renderChatThread(peerKey);
+                return;
+            }
+
+            chatThreads[peerKey] = (data || []).map(row => ({
+                id: row.id,
+                fromMe: String(row.sender_id) === String(activeUser.id),
+                text: row.content || row.message || "",
+                time: formatTimeAgo(row.created_at)
+            }));
+            renderChatThread(peerKey);
+        }
+
+        function renderChatThread(peerKey) {
+            const box = document.getElementById('chat-messages-box');
+            if (!box) return;
+            const msgs = chatThreads[peerKey] || [];
             if (msgs.length === 0) {
-                box.innerHTML = `<p class="text-center text-slate-400 text-[11px] py-6">Say hello to ${escapeHTML(friend.name)}!</p>`;
+                box.innerHTML = `<p class="text-center text-slate-400 text-[11px] py-6">No messages yet. Say hello!</p>`;
                 return;
             }
             box.innerHTML = msgs.map(m => `
-                <div class="flex flex-col ${m.fromMe ? 'items-end' : 'items-start'}">
+                <div class="flex ${m.fromMe ? 'justify-end' : 'justify-start'}">
                     <div class="max-w-[78%] px-3.5 py-2 rounded-2xl ${m.fromMe ? 'bg-[#14532D] text-white rounded-br-xs' : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs'} shadow-2xs">
-                        ${escapeHTML(m.text)}
+                        <p>${escapeHTML(m.text)}</p>
+                        <p class="text-[10px] mt-1 ${m.fromMe ? 'text-leaf-200' : 'text-slate-400'}">${m.time}</p>
                     </div>
-                    <span class="text-[10px] text-slate-400 mt-0.5 px-1">${escapeHTML(m.time)}</span>
                 </div>
             `).join('');
             box.scrollTop = box.scrollHeight;
@@ -4373,53 +4356,230 @@
 
         async function sendChatMessage(event) {
             event.preventDefault();
+            const input = document.getElementById('chat-message-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const friend = FRIENDS_LIST[activeChatIndex];
+            if (!friend) return;
+            if (blockedKeys.has(friend.key)) {
+                return showToast("Unblock this user before sending messages.");
+            }
+
             const activeUser = await getVerifiedWriteUser();
             if (!activeUser) {
                 return showToast("Session expired or not signed in. Please sign in again.");
             }
-            const input = document.getElementById('chat-message-input');
-            const text = input.value.trim();
-            const friend = FRIENDS_LIST[activeChatIndex];
-            if (!text || !friend) return;
+
+            if (!isValidUuid(friend.key)) {
+                return showToast("Select a registered member with a cloud ID to message.");
+            }
+
+            const { data, error } = await sbClient
+                .from("messages")
+                .insert([{
+                    sender_id: activeUser.id,
+                    receiver_id: friend.key,
+                    content: text
+                }])
+                .select()
+                .single();
+
+            if (error) {
+                return showToast("Could not send message: " + error.message);
+            }
 
             if (!chatThreads[friend.key]) chatThreads[friend.key] = [];
-            chatThreads[friend.key].push({ fromMe: true, text, time: "Just now" });
+            chatThreads[friend.key].push({
+                id: data?.id || Date.now(),
+                fromMe: true,
+                text,
+                time: "Just now"
+            });
             input.value = "";
-            renderChatMessages();
-
-            if (isValidUuid(friend.key)) {
-                await sbClient.from("messages").insert([{
-                    sender_id: activeUser.id,
-                    recipient_id: friend.key,
-                    content: text
-                }]);
-            }
+            renderChatThread(friend.key);
+            renderMessagesContacts();
         }
 
-        function renderMessagesContacts() {
-            const list = document.getElementById('messages-contacts-list');
-            if (!list) return;
-            const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
-            if (visible.length === 0) {
-                list.innerHTML = `<p class="p-6 text-xs text-slate-500">No contacts yet.</p>`;
+        function renderPosts() {
+            const container = document.getElementById('feed-container');
+            const statusLabel = document.getElementById('feed-status-label');
+            const savedBadge = document.getElementById('saved-count-badge');
+            if (!container) return;
+
+            if (savedBadge) savedBadge.textContent = savedPostIds.size;
+
+            const filtered = POSTS.filter(post => {
+                if (post.user_id && blockedKeys.has(String(post.user_id))) return false;
+                if (post.user_id && mutedKeys.has(String(post.user_id))) return false;
+                if (currentFilter === 'saved' && !post.saved) return false;
+                if (currentSearch) {
+                    const q = currentSearch.toLowerCase();
+                    const matchText = (post.content || '').toLowerCase().includes(q);
+                    const matchAuthor = (post.author || '').toLowerCase().includes(q);
+                    const matchMood = (post.mood || '').toLowerCase().includes(q);
+                    if (!matchText && !matchAuthor && !matchMood) return false;
+                }
+                return true;
+            });
+
+            if (statusLabel) {
+                statusLabel.textContent = filtered.length === 0 ? "No posts found" : `Showing ${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}`;
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center shadow-xs border border-slate-200/70 space-y-2">
+                        <p class="font-display font-bold text-slate-800">No posts match this view</p>
+                        <p class="text-xs text-slate-500">Try clearing your search or switching back to All Posts.</p>
+                    </div>
+                `;
                 return;
             }
-            list.innerHTML = visible.map(f => {
-                const idx = FRIENDS_LIST.findIndex(x => x.key === f.key);
-                return `
-                    <button onclick="openChatWithIndex(${idx})" class="w-full p-4 flex items-center justify-between hover:bg-leaf-50/70 transition text-left">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-11 h-11 rounded-full object-cover shrink-0">
+
+            container.innerHTML = filtered.map(post => {
+                const owner = isPostOwner(post);
+                const commentsHtml = (post.comments || []).map(c => {
+                    const canDeleteComment = currentUser && c.user_id && String(c.user_id) === String(currentUser.id);
+                    return `
+                        <div class="flex items-start justify-between gap-2 bg-[#F0F2F5] rounded-xl px-3 py-2 text-xs">
                             <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(f.name)}</p>
-                                <p class="text-xs text-[#166534] truncate">Tap to message</p>
+                                <span class="font-bold text-slate-900">${escapeHTML(c.author)}</span>
+                                <span class="text-slate-700 ml-1.5 break-words">${escapeHTML(c.text)}</span>
+                                <span class="block text-[10px] text-slate-400 mt-0.5">${c.time || ''}</span>
+                            </div>
+                            ${canDeleteComment ? `<button type="button" onclick="deleteComment('${escapeHTML(post.id)}', '${escapeHTML(c.id)}')" title="Delete comment" class="text-slate-400 hover:text-red-600 shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <article class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <img src="${post.avatar}" alt="${escapeHTML(post.author)}" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100 shrink-0">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(post.author)}</p>
+                                        ${post.mood ? `<span class="text-xs font-semibold text-[#14532D] bg-leaf-50 px-2 py-0.5 rounded-full">${escapeHTML(post.mood)}</span>` : ''}
+                                    </div>
+                                    <p class="text-[11px] text-slate-500">${post.time} • ${escapeHTML(post.role || 'News Feed')}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${owner ? `
+                                    <button type="button" onclick="openEditPostModal('${escapeHTML(post.id)}')" title="Edit status update" class="p-1.5 rounded-lg text-slate-500 hover:text-[#14532D] hover:bg-leaf-50 transition">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" onclick="deletePost('${escapeHTML(post.id)}')" title="Delete status update" class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                                <button type="button" onclick="toggleSavePost('${escapeHTML(post.id)}')" title="Save post" class="p-1.5 rounded-lg ${post.saved ? 'text-[#14532D] bg-leaf-50' : 'text-slate-400 hover:text-[#14532D] hover:bg-leaf-50'} transition">
+                                    <i data-lucide="bookmark" class="w-4 h-4"></i>
+                                </button>
                             </div>
                         </div>
-                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                    </button>
+
+                        ${post.content ? `<p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHTML(post.content)}</p>` : ''}
+                        ${renderPostMediaHTML(post)}
+
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                            <span class="inline-flex items-center gap-1 font-medium text-slate-600">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-[#166534]"></i>
+                                ${post.views || 0} ${(post.views || 0) === 1 ? 'view' : 'views'}
+                            </span>
+                            <div class="flex items-center gap-3">
+                                <span>${post.likes || 0} ${(post.likes || 0) === 1 ? 'like' : 'likes'}</span>
+                                <span>${(post.comments || []).length} ${(post.comments || []).length === 1 ? 'comment' : 'comments'}</span>
+                                <span>${post.shares || 0} ${(post.shares || 0) === 1 ? 'share' : 'shares'}</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-1 pt-2 border-t border-slate-100 text-xs font-semibold">
+                            <button type="button" onclick="toggleLike('${escapeHTML(post.id)}')" class="py-2 rounded-xl flex items-center justify-center gap-1.5 transition ${post.liked ? 'text-[#14532D] bg-leaf-50 font-bold' : 'text-slate-600 hover:bg-slate-50'}">
+                                <i data-lucide="thumbs-up" class="w-4 h-4"></i>
+                                <span>${post.liked ? 'Liked' : 'Like'}</span>
+                            </button>
+                            <button type="button" onclick="focusCommentInput('${escapeHTML(post.id)}')" class="py-2 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>Comment</span>
+                            </button>
+                            <button type="button" onclick="sharePost('${escapeHTML(post.id)}')" class="py-2 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                                <span>Share</span>
+                            </button>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-slate-100">
+                            ${commentsHtml ? `<div class="space-y-1.5">${commentsHtml}</div>` : ''}
+                            <form onsubmit="addComment(event, '${escapeHTML(post.id)}')" class="flex items-center gap-1.5">
+                                <input id="comment-input-${escapeHTML(post.id)}" type="text" placeholder="Write a comment or emoji..." class="flex-1 bg-[#F0F2F5] focus:bg-white rounded-full px-3.5 py-2 text-xs text-slate-800 border border-transparent focus:border-[#14532D] focus:outline-none">
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '🌿')" title="🌿" class="px-1.5 py-1 rounded-lg hover:bg-leaf-50 text-sm">🌿</button>
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '❤️')" title="❤️" class="px-1.5 py-1 rounded-lg hover:bg-leaf-50 text-sm">❤️</button>
+                                <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '😂')" title="😂" class="px-1.5 py-1 rounded-lg hover:bg-leaf-50 text-sm">😂</button>
+                                <button type="submit" class="px-3 py-2 rounded-full bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">Send</button>
+                            </form>
+                        </div>
+                    </article>
                 `;
             }).join('');
+
             if (window.lucide) lucide.createIcons();
+        }
+
+        function renderCommunities() {
+            const grid = document.getElementById('communities-grid');
+            const sidebarList = document.getElementById('sidebar-spaces-list');
+
+            if (sidebarList) {
+                if (LEAF_SPACES.length === 0) {
+                    sidebarList.innerHTML = `<p class="text-xs text-slate-400">No groups yet.</p>`;
+                } else {
+                    sidebarList.innerHTML = LEAF_SPACES.slice(0, 6).map(sp => {
+                        const title = sp.name || sp.title || "Group";
+                        return `
+                            <button onclick="switchTab('communities')" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-leaf-50 text-left transition">
+                                <div class="w-8 h-8 rounded-xl bg-leaf-100 text-[#14532D] flex items-center justify-center font-display font-bold text-xs shrink-0">
+                                    ${escapeHTML(title.charAt(0).toUpperCase())}
+                                </div>
+                                <span class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(title)}</span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+
+            if (!grid) return;
+            if (LEAF_SPACES.length === 0) {
+                grid.innerHTML = `
+                    <div class="bg-white rounded-2xl p-6 text-center shadow-xs border border-slate-200/70 col-span-2 space-y-2">
+                        <p class="font-display font-bold text-slate-800">No groups or communities yet</p>
+                        <p class="text-xs text-slate-500">Tap "Create Group" above to start the first one.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = LEAF_SPACES.map(sp => {
+                const title = sp.name || sp.title || "Community";
+                const desc = sp.description || sp.bio || "LeafSocial group space.";
+                const cat = sp.category || "Community";
+                const joined = joinedSpaceIds.has(sp._uid);
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
+                        <div class="space-y-2">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-leaf-100 text-[#14532D]">${escapeHTML(cat)}</span>
+                            <h3 class="font-display font-bold text-base text-slate-900">${escapeHTML(title)}</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(desc)}</p>
+                        </div>
+                        <button type="button" onclick="toggleJoinSpace('${escapeHTML(sp._uid)}', '${escapeHTML(title)}')" class="w-full py-2 rounded-xl text-xs font-semibold transition ${joined ? 'bg-leaf-100 text-[#14532D] border border-leaf-300' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'}">
+                            ${joined ? 'Joined ✓' : 'Join Group'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderNotifications() {
@@ -4432,33 +4592,38 @@
             }
             if (!list) return;
             list.innerHTML = NOTIFICATIONS.map(n => `
-                <div class="p-3.5 rounded-xl flex items-start justify-between gap-3 ${n.unread ? 'bg-leaf-50/80 border border-leaf-200/70' : 'bg-slate-50'}">
+                <div class="p-3.5 rounded-xl border ${n.unread ? 'bg-leaf-50/70 border-leaf-200' : 'bg-white border-slate-100'} flex items-center justify-between gap-3">
                     <div>
-                        <p class="text-xs sm:text-sm font-medium text-slate-800">${escapeHTML(n.text)}</p>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-800">${escapeHTML(n.text)}</p>
                         <p class="text-[11px] text-slate-400 mt-0.5">${escapeHTML(n.time)}</p>
                     </div>
-                    ${n.unread ? '<span class="w-2 h-2 rounded-full bg-[#166534] mt-1.5 shrink-0"></span>' : ''}
+                    ${n.unread ? '<span class="w-2.5 h-2.5 rounded-full bg-[#16A34A] shrink-0"></span>' : ''}
                 </div>
             `).join('');
         }
 
         function markAllNotificationsRead() {
-            NOTIFICATIONS.forEach(n => { n.unread = false; });
+            NOTIFICATIONS = NOTIFICATIONS.map(n => ({ ...n, unread: false }));
             renderNotifications();
-            showToast("All notifications marked as read");
+            showToast("All notifications marked as read.");
         }
 
         function switchTab(tabName) {
-            ['home', 'media', 'friends', 'messages', 'communities', 'notifications', 'profile'].forEach(t => {
-                const el = document.getElementById(`view-${t}`);
-                if (el) el.classList.toggle('hidden', t !== tabName);
+            if (!currentUser) {
+                applyAuthVisibilityGate();
+                return;
+            }
+            const views = ['home', 'media', 'friends', 'messages', 'communities', 'notifications', 'profile'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.toggle('hidden', v !== tabName);
             });
 
             document.querySelectorAll('.nav-tab').forEach(btn => {
                 const active = btn.dataset.nav === tabName;
+                const ind = btn.querySelector('.nav-indicator');
                 btn.classList.toggle('text-[#14532D]', active);
                 btn.classList.toggle('text-slate-500', !active);
-                const ind = btn.querySelector('.nav-indicator');
                 if (ind) ind.classList.toggle('hidden', !active);
             });
 
@@ -4471,14 +4636,11 @@
                 btn.classList.toggle('border-transparent', !active);
             });
 
-            if (tabName === 'home') incrementVisiblePostViews();
             if (tabName === 'media') renderMediaHub();
             if (tabName === 'friends') renderFriendsGrid();
             if (tabName === 'messages') renderMessagesContacts();
             if (tabName === 'communities') renderCommunities();
             if (tabName === 'profile') renderProfileSubtabs();
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
             if (window.lucide) lucide.createIcons();
         }
 
@@ -4493,42 +4655,53 @@
             const allBtn = document.getElementById('pill-all');
             const savedBtn = document.getElementById('pill-saved');
             if (!allBtn || !savedBtn) return;
-            if (currentFilter === 'all') {
-                allBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition";
-                savedBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
-            } else {
+            if (currentFilter === 'saved') {
                 savedBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition";
                 allBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
+            } else {
+                allBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition";
+                savedBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
             }
         }
 
         function handleSearch(val) {
-            currentSearch = val.trim().toLowerCase();
+            currentSearch = (val || '').trim();
             renderPosts();
         }
 
         function focusComposer() {
             switchTab('home');
-            setTimeout(() => document.getElementById('post-input')?.focus(), 120);
+            const input = document.getElementById('post-input');
+            if (input) {
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                input.focus();
+            }
         }
 
-        function toggleComposerDrawer(id) {
-            const target = document.getElementById(id);
-            const otherId = id === 'image-preset-picker' ? 'mood-picker' : 'image-preset-picker';
-            document.getElementById(otherId)?.classList.add('hidden');
-            target?.classList.toggle('hidden');
+        function toggleComposerDrawer(drawerId) {
+            const target = document.getElementById(drawerId);
+            const otherId = drawerId === 'image-preset-picker' ? 'mood-picker' : 'image-preset-picker';
+            const other = document.getElementById(otherId);
+            if (other) other.classList.add('hidden');
+            if (target) target.classList.toggle('hidden');
+            if (window.lucide) lucide.createIcons();
         }
 
         function selectImagePreset(url) {
             revokeTrackedObjectUrls();
-            selectedImagePreset = url;
             pendingPostMediaFile = null;
             pendingPostMediaType = 'image';
             pendingPostMediaTitle = null;
-            document.getElementById('composer-preview-img').src = url;
-            document.getElementById('composer-preview-img').classList.remove('hidden');
-            document.getElementById('composer-preview-video')?.classList.add('hidden');
-            document.getElementById('composer-preview-audio-box')?.classList.add('hidden');
+            selectedImagePreset = url;
+            const imgEl = document.getElementById('composer-preview-img');
+            const vidEl = document.getElementById('composer-preview-video');
+            const audioBox = document.getElementById('composer-preview-audio-box');
+            vidEl.pause();
+            vidEl.removeAttribute('src');
+            vidEl.classList.add('hidden');
+            audioBox.classList.add('hidden');
+            imgEl.src = url;
+            imgEl.classList.remove('hidden');
             document.getElementById('selected-image-preview').classList.remove('hidden');
             document.getElementById('image-preset-picker').classList.add('hidden');
         }
@@ -4547,176 +4720,51 @@
             document.getElementById('selected-mood-preview').classList.remove('flex');
         }
 
-        function renderPosts() {
-            const container = document.getElementById('feed-container');
-            const label = document.getElementById('feed-status-label');
-            const savedBadge = document.getElementById('saved-count-badge');
-            if (!container) return;
-
-            const savedCount = POSTS.filter(p => p.saved).length;
-            if (savedBadge) savedBadge.textContent = savedCount;
-
-            const filtered = POSTS.filter(p => {
-                const authorLower = (p.author || "").toLowerCase();
-                const isBlocked = [...blockedKeys].some(k => authorLower.includes(k.toLowerCase()));
-                const isMuted = [...mutedKeys].some(k => authorLower.includes(k.toLowerCase()));
-                if (isBlocked || isMuted) return false;
-                if (currentFilter === 'saved' && !p.saved) return false;
-                if (currentSearch) {
-                    const hay = `${p.author} ${p.content} ${p.role} ${p.mood}`.toLowerCase();
-                    if (!hay.includes(currentSearch)) return false;
-                }
-                return true;
-            });
-
-            if (label) {
-                label.textContent = filtered.length === 0
-                    ? "No matching posts"
-                    : `${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}`;
+        function toggleMobileSidebar() {
+            if (!currentUser) return;
+            const drawer = document.getElementById('mobile-drawer');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            const isClosed = drawer.classList.contains('-translate-x-full');
+            if (isClosed) {
+                cloneMobileSidebar();
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
             }
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-10 text-center shadow-xs border border-slate-200/70">
-                        <p class="text-sm font-semibold text-slate-700">No posts to display</p>
-                        <p class="text-xs text-slate-400 mt-1">Share a status update or check another filter.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = filtered.map(post => {
-                const mediaHtml = renderPostMediaHTML(post);
-                const ownerControls = isPostOwner(post) ? `
-                    <button type="button" onclick="openEditPostModal('${escapeHTML(post.id)}')" title="Edit Status" class="p-1.5 rounded-lg text-slate-400 hover:text-[#14532D] hover:bg-leaf-50 transition">
-                        <i data-lucide="pencil" class="w-4 h-4"></i>
-                    </button>
-                    <button type="button" onclick="deletePost('${escapeHTML(post.id)}')" title="Delete Status" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                ` : '';
-
-                const commentsHtml = (post.comments || []).map(c => {
-                    const canDeleteComment = currentUser && c.user_id && String(c.user_id) === String(currentUser.id);
-                    return `
-                        <div class="flex items-start justify-between gap-2 bg-[#F0F2F5] rounded-2xl px-3 py-2 text-xs">
-                            <div>
-                                <span class="font-bold text-slate-900">${escapeHTML(c.author)}</span>
-                                <span class="text-slate-700 ml-1.5">${escapeHTML(c.text)}</span>
-                                <span class="text-[10px] text-slate-400 block mt-0.5">${escapeHTML(c.time)}</span>
-                            </div>
-                            ${canDeleteComment ? `
-                                <button type="button" onclick="deleteComment('${escapeHTML(post.id)}', '${escapeHTML(c.id)}')" title="Delete comment" class="text-slate-400 hover:text-red-600 p-0.5 transition shrink-0">
-                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                                </button>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-
-                return `
-                    <article class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden">
-                        <div class="p-4 pb-3 flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <img src="${post.avatar}" alt="${escapeHTML(post.author)}" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100 shrink-0">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(post.author)}</h3>
-                                        ${post.mood ? `<span class="text-xs font-medium text-[#166534] bg-leaf-50 px-2 py-0.5 rounded-full">${escapeHTML(post.mood)}</span>` : ''}
-                                    </div>
-                                    <p class="text-[11px] text-slate-500">${escapeHTML(post.time)} • ${escapeHTML(post.role)}</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${ownerControls}
-                                <button type="button" onclick="toggleSavePost('${escapeHTML(post.id)}')" title="Save post" class="p-1.5 rounded-full hover:bg-leaf-50 ${post.saved ? 'text-[#14532D]' : 'text-slate-400'} transition">
-                                    <i data-lucide="bookmark" class="w-4 h-4 ${post.saved ? 'fill-current' : ''}"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        ${post.content ? `<div class="px-4 pb-3 text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHTML(post.content)}</div>` : ''}
-                        ${mediaHtml ? `<div class="px-4 pb-3">${mediaHtml}</div>` : ''}
-
-                        <div class="px-4 py-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
-                            <div class="flex items-center gap-3">
-                                <span>👍 ${post.likes}</span>
-                                <span>👁 ${post.views || 0} views</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <span>${(post.comments || []).length} ${(post.comments || []).length === 1 ? 'comment' : 'comments'}</span>
-                                <span>${post.shares || 0} ${(post.shares || 0) === 1 ? 'share' : 'shares'}</span>
-                            </div>
-                        </div>
-
-                        <div class="px-2 py-1 border-t border-slate-100 grid grid-cols-3 gap-1">
-                            <button type="button" onclick="toggleLike('${escapeHTML(post.id)}')" class="py-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition ${post.liked ? 'text-[#14532D] bg-leaf-50' : 'text-slate-600 hover:bg-slate-50'}">
-                                <i data-lucide="thumbs-up" class="w-4 h-4 ${post.liked ? 'fill-current' : ''}"></i>
-                                <span>Like</span>
-                            </button>
-                            <button type="button" onclick="focusCommentInput('${escapeHTML(post.id)}')" class="py-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-                                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                <span>Comment</span>
-                            </button>
-                            <button type="button" onclick="sharePost('${escapeHTML(post.id)}')" class="py-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-                                <i data-lucide="share-2" class="w-4 h-4"></i>
-                                <span>Share</span>
-                            </button>
-                        </div>
-
-                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-2.5">
-                            ${commentsHtml ? `<div class="space-y-2">${commentsHtml}</div>` : ''}
-                            <form onsubmit="addComment(event, '${escapeHTML(post.id)}')" class="space-y-1.5">
-                                <div class="flex items-center gap-2">
-                                    <input id="comment-input-${escapeHTML(post.id)}" type="text" placeholder="Write a comment or add an emoji..." class="flex-1 bg-[#F0F2F5] focus:bg-white rounded-full px-3.5 py-2 text-xs text-slate-800 border border-transparent focus:border-[#14532D] focus:outline-none">
-                                    <button type="submit" class="px-3.5 py-2 rounded-full bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">
-                                        Send
-                                    </button>
-                                </div>
-                                <div class="flex items-center gap-1 pl-2">
-                                    <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '🌿')" class="text-xs px-1.5 py-0.5 rounded hover:bg-leaf-50">🌿</button>
-                                    <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '❤️')" class="text-xs px-1.5 py-0.5 rounded hover:bg-leaf-50">❤️</button>
-                                    <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '🔥')" class="text-xs px-1.5 py-0.5 rounded hover:bg-leaf-50">🔥</button>
-                                    <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '😂')" class="text-xs px-1.5 py-0.5 rounded hover:bg-leaf-50">😂</button>
-                                    <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '👏')" class="text-xs px-1.5 py-0.5 rounded hover:bg-leaf-50">👏</button>
-                                    <button type="button" onclick="insertEmojiIntoInput('comment-input-${escapeHTML(post.id)}', '🙌')" class="text-xs px-1.5 py-0.5 rounded hover:bg-leaf-50">🙌</button>
-                                </div>
-                            </form>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            if (window.lucide) lucide.createIcons();
         }
 
         function cloneMobileSidebar() {
-            const desktopMenu = document.getElementById('desktop-left-menu');
-            const mobileContent = document.getElementById('mobile-sidebar-content');
-            if (desktopMenu && mobileContent) {
-                mobileContent.innerHTML = desktopMenu.innerHTML;
+            const src = document.getElementById('desktop-left-menu');
+            const dst = document.getElementById('mobile-sidebar-content');
+            if (src && dst) {
+                dst.innerHTML = src.innerHTML;
+                if (window.lucide) lucide.createIcons();
             }
         }
 
-        function toggleMobileSidebar() {
-            const drawer = document.getElementById('mobile-drawer');
-            const backdrop = document.getElementById('mobile-drawer-backdrop');
-            const isOpen = !drawer.classList.contains('-translate-x-full');
-            if (isOpen) {
-                drawer.classList.add('-translate-x-full');
-                backdrop.classList.add('hidden');
-            } else {
-                cloneMobileSidebar();
-                drawer.classList.remove('-translate-x-full');
-                backdrop.classList.remove('hidden');
-            }
+        function showTaskLoader(message = "Working...") {
+            const loader = document.getElementById('leaf-task-loader');
+            const textEl = document.getElementById('leaf-task-loader-text');
+            if (!loader) return;
+            if (textEl) textEl.textContent = message;
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+        }
+
+        function hideTaskLoader() {
+            const loader = document.getElementById('leaf-task-loader');
+            if (!loader) return;
+            loader.classList.add('hidden');
+            loader.classList.remove('flex');
         }
 
         function showToast(msg) {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = "bg-[#14532D] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-leaf-700/50 transition-all duration-300";
+            toast.className = "bg-[#14532D] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-leaf-700/50 transition-all duration-300";
             toast.textContent = msg;
             container.appendChild(toast);
             setTimeout(() => {
@@ -4726,53 +4774,26 @@
             }, 2600);
         }
 
-        let taskLoaderCount = 0;
-        let taskLoaderSafetyTimer = null;
-        function showTaskLoader(labelText = "Working...") {
-            taskLoaderCount += 1;
-            const loader = document.getElementById('leaf-task-loader');
-            const label = document.getElementById('leaf-task-loader-text');
-            if (label) label.textContent = labelText;
-            if (loader) {
-                loader.classList.remove('hidden');
-                loader.classList.add('flex');
-            }
-            clearTimeout(taskLoaderSafetyTimer);
-            taskLoaderSafetyTimer = setTimeout(() => {
-                taskLoaderCount = 0;
-                const el = document.getElementById('leaf-task-loader');
-                if (el) {
-                    el.classList.add('hidden');
-                    el.classList.remove('flex');
-                }
-            }, 15000);
-        }
-
-        function hideTaskLoader() {
-            taskLoaderCount = Math.max(0, taskLoaderCount - 1);
-            if (taskLoaderCount === 0) {
-                clearTimeout(taskLoaderSafetyTimer);
-                const loader = document.getElementById('leaf-task-loader');
-                if (loader) {
-                    loader.classList.add('hidden');
-                    loader.classList.remove('flex');
-                }
-            }
-        }
-
-        function formatTimeAgo(dateStr) {
-            if (!dateStr) return "Just now";
-            const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
-            if (diff < 60) return "Just now";
-            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-            return `${Math.floor(diff / 86400)}d ago`;
+        function formatTimeAgo(isoString) {
+            if (!isoString) return "Just now";
+            const diffSec = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000);
+            if (diffSec < 60) return "Just now";
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin}m ago`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr}h ago`;
+            const diffDay = Math.floor(diffHr / 24);
+            return `${diffDay}d ago`;
         }
 
         function escapeHTML(str) {
-            return String(str || '').replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag]));
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[s]));
         }
     </script>
 </body>
