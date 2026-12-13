@@ -121,6 +121,29 @@
             background: #020617;
             display: block;
         }
+
+        .group-avatar-upload {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .group-avatar-upload .upload-btn {
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: #F0FDF4;
+            color: #14532D;
+            border: 1px solid #BBF7D0;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease;
+        }
+        .group-avatar-upload .upload-btn:hover {
+            background: #DCFCE7;
+        }
     </style>
 </head>
 <body class="bg-[#F0F2F5] text-slate-900 font-sans antialiased selection:bg-leaf-800 selection:text-white">
@@ -376,14 +399,14 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Group Profile Photo</label>
-                        <div class="flex items-center gap-3">
-                            <img id="space-avatar-preview" src="https://placehold.co/96x96/14532D/FFFFFF?text=G" alt="Group photo preview" class="w-14 h-14 rounded-xl object-cover border border-leaf-200 shrink-0">
+                        <div class="group-avatar-upload">
+                            <img id="group-avatar-preview" src="assets/default-group.png" onerror="this.src='https://placehold.co/96x96/14532D/FFFFFF?text=G'" alt="Group Picture" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;" class="border border-leaf-200 shrink-0">
                             <div class="space-y-1.5 flex-1 min-w-0">
-                                <label for="space-avatar-file" class="cursor-pointer px-3 py-1.5 rounded-lg bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold inline-flex items-center gap-1.5">
+                                <label for="group-avatar-input" class="upload-btn">
                                     <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-                                    <span>Choose Photo</span>
+                                    <span>Choose Group Picture</span>
                                 </label>
-                                <input id="space-avatar-file" type="file" accept="image/*" onchange="handleSpaceAvatarFileChange(event)" class="hidden">
+                                <input type="file" id="group-avatar-input" accept="image/*" hidden>
                                 <input id="space-avatar-url-input" type="url" placeholder="Or paste image URL" class="w-full rounded-lg border border-slate-300 focus:border-[#14532D] focus:outline-none px-2.5 py-1 text-xs">
                             </div>
                         </div>
@@ -1224,7 +1247,7 @@
                                 <div class="px-5 pb-4">
                                     <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-10 gap-3 relative z-10">
                                         <div class="flex items-end gap-3">
-                                            <img id="comm-detail-avatar" src="https://placehold.co/120x120/14532D/FFFFFF?text=G" alt="Group profile photo" class="w-20 h-20 rounded-2xl object-cover border-4 border-white shadow-md bg-white shrink-0">
+                                            <img id="comm-detail-avatar" src="assets/default-group.png" onerror="this.src='https://placehold.co/120x120/14532D/FFFFFF?text=G'" alt="Group profile photo" class="w-20 h-20 rounded-2xl object-cover border-4 border-white shadow-md bg-white shrink-0">
                                             <div class="pb-1">
                                                 <span id="comm-detail-category" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-leaf-100 text-[#14532D]">Community</span>
                                                 <h2 id="comm-detail-name" class="font-display text-xl font-bold text-slate-900 mt-0.5">Group Name</h2>
@@ -1488,7 +1511,7 @@
         }
 
         function withCacheBust(url) {
-            if (!url || url.startsWith('data:')) return url;
+            if (!url || url.startsWith('data:') || url.startsWith('blob:')) return url;
             const sep = url.includes('?') ? '&' : '?';
             return `${url}${sep}t=${Date.now()}`;
         }
@@ -1641,6 +1664,137 @@
             } catch {}
 
             return await fileToCompressedDataUrl(file, maxDim, 0.86);
+        }
+
+        // =====================================================================
+        // LEAFSPACES GROUP AVATAR UPLOAD & SAVE HELPERS
+        // =====================================================================
+        const avatarInput = document.getElementById('group-avatar-input');
+        const avatarPreview = document.getElementById('group-avatar-preview');
+        let selectedGroupFile = null;
+        let currentGroupObjectUrl = null;
+
+        if (avatarInput && avatarPreview) {
+            avatarInput.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                selectedGroupFile = file;
+                if (currentGroupObjectUrl) {
+                    URL.revokeObjectURL(currentGroupObjectUrl);
+                }
+                currentGroupObjectUrl = URL.createObjectURL(file);
+                avatarPreview.src = currentGroupObjectUrl;
+                const urlInput = document.getElementById('space-avatar-url-input');
+                if (urlInput) urlInput.value = '';
+            });
+        }
+
+        async function uploadGroupPicture(groupId) {
+            if (!selectedGroupFile || !groupId) return null;
+
+            const fileExt = normalizeFileExtension(selectedGroupFile);
+            const filePath = `groups/${groupId}_${Date.now()}.${fileExt}`;
+
+            const { error: uploadError } = await sbClient.storage
+                .from('group-media')
+                .upload(filePath, selectedGroupFile, {
+                    contentType: selectedGroupFile.type || 'image/jpeg',
+                    cacheControl: '3600',
+                    upsert: true
+                });
+
+            if (uploadError) {
+                console.error('Upload failed:', uploadError);
+                return null;
+            }
+
+            const { data } = sbClient.storage
+                .from('group-media')
+                .getPublicUrl(filePath);
+
+            return data?.publicUrl || null;
+        }
+
+        async function saveGroupWithPicture(name, description, extraFields = {}) {
+            const activeUser = await getVerifiedWriteUser();
+            const insertRow = {
+                name,
+                description,
+                ...extraFields,
+                ...(activeUser?.id ? { created_by: activeUser.id } : {})
+            };
+
+            let targetTable = 'leafspaces';
+            let { data: group, error } = await sbClient
+                .from('leafspaces')
+                .insert([insertRow])
+                .select()
+                .single();
+
+            if (error && isMissingTableError(error)) {
+                targetTable = 'leaf_spaces';
+                const fallbackRes = await sbClient
+                    .from('leaf_spaces')
+                    .insert([insertRow])
+                    .select()
+                    .single();
+                group = fallbackRes.data;
+                error = fallbackRes.error;
+            }
+
+            if (error && isMissingColumnError(error)) {
+                const minimalRow = { name, description };
+                const retryRes = await sbClient
+                    .from(targetTable)
+                    .insert([minimalRow])
+                    .select()
+                    .single();
+                group = retryRes.data;
+                error = retryRes.error;
+            }
+
+            if (error) {
+                console.error(error);
+                throw new Error(error.message);
+            }
+
+            let avatarUrl = extraFields.avatar_url || null;
+            if (selectedGroupFile && group?.id) {
+                const uploadedUrl = await uploadGroupPicture(group.id);
+                if (uploadedUrl) {
+                    avatarUrl = uploadedUrl;
+                    const { data: updatedRow, error: updateErr } = await sbClient
+                        .from(targetTable)
+                        .update({ avatar_url: uploadedUrl })
+                        .eq('id', group.id)
+                        .select()
+                        .single();
+
+                    if (!updateErr && updatedRow) {
+                        group = updatedRow;
+                    } else {
+                        group.avatar_url = uploadedUrl;
+                    }
+                }
+            }
+
+            selectedGroupFile = null;
+            if (avatarInput) avatarInput.value = '';
+            if (currentGroupObjectUrl) {
+                URL.revokeObjectURL(currentGroupObjectUrl);
+                currentGroupObjectUrl = null;
+            }
+            if (avatarPreview) {
+                avatarPreview.src = 'assets/default-group.png';
+            }
+
+            return { group, sourceTable: targetTable, avatarUrl };
+        }
+
+        function getSpaceAvatarUrl(space, title = 'Group') {
+            if (space?.avatar_url) return space.avatar_url;
+            const groupImg = space?.avatar_url || 'assets/default-group.png';
+            return groupImg || `https://placehold.co/120x120/14532D/FFFFFF?text=${encodeURIComponent((title || 'G').charAt(0).toUpperCase())}`;
         }
 
         async function createAnnouncementPost(activeUser, displayName, avatarUrl, locationText, captionText, mediaUrl) {
@@ -2055,8 +2209,6 @@
         let pendingSpacePostFile = null;
         let pendingSpacePostMediaType = null;
         let spaceMemberIdsMap = {};
-        let pendingSpaceAvatarFile = null;
-        let pendingSpaceAvatarPreviewUrl = null;
 
         const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -3841,22 +3993,39 @@
             showTaskLoader("Loading groups & communities...");
             let collected = [];
 
-            try {
-                let rpcSpaces = cachedRpcSpaces;
-                if (!rpcSpaces) {
-                    const dir = await fetchDirectoryDirect();
-                    rpcSpaces = dir?.spaces || [];
-                }
-                if (Array.isArray(rpcSpaces) && rpcSpaces.length > 0) {
-                    rpcSpaces.forEach(item => {
-                        collected.push({
-                            ...item,
-                            _sourceTable: "leaf_spaces",
-                            _uid: `leaf_spaces-${item.id || item.name || item.title || Math.random()}`
-                        });
+            const { data: leafspacesRows, error: leafspacesErr } = await sbClient
+                .from("leafspaces")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+            if (!leafspacesErr && Array.isArray(leafspacesRows) && leafspacesRows.length > 0) {
+                leafspacesRows.forEach(item => {
+                    collected.push({
+                        ...item,
+                        _sourceTable: "leafspaces",
+                        _uid: `leafspaces-${item.id || item.name || item.title || Math.random()}`
                     });
-                }
-            } catch {}
+                });
+            }
+
+            if (collected.length === 0) {
+                try {
+                    let rpcSpaces = cachedRpcSpaces;
+                    if (!rpcSpaces) {
+                        const dir = await fetchDirectoryDirect();
+                        rpcSpaces = dir?.spaces || [];
+                    }
+                    if (Array.isArray(rpcSpaces) && rpcSpaces.length > 0) {
+                        rpcSpaces.forEach(item => {
+                            collected.push({
+                                ...item,
+                                _sourceTable: "leafspaces",
+                                _uid: `leafspaces-${item.id || item.name || item.title || Math.random()}`
+                            });
+                        });
+                    }
+                } catch {}
+            }
 
             if (collected.length === 0) {
                 const { data: directSpaces } = await sbClient
@@ -3881,28 +4050,20 @@
             hideTaskLoader();
         }
 
-        function handleSpaceAvatarFileChange(event) {
-            const file = event.target.files?.[0];
-            if (!file || !file.type.startsWith('image/')) return;
-            pendingSpaceAvatarFile = file;
-            pendingSpaceAvatarPreviewUrl = trackObjectUrl(file);
-            const prev = document.getElementById('space-avatar-preview');
-            if (prev) prev.src = pendingSpaceAvatarPreviewUrl;
-        }
-
         function openCreateSpaceModal() {
             const m = document.getElementById('create-space-modal');
             if (!m) return;
-            pendingSpaceAvatarFile = null;
-            pendingSpaceAvatarPreviewUrl = null;
+            selectedGroupFile = null;
+            if (currentGroupObjectUrl) {
+                URL.revokeObjectURL(currentGroupObjectUrl);
+                currentGroupObjectUrl = null;
+            }
             document.getElementById('space-name-input').value = "";
             document.getElementById('space-desc-input').value = "";
-            const fileEl = document.getElementById('space-avatar-file');
-            if (fileEl) fileEl.value = "";
+            if (avatarInput) avatarInput.value = "";
             const urlEl = document.getElementById('space-avatar-url-input');
             if (urlEl) urlEl.value = "";
-            const prev = document.getElementById('space-avatar-preview');
-            if (prev) prev.src = "https://placehold.co/96x96/14532D/FFFFFF?text=G";
+            if (avatarPreview) avatarPreview.src = "assets/default-group.png";
             m.classList.remove('hidden');
             m.classList.add('flex');
             if (window.lucide) lucide.createIcons();
@@ -3930,66 +4091,37 @@
 
             showTaskLoader("Creating group...");
             try {
-                let avatarUrl = manualAvatarUrl || null;
-                if (pendingSpaceAvatarFile) {
-                    avatarUrl = await uploadProfileImageWithFallback('avatars', pendingSpaceAvatarFile, activeUser.id, 600);
-                }
+                const { group, sourceTable } = await saveGroupWithPicture(name, description, {
+                    category,
+                    ...(manualAvatarUrl ? { avatar_url: manualAvatarUrl } : {})
+                });
 
-                const payload = {
+                const uid = `${sourceTable}-${group?.id || name}`;
+                if (group?.id) {
+                    joinedSpaceIds.add(String(group.id));
+                    localStorage.setItem('leaf_joined_spaces', JSON.stringify([...joinedSpaceIds]));
+                }
+                LEAF_SPACES.unshift({
+                    ...(group || { id: Date.now(), name, description }),
                     name,
                     category,
                     description,
-                    avatar_url: avatarUrl,
-                    created_by: activeUser.id
-                };
-
-                let { data, error } = await sbClient.from("leaf_spaces").insert([payload]).select().single();
-                if (error && isMissingColumnError(error)) {
-                    const retry = await sbClient
-                        .from("leaf_spaces")
-                        .insert([{ name, description }])
-                        .select()
-                        .single();
-                    data = retry.data;
-                    error = retry.error;
-                }
-
-                if (error) {
-                    showToast("Could not save to database: " + error.message);
-                    return;
-                }
-
-                const newItem = {
-                    ...(data || payload),
-                    avatar_url: data?.avatar_url || avatarUrl,
-                    _sourceTable: "leaf_spaces",
-                    _uid: `leaf_spaces-${data?.id || Date.now()}`
-                };
-                LEAF_SPACES.unshift(newItem);
-                joinedSpaceIds.add(newItem._uid);
-                localStorage.setItem('leaf_joined_spaces', JSON.stringify([...joinedSpaceIds]));
+                    _sourceTable: sourceTable,
+                    _uid: uid
+                });
                 const spacesBadge = document.getElementById('spaces-count-badge');
                 if (spacesBadge) spacesBadge.textContent = LEAF_SPACES.length;
-                renderCommunities();
                 closeCreateSpaceModal();
+                renderCommunities();
+                if (group?.id) {
+                    await openSpaceDetailView(group.id);
+                }
                 showToast(`Created "${name}"!`);
             } catch (err) {
-                showToast("Could not create group: " + (err?.message || "Please try again."));
+                showToast("Could not create group: " + (err?.message || "Check database & storage permissions."));
             } finally {
                 hideTaskLoader();
             }
-        }
-
-        function toggleJoinSpace(uid, title) {
-            if (joinedSpaceIds.has(uid)) {
-                joinedSpaceIds.delete(uid);
-                showToast(`Left ${title}`);
-            } else {
-                joinedSpaceIds.add(uid);
-                showToast(`Joined ${title}!`);
-            }
-            localStorage.setItem('leaf_joined_spaces', JSON.stringify([...joinedSpaceIds]));
-            renderCommunities();
         }
 
         function setSpaceDirectoryFilter(filter) {
@@ -4003,1263 +4135,562 @@
             renderCommunities();
         }
 
-        function getSpaceAvatarUrl(space, title) {
-            if (space?.avatar_url) return space.avatar_url;
-            return `https://placehold.co/120x120/14532D/FFFFFF?text=${encodeURIComponent((title || 'G').charAt(0).toUpperCase())}`;
+        function getSpaceMembersFor(spaceId) {
+            const key = String(spaceId);
+            if (!spaceMemberIdsMap[key]) {
+                const seedIds = FRIENDS_LIST.slice(0, 6).map(f => f.key);
+                if (currentUser && isValidUuid(currentUser.id) && joinedSpaceIds.has(key)) {
+                    seedIds.unshift(currentUser.id);
+                }
+                spaceMemberIdsMap[key] = [...new Set(seedIds)];
+            }
+            return spaceMemberIdsMap[key];
         }
 
-        function getSpaceMemberProfiles(space) {
-            const customIds = new Set(spaceMemberIdsMap[space._uid] || []);
-            const list = [];
-
-            if (currentUser && joinedSpaceIds.has(space._uid)) {
-                const me = getResolvedProfileData();
-                list.push({
-                    key: String(currentUser.id),
-                    name: `${me.displayName} (You)`,
-                    avatar: me.avatarUrl,
-                    isFriend: false,
-                    role: "Member"
-                });
-            }
-
-            FRIENDS_LIST.forEach((f, idx) => {
-                if (blockedKeys.has(f.key)) return;
-                const isFriend = friendKeys.has(f.key);
-                const isExplicitMember = customIds.has(f.key);
-                if (isFriend || isExplicitMember || idx < 4) {
-                    list.push({
-                        key: f.key,
-                        name: f.name,
-                        avatar: f.avatar,
-                        isFriend,
-                        role: isFriend ? "Friend" : "Member"
-                    });
-                }
-            });
-
-            return list;
-        }
-
-        function renderCommunities() {
-            const grid = document.getElementById('communities-grid');
-            const sidebarList = document.getElementById('sidebar-spaces-list');
-
-            if (LEAF_SPACES.length === 0) {
-                if (grid) {
-                    grid.innerHTML = `
-                        <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/70 col-span-2 space-y-3">
-                            <p class="text-sm font-bold text-slate-800">No groups or communities yet</p>
-                            <p class="text-xs text-slate-500">Create a group or community with a profile photo, description, videos, and posts.</p>
-                            <button type="button" onclick="openCreateSpaceModal()" class="px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition cursor-pointer">
-                                + Create Group
-                            </button>
-                        </div>
-                    `;
-                }
-                if (sidebarList) {
-                    sidebarList.innerHTML = `<button onclick="openCreateSpaceModal()" class="w-full text-left text-xs font-semibold text-[#166534] hover:underline">+ Create your first group</button>`;
-                }
-                return;
-            }
-
-            const filteredSpaces = LEAF_SPACES.filter(space => {
-                const isJoined = joinedSpaceIds.has(space._uid);
-                if (spaceDirectoryFilter === "joined") return isJoined;
-                if (spaceDirectoryFilter === "discover") return !isJoined;
-                return true;
-            });
-
-            if (grid) {
-                grid.innerHTML = filteredSpaces.map(space => {
-                    const title = space.name || space.title || "Leaf Group";
-                    const category = space.category || "Community";
-                    const desc = space.description || "LeafSocial group & community space.";
-                    const avatarUrl = getSpaceAvatarUrl(space, title);
-                    const isJoined = joinedSpaceIds.has(space._uid);
-                    const membersCount = getSpaceMemberProfiles(space).length;
-                    const postsCount = (spacePostsMap[space._uid] || []).length;
-
-                    return `
-                        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4">
-                            <div class="space-y-2.5">
-                                <div class="flex items-start justify-between gap-3">
-                                    <button type="button" onclick="openSpaceDetailView('${escapeHTML(space._uid)}')" class="flex items-center gap-3 text-left min-w-0 group cursor-pointer">
-                                        <img src="${avatarUrl}" alt="${escapeHTML(title)}" class="w-12 h-12 rounded-xl object-cover border border-leaf-200 shrink-0">
-                                        <div class="min-w-0">
-                                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-leaf-100 text-[#14532D]">${escapeHTML(category)}</span>
-                                            <h3 class="font-display font-bold text-base text-slate-900 group-hover:text-[#14532D] truncate mt-0.5">${escapeHTML(title)}</h3>
-                                        </div>
-                                    </button>
-                                    ${isJoined ? '<span class="text-[11px] font-bold text-[#16A34A] shrink-0">✓ Joined</span>' : ''}
-                                </div>
-
-                                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${escapeHTML(desc)}</p>
-
-                                <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
-                                    <span>👥 ${membersCount} members</span>
-                                    <span>📝 ${postsCount} posts</span>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="button" onclick="openSpaceDetailView('${escapeHTML(space._uid)}')" class="py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold transition cursor-pointer">
-                                    Open Menu &amp; Feed
-                                </button>
-                                <button type="button" onclick="toggleJoinSpace('${escapeHTML(space._uid)}', '${escapeHTML(title).replace(/'/g, "\\'")}')" class="py-2 rounded-xl ${isJoined ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'} text-xs font-semibold transition cursor-pointer">
-                                    ${isJoined ? 'Leave Group' : 'Join Group'}
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            if (sidebarList) {
-                sidebarList.innerHTML = LEAF_SPACES.slice(0, 6).map(space => {
-                    const title = space.name || space.title || "Leaf Group";
-                    const avatarUrl = getSpaceAvatarUrl(space, title);
-                    return `
-                        <button onclick="switchTab('communities'); openSpaceDetailView('${escapeHTML(space._uid)}');" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-leaf-50 text-left transition">
-                            <img src="${avatarUrl}" alt="${escapeHTML(title)}" class="w-8 h-8 rounded-lg object-cover shrink-0">
-                            <span class="text-xs font-semibold text-slate-700 truncate">${escapeHTML(title)}</span>
-                        </button>
-                    `;
-                }).join('');
-            }
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function openSpaceDetailView(spaceUid) {
-            const space = LEAF_SPACES.find(s => s._uid === spaceUid);
+        async function openSpaceDetailView(spaceId) {
+            const space = LEAF_SPACES.find(s => String(s.id) === String(spaceId));
             if (!space) return;
-            activeSpaceId = spaceUid;
+
+            activeSpaceId = space.id;
             activeSpaceSubmenu = "posts";
+            pendingSpacePostFile = null;
+            pendingSpacePostMediaType = null;
+            const mediaLabel = document.getElementById('comm-media-label');
+            if (mediaLabel) mediaLabel.textContent = "Photo / Video";
+            const fileEl = document.getElementById('comm-post-media-file');
+            if (fileEl) fileEl.value = "";
+            const inputEl = document.getElementById('comm-post-input');
+            if (inputEl) inputEl.value = "";
 
-            document.getElementById('comm-directory-panel')?.classList.add('hidden');
-            document.getElementById('comm-detail-panel')?.classList.remove('hidden');
+            document.getElementById('comm-directory-panel').classList.add('hidden');
+            document.getElementById('comm-detail-panel').classList.remove('hidden');
 
-            renderActiveSpaceHeaderAndMenu(space);
+            const title = space.name || space.title || "Leaf Group";
+            const desc = space.description || "Community group on LeafSocial.";
+            const category = space.category || "Community";
+            const avatarUrl = getSpaceAvatarUrl(space, title);
+
+            document.getElementById('comm-detail-name').textContent = title;
+            document.getElementById('comm-detail-category').textContent = category;
+            document.getElementById('comm-detail-description').textContent = desc;
+            document.getElementById('comm-about-full-desc').textContent = desc;
+            const detailAv = document.getElementById('comm-detail-avatar');
+            detailAv.src = avatarUrl;
+            detailAv.onerror = () => {
+                detailAv.src = `https://placehold.co/120x120/14532D/FFFFFF?text=${encodeURIComponent(title.charAt(0).toUpperCase())}`;
+            };
+
+            updateActiveSpaceJoinButton();
+            await loadSpacePosts(space.id);
             switchSpaceSubmenu("posts");
+            if (window.lucide) lucide.createIcons();
         }
 
         function exitSpaceDetailView() {
             activeSpaceId = null;
-            document.getElementById('comm-detail-panel')?.classList.add('hidden');
-            document.getElementById('comm-directory-panel')?.classList.remove('hidden');
+            document.getElementById('comm-detail-panel').classList.add('hidden');
+            document.getElementById('comm-directory-panel').classList.remove('hidden');
             renderCommunities();
         }
 
-        function renderActiveSpaceHeaderAndMenu(space) {
-            const title = space.name || space.title || "Leaf Group";
-            const category = space.category || "Community";
-            const desc = space.description || "LeafSocial group & community space.";
-            const isJoined = joinedSpaceIds.has(space._uid);
-
-            document.getElementById('comm-detail-avatar').src = getSpaceAvatarUrl(space, title);
-            if (space.cover_url) document.getElementById('comm-detail-cover').src = space.cover_url;
-            document.getElementById('comm-detail-category').textContent = category;
-            document.getElementById('comm-detail-name').textContent = title;
-            document.getElementById('comm-detail-description').textContent = desc;
-            document.getElementById('comm-about-full-desc').textContent = desc;
-
-            const joinBtn = document.getElementById('comm-detail-join-btn');
-            if (joinBtn) {
-                joinBtn.textContent = isJoined ? "Leave Group" : "Join Group";
-                joinBtn.className = isJoined
-                    ? "px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer shrink-0"
-                    : "px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition cursor-pointer shrink-0";
-            }
+        function updateActiveSpaceJoinButton() {
+            const btn = document.getElementById('comm-detail-join-btn');
+            if (!btn || activeSpaceId === null) return;
+            const isJoined = joinedSpaceIds.has(String(activeSpaceId));
+            btn.textContent = isJoined ? "Joined ✓" : "Join Group";
+            btn.className = isJoined
+                ? "px-4 py-2 rounded-xl bg-leaf-100 hover:bg-red-100 text-[#14532D] hover:text-red-700 border border-leaf-300 text-xs font-semibold transition cursor-pointer shrink-0"
+                : "px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition cursor-pointer shrink-0";
         }
 
         async function toggleJoinActiveSpace() {
-            if (!activeSpaceId) return;
-            const space = LEAF_SPACES.find(s => s._uid === activeSpaceId);
-            if (!space) return;
-            const title = space.name || space.title || "Leaf Group";
-            const wasJoined = joinedSpaceIds.has(space._uid);
-            toggleJoinSpace(space._uid, title);
+            if (activeSpaceId === null) return;
+            await toggleJoinSpace(activeSpaceId);
+            updateActiveSpaceJoinButton();
+            renderSpaceMembersPanel();
+        }
 
-            const activeUser = await getVerifiedWriteUser();
-            if (activeUser && isValidUuid(space.id)) {
-                if (!wasJoined) {
-                    await sbClient.from("space_members").upsert({ space_id: space.id, user_id: activeUser.id }, { onConflict: "space_id,user_id" });
-                } else {
-                    await sbClient.from("space_members").delete().eq("space_id", space.id).eq("user_id", activeUser.id);
-                }
+        async function loadSpacePosts(spaceId) {
+            const key = String(spaceId);
+            const { data, error } = await sbClient
+                .from('space_posts')
+                .select('*')
+                .eq('space_id', spaceId)
+                .order('created_at', { ascending: false });
+
+            if (!error && Array.isArray(data)) {
+                spacePostsMap[key] = data.map(row => ({
+                    id: row.id,
+                    space_id: row.space_id,
+                    user_id: row.user_id,
+                    author: row.author_name || "Leaf Member",
+                    avatar: row.author_avatar || "https://placehold.co/100x100/14532D/FFFFFF?text=M",
+                    content: row.content || "",
+                    media_url: row.media_url || null,
+                    media_type: row.media_type || (row.media_url ? detectMediaTypeFromSource(row.media_url, 'image') : null),
+                    time: formatTimeAgo(row.created_at)
+                }));
+            } else if (!spacePostsMap[key]) {
+                spacePostsMap[key] = [];
             }
-
-            renderActiveSpaceHeaderAndMenu(space);
-            renderSpaceMembers(space);
-        }
-
-        function switchSpaceSubmenu(menuKey) {
-            activeSpaceSubmenu = menuKey;
-            document.querySelectorAll('.cmenu-btn').forEach(btn => {
-                const active = btn.dataset.cmenu === menuKey;
-                btn.className = active
-                    ? "cmenu-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#14532D] text-white shrink-0"
-                    : "cmenu-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-leaf-50 shrink-0";
-            });
-
-            const isFeedTab = menuKey === "posts" || menuKey === "videos" || menuKey === "photos";
-            document.getElementById('comm-composer-card')?.classList.toggle('hidden', !isFeedTab);
-            document.getElementById('comm-posts-feed')?.classList.toggle('hidden', !isFeedTab);
-            document.getElementById('comm-members-panel')?.classList.toggle('hidden', menuKey !== "members");
-            document.getElementById('comm-about-panel')?.classList.toggle('hidden', menuKey !== "about");
-
-            const space = LEAF_SPACES.find(s => s._uid === activeSpaceId);
-            if (!space) return;
-
-            if (menuKey === "members") renderSpaceMembers(space);
-            else if (isFeedTab) renderSpacePosts(space);
-
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function renderSpaceMembers(space) {
-            const members = getSpaceMemberProfiles(space);
-            const countEl = document.getElementById('comm-members-count');
-            const listEl = document.getElementById('comm-members-list');
-            if (countEl) countEl.textContent = `${members.length} ${members.length === 1 ? 'member' : 'members'}`;
-            if (!listEl) return;
-
-            listEl.innerHTML = members.map(m => `
-                <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${m.avatar}" alt="${escapeHTML(m.name)}" class="w-9 h-9 rounded-full object-cover shrink-0">
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-900 truncate">${escapeHTML(m.name)}</p>
-                            <p class="text-[11px] text-[#166534] font-medium">${escapeHTML(m.role)}</p>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+            renderSpacePostsFeed();
         }
 
         function handleSpacePostMediaChange(event) {
             const file = event.target.files?.[0];
             if (!file) return;
+            const isVid = file.type.startsWith('video/');
+            const isImg = file.type.startsWith('image/');
+            if (!isVid && !isImg) {
+                return showToast("Choose a photo or video file.");
+            }
             pendingSpacePostFile = file;
-            pendingSpacePostMediaType = file.type.startsWith('video/') ? 'video' : 'image';
-            const labelEl = document.getElementById('comm-media-label');
-            if (labelEl) labelEl.textContent = `${pendingSpacePostMediaType === 'video' ? 'Video' : 'Photo'}: ${file.name}`;
+            pendingSpacePostMediaType = isVid ? 'video' : 'image';
+            const label = document.getElementById('comm-media-label');
+            if (label) label.textContent = `${isVid ? 'Video' : 'Photo'}: ${file.name}`;
         }
 
         async function publishSpacePost() {
-            if (!activeSpaceId) return;
+            if (activeSpaceId === null) return;
             const activeUser = await getVerifiedWriteUser();
-            if (!activeUser) return showToast("Please sign in first.");
-
-            const space = LEAF_SPACES.find(s => s._uid === activeSpaceId);
+            if (!activeUser) {
+                return showToast("Sign in to post in this group.");
+            }
             const input = document.getElementById('comm-post-input');
             const text = (input?.value || "").trim();
-            if (!text && !pendingSpacePostFile) return showToast("Write a post or select a photo/video.");
+            if (!text && !pendingSpacePostFile) {
+                return showToast("Write a message or choose a photo/video first.");
+            }
+
+            const { displayName, avatarUrl } = getResolvedProfileData();
+            let mediaUrl = null;
+            let mediaType = null;
 
             showTaskLoader("Posting to group...");
             try {
-                const { displayName, avatarUrl } = getResolvedProfileData();
-                let mediaUrl = null;
-                let mediaType = pendingSpacePostMediaType;
-
                 if (pendingSpacePostFile) {
+                    mediaType = pendingSpacePostMediaType || (pendingSpacePostFile.type.startsWith('video/') ? 'video' : 'image');
                     try {
                         mediaUrl = await uploadMediaToStorage('posts', pendingSpacePostFile, activeUser.id);
                     } catch (err) {
-                        if (mediaType === 'image') mediaUrl = await fileToCompressedDataUrl(pendingSpacePostFile, 1280, 0.85);
-                        else throw err;
-                    }
-                }
-
-                const newPost = {
-                    id: `sp-${Date.now()}`,
-                    space_uid: activeSpaceId,
-                    user_id: activeUser.id,
-                    author: displayName,
-                    avatar: avatarUrl,
-                    time: "Just now",
-                    content: text || (mediaType === 'video' ? "Shared a group video" : "Shared a group photo"),
-                    media_type: mediaType,
-                    media_url: mediaUrl,
-                    views: 1,
-                    likes: 0,
-                    liked: false,
-                    shares: 0,
-                    comments: []
-                };
-
-                if (space && isValidUuid(space.id)) {
-                    const { data } = await sbClient.from("space_posts").insert([{
-                        space_id: space.id,
-                        user_id: activeUser.id,
-                        author_name: displayName,
-                        author_avatar: avatarUrl,
-                        content: newPost.content,
-                        media_type: mediaType,
-                        media_url: mediaUrl,
-                        views_count: 1,
-                        likes_count: 0,
-                        shares_count: 0
-                    }]).select().maybeSingle();
-                    if (data?.id) newPost.id = data.id;
-                }
-
-                if (!spacePostsMap[activeSpaceId]) spacePostsMap[activeSpaceId] = [];
-                spacePostsMap[activeSpaceId].unshift(newPost);
-
-                if (input) input.value = "";
-                pendingSpacePostFile = null;
-                pendingSpacePostMediaType = null;
-                const fileEl = document.getElementById('comm-post-media-file');
-                if (fileEl) fileEl.value = "";
-                const labelEl = document.getElementById('comm-media-label');
-                if (labelEl) labelEl.textContent = "Photo / Video";
-
-                renderSpacePosts(space);
-                renderCommunities();
-                showToast("Posted to group!");
-            } catch (err) {
-                showToast("Group post error: " + (err?.message || "Please try again."));
-            } finally {
-                hideTaskLoader();
-            }
-        }
-
-        function renderSpacePosts(space) {
-            const feedEl = document.getElementById('comm-posts-feed');
-            if (!feedEl || !space) return;
-
-            const allPosts = spacePostsMap[space._uid] || [];
-            const posts = allPosts.filter(p => {
-                if (activeSpaceSubmenu === "videos") return p.media_type === "video";
-                if (activeSpaceSubmenu === "photos") return p.media_type === "image";
-                return true;
-            });
-
-            if (posts.length === 0) {
-                feedEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200/70">No ${escapeHTML(activeSpaceSubmenu)} in this group yet.</div>`;
-                return;
-            }
-
-            feedEl.innerHTML = posts.map(post => {
-                const mediaHtml = post.media_url
-                    ? (post.media_type === 'video'
-                        ? `<div class="leaf-full-media-frame"><video src="${escapeHTML(post.media_url)}" controls playsinline preload="metadata"></video></div>`
-                        : `<div class="leaf-full-media-frame"><img src="${escapeHTML(post.media_url)}" onclick="openImageLightbox(this.src)" alt="Group media" class="cursor-zoom-in"></div>`)
-                    : "";
-
-                return `
-                    <article class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden">
-                        <div class="p-4 pb-2.5 flex items-center gap-3">
-                            <img src="${post.avatar}" alt="${escapeHTML(post.author)}" class="w-10 h-10 rounded-full object-cover">
-                            <div>
-                                <p class="text-sm font-bold text-slate-900">${escapeHTML(post.author)}</p>
-                                <p class="text-xs text-slate-500">${post.time} • 👁 ${post.views || 0} views</p>
-                            </div>
-                        </div>
-
-                        <div class="px-4 pb-3">
-                            <p class="text-sm text-slate-800 whitespace-pre-line">${escapeHTML(post.content)}</p>
-                            ${mediaHtml}
-                        </div>
-
-                        <div class="px-4 py-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                            <span>🌿 ${post.likes || 0} Likes</span>
-                            <span>👁 ${post.views || 0} Views • ${post.comments.length} Comments • ${post.shares || 0} Shares</span>
-                        </div>
-
-                        <div class="px-2 py-1 border-t border-slate-100 grid grid-cols-3 gap-1">
-                            <button type="button" onclick="toggleSpacePostLike('${escapeHTML(space._uid)}', '${escapeHTML(post.id)}')" class="py-2 rounded-xl text-xs font-semibold ${post.liked ? 'text-[#14532D] bg-leaf-50' : 'text-slate-600 hover:bg-slate-100'}">Like</button>
-                            <button type="button" onclick="document.getElementById('sp-comment-input-${escapeHTML(post.id)}')?.focus()" class="py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Comment</button>
-                            <button type="button" onclick="shareSpacePost('${escapeHTML(space._uid)}', '${escapeHTML(post.id)}')" class="py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Share</button>
-                        </div>
-
-                        <div class="bg-[#F8FAFC] px-4 py-3 border-t border-slate-100 space-y-2.5">
-                            ${post.comments.map(c => `
-                                <div class="bg-white border border-slate-200/80 rounded-2xl px-3 py-2 text-xs space-y-1.5">
-                                    <div class="flex items-center justify-between">
-                                        <span class="font-bold text-slate-900">${escapeHTML(c.author)}</span>
-                                        <span class="text-[10px] text-slate-400">${c.time}</span>
-                                    </div>
-                                    <p class="text-slate-700">${escapeHTML(c.text)}</p>
-                                    <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500 pt-0.5">
-                                        <button type="button" onclick="toggleSpaceCommentLike('${escapeHTML(space._uid)}', '${escapeHTML(post.id)}', '${escapeHTML(c.id)}')" class="hover:text-[#14532D] ${c.liked ? 'text-[#14532D]' : ''}">👍 Like (${c.likes || 0})</button>
-                                        <span>👁 ${c.views || 1} views</span>
-                                        <button type="button" onclick="shareSpaceComment('${escapeHTML(space._uid)}', '${escapeHTML(post.id)}', '${escapeHTML(c.id)}')" class="hover:text-[#14532D]">↗ Share (${c.shares || 0})</button>
-                                    </div>
-                                </div>
-                            `).join('')}
-
-                            <form onsubmit="addSpaceComment(event, '${escapeHTML(space._uid)}', '${escapeHTML(post.id)}')" class="flex items-center gap-2">
-                                <input id="sp-comment-input-${escapeHTML(post.id)}" type="text" placeholder="Write a comment..." class="flex-1 bg-white border border-slate-200 focus:border-[#14532D] focus:outline-none rounded-full px-3.5 py-1.5 text-xs">
-                                <button type="submit" class="px-3 py-1.5 rounded-full bg-[#14532D] text-white text-xs font-semibold">Send</button>
-                            </form>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        function toggleSpacePostLike(spaceUid, postId) {
-            const post = (spacePostsMap[spaceUid] || []).find(p => String(p.id) === String(postId));
-            if (!post) return;
-            post.liked = !post.liked;
-            post.likes = Number(post.likes || 0) + (post.liked ? 1 : -1);
-            renderSpacePosts(LEAF_SPACES.find(s => s._uid === spaceUid));
-        }
-
-        function shareSpacePost(spaceUid, postId) {
-            const post = (spacePostsMap[spaceUid] || []).find(p => String(p.id) === String(postId));
-            if (!post) return;
-            post.shares = Number(post.shares || 0) + 1;
-            renderSpacePosts(LEAF_SPACES.find(s => s._uid === spaceUid));
-            showToast("Group post shared!");
-        }
-
-        function addSpaceComment(event, spaceUid, postId) {
-            event.preventDefault();
-            const input = document.getElementById(`sp-comment-input-${postId}`);
-            const text = (input?.value || "").trim();
-            const post = (spacePostsMap[spaceUid] || []).find(p => String(p.id) === String(postId));
-            if (!text || !post) return;
-
-            post.comments.push({
-                id: `sc-${Date.now()}`,
-                author: getResolvedProfileData().displayName,
-                text,
-                time: "Just now",
-                likes: 0,
-                liked: false,
-                views: 1,
-                shares: 0
-            });
-            input.value = "";
-            renderSpacePosts(LEAF_SPACES.find(s => s._uid === spaceUid));
-        }
-
-        function toggleSpaceCommentLike(spaceUid, postId, commentId) {
-            const post = (spacePostsMap[spaceUid] || []).find(p => String(p.id) === String(postId));
-            const comment = post?.comments.find(c => String(c.id) === String(commentId));
-            if (!comment) return;
-            comment.liked = !comment.liked;
-            comment.likes = Number(comment.likes || 0) + (comment.liked ? 1 : -1);
-            renderSpacePosts(LEAF_SPACES.find(s => s._uid === spaceUid));
-        }
-
-        function shareSpaceComment(spaceUid, postId, commentId) {
-            const post = (spacePostsMap[spaceUid] || []).find(p => String(p.id) === String(postId));
-            const comment = post?.comments.find(c => String(c.id) === String(commentId));
-            if (!comment) return;
-            comment.shares = Number(comment.shares || 0) + 1;
-            renderSpacePosts(LEAF_SPACES.find(s => s._uid === spaceUid));
-            showToast("Comment shared!");
-        }
-
-        function getUserByKey(key) {
-            return FRIENDS_LIST.find(u => u.key === key) || null;
-        }
-
-        function getRelationshipState(key) {
-            if (blockedKeys.has(key)) return "blocked";
-            if (friendKeys.has(key)) return "friends";
-            if (outgoingRequestKeys.has(key)) return "outgoing_pending";
-            if (incomingRequestKeys.has(key)) return "incoming_pending";
-            return "none";
-        }
-
-        function getCircleType(key) {
-            return circleMap[key] || "Acquaintance";
-        }
-
-        function persistRelationships() {
-            localStorage.setItem('leaf_friends', JSON.stringify([...friendKeys]));
-            localStorage.setItem('leaf_outgoing_requests', JSON.stringify([...outgoingRequestKeys]));
-            localStorage.setItem('leaf_incoming_requests', JSON.stringify([...incomingRequestKeys]));
-            localStorage.setItem('leaf_blocked_users', JSON.stringify([...blockedKeys]));
-            localStorage.setItem('leaf_muted_users', JSON.stringify([...mutedKeys]));
-            localStorage.setItem('leaf_circles', JSON.stringify(circleMap));
-        }
-
-        function renderAllPeopleViews() {
-            const visibleUsers = FRIENDS_LIST.filter(u => !blockedKeys.has(u.key));
-            const acceptedFriends = visibleUsers.filter(u => friendKeys.has(u.key));
-            const friendsBadge = document.getElementById('friends-count-badge');
-            if (friendsBadge) friendsBadge.textContent = acceptedFriends.length;
-
-            const onlineBox = document.getElementById('online-friends-sidebar');
-            if (onlineBox) {
-                const onlinePool = acceptedFriends.length > 0 ? acceptedFriends : visibleUsers.slice(0, 6);
-                onlineBox.innerHTML = onlinePool.length === 0
-                    ? `<p class="text-xs text-slate-400">No members online yet</p>`
-                    : onlinePool.map(u => {
-                        const rel = getRelationshipState(u.key);
-                        const circle = getCircleType(u.key);
-                        return `
-                            <div class="flex items-center justify-between gap-1.5 p-2 rounded-xl hover:bg-leaf-50 transition">
-                                <button onclick="openUserProfileModal('${u.key}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-                                    <div class="relative shrink-0">
-                                        <img src="${u.avatar}" alt="${escapeHTML(u.name)}" class="w-8 h-8 rounded-full object-cover">
-                                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${u.online ? 'bg-[#22C55E]' : 'bg-slate-300'} ring-2 ring-white"></span>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(u.name)}</p>
-                                        <p class="text-[10px] text-[#166534] font-medium truncate">${rel === 'friends' ? circle : (rel === 'outgoing_pending' ? 'Request Sent' : 'Member')}</p>
-                                    </div>
-                                </button>
-                                <button onclick="startDirectMessageWithKey('${u.key}')" title="Message ${escapeHTML(u.name)}" class="p-1.5 rounded-lg text-[#14532D] hover:bg-leaf-100 shrink-0 transition">
-                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        `;
-                    }).join('');
-            }
-
-            const grid = document.getElementById('friends-grid');
-            if (grid) {
-                grid.innerHTML = visibleUsers.length === 0
-                    ? `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200/70 col-span-2">No other members found yet.</div>`
-                    : visibleUsers.map(u => {
-                        const rel = getRelationshipState(u.key);
-                        const circle = getCircleType(u.key);
-                        const isMuted = mutedKeys.has(u.key);
-
-                        let actionBtn = '';
-                        if (rel === 'friends') {
-                            actionBtn = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-leaf-100 text-[#14532D]">✓ ${circle}</span>`;
-                        } else if (rel === 'incoming_pending') {
-                            actionBtn = `<button onclick="quickAcceptRequest('${u.key}')" class="px-3 py-1.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold transition">Accept</button>`;
-                        } else if (rel === 'outgoing_pending') {
-                            actionBtn = `<button onclick="quickCancelRequest('${u.key}')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition">Pending</button>`;
-                        } else {
-                            actionBtn = `<button onclick="quickAddFriend('${u.key}')" class="px-3 py-1.5 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">Add Friend</button>`;
-                        }
-
-                        return `
-                            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 flex items-center justify-between gap-3">
-                                <button onclick="openUserProfileModal('${u.key}')" class="flex items-center gap-3 min-w-0 text-left group">
-                                    <img src="${u.avatar}" alt="${escapeHTML(u.name)}" class="w-12 h-12 rounded-full object-cover ring-2 ring-leaf-100 shrink-0">
-                                    <div class="min-w-0">
-                                        <p class="text-sm font-bold text-slate-900 group-hover:text-[#14532D] truncate">${escapeHTML(u.name)}</p>
-                                        <p class="text-xs text-slate-500 truncate">${escapeHTML(u.location)} • ${escapeHTML(u.interest)}</p>
-                                        ${isMuted ? '<span class="inline-block mt-0.5 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Muted</span>' : ''}
-                                    </div>
-                                </button>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${actionBtn}
-                                    <button onclick="startDirectMessageWithKey('${u.key}')" title="Message" class="p-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] transition">
-                                        <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-            }
-
-            renderMessagesContacts();
-            renderOwnProfileFriends();
-            if (window.lucide) lucide.createIcons();
-        }
-
-        async function quickAddFriend(key) {
-            const u = getUserByKey(key);
-            if (!u) return;
-            outgoingRequestKeys.add(key);
-            friendKeys.delete(key);
-            incomingRequestKeys.delete(key);
-            persistRelationships();
-
-            const activeUser = await getVerifiedWriteUser();
-            if (activeUser && isValidUuid(activeUser.id) && isValidUuid(key)) {
-                await sbClient.from('friend_requests').upsert({
-                    sender_id: activeUser.id,
-                    receiver_id: key,
-                    status: 'pending',
-                    circle_type: getCircleType(key)
-                }, { onConflict: 'sender_id,receiver_id' });
-            }
-
-            renderAllPeopleViews();
-            updateUserUI();
-            if (modalUserKey === key) syncUserProfileModal();
-            showToast(`Friend request sent to ${u.name} (stays pending until accepted)`);
-        }
-
-        async function quickCancelRequest(key) {
-            const u = getUserByKey(key);
-            outgoingRequestKeys.delete(key);
-            incomingRequestKeys.delete(key);
-            friendKeys.delete(key);
-            persistRelationships();
-
-            const activeUser = await getVerifiedWriteUser();
-            if (activeUser && isValidUuid(activeUser.id) && isValidUuid(key)) {
-                await sbClient.from('friend_requests')
-                    .delete()
-                    .or(`and(sender_id.eq.${activeUser.id},receiver_id.eq.${key}),and(sender_id.eq.${key},receiver_id.eq.${activeUser.id})`);
-            }
-
-            renderAllPeopleViews();
-            updateUserUI();
-            if (modalUserKey === key) syncUserProfileModal();
-            showToast(`Friend request removed for ${u?.name || 'member'}`);
-        }
-
-        async function quickAcceptRequest(key) {
-            const u = getUserByKey(key);
-            if (!u) return;
-            incomingRequestKeys.delete(key);
-            outgoingRequestKeys.delete(key);
-            friendKeys.add(key);
-            if (!circleMap[key]) circleMap[key] = "Friend";
-            persistRelationships();
-
-            const activeUser = await getVerifiedWriteUser();
-            if (activeUser && isValidUuid(activeUser.id) && isValidUuid(key)) {
-                await sbClient.from('friend_requests').upsert({
-                    sender_id: key,
-                    receiver_id: activeUser.id,
-                    status: 'accepted',
-                    circle_type: getCircleType(key)
-                }, { onConflict: 'sender_id,receiver_id' });
-            }
-
-            renderAllPeopleViews();
-            updateUserUI();
-            if (modalUserKey === key) syncUserProfileModal();
-            showToast(`You and ${u.name} are now friends!`);
-        }
-
-        function setOwnFriendsFilter(filter) {
-            ownFriendsFilter = filter;
-            document.querySelectorAll('.offilter-btn').forEach(btn => {
-                const active = btn.dataset.offilter === filter;
-                btn.className = active
-                    ? "offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#14532D] text-white"
-                    : "offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-leaf-50";
-            });
-            renderOwnProfileFriends();
-        }
-
-        function renderOwnProfileFriends() {
-            const box = document.getElementById('own-profile-friends-grid');
-            if (!box) return;
-            const accepted = FRIENDS_LIST.filter(u => !blockedKeys.has(u.key) && friendKeys.has(u.key));
-            const filtered = accepted.filter(u => ownFriendsFilter === 'all' ? true : getCircleType(u.key) === ownFriendsFilter);
-
-            if (filtered.length === 0) {
-                box.innerHTML = `<p class="text-xs text-slate-500 col-span-2">No connections in this category yet.</p>`;
-                return;
-            }
-
-            box.innerHTML = filtered.map(u => `
-                <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                    <button onclick="openUserProfileModal('${u.key}')" class="flex items-center gap-2.5 min-w-0 text-left">
-                        <img src="${u.avatar}" alt="${escapeHTML(u.name)}" class="w-10 h-10 rounded-full object-cover shrink-0">
-                        <div class="min-w-0">
-                            <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHTML(u.name)}</p>
-                            <p class="text-[11px] font-semibold text-[#166534]">${escapeHTML(getCircleType(u.key))}</p>
-                        </div>
-                    </button>
-                    <button onclick="startDirectMessageWithKey('${u.key}')" class="px-2.5 py-1.5 rounded-lg bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold">
-                        Message
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function openUserProfileModal(key) {
-            const u = getUserByKey(key);
-            if (!u) return;
-            modalUserKey = key;
-            modalFriendsFilter = "all";
-            document.querySelectorAll('.mffilter-btn').forEach(btn => {
-                const active = btn.dataset.mffilter === "all";
-                btn.className = active
-                    ? "mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#14532D] text-white"
-                    : "mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700";
-            });
-            syncUserProfileModal();
-            const modal = document.getElementById('user-profile-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function closeUserProfileModal() {
-            const modal = document.getElementById('user-profile-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            modalUserKey = null;
-        }
-
-        function syncUserProfileModal() {
-            const u = getUserByKey(modalUserKey);
-            if (!u) return;
-
-            const rel = getRelationshipState(u.key);
-            const circle = getCircleType(u.key);
-            const isMuted = mutedKeys.has(u.key);
-            const isBlocked = blockedKeys.has(u.key);
-
-            document.getElementById('up-cover').src = u.cover;
-            document.getElementById('up-avatar').src = u.avatar;
-            document.getElementById('up-online-dot').classList.toggle('hidden', !u.online);
-            document.getElementById('up-name').textContent = u.name;
-            document.getElementById('up-bio').textContent = u.bio;
-            document.getElementById('up-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#166534]"></i> ${escapeHTML(u.location)}`;
-
-            const statusPill = document.getElementById('up-status-pill');
-            if (isBlocked) {
-                statusPill.textContent = "Blocked";
-                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200";
-            } else if (rel === "friends") {
-                statusPill.textContent = "✓ Friends";
-                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-leaf-100 text-[#14532D] border border-leaf-300";
-            } else if (rel === "outgoing_pending") {
-                statusPill.textContent = "Request Sent (Pending)";
-                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200";
-            } else if (rel === "incoming_pending") {
-                statusPill.textContent = "Incoming Request";
-                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
-            } else {
-                statusPill.textContent = "Not Connected";
-                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200";
-            }
-
-            const circlePill = document.getElementById('up-circle-pill');
-            circlePill.textContent = circle;
-
-            const btnAccept = document.getElementById('btn-accept-request');
-            const btnDecline = document.getElementById('btn-decline-request');
-            const btnAdd = document.getElementById('btn-add-friend');
-            const btnCancel = document.getElementById('btn-cancel-request');
-            const btnUnfriend = document.getElementById('btn-unfriend');
-
-            btnAccept.classList.toggle('hidden', !(rel === 'incoming_pending' && !isBlocked));
-            btnAccept.classList.toggle('flex', rel === 'incoming_pending' && !isBlocked);
-
-            btnDecline.classList.toggle('hidden', !(rel === 'incoming_pending' && !isBlocked));
-            btnDecline.classList.toggle('flex', rel === 'incoming_pending' && !isBlocked);
-
-            btnAdd.classList.toggle('hidden', !(rel === 'none' && !isBlocked));
-            btnAdd.classList.toggle('flex', rel === 'none' && !isBlocked);
-
-            btnCancel.classList.toggle('hidden', !(rel === 'outgoing_pending' && !isBlocked));
-            btnCancel.classList.toggle('flex', rel === 'outgoing_pending' && !isBlocked);
-
-            btnUnfriend.classList.toggle('hidden', !(rel === 'friends' && !isBlocked));
-            btnUnfriend.classList.toggle('flex', rel === 'friends' && !isBlocked);
-
-            document.getElementById('btn-mute-label').textContent = isMuted ? "Unmute" : "Mute";
-            document.getElementById('btn-block-label').textContent = isBlocked ? "Unblock User" : "Block User";
-
-            document.querySelectorAll('.circle-type-btn').forEach(btn => {
-                const active = btn.dataset.circleBtn === circle;
-                btn.className = active
-                    ? "circle-type-btn py-2 px-3 rounded-xl text-xs font-bold border border-[#14532D] bg-[#14532D] text-white transition"
-                    : "circle-type-btn py-2 px-3 rounded-xl text-xs font-semibold border border-leaf-200 bg-white text-slate-700 hover:bg-leaf-100 transition";
-            });
-
-            const others = FRIENDS_LIST.filter(other => other.key !== u.key && !blockedKeys.has(other.key));
-            const mutuals = others.filter((_o, idx) => idx % 2 === 0);
-            document.getElementById('up-mutuals-count').innerHTML = `<i data-lucide="users" class="w-3.5 h-3.5"></i> ${mutuals.length} mutual friends`;
-
-            const filteredList = others.filter(o => modalFriendsFilter === 'all' ? true : getCircleType(o.key) === modalFriendsFilter);
-            document.getElementById('up-friends-list').innerHTML = filteredList.length === 0
-                ? `<p class="text-xs text-slate-400 col-span-2">No friends in this filter.</p>`
-                : filteredList.map(o => `
-                    <button onclick="openUserProfileModal('${o.key}')" class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 hover:bg-leaf-50 border border-slate-200/70 text-left transition">
-                        <img src="${o.avatar}" alt="${escapeHTML(o.name)}" class="w-8 h-8 rounded-full object-cover shrink-0">
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(o.name)}</p>
-                            <p class="text-[10px] text-[#166534] font-medium">${escapeHTML(getCircleType(o.key))}</p>
-                        </div>
-                    </button>
-                `).join('');
-
-            document.getElementById('up-mutuals-list').innerHTML = mutuals.length === 0
-                ? `<span class="text-xs text-slate-400">None</span>`
-                : mutuals.map(m => `
-                    <button onclick="openUserProfileModal('${m.key}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-leaf-50 hover:bg-leaf-100 border border-leaf-200 text-xs font-semibold text-[#14532D] transition">
-                        <img src="${m.avatar}" alt="${escapeHTML(m.name)}" class="w-4 h-4 rounded-full object-cover">
-                        <span>${escapeHTML(m.name.split(' ')[0])}</span>
-                    </button>
-                `).join('');
-
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function setModalFriendsFilter(filter) {
-            modalFriendsFilter = filter;
-            document.querySelectorAll('.mffilter-btn').forEach(btn => {
-                const active = btn.dataset.mffilter === filter;
-                btn.className = active
-                    ? "mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#14532D] text-white"
-                    : "mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700";
-            });
-            syncUserProfileModal();
-        }
-
-        async function addFriend() {
-            if (!modalUserKey) return;
-            await quickAddFriend(modalUserKey);
-        }
-
-        async function acceptFriendRequest() {
-            if (!modalUserKey) return;
-            await quickAcceptRequest(modalUserKey);
-        }
-
-        async function unfriendUser() {
-            if (!modalUserKey) return;
-            await quickCancelRequest(modalUserKey);
-        }
-
-        async function setCircleType(type) {
-            if (!modalUserKey) return;
-            const u = getUserByKey(modalUserKey);
-            circleMap[modalUserKey] = type;
-            persistRelationships();
-
-            const activeUser = await getVerifiedWriteUser();
-            if (activeUser && isValidUuid(activeUser.id) && isValidUuid(modalUserKey)) {
-                await sbClient.from('friend_requests')
-                    .update({ circle_type: type })
-                    .or(`and(sender_id.eq.${activeUser.id},receiver_id.eq.${modalUserKey}),and(sender_id.eq.${modalUserKey},receiver_id.eq.${activeUser.id})`);
-            }
-
-            syncUserProfileModal();
-            renderAllPeopleViews();
-            updateUserUI();
-            showToast(`${u?.name || 'Member'} set as ${type}`);
-        }
-
-        function toggleMuteUser() {
-            if (!modalUserKey) return;
-            const u = getUserByKey(modalUserKey);
-            if (mutedKeys.has(modalUserKey)) {
-                mutedKeys.delete(modalUserKey);
-                showToast(`Unmuted ${u?.name || 'member'}`);
-            } else {
-                mutedKeys.add(modalUserKey);
-                showToast(`Muted ${u?.name || 'member'}`);
-            }
-            persistRelationships();
-            syncUserProfileModal();
-            renderAllPeopleViews();
-            renderPosts();
-        }
-
-        function toggleBlockUser() {
-            if (!modalUserKey) return;
-            const u = getUserByKey(modalUserKey);
-            if (blockedKeys.has(modalUserKey)) {
-                blockedKeys.delete(modalUserKey);
-                showToast(`Unblocked ${u?.name || 'member'}`);
-            } else {
-                blockedKeys.add(modalUserKey);
-                friendKeys.delete(modalUserKey);
-                outgoingRequestKeys.delete(modalUserKey);
-                incomingRequestKeys.delete(modalUserKey);
-                showToast(`Blocked ${u?.name || 'member'}`);
-            }
-            persistRelationships();
-            syncUserProfileModal();
-            renderAllPeopleViews();
-            updateUserUI();
-            renderPosts();
-        }
-
-        function openChatForModalUser() {
-            if (!modalUserKey) return;
-            const key = modalUserKey;
-            closeUserProfileModal();
-            startDirectMessageWithKey(key);
-        }
-
-        function startDirectMessageWithKey(key) {
-            const idx = FRIENDS_LIST.findIndex(f => f.key === key);
-            if (idx === -1) return showToast("Member not available.");
-            openChatWithFriend(idx);
-        }
-
-        function renderMessagesContacts() {
-            const box = document.getElementById('messages-contacts-list');
-            if (!box) return;
-            const visible = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key));
-            if (visible.length === 0) {
-                box.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No conversations available yet.</div>`;
-                return;
-            }
-            box.innerHTML = visible.map(f => {
-                const idx = FRIENDS_LIST.findIndex(item => item.key === f.key);
-                const thread = chatThreads[f.key] || [];
-                const lastMsg = thread[thread.length - 1];
-                return `
-                    <div class="p-4 hover:bg-leaf-50/70 flex items-center justify-between gap-3 transition">
-                        <button onclick="openUserProfileModal('${f.key}')" class="flex items-center gap-3 min-w-0 text-left">
-                            <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-11 h-11 rounded-full object-cover shrink-0">
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(f.name)}</p>
-                                <p class="text-xs text-slate-500 truncate">${lastMsg ? escapeHTML(lastMsg.text) : 'Start a cloud conversation'}</p>
-                            </div>
-                        </button>
-                        <button onclick="openChatWithFriend(${idx})" class="px-3.5 py-1.5 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold shrink-0 transition">
-                            Chat
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        async function loadMessagesForFriend(friend) {
-            const box = document.getElementById('chat-messages-box');
-            if (!friend) return;
-            if (!chatThreads[friend.key]) chatThreads[friend.key] = [];
-
-            const activeUser = await getVerifiedWriteUser();
-            if (activeUser && isValidUuid(activeUser.id) && isValidUuid(friend.key)) {
-                const { data, error } = await sbClient
-                    .from('messages')
-                    .select('*')
-                    .or(`and(sender_id.eq.${activeUser.id},receiver_id.eq.${friend.key}),and(sender_id.eq.${friend.key},receiver_id.eq.${activeUser.id})`)
-                    .order('created_at', { ascending: true });
-
-                if (!error && Array.isArray(data)) {
-                    chatThreads[friend.key] = data.map(m => ({
-                        id: m.id,
-                        sender: String(m.sender_id) === String(activeUser.id) ? "me" : "them",
-                        text: m.content || m.body || m.text || "",
-                        time: formatTimeAgo(m.created_at)
-                    }));
-                }
-            }
-
-            if (box) renderChatMessages();
-        }
-
-        function openChatWithFriend(index) {
-            if (index < 0 || index >= FRIENDS_LIST.length) return;
-            activeChatIndex = index;
-            const friend = FRIENDS_LIST[activeChatIndex];
-            if (blockedKeys.has(friend.key)) {
-                return showToast(`You blocked ${friend.name}. Unblock to message.`);
-            }
-            document.getElementById('chat-peer-name').textContent = friend.name;
-            document.getElementById('chat-peer-avatar').src = friend.avatar;
-            const dock = document.getElementById('chat-dock');
-            dock.classList.remove('hidden');
-            dock.classList.add('flex');
-            renderChatMessages();
-            loadMessagesForFriend(friend);
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function cycleChatFriend() {
-            if (FRIENDS_LIST.length === 0) return;
-            for (let step = 1; step <= FRIENDS_LIST.length; step++) {
-                const nextIdx = (activeChatIndex + step) % FRIENDS_LIST.length;
-                if (!blockedKeys.has(FRIENDS_LIST[nextIdx].key)) {
-                    openChatWithFriend(nextIdx);
-                    return;
-                }
-            }
-        }
-
-        function closeChatDock() {
-            const dock = document.getElementById('chat-dock');
-            dock.classList.add('hidden');
-            dock.classList.remove('flex');
-        }
-
-        function renderChatMessages() {
-            const box = document.getElementById('chat-messages-box');
-            const friend = FRIENDS_LIST[activeChatIndex];
-            if (!box || !friend) return;
-            const msgs = chatThreads[friend.key] || [];
-            if (msgs.length === 0) {
-                box.innerHTML = `<p class="text-center text-slate-400 text-xs py-6">No messages yet. Say hello to ${escapeHTML(friend.name)}!</p>`;
-                return;
-            }
-            box.innerHTML = msgs.map(m => {
-                const isMe = m.sender === "me";
-                return `
-                    <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
-                        <div class="max-w-[78%] rounded-2xl px-3.5 py-2 ${isMe ? 'bg-[#14532D] text-white rounded-br-xs' : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs shadow-2xs'}">
-                            <p class="leading-relaxed">${escapeHTML(m.text)}</p>
-                            <span class="block text-[10px] mt-1 ${isMe ? 'text-leaf-200' : 'text-slate-400'}">${m.time}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            box.scrollTop = box.scrollHeight;
-        }
-
-        async function sendChatMessage(event) {
-            event.preventDefault();
-            const input = document.getElementById('chat-message-input');
-            const text = input.value.trim();
-            const friend = FRIENDS_LIST[activeChatIndex];
-            if (!text || !friend) return;
-
-            const activeUser = await getVerifiedWriteUser();
-            if (!activeUser) {
-                return showToast("Session expired or not signed in. Please sign in again.");
-            }
-
-            if (!chatThreads[friend.key]) chatThreads[friend.key] = [];
-            chatThreads[friend.key].push({ sender: "me", text, time: "Just now" });
-            input.value = "";
-            renderChatMessages();
-
-            if (isValidUuid(activeUser.id) && isValidUuid(friend.key)) {
-                const { error } = await sbClient.from('messages').insert({
-                    sender_id: activeUser.id,
-                    receiver_id: friend.key,
-                    content: text
-                });
-                if (error) {
-                    showToast("Message delivery warning: " + error.message);
-                }
-            }
-        }
-
-        function focusComposer() {
-            switchTab('home');
-            setTimeout(() => document.getElementById('post-input').focus(), 60);
-        }
-
-        function toggleComposerDrawer(drawerId) {
-            const target = document.getElementById(drawerId);
-            const otherId = drawerId === 'image-preset-picker' ? 'mood-picker' : 'image-preset-picker';
-            document.getElementById(otherId).classList.add('hidden');
-            target.classList.toggle('hidden');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function applyComposerPreview(url, type, fileName = "") {
-            const previewBox = document.getElementById('selected-image-preview');
-            const imgEl = document.getElementById('composer-preview-img');
-            const vidEl = document.getElementById('composer-preview-video');
-            const audBox = document.getElementById('composer-preview-audio-box');
-            const audName = document.getElementById('composer-preview-audio-name');
-
-            imgEl.classList.add('hidden');
-            vidEl.classList.add('hidden');
-            audBox.classList.add('hidden');
-            vidEl.pause();
-
-            if (type === 'video') {
-                vidEl.src = url;
-                vidEl.classList.remove('hidden');
-                previewBox.classList.remove('hidden');
-            } else if (type === 'music' || type === 'audio') {
-                audName.textContent = `${type === 'music' ? 'Music' : 'Audio'}: ${fileName || 'Audio file'}`;
-                audBox.classList.remove('hidden');
-                previewBox.classList.remove('hidden');
-            } else {
-                imgEl.src = url;
-                imgEl.classList.remove('hidden');
-                previewBox.classList.remove('hidden');
-            }
-        }
-
-        function handlePostMediaFileChange(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            pendingPostMediaFile = file;
-            selectedImagePreset = "";
-
-            if (file.type.startsWith('video/')) {
-                pendingPostMediaType = 'video';
-                pendingPostMediaTitle = file.name;
-                applyComposerPreview(trackObjectUrl(file), 'video', file.name);
-            } else if (file.type.startsWith('audio/')) {
-                const lower = file.name.toLowerCase();
-                pendingPostMediaType = lower.includes('voice') || lower.includes('note') || lower.includes('rec') || lower.includes('podcast') ? 'audio' : 'music';
-                pendingPostMediaTitle = file.name;
-                applyComposerPreview('', pendingPostMediaType, file.name);
-            } else if (file.type.startsWith('image/')) {
-                pendingPostMediaType = 'image';
-                pendingPostMediaTitle = file.name;
-                applyComposerPreview(trackObjectUrl(file), 'image', file.name);
-            } else {
-                pendingPostMediaFile = null;
-                showToast("Unsupported file format.");
-            }
-        }
-
-        function selectImagePreset(url) {
-            selectedImagePreset = url;
-            pendingPostMediaFile = null;
-            pendingPostMediaType = 'image';
-            pendingPostMediaTitle = "Photo";
-            const fileInput = document.getElementById('post-media-file');
-            if (fileInput) fileInput.value = "";
-            applyComposerPreview(url, 'image');
-            document.getElementById('image-preset-picker').classList.add('hidden');
-        }
-
-        function clearImagePreset() {
-            selectedImagePreset = "";
-            pendingPostMediaFile = null;
-            pendingPostMediaType = null;
-            pendingPostMediaTitle = null;
-            const fileInput = document.getElementById('post-media-file');
-            if (fileInput) fileInput.value = "";
-            const vidEl = document.getElementById('composer-preview-video');
-            if (vidEl) vidEl.pause();
-            document.getElementById('selected-image-preview').classList.add('hidden');
-            document.getElementById('composer-preview-img').src = "";
-        }
-
-        function selectMood(mood) {
-            selectedMood = mood;
-            document.getElementById('selected-mood-text').textContent = `Feeling ${mood}`;
-            document.getElementById('selected-mood-preview').classList.remove('hidden');
-            document.getElementById('selected-mood-preview').classList.add('flex');
-            document.getElementById('mood-picker').classList.add('hidden');
-        }
-
-        function clearMood() {
-            selectedMood = "";
-            document.getElementById('selected-mood-preview').classList.add('hidden');
-            document.getElementById('selected-mood-preview').classList.remove('flex');
-        }
-
-        let isPublishingPost = false;
-
-        async function publishPost() {
-            if (isPublishingPost) return;
-            const activeUser = await getVerifiedWriteUser();
-            if (!activeUser) {
-                return showToast("Session expired or not signed in. Please sign in again.");
-            }
-
-            isPublishingPost = true;
-            const input = document.getElementById('post-input');
-            const content = input.value.trim();
-            if (!content && !selectedImagePreset && !pendingPostMediaFile && !selectedMood) {
-                isPublishingPost = false;
-                return showToast("Write something or attach a photo, video, audio, or feeling first.");
-            }
-
-            showTaskLoader("Publishing post...");
-            try {
-                const { displayName, avatarUrl, locationText } = getResolvedProfileData();
-                let mediaUrl = selectedImagePreset || null;
-                let mediaType = selectedImagePreset ? 'image' : pendingPostMediaType;
-                let mediaTitle = selectedImagePreset ? 'Photo' : pendingPostMediaTitle;
-
-                if (pendingPostMediaFile) {
-                    try {
-                        mediaUrl = await uploadMediaToStorage('posts', pendingPostMediaFile, activeUser.id);
-                    } catch (err) {
                         if (mediaType === 'image') {
-                            mediaUrl = await fileToCompressedDataUrl(pendingPostMediaFile, 1280, 0.85);
+                            mediaUrl = await fileToCompressedDataUrl(pendingSpacePostFile, 1280, 0.85);
                         } else {
                             throw err;
                         }
                     }
                 }
 
-                const finalText = content || (mediaType === 'video' ? "Shared a video" : (mediaType === 'music' || mediaType === 'audio' ? `Shared ${mediaType}` : "Shared a photo"));
-
-                const fullPayload = {
-                    content: finalText,
-                    media_type: mediaType,
-                    media_url: mediaUrl,
-                    media_title: mediaTitle,
-                    mood: selectedMood || null,
-                    author_name: displayName,
-                    author_avatar: avatarUrl,
-                    author_location: locationText,
-                    space_name: "News Feed",
-                    views_count: 1,
-                    cheers_count: 0,
-                    shares_count: 0,
-                    user_id: activeUser.id,
-                    author_id: activeUser.id
-                };
-
-                let { data, error } = await sbClient.from("posts").insert([fullPayload]).select().maybeSingle();
-
-                if (error && isMissingColumnError(error)) {
-                    const retry = await sbClient.from("posts").insert([{
+                const { data, error } = await sbClient
+                    .from('space_posts')
+                    .insert([{
+                        space_id: activeSpaceId,
                         user_id: activeUser.id,
-                        author_id: activeUser.id,
                         author_name: displayName,
-                        content: finalText,
-                        media_url: mediaUrl
-                    }]).select().maybeSingle();
-                    data = retry.data;
-                    error = retry.error;
+                        author_avatar: avatarUrl,
+                        content: text,
+                        media_url: mediaUrl,
+                        media_type: mediaType
+                    }])
+                    .select()
+                    .single();
+
+                const key = String(activeSpaceId);
+                if (!spacePostsMap[key]) spacePostsMap[key] = [];
+
+                if (!error && data) {
+                    spacePostsMap[key].unshift({
+                        id: data.id,
+                        space_id: activeSpaceId,
+                        user_id: activeUser.id,
+                        author: displayName,
+                        avatar: avatarUrl,
+                        content: text,
+                        media_url: mediaUrl,
+                        media_type: mediaType,
+                        time: "Just now"
+                    });
+                } else {
+                    spacePostsMap[key].unshift({
+                        id: `local-${Date.now()}`,
+                        space_id: activeSpaceId,
+                        user_id: activeUser.id,
+                        author: displayName,
+                        avatar: avatarUrl,
+                        content: text,
+                        media_url: mediaUrl,
+                        media_type: mediaType,
+                        time: "Just now"
+                    });
                 }
 
-                if (error) {
-                    showToast("Post error: " + error.message);
-                    return;
-                }
+                if (input) input.value = "";
+                pendingSpacePostFile = null;
+                pendingSpacePostMediaType = null;
+                const fileEl = document.getElementById('comm-post-media-file');
+                if (fileEl) fileEl.value = "";
+                const label = document.getElementById('comm-media-label');
+                if (label) label.textContent = "Photo / Video";
 
-                const createdId = data?.id || Date.now();
-                viewedPostIds.add(String(createdId));
-
-                POSTS.unshift({
-                    id: createdId,
-                    user_id: activeUser.id,
-                    author: displayName,
-                    role: locationText,
-                    avatar: avatarUrl,
-                    time: "Just now",
-                    mood: selectedMood,
-                    content: finalText,
-                    media_type: mediaType,
-                    media_url: mediaUrl,
-                    media_title: mediaTitle,
-                    image: mediaUrl,
-                    views: 1,
-                    likes: 0,
-                    liked: false,
-                    saved: false,
-                    shares: 0,
-                    comments: []
-                });
-
-                input.value = "";
-                clearImagePreset();
-                clearMood();
-                document.getElementById('image-preset-picker').classList.add('hidden');
-                document.getElementById('mood-picker').classList.add('hidden');
-
-                renderPosts();
-                renderProfileSubtabs();
-                showToast("Published to LeafSocial!");
+                renderSpacePostsFeed();
+                showToast("Shared with group!");
             } catch (err) {
-                showToast("Post failed: " + (err?.message || "Check storage bucket permissions."));
+                showToast("Group post failed: " + (err?.message || "Please try again."));
             } finally {
                 hideTaskLoader();
-                isPublishingPost = false;
             }
+        }
+
+        function switchSpaceSubmenu(menu) {
+            activeSpaceSubmenu = menu;
+            document.querySelectorAll('.cmenu-btn').forEach(btn => {
+                const active = btn.dataset.cmenu === menu;
+                btn.className = active
+                    ? "cmenu-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#14532D] text-white shrink-0"
+                    : "cmenu-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-leaf-50 shrink-0";
+            });
+
+            const feedEl = document.getElementById('comm-posts-feed');
+            const membersEl = document.getElementById('comm-members-panel');
+            const aboutEl = document.getElementById('comm-about-panel');
+            const composerEl = document.getElementById('comm-composer-card');
+
+            if (menu === "members") {
+                feedEl.classList.add('hidden');
+                aboutEl.classList.add('hidden');
+                composerEl.classList.add('hidden');
+                membersEl.classList.remove('hidden');
+                renderSpaceMembersPanel();
+            } else if (menu === "about") {
+                feedEl.classList.add('hidden');
+                membersEl.classList.add('hidden');
+                composerEl.classList.add('hidden');
+                aboutEl.classList.remove('hidden');
+            } else {
+                membersEl.classList.add('hidden');
+                aboutEl.classList.add('hidden');
+                composerEl.classList.remove('hidden');
+                feedEl.classList.remove('hidden');
+                renderSpacePostsFeed();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderSpacePostsFeed() {
+            const feedEl = document.getElementById('comm-posts-feed');
+            if (!feedEl || activeSpaceId === null) return;
+
+            const allPosts = spacePostsMap[String(activeSpaceId)] || [];
+            const filtered = allPosts.filter(p => {
+                if (activeSpaceSubmenu === "videos") return p.media_type === "video";
+                if (activeSpaceSubmenu === "photos") return p.media_type === "image";
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                const emptyMsg = activeSpaceSubmenu === "videos"
+                    ? "No videos shared in this group yet."
+                    : activeSpaceSubmenu === "photos"
+                        ? "No photos shared in this group yet."
+                        : "No group posts yet. Start the conversation!";
+                feedEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-200/70">${emptyMsg}</div>`;
+                return;
+            }
+
+            feedEl.innerHTML = filtered.map(p => `
+                <article class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 space-y-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <img src="${p.avatar}" alt="${escapeHTML(p.author)}" class="w-9 h-9 rounded-full object-cover">
+                        <div>
+                            <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHTML(p.author)}</p>
+                            <p class="text-[11px] text-slate-500">${p.time}</p>
+                        </div>
+                    </div>
+                    ${p.content ? `<p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line">${escapeHTML(p.content)}</p>` : ""}
+                    ${renderPostMediaHTML(p)}
+                </article>
+            `).join('');
+        }
+
+        function renderSpaceMembersPanel() {
+            const listEl = document.getElementById('comm-members-list');
+            const countEl = document.getElementById('comm-members-count');
+            if (!listEl || activeSpaceId === null) return;
+
+            const memberIds = getSpaceMembersFor(activeSpaceId);
+            const items = [];
+
+            if (currentUser && memberIds.includes(currentUser.id)) {
+                const me = getResolvedProfileData();
+                items.push({
+                    key: currentUser.id,
+                    name: `${me.displayName} (You)`,
+                    avatar: me.avatarUrl,
+                    sub: friendKeys.size > 0 ? `${friendKeys.size} friends` : "Member",
+                    isMe: true
+                });
+            }
+
+            FRIENDS_LIST.forEach(f => {
+                if (memberIds.includes(f.key) && !blockedKeys.has(f.key)) {
+                    const isFriend = friendKeys.has(f.key);
+                    items.push({
+                        key: f.key,
+                        name: f.name,
+                        avatar: f.avatar,
+                        sub: isFriend ? `🌿 Friend • ${circleMap[f.key] || 'Friend'}` : "Group Member",
+                        isMe: false
+                    });
+                }
+            });
+
+            if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'member' : 'members'}`;
+            listEl.innerHTML = items.length === 0
+                ? `<p class="text-xs text-slate-500 col-span-2">No members listed yet.</p>`
+                : items.map(m => `
+                    <div onclick="${m.isMe ? "switchTab('profile')" : `openUserProfileModal('${escapeHTML(m.key)}')`}" class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-leaf-50 border border-slate-200/70 transition cursor-pointer">
+                        <img src="${m.avatar}" alt="${escapeHTML(m.name)}" class="w-10 h-10 rounded-full object-cover shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHTML(m.name)}</p>
+                            <p class="text-[11px] text-[#166534] font-medium truncate">${escapeHTML(m.sub)}</p>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function renderCommunities() {
+            const grid = document.getElementById('communities-grid');
+            const sidebarList = document.getElementById('sidebar-spaces-list');
+
+            const filteredSpaces = LEAF_SPACES.filter(space => {
+                const isJoined = joinedSpaceIds.has(String(space.id));
+                if (spaceDirectoryFilter === "joined") return isJoined;
+                if (spaceDirectoryFilter === "discover") return !isJoined;
+                return true;
+            });
+
+            if (grid) {
+                if (filteredSpaces.length === 0) {
+                    grid.innerHTML = `<div class="col-span-2 bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-200/70">No groups in this filter yet.</div>`;
+                } else {
+                    grid.innerHTML = filteredSpaces.map(space => {
+                        const isJoined = joinedSpaceIds.has(String(space.id));
+                        const title = space.name || space.title || "Leaf Group";
+                        const desc = space.description || "Community space on LeafSocial.";
+                        const category = space.category || "Community";
+                        const avatarUrl = getSpaceAvatarUrl(space, title);
+                        const memberCount = getSpaceMembersFor(space.id).length;
+
+                        return `
+                            <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-4 hover:border-leaf-300 transition">
+                                <div class="space-y-3">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div onclick="openSpaceDetailView('${escapeHTML(space.id)}')" class="flex items-center gap-3 min-w-0 cursor-pointer group">
+                                            <img src="${avatarUrl}" onerror="this.src='assets/default-group.png'" alt="${escapeHTML(title)}" class="w-14 h-14 rounded-2xl object-cover border border-leaf-200 shrink-0">
+                                            <div class="min-w-0">
+                                                <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-leaf-100 text-[#14532D]">${escapeHTML(category)}</span>
+                                                <h3 class="font-display font-bold text-base text-slate-900 group-hover:text-[#14532D] truncate mt-0.5">${escapeHTML(title)}</h3>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#166534] shrink-0">${memberCount} members</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${escapeHTML(desc)}</p>
+                                </div>
+                                <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                                    <button type="button" onclick="openSpaceDetailView('${escapeHTML(space.id)}')" class="flex-1 py-2 px-3 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] border border-leaf-200 text-xs font-semibold transition cursor-pointer">
+                                        Open Group
+                                    </button>
+                                    <button onclick="toggleJoinSpace('${escapeHTML(space.id)}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition cursor-pointer ${isJoined ? 'bg-leaf-100 text-[#14532D] border border-leaf-300' : 'bg-[#14532D] hover:bg-[#1B4332] text-white'}">
+                                        ${isJoined ? 'Joined ✓' : 'Join Group'}
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            if (sidebarList) {
+                if (LEAF_SPACES.length === 0) {
+                    sidebarList.innerHTML = `<p class="text-xs text-slate-400">No groups yet.</p>`;
+                } else {
+                    sidebarList.innerHTML = LEAF_SPACES.slice(0, 6).map(space => {
+                        const isJoined = joinedSpaceIds.has(String(space.id));
+                        const title = space.name || space.title || "Leaf Group";
+                        const avatarUrl = getSpaceAvatarUrl(space, title);
+                        return `
+                            <button type="button" onclick="switchTab('communities'); openSpaceDetailView('${escapeHTML(space.id)}');" class="w-full flex items-center justify-between p-1.5 rounded-xl hover:bg-leaf-50 transition text-left">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <img src="${avatarUrl}" onerror="this.src='assets/default-group.png'" alt="${escapeHTML(title)}" class="w-7 h-7 rounded-lg object-cover shrink-0">
+                                    <span class="text-xs font-semibold text-slate-700 truncate">${escapeHTML(title)}</span>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isJoined ? 'bg-leaf-100 text-[#14532D]' : 'bg-slate-100 text-slate-500'}">${isJoined ? 'Joined' : 'Open'}</span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+            cloneMobileSidebar();
+        }
+
+        async function toggleJoinSpace(spaceId) {
+            const key = String(spaceId);
+            const activeUser = await getVerifiedWriteUser();
+            const members = getSpaceMembersFor(spaceId);
+            const wasJoined = joinedSpaceIds.has(key);
+
+            if (wasJoined) {
+                joinedSpaceIds.delete(key);
+                if (activeUser) {
+                    spaceMemberIdsMap[key] = members.filter(id => String(id) !== String(activeUser.id));
+                }
+                showToast("Left group");
+            } else {
+                joinedSpaceIds.add(key);
+                if (activeUser && !members.some(id => String(id) === String(activeUser.id))) {
+                    members.unshift(activeUser.id);
+                }
+                showToast("Joined group!");
+            }
+            localStorage.setItem('leaf_joined_spaces', JSON.stringify([...joinedSpaceIds]));
+            renderCommunities();
+            if (String(activeSpaceId) === key) {
+                updateActiveSpaceJoinButton();
+                if (activeSpaceSubmenu === "members") renderSpaceMembersPanel();
+            }
+        }
+
+        function getFilteredPosts() {
+            return POSTS.filter(p => {
+                if (p.user_id && blockedKeys.has(String(p.user_id))) return false;
+                if (currentFilter === 'saved' && !p.saved) return false;
+                if (currentSearch.trim() !== '') {
+                    const q = currentSearch.toLowerCase();
+                    return p.content.toLowerCase().includes(q) || p.author.toLowerCase().includes(q) || (p.mood && p.mood.toLowerCase().includes(q));
+                }
+                return true;
+            });
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('feed-container');
+            const label = document.getElementById('feed-status-label');
+            const filtered = getFilteredPosts();
+
+            document.getElementById('saved-count-badge').textContent = POSTS.filter(p => p.saved).length;
+            if (label) {
+                label.textContent = `${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}`;
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center shadow-xs border border-slate-200/70">
+                        <p class="text-sm font-semibold text-slate-700">No posts match your filter</p>
+                        <button onclick="filterFeed('all')" class="mt-3 px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-semibold">Reset Filter</button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(post => {
+                const isOwnPost = Boolean(currentUser && post.user_id && String(post.user_id) === String(currentUser.id));
+                const ownerData = isOwnPost ? getResolvedProfileData() : null;
+                const displayAuthor = isOwnPost ? ownerData.displayName : post.author;
+                const displayAvatar = isOwnPost ? ownerData.avatarUrl : post.avatar;
+
+                return `
+                <article class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden">
+                    <div class="p-4 pb-3 flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${displayAvatar}" onerror="this.src='https://placehold.co/100x100/14532D/FFFFFF?text=L'" alt="${escapeHTML(displayAuthor)}" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100 shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(displayAuthor)}</h3>
+                                    ${post.mood ? `<span class="text-xs font-medium text-[#166534] bg-leaf-50 px-2 py-0.5 rounded-full">${escapeHTML(post.mood)}</span>` : ''}
+                                </div>
+                                <p class="text-xs text-slate-500">${escapeHTML(post.role)} • ${post.time} • 👁 ${post.views || 0} views</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${isOwnPost ? `
+                                <button onclick="openEditPostModal('${escapeHTML(post.id)}')" title="Edit post" class="p-2 rounded-full text-slate-500 hover:bg-leaf-50 hover:text-[#14532D] transition cursor-pointer">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteOwnPost('${escapeHTML(post.id)}')" title="Delete post" class="p-2 rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600 transition cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                            <button onclick="toggleSave('${escapeHTML(post.id)}')" title="Save post" class="p-2 rounded-full transition cursor-pointer ${post.saved ? 'text-[#14532D] bg-leaf-50' : 'text-slate-400 hover:bg-slate-100'}">
+                                <i data-lucide="bookmark" class="w-4 h-4 ${post.saved ? 'fill-current' : ''}"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${post.content ? `<div class="px-4 pb-3"><p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHTML(post.content)}</p></div>` : ''}
+
+                    ${renderPostMediaHTML(post) ? `<div class="px-4 pb-3">${renderPostMediaHTML(post)}</div>` : ''}
+
+                    <div class="px-4 py-2.5 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
+                        <span>🌿 ${post.likes} cheers</span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="toggleComments('${escapeHTML(post.id)}')" class="hover:underline">${post.comments.length} comments</button>
+                            <span>${post.shares} shares</span>
+                        </div>
+                    </div>
+
+                    <div class="px-2 py-1 border-t border-slate-100 grid grid-cols-3 gap-1">
+                        <button onclick="toggleLike('${escapeHTML(post.id)}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${post.liked ? 'text-[#14532D] bg-leaf-50 font-bold' : 'text-slate-600 hover:bg-slate-50'}">
+                            <i data-lucide="thumbs-up" class="w-4 h-4 ${post.liked ? 'fill-current' : ''}"></i>
+                            <span>Cheer</span>
+                        </button>
+                        <button onclick="focusCommentInput('${escapeHTML(post.id)}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Comment</span>
+                        </button>
+                        <button onclick="sharePost('${escapeHTML(post.id)}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                            <span>Share</span>
+                        </button>
+                    </div>
+
+                    <div id="comments-section-${escapeHTML(post.id)}" class="bg-[#F8FAFC] border-t border-slate-100 px-4 py-3 space-y-2.5">
+                        <div id="comments-list-${escapeHTML(post.id)}" class="space-y-2">
+                            ${post.comments.map(c => `
+                                <div class="flex items-start gap-2 text-xs">
+                                    <div class="bg-white border border-slate-200/80 rounded-2xl px-3 py-2 flex-1">
+                                        <span class="font-bold text-slate-900 mr-1.5">${escapeHTML(c.author)}</span>
+                                        <span class="text-slate-700">${escapeHTML(c.text)}</span>
+                                    </div>
+                                    <span class="text-[11px] text-slate-400 pt-1.5 shrink-0">${c.time}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <form onsubmit="addComment(event, '${escapeHTML(post.id)}')" class="flex items-center gap-2 pt-1">
+                            <input id="comment-input-${escapeHTML(post.id)}" type="text" placeholder="Write a comment..." class="flex-1 bg-white text-xs text-slate-800 placeholder-slate-400 px-3.5 py-2 rounded-full border border-slate-200 focus:border-[#14532D] focus:outline-none">
+                            <button type="submit" class="px-3.5 py-2 rounded-full bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition cursor-pointer">
+                                Reply
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            `}).join('');
+
+            if (window.lucide) lucide.createIcons();
         }
 
         function openEditPostModal(postId) {
             const post = POSTS.find(p => String(p.id) === String(postId));
             if (!post) return;
-            if (!currentUser || (post.user_id && String(post.user_id) !== String(currentUser.id))) {
-                return showToast("You can only edit your own status updates.");
-            }
-
             editingPostId = post.id;
             editingPostMediaFile = null;
             editingPostMediaUrl = post.media_url || null;
-            editingPostMediaType = post.media_type || (post.media_url ? 'image' : null);
+            editingPostMediaType = post.media_type || null;
             editingPostMediaTitle = post.media_title || null;
 
             document.getElementById('edit-post-content').value = post.content || "";
             document.getElementById('edit-post-mood').value = post.mood || "";
             document.getElementById('edit-post-media-file').value = "";
             document.getElementById('edit-post-media-status').textContent = editingPostMediaUrl
-                ? `${editingPostMediaType || 'Media'} attached`
+                ? `${editingPostMediaType || 'media'}: ${editingPostMediaTitle || editingPostMediaUrl.slice(0, 60)}`
                 : "No media attached";
 
             const modal = document.getElementById('edit-post-modal');
@@ -5280,17 +4711,10 @@
             const file = event.target.files?.[0];
             if (!file) return;
             editingPostMediaFile = file;
-            if (file.type.startsWith('video/')) {
-                editingPostMediaType = 'video';
-            } else if (file.type.startsWith('audio/')) {
-                editingPostMediaType = 'music';
-            } else if (file.type.startsWith('image/')) {
-                editingPostMediaType = 'image';
-            } else {
-                editingPostMediaFile = null;
-                return showToast("Select a photo, video, or audio file.");
-            }
             editingPostMediaTitle = file.name;
+            if (file.type.startsWith('video/')) editingPostMediaType = 'video';
+            else if (file.type.startsWith('audio/')) editingPostMediaType = /music|song|beat|track/i.test(file.name) ? 'music' : 'audio';
+            else editingPostMediaType = 'image';
             document.getElementById('edit-post-media-status').textContent = `New ${editingPostMediaType}: ${file.name}`;
         }
 
@@ -5300,14 +4724,15 @@
             editingPostMediaType = null;
             editingPostMediaTitle = null;
             document.getElementById('edit-post-media-file').value = "";
-            document.getElementById('edit-post-media-status').textContent = "Media removed";
+            document.getElementById('edit-post-media-status').textContent = "Media will be removed on save";
         }
 
         async function saveEditedPost(event) {
             event.preventDefault();
-            if (!editingPostId) return;
             const activeUser = await getVerifiedWriteUser();
-            if (!activeUser) return showToast("Please sign in first.");
+            if (!activeUser || editingPostId === null) {
+                return showToast("Session expired or not signed in. Please sign in again.");
+            }
 
             const post = POSTS.find(p => String(p.id) === String(editingPostId));
             if (!post) return;
@@ -5315,274 +4740,921 @@
             const updatedContent = document.getElementById('edit-post-content').value.trim();
             const updatedMood = document.getElementById('edit-post-mood').value;
 
-            if (!updatedContent && !editingPostMediaFile && !editingPostMediaUrl && !updatedMood) {
-                return showToast("Status cannot be completely empty.");
+            if (!updatedContent && !editingPostMediaFile && !editingPostMediaUrl) {
+                return showToast("Add status text or keep media attached.");
             }
 
-            showTaskLoader("Saving status changes...");
+            showTaskLoader("Saving post changes...");
             try {
-                let finalMediaUrl = editingPostMediaUrl;
+                let finalUrl = editingPostMediaUrl;
+                let finalType = editingPostMediaType;
+                let finalTitle = editingPostMediaTitle;
+
                 if (editingPostMediaFile) {
+                    const bucket = (finalType === 'music' || finalType === 'audio') ? 'media-hub' : 'posts';
                     try {
-                        finalMediaUrl = await uploadMediaToStorage('posts', editingPostMediaFile, activeUser.id);
+                        finalUrl = await uploadMediaToStorage(bucket, editingPostMediaFile, activeUser.id);
                     } catch (err) {
-                        if (editingPostMediaType === 'image') {
-                            finalMediaUrl = await fileToCompressedDataUrl(editingPostMediaFile, 1280, 0.85);
+                        if (finalType === 'image') {
+                            finalUrl = await fileToCompressedDataUrl(editingPostMediaFile, 1280, 0.85);
                         } else {
                             throw err;
                         }
                     }
                 }
 
-                const finalText = updatedContent || (editingPostMediaType === 'video' ? "Shared a video" : "Updated status");
+                const updatePayload = {
+                    content: updatedContent,
+                    media_url: finalUrl,
+                    media_type: finalUrl ? (finalType || 'image') : null,
+                    media_title: finalUrl ? finalTitle : null
+                };
 
-                if (isValidUuid(post.id)) {
-                    let { error } = await sbClient
+                let { error } = await sbClient
+                    .from('posts')
+                    .update(updatePayload)
+                    .eq('id', post.id);
+
+                if (error && isMissingColumnError(error)) {
+                    const retry = await sbClient
                         .from('posts')
                         .update({
-                            content: finalText,
-                            mood: updatedMood || null,
-                            media_type: finalMediaUrl ? editingPostMediaType : null,
-                            media_url: finalMediaUrl,
-                            media_title: finalMediaUrl ? editingPostMediaTitle : null
+                            content: updatedContent,
+                            media_url: finalUrl
                         })
                         .eq('id', post.id);
-
-                    if (error && isMissingColumnError(error)) {
-                        await sbClient
-                            .from('posts')
-                            .update({ content: finalText, media_url: finalMediaUrl })
-                            .eq('id', post.id);
-                    }
+                    error = retry.error;
                 }
 
-                post.content = finalText;
+                if (error) {
+                    showToast("Could not update post: " + error.message);
+                    return;
+                }
+
+                post.content = updatedContent;
                 post.mood = updatedMood;
-                post.media_type = finalMediaUrl ? editingPostMediaType : null;
-                post.media_url = finalMediaUrl;
-                post.media_title = finalMediaUrl ? editingPostMediaTitle : null;
-                post.image = finalMediaUrl;
-                post.time = "Edited just now";
+                post.media_url = finalUrl;
+                post.media_type = finalUrl ? (finalType || 'image') : null;
+                post.media_title = finalUrl ? finalTitle : null;
+                post.image = finalUrl;
 
                 closeEditPostModal();
                 renderPosts();
                 renderProfileSubtabs();
-                showToast("Status updated!");
+                showToast("Status post updated!");
             } catch (err) {
-                showToast("Could not save changes: " + (err?.message || "Try again."));
+                showToast("Update error: " + (err?.message || "Please try again."));
             } finally {
                 hideTaskLoader();
             }
         }
 
-        function filterFeed(filter) {
-            currentFilter = filter;
+        async function deleteOwnPost(postId) {
+            const activeUser = await getVerifiedWriteUser();
+            if (!activeUser) return showToast("Sign in to delete your post.");
+            showTaskLoader("Deleting post...");
+            const { error } = await sbClient.from('posts').delete().eq('id', postId);
+            hideTaskLoader();
+            if (error) return showToast("Could not delete post: " + error.message);
+            POSTS = POSTS.filter(p => String(p.id) !== String(postId));
+            renderPosts();
+            renderProfileSubtabs();
+            showToast("Post deleted.");
+        }
+
+        function focusComposer() {
             switchTab('home');
-            const pillAll = document.getElementById('pill-all');
-            const pillSaved = document.getElementById('pill-saved');
-            if (filter === 'all') {
-                pillAll.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition";
-                pillSaved.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
+            setTimeout(() => document.getElementById('post-input').focus(), 60);
+        }
+
+        function toggleComposerDrawer(id) {
+            const target = document.getElementById(id);
+            const otherId = id === 'image-preset-picker' ? 'mood-picker' : 'image-preset-picker';
+            document.getElementById(otherId).classList.add('hidden');
+            target.classList.toggle('hidden');
+        }
+
+        function resetComposerMediaPreview() {
+            const imgEl = document.getElementById('composer-preview-img');
+            const vidEl = document.getElementById('composer-preview-video');
+            const audBox = document.getElementById('composer-preview-audio-box');
+            imgEl.classList.add('hidden');
+            vidEl.pause();
+            vidEl.classList.add('hidden');
+            audBox.classList.add('hidden');
+        }
+
+        function selectImagePreset(url) {
+            selectedImagePreset = url;
+            pendingPostMediaFile = null;
+            pendingPostMediaType = 'image';
+            pendingPostMediaTitle = null;
+            document.getElementById('post-media-file').value = "";
+            resetComposerMediaPreview();
+            const imgEl = document.getElementById('composer-preview-img');
+            imgEl.src = url;
+            imgEl.classList.remove('hidden');
+            document.getElementById('selected-image-preview').classList.remove('hidden');
+            document.getElementById('image-preset-picker').classList.add('hidden');
+        }
+
+        function handlePostMediaFileChange(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            pendingPostMediaFile = file;
+            selectedImagePreset = "";
+            pendingPostMediaTitle = file.name;
+
+            const objectUrl = trackObjectUrl(file);
+            resetComposerMediaPreview();
+
+            if (file.type.startsWith('video/')) {
+                pendingPostMediaType = 'video';
+                const vidEl = document.getElementById('composer-preview-video');
+                vidEl.src = objectUrl;
+                vidEl.classList.remove('hidden');
+            } else if (file.type.startsWith('audio/')) {
+                pendingPostMediaType = /music|song|beat|track/i.test(file.name) ? 'music' : 'audio';
+                const audBox = document.getElementById('composer-preview-audio-box');
+                document.getElementById('composer-preview-audio-name').textContent = `${pendingPostMediaType.toUpperCase()}: ${file.name}`;
+                audBox.classList.remove('hidden');
             } else {
-                pillSaved.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition";
-                pillAll.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
+                pendingPostMediaType = 'image';
+                const imgEl = document.getElementById('composer-preview-img');
+                imgEl.src = objectUrl;
+                imgEl.classList.remove('hidden');
             }
-            renderPosts();
+
+            document.getElementById('selected-image-preview').classList.remove('hidden');
+            document.getElementById('image-preset-picker').classList.add('hidden');
         }
 
-        function handleSearch(val) {
-            currentSearch = val.trim().toLowerCase();
-            renderPosts();
+        function clearImagePreset() {
+            selectedImagePreset = "";
+            pendingPostMediaFile = null;
+            pendingPostMediaType = null;
+            pendingPostMediaTitle = null;
+            document.getElementById('post-media-file').value = "";
+            resetComposerMediaPreview();
+            document.getElementById('selected-image-preview').classList.add('hidden');
         }
 
-        function renderPosts() {
-            const container = document.getElementById('feed-container');
-            const statusLabel = document.getElementById('feed-status-label');
-            const savedBadge = document.getElementById('saved-count-badge');
-            if (!container) return;
+        function selectMood(mood) {
+            selectedMood = mood;
+            document.getElementById('selected-mood-text').textContent = mood;
+            document.getElementById('selected-mood-preview').classList.remove('hidden');
+            document.getElementById('selected-mood-preview').classList.add('flex');
+            document.getElementById('mood-picker').classList.add('hidden');
+        }
 
-            if (savedBadge) savedBadge.textContent = savedPostIds.size;
+        function clearMood() {
+            selectedMood = "";
+            document.getElementById('selected-mood-preview').classList.add('hidden');
+        }
 
-            const filtered = POSTS.filter(p => {
-                const authorKey = p.user_id ? String(p.user_id) : `post-author-${(p.author || '').toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
-                if (blockedKeys.has(authorKey) || mutedKeys.has(authorKey)) return false;
-                if (currentFilter === 'saved' && !savedPostIds.has(String(p.id))) return false;
-                if (currentSearch) {
-                    const hay = `${p.author} ${p.content} ${p.role}`.toLowerCase();
-                    if (!hay.includes(currentSearch)) return false;
+        let isPublishingPost = false;
+
+        async function publishPost() {
+            if (isPublishingPost) return;
+            const activeUser = await getVerifiedWriteUser();
+            if (!activeUser) {
+                return showToast("Session expired or not signed in. Please sign in again.");
+            }
+
+            const textarea = document.getElementById('post-input');
+            const text = textarea.value.trim();
+            if (!text && !selectedImagePreset && !pendingPostMediaFile) {
+                return showToast("Write something or attach photo, video, or audio first.");
+            }
+
+            isPublishingPost = true;
+            const { displayName, avatarUrl, locationText } = getResolvedProfileData();
+            let finalMediaUrl = selectedImagePreset || null;
+            let finalMediaType = selectedImagePreset ? 'image' : null;
+            let finalMediaTitle = pendingPostMediaTitle || null;
+
+            showTaskLoader("Publishing post...");
+            try {
+                if (pendingPostMediaFile) {
+                    finalMediaType = pendingPostMediaType || 'image';
+                    const bucket = (finalMediaType === 'music' || finalMediaType === 'audio') ? 'media-hub' : 'posts';
+                    try {
+                        finalMediaUrl = await uploadMediaToStorage(bucket, pendingPostMediaFile, activeUser.id);
+                    } catch (err) {
+                        if (finalMediaType === 'image') {
+                            finalMediaUrl = await fileToCompressedDataUrl(pendingPostMediaFile, 1280, 0.85);
+                        } else {
+                            throw err;
+                        }
+                    }
                 }
-                return true;
-            });
 
-            if (statusLabel) {
-                statusLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}`;
+                const fullInsertPayload = {
+                    content: text,
+                    media_type: finalMediaType,
+                    media_url: finalMediaUrl,
+                    media_title: finalMediaTitle,
+                    author_name: displayName,
+                    author_avatar: avatarUrl,
+                    author_location: locationText,
+                    space_name: "News Feed",
+                    views_count: 1,
+                    cheers_count: 0,
+                    shares_count: 0,
+                    user_id: activeUser.id,
+                    author_id: activeUser.id
+                };
+
+                let { data, error } = await sbClient
+                    .from("posts")
+                    .insert([fullInsertPayload])
+                    .select()
+                    .single();
+
+                if (error && isMissingColumnError(error)) {
+                    const retry = await sbClient
+                        .from("posts")
+                        .insert([{
+                            user_id: activeUser.id,
+                            author_id: activeUser.id,
+                            author_name: displayName,
+                            content: text,
+                            media_url: finalMediaUrl
+                        }])
+                        .select()
+                        .single();
+                    data = retry.data;
+                    error = retry.error;
+                }
+
+                if (error) {
+                    showToast("Could not publish post: " + error.message);
+                    return;
+                }
+
+                if (data) viewedPostIds.add(String(data.id));
+
+                POSTS.unshift({
+                    id: data?.id || Date.now(),
+                    user_id: activeUser.id,
+                    author: displayName,
+                    role: "News Feed",
+                    avatar: avatarUrl,
+                    time: "Just now",
+                    mood: selectedMood,
+                    content: text,
+                    media_type: finalMediaType,
+                    media_url: finalMediaUrl,
+                    media_title: finalMediaTitle,
+                    image: finalMediaUrl,
+                    views: 1,
+                    likes: 0,
+                    liked: false,
+                    saved: false,
+                    shares: 0,
+                    comments: []
+                });
+
+                textarea.value = "";
+                clearImagePreset();
+                clearMood();
+                renderPosts();
+                renderProfileSubtabs();
+                showToast("Published to LeafSocial!");
+            } catch (err) {
+                showToast("Upload failed: " + (err?.message || "Check storage bucket permissions."));
+            } finally {
+                hideTaskLoader();
+                isPublishingPost = false;
             }
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-8 text-center shadow-xs border border-slate-200/70">
-                        <p class="text-sm font-semibold text-slate-700">No posts match your view yet</p>
-                        <p class="text-xs text-slate-500 mt-1">Create a post above or switch back to All Posts.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = filtered.map(post => {
-                const isSaved = savedPostIds.has(String(post.id));
-                const isOwnPost = Boolean(currentUser && post.user_id && String(post.user_id) === String(currentUser.id));
-                const mediaBlock = renderPostMediaHTML(post);
-
-                return `
-                    <article class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden">
-                        <div class="p-4 pb-2.5 flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <img src="${post.avatar}" alt="${escapeHTML(post.author)}" class="w-10 h-10 rounded-full object-cover ring-2 ring-leaf-100 shrink-0">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(post.author)}</h3>
-                                        ${post.mood ? `<span class="text-xs font-semibold text-[#166534] bg-leaf-50 px-2 py-0.5 rounded-full">${escapeHTML(post.mood)}</span>` : ''}
-                                    </div>
-                                    <p class="text-xs text-slate-500">${escapeHTML(post.role)} • ${escapeHTML(post.time)} • 👁 ${post.views || 0} views</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${isOwnPost ? `
-                                    <button onclick="openEditPostModal('${escapeHTML(post.id)}')" title="Edit Status" class="p-2 rounded-full text-slate-500 hover:bg-leaf-50 hover:text-[#14532D] transition">
-                                        <i data-lucide="pencil" class="w-4 h-4"></i>
-                                    </button>
-                                ` : ''}
-                                <button onclick="toggleSavePost('${escapeHTML(post.id)}')" title="Save Post" class="p-2 rounded-full hover:bg-leaf-50 transition ${isSaved ? 'text-[#14532D]' : 'text-slate-400'}">
-                                    <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="px-4 pb-3">
-                            <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHTML(post.content)}</p>
-                            ${mediaBlock}
-                        </div>
-
-                        <div class="px-4 py-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-5 h-5 rounded-full bg-leaf-100 text-[#14532D] inline-flex items-center justify-center font-bold text-[11px]">🌿</span>
-                                <span>${post.likes} Likes</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <span>👁 ${post.views || 0} views</span>
-                                <span>${post.comments.length} comments</span>
-                                <span>${post.shares} shares</span>
-                            </div>
-                        </div>
-
-                        <div class="px-2 py-1 border-t border-slate-100 grid grid-cols-3 gap-1">
-                            <button onclick="toggleLike('${escapeHTML(post.id)}')" class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition ${post.liked ? 'text-[#14532D] bg-leaf-50' : 'text-slate-600 hover:bg-slate-100'}">
-                                <i data-lucide="thumbs-up" class="w-4 h-4 ${post.liked ? 'fill-current' : ''}"></i>
-                                <span>Like</span>
-                            </button>
-                            <button onclick="focusCommentInput('${escapeHTML(post.id)}')" class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
-                                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                <span>Comment</span>
-                            </button>
-                            <button onclick="sharePost('${escapeHTML(post.id)}')" class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
-                                <i data-lucide="share-2" class="w-4 h-4"></i>
-                                <span>Share</span>
-                            </button>
-                        </div>
-
-                        <div class="bg-[#F8FAFC] px-4 py-3 border-t border-slate-100 space-y-2.5">
-                            ${post.comments.map(c => `
-                                <div class="flex items-start gap-2 text-xs">
-                                    <div class="bg-white border border-slate-200/80 rounded-2xl px-3 py-2 flex-1">
-                                        <span class="font-bold text-slate-900">${escapeHTML(c.author)}</span>
-                                        <span class="text-slate-700 ml-1.5">${escapeHTML(c.text)}</span>
-                                        <span class="block text-[10px] text-slate-400 mt-0.5">${escapeHTML(c.time)}</span>
-                                    </div>
-                                </div>
-                            `).join('')}
-
-                            <form onsubmit="addComment(event, '${escapeHTML(post.id)}')" class="flex items-center gap-2">
-                                <input id="comment-input-${escapeHTML(post.id)}" type="text" placeholder="Write a comment..." class="flex-1 bg-white border border-slate-200 focus:border-[#14532D] focus:outline-none rounded-full px-3.5 py-1.5 text-xs text-slate-800 placeholder-slate-400">
-                                <button type="submit" class="px-3 py-1.5 rounded-full bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition">
-                                    Send
-                                </button>
-                            </form>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            if (window.lucide) lucide.createIcons();
         }
 
         async function toggleLike(postId) {
             const post = POSTS.find(p => String(p.id) === String(postId));
             if (!post) return;
             post.liked = !post.liked;
-            post.likes = Math.max(0, Number(post.likes || 0) + (post.liked ? 1 : -1));
+            post.likes += post.liked ? 1 : -1;
             renderPosts();
-
-            if (isValidUuid(post.id)) {
-                await sbClient.from("posts").update({ cheers_count: post.likes }).eq("id", post.id);
-            }
+            await sbClient.from("posts").update({ cheers_count: post.likes }).eq("id", post.id);
         }
 
-        function toggleSavePost(postId) {
-            const key = String(postId);
-            if (savedPostIds.has(key)) {
-                savedPostIds.delete(key);
-                showToast("Removed from Saved");
-            } else {
-                savedPostIds.add(key);
-                showToast("Saved post");
-            }
-            localStorage.setItem('leaf_saved_posts', JSON.stringify([...savedPostIds]));
-            renderPosts();
-        }
-
-        function focusCommentInput(postId) {
-            const el = document.getElementById(`comment-input-${postId}`);
-            if (el) el.focus();
-        }
-
-        async function addComment(event, postId) {
-            event.preventDefault();
-            const activeUser = await getVerifiedWriteUser();
-            if (!activeUser) {
-                return showToast("Session expired or not signed in. Please sign in again.");
-            }
-
-            const input = document.getElementById(`comment-input-${postId}`);
-            const text = input.value.trim();
-            if (!text) return;
-
+        function toggleSave(postId) {
             const post = POSTS.find(p => String(p.id) === String(postId));
             if (!post) return;
-
-            const authorName = getResolvedProfileData().displayName;
-            post.comments.push({ id: Date.now(), author: authorName, text, time: "Just now" });
-            input.value = "";
+            post.saved = !post.saved;
+            if (post.saved) savedPostIds.add(String(post.id));
+            else savedPostIds.delete(String(post.id));
+            localStorage.setItem('leaf_saved_posts', JSON.stringify([...savedPostIds]));
             renderPosts();
-
-            if (isValidUuid(post.id) && isValidUuid(activeUser.id)) {
-                await sbClient.from("post_comments").insert({
-                    post_id: post.id,
-                    user_id: activeUser.id,
-                    author_name: authorName,
-                    content: text
-                });
-            }
+            showToast(post.saved ? "Saved to your list" : "Removed from saved");
         }
 
         async function sharePost(postId) {
             const post = POSTS.find(p => String(p.id) === String(postId));
             if (!post) return;
-            post.shares = Number(post.shares || 0) + 1;
+            post.shares += 1;
             renderPosts();
-            showToast("Post shared!");
+            await sbClient.from("posts").update({ shares_count: post.shares }).eq("id", post.id);
+            showToast("Shared post!");
+        }
 
-            if (isValidUuid(post.id)) {
-                await sbClient.from("posts").update({ shares_count: post.shares }).eq("id", post.id);
+        function toggleComments(postId) {
+            document.getElementById(`comments-section-${postId}`).classList.toggle('hidden');
+        }
+
+        function focusCommentInput(postId) {
+            const sec = document.getElementById(`comments-section-${postId}`);
+            sec.classList.remove('hidden');
+            document.getElementById(`comment-input-${postId}`).focus();
+        }
+
+        async function addComment(event, postId) {
+            event.preventDefault();
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const activeUser = await getVerifiedWriteUser();
+            if (!activeUser) {
+                return showToast("Session expired or not signed in. Please sign in again.");
+            }
+
+            const post = POSTS.find(p => String(p.id) === String(postId));
+            if (!post) return;
+
+            const { displayName } = getResolvedProfileData();
+            const { data } = await sbClient
+                .from("post_comments")
+                .insert([{
+                    post_id: post.id,
+                    user_id: activeUser.id,
+                    author_name: displayName,
+                    content: text
+                }])
+                .select()
+                .single();
+
+            post.comments.push({
+                id: data?.id || Date.now(),
+                user_id: activeUser.id,
+                author: displayName,
+                text,
+                time: "Just now"
+            });
+
+            input.value = "";
+            renderPosts();
+        }
+
+        function filterFeed(type) {
+            currentFilter = type;
+            switchTab('home');
+            document.getElementById('pill-all').className = type === 'all'
+                ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition"
+                : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
+            document.getElementById('pill-saved').className = type === 'saved'
+                ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14532D] text-white transition"
+                : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-leaf-50 border border-slate-200/80 transition";
+            renderPosts();
+        }
+
+        function handleSearch(val) {
+            currentSearch = val;
+            renderPosts();
+            renderAllPeopleViews();
+        }
+
+        function getVisiblePeople() {
+            const q = currentSearch.trim().toLowerCase();
+            return FRIENDS_LIST.filter(u => {
+                if (blockedKeys.has(u.key)) return false;
+                if (!q) return true;
+                return u.name.toLowerCase().includes(q) || u.location.toLowerCase().includes(q) || u.interest.toLowerCase().includes(q);
+            });
+        }
+
+        function getMutualFriendsForUser(targetKey) {
+            const myFriends = [...friendKeys].filter(k => !blockedKeys.has(k));
+            return FRIENDS_LIST.filter(f => f.key !== targetKey && !blockedKeys.has(f.key) && myFriends.includes(f.key));
+        }
+
+        function getFriendsForUser(targetKey) {
+            if (modalUserKey && String(targetKey) === String(modalUserKey)) {
+                return FRIENDS_LIST.filter(f => f.key !== targetKey && !blockedKeys.has(f.key) && friendKeys.has(f.key));
+            }
+            return FRIENDS_LIST.filter(f => f.key !== targetKey && !blockedKeys.has(f.key) && friendKeys.has(f.key));
+        }
+
+        function setOwnFriendsFilter(filter) {
+            ownFriendsFilter = filter;
+            document.querySelectorAll('.offilter-btn').forEach(btn => {
+                const active = btn.dataset.offilter === filter;
+                btn.className = active
+                    ? "offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#14532D] text-white"
+                    : "offilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-leaf-50";
+            });
+            renderOwnProfileFriends();
+        }
+
+        function renderOwnProfileFriends() {
+            const grid = document.getElementById('own-profile-friends-grid');
+            if (!grid) return;
+
+            const list = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key) && friendKeys.has(f.key)).filter(f => {
+                const c = circleMap[f.key] || "Friend";
+                if (ownFriendsFilter === "all") return true;
+                return c === ownFriendsFilter;
+            });
+
+            if (list.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-2">No friends in this category yet.</p>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(f => {
+                const c = circleMap[f.key] || "Friend";
+                return `
+                    <div onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 hover:bg-leaf-50 border border-slate-200/70 transition cursor-pointer">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-10 h-10 rounded-full object-cover shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHTML(f.name)}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${escapeHTML(f.location)}</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-leaf-100 text-[#14532D] shrink-0">${escapeHTML(c)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAllPeopleViews() {
+            const visiblePeople = getVisiblePeople();
+            const activeFriends = FRIENDS_LIST.filter(f => !blockedKeys.has(f.key) && friendKeys.has(f.key));
+
+            const friendsBadge = document.getElementById('friends-count-badge');
+            if (friendsBadge) friendsBadge.textContent = activeFriends.length;
+
+            const onlineBox = document.getElementById('online-friends-sidebar');
+            if (onlineBox) {
+                const onlineList = visiblePeople.filter(f => f.online);
+                if (onlineList.length === 0) {
+                    onlineBox.innerHTML = `<p class="text-xs text-slate-400">No members online right now.</p>`;
+                } else {
+                    onlineBox.innerHTML = onlineList.map(f => {
+                        const isFriend = friendKeys.has(f.key);
+                        const circle = circleMap[f.key] || "Friend";
+                        return `
+                            <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-leaf-50 transition group">
+                                <button onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer">
+                                    <div class="relative shrink-0">
+                                        <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-8 h-8 rounded-full object-cover">
+                                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#22C55E] ring-2 ring-white"></span>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-semibold text-slate-800 group-hover:text-[#14532D] truncate">${escapeHTML(f.name)}</p>
+                                        <p class="text-[10px] text-slate-400 truncate">${isFriend ? `${circle} • Online` : 'Online'}</p>
+                                    </div>
+                                </button>
+                                <button onclick="openChatWithFriendKey('${escapeHTML(f.key)}')" title="Message ${escapeHTML(f.name)}" class="p-1.5 rounded-lg text-slate-400 hover:text-[#14532D] hover:bg-leaf-100 transition cursor-pointer">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const fGrid = document.getElementById('friends-grid');
+            if (fGrid) {
+                if (visiblePeople.length === 0) {
+                    fGrid.innerHTML = `<div class="col-span-2 bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-200/70">No matching members found.</div>`;
+                } else {
+                    fGrid.innerHTML = visiblePeople.map(f => {
+                        const isFriend = friendKeys.has(f.key);
+                        const isPendingOut = outgoingRequestKeys.has(f.key);
+                        const isPendingIn = incomingRequestKeys.has(f.key);
+                        const isMuted = mutedKeys.has(f.key);
+                        const circle = circleMap[f.key] || "Acquaintance";
+
+                        return `
+                            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 flex flex-col justify-between gap-3 hover:border-leaf-300 transition">
+                                <div onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex items-center gap-3 cursor-pointer">
+                                    <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-12 h-12 rounded-full object-cover ring-2 ring-leaf-100 shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(f.name)}</p>
+                                        <p class="text-xs text-slate-500 truncate">${escapeHTML(f.location)} • ${escapeHTML(f.interest)}</p>
+                                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                            ${isFriend ? `<span class="inline-block text-[10px] font-bold bg-leaf-100 text-[#14532D] px-2 py-0.5 rounded-full">✓ ${circle}</span>` : ''}
+                                            ${isPendingIn ? `<span class="inline-block text-[10px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">Incoming Request</span>` : ''}
+                                            ${isPendingOut ? `<span class="inline-block text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Pending Request</span>` : ''}
+                                            ${isMuted ? `<span class="inline-block text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Muted</span>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                                    <button onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex-1 py-1.5 px-3 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-[#14532D] text-xs font-semibold transition cursor-pointer">
+                                        View Profile
+                                    </button>
+                                    <button onclick="openChatWithFriendKey('${escapeHTML(f.key)}')" class="flex-1 py-1.5 px-3 rounded-xl bg-[#14532D] hover:bg-[#1B4332] text-white text-xs font-semibold transition cursor-pointer">
+                                        Message
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const msgBox = document.getElementById('messages-contacts-list');
+            if (msgBox) {
+                if (visiblePeople.length === 0) {
+                    msgBox.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No members available to message yet.</div>`;
+                } else {
+                    msgBox.innerHTML = visiblePeople.map(f => {
+                        const history = chatThreads[f.key] || [];
+                        const lastMsg = history.length > 0 ? history[history.length - 1].text : `Start a conversation with ${f.name}`;
+                        return `
+                            <div onclick="openChatWithFriendKey('${escapeHTML(f.key)}')" class="p-4 flex items-center justify-between gap-3 hover:bg-leaf-50 transition cursor-pointer">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-11 h-11 rounded-full object-cover shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(f.name)}</p>
+                                        <p class="text-xs text-slate-500 truncate">${escapeHTML(lastMsg)}</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-[#166534] shrink-0">Chat</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            renderOwnProfileFriends();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openUserProfileModal(key) {
+            const user = FRIENDS_LIST.find(f => String(f.key) === String(key));
+            if (!user) return;
+            modalUserKey = user.key;
+            modalFriendsFilter = "all";
+
+            document.getElementById('up-cover').src = user.cover;
+            document.getElementById('up-avatar').src = user.avatar;
+            document.getElementById('up-name').textContent = user.name;
+            document.getElementById('up-bio').textContent = user.bio;
+            document.getElementById('up-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#166534]"></i> ${escapeHTML(user.location)}`;
+
+            const onlineDot = document.getElementById('up-online-dot');
+            if (user.online) onlineDot.classList.remove('hidden');
+            else onlineDot.classList.add('hidden');
+
+            const mutuals = getMutualFriendsForUser(user.key);
+            document.getElementById('up-mutuals-count').innerHTML = `<i data-lucide="users" class="w-3.5 h-3.5"></i> ${mutuals.length} mutual ${mutuals.length === 1 ? 'friend' : 'friends'}`;
+
+            refreshModalRelationshipUI();
+
+            const modal = document.getElementById('user-profile-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeUserProfileModal() {
+            modalUserKey = null;
+            const modal = document.getElementById('user-profile-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setModalFriendsFilter(filter) {
+            modalFriendsFilter = filter;
+            document.querySelectorAll('.mffilter-btn').forEach(btn => {
+                const active = btn.dataset.mffilter === filter;
+                btn.className = active
+                    ? "mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#14532D] text-white"
+                    : "mffilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-leaf-50";
+            });
+            refreshModalRelationshipUI();
+        }
+
+        function refreshModalRelationshipUI() {
+            if (!modalUserKey) return;
+            const key = modalUserKey;
+            const isFriend = friendKeys.has(key);
+            const isPendingOut = outgoingRequestKeys.has(key);
+            const isPendingIn = incomingRequestKeys.has(key);
+            const isBlocked = blockedKeys.has(key);
+            const isMuted = mutedKeys.has(key);
+            const circle = circleMap[key] || "Acquaintance";
+
+            const statusPill = document.getElementById('up-status-pill');
+            if (isBlocked) {
+                statusPill.textContent = "Blocked";
+                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700";
+            } else if (isFriend) {
+                statusPill.textContent = isMuted ? "Friends (Muted)" : "Friends ✓";
+                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-leaf-100 text-[#14532D]";
+            } else if (isPendingIn) {
+                statusPill.textContent = "Wants to be Friends";
+                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900";
+            } else if (isPendingOut) {
+                statusPill.textContent = "Request Pending";
+                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900";
+            } else {
+                statusPill.textContent = "Not Connected";
+                statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700";
+            }
+
+            const circlePill = document.getElementById('up-circle-pill');
+            circlePill.textContent = circle;
+
+            const btnAccept = document.getElementById('btn-accept-request');
+            const btnDecline = document.getElementById('btn-decline-request');
+            const btnAdd = document.getElementById('btn-add-friend');
+            const btnCancel = document.getElementById('btn-cancel-request');
+            const btnUnfriend = document.getElementById('btn-unfriend');
+
+            btnAccept.classList.toggle('hidden', !isPendingIn || isBlocked);
+            btnDecline.classList.toggle('hidden', !isPendingIn || isBlocked);
+            btnAdd.classList.toggle('hidden', isFriend || isPendingOut || isPendingIn || isBlocked);
+            btnCancel.classList.toggle('hidden', !isPendingOut || isBlocked);
+            btnUnfriend.classList.toggle('hidden', !isFriend || isBlocked);
+
+            document.getElementById('btn-mute-label').textContent = isMuted ? "Unmute" : "Mute";
+            document.getElementById('btn-block-label').textContent = isBlocked ? "Unblock User" : "Block User";
+
+            document.querySelectorAll('.circle-type-btn').forEach(btn => {
+                const active = btn.dataset.circleBtn === circle;
+                btn.className = active
+                    ? "circle-type-btn py-2 px-3 rounded-xl text-xs font-semibold border bg-[#14532D] text-white border-[#14532D] transition"
+                    : "circle-type-btn py-2 px-3 rounded-xl text-xs font-semibold border bg-white text-slate-700 border-slate-200 hover:bg-leaf-50 transition";
+            });
+
+            const userFriends = getFriendsForUser(key).filter(f => {
+                const c = circleMap[f.key] || "Friend";
+                return modalFriendsFilter === "all" || c === modalFriendsFilter;
+            });
+            const friendsListEl = document.getElementById('up-friends-list');
+            friendsListEl.innerHTML = userFriends.length === 0
+                ? `<p class="text-xs text-slate-400 col-span-2">No friends in this filter.</p>`
+                : userFriends.map(f => `
+                    <button onclick="openUserProfileModal('${escapeHTML(f.key)}')" class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 hover:bg-leaf-50 text-left transition cursor-pointer">
+                        <img src="${f.avatar}" alt="${escapeHTML(f.name)}" class="w-7 h-7 rounded-full object-cover shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(f.name)}</p>
+                            <p class="text-[10px] text-[#166534] truncate">${escapeHTML(circleMap[f.key] || 'Friend')}</p>
+                        </div>
+                    </button>
+                `).join('');
+
+            const mutuals = getMutualFriendsForUser(key);
+            const mutualsListEl = document.getElementById('up-mutuals-list');
+            mutualsListEl.innerHTML = mutuals.length === 0
+                ? `<span class="text-xs text-slate-400">No mutual friends yet</span>`
+                : mutuals.map(m => `
+                    <button onclick="openUserProfileModal('${escapeHTML(m.key)}')" class="flex items-center gap-1.5 bg-leaf-50 hover:bg-leaf-100 border border-leaf-200/70 px-2.5 py-1 rounded-full text-xs font-medium text-[#14532D] transition cursor-pointer">
+                        <img src="${m.avatar}" alt="${escapeHTML(m.name)}" class="w-4 h-4 rounded-full object-cover">
+                        <span>${escapeHTML(m.name)}</span>
+                    </button>
+                `).join('');
+        }
+
+        async function addFriend() {
+            if (!modalUserKey) return;
+            const user = FRIENDS_LIST.find(f => String(f.key) === String(modalUserKey));
+            const activeUser = await getVerifiedWriteUser();
+
+            blockedKeys.delete(modalUserKey);
+            friendKeys.delete(modalUserKey);
+            incomingRequestKeys.delete(modalUserKey);
+            outgoingRequestKeys.add(modalUserKey);
+            if (!circleMap[modalUserKey]) circleMap[modalUserKey] = "Friend";
+
+            if (activeUser && isValidUuid(modalUserKey)) {
+                await sbClient.from('friend_requests').upsert({
+                    sender_id: activeUser.id,
+                    receiver_id: modalUserKey,
+                    status: 'pending',
+                    circle_type: circleMap[modalUserKey]
+                }, { onConflict: 'sender_id,receiver_id' });
+            }
+
+            persistRelationships();
+            refreshModalRelationshipUI();
+            renderAllPeopleViews();
+            updateUserUI();
+            showToast(`Friend request sent to ${user?.name || 'member'} (saved until accepted or deleted)`);
+        }
+
+        async function acceptFriendRequest() {
+            if (!modalUserKey) return;
+            const user = FRIENDS_LIST.find(f => String(f.key) === String(modalUserKey));
+            const activeUser = await getVerifiedWriteUser();
+
+            incomingRequestKeys.delete(modalUserKey);
+            outgoingRequestKeys.delete(modalUserKey);
+            friendKeys.add(modalUserKey);
+            if (!circleMap[modalUserKey]) circleMap[modalUserKey] = "Friend";
+
+            if (activeUser && isValidUuid(modalUserKey)) {
+                await sbClient.from('friend_requests')
+                    .update({ status: 'accepted', circle_type: circleMap[modalUserKey] })
+                    .eq('sender_id', modalUserKey)
+                    .eq('receiver_id', activeUser.id);
+            }
+
+            persistRelationships();
+            refreshModalRelationshipUI();
+            renderAllPeopleViews();
+            updateUserUI();
+            showToast(`You and ${user?.name || 'member'} are now friends!`);
+        }
+
+        async function unfriendUser() {
+            if (!modalUserKey) return;
+            const user = FRIENDS_LIST.find(f => String(f.key) === String(modalUserKey));
+            const activeUser = await getVerifiedWriteUser();
+
+            friendKeys.delete(modalUserKey);
+            outgoingRequestKeys.delete(modalUserKey);
+            incomingRequestKeys.delete(modalUserKey);
+
+            if (activeUser && isValidUuid(modalUserKey)) {
+                await sbClient.from('friend_requests')
+                    .delete()
+                    .or(`and(sender_id.eq.${activeUser.id},receiver_id.eq.${modalUserKey}),and(sender_id.eq.${modalUserKey},receiver_id.eq.${activeUser.id})`);
+            }
+
+            persistRelationships();
+            refreshModalRelationshipUI();
+            renderAllPeopleViews();
+            updateUserUI();
+            showToast(`Removed connection with ${user?.name || 'member'}`);
+        }
+
+        function toggleMuteUser() {
+            if (!modalUserKey) return;
+            const user = FRIENDS_LIST.find(f => String(f.key) === String(modalUserKey));
+            if (mutedKeys.has(modalUserKey)) {
+                mutedKeys.delete(modalUserKey);
+                showToast(`Unmuted ${user?.name || 'member'}`);
+            } else {
+                mutedKeys.add(modalUserKey);
+                showToast(`Muted ${user?.name || 'member'}`);
+            }
+            persistRelationships();
+            refreshModalRelationshipUI();
+            renderAllPeopleViews();
+        }
+
+        function toggleBlockUser() {
+            if (!modalUserKey) return;
+            const user = FRIENDS_LIST.find(f => String(f.key) === String(modalUserKey));
+            if (blockedKeys.has(modalUserKey)) {
+                blockedKeys.delete(modalUserKey);
+                showToast(`Unblocked ${user?.name || 'member'}`);
+            } else {
+                blockedKeys.add(modalUserKey);
+                friendKeys.delete(modalUserKey);
+                outgoingRequestKeys.delete(modalUserKey);
+                incomingRequestKeys.delete(modalUserKey);
+                showToast(`Blocked ${user?.name || 'member'}`);
+            }
+            persistRelationships();
+            refreshModalRelationshipUI();
+            renderAllPeopleViews();
+            renderPosts();
+            updateUserUI();
+        }
+
+        async function setCircleType(type) {
+            if (!modalUserKey) return;
+            circleMap[modalUserKey] = type;
+            const activeUser = await getVerifiedWriteUser();
+            if (activeUser && isValidUuid(modalUserKey)) {
+                await sbClient.from('friend_requests')
+                    .update({ circle_type: type })
+                    .or(`and(sender_id.eq.${activeUser.id},receiver_id.eq.${modalUserKey}),and(sender_id.eq.${modalUserKey},receiver_id.eq.${activeUser.id})`);
+            }
+            persistRelationships();
+            refreshModalRelationshipUI();
+            renderAllPeopleViews();
+            showToast(`Set relationship to ${type}`);
+        }
+
+        function persistRelationships() {
+            localStorage.setItem('leaf_friends', JSON.stringify([...friendKeys]));
+            localStorage.setItem('leaf_outgoing_requests', JSON.stringify([...outgoingRequestKeys]));
+            localStorage.setItem('leaf_incoming_requests', JSON.stringify([...incomingRequestKeys]));
+            localStorage.setItem('leaf_blocked_users', JSON.stringify([...blockedKeys]));
+            localStorage.setItem('leaf_muted_users', JSON.stringify([...mutedKeys]));
+            localStorage.setItem('leaf_circles', JSON.stringify(circleMap));
+        }
+
+        function openChatForModalUser() {
+            if (!modalUserKey) return;
+            const key = modalUserKey;
+            closeUserProfileModal();
+            openChatWithFriendKey(key);
+        }
+
+        async function openChatWithFriendKey(key) {
+            const idx = FRIENDS_LIST.findIndex(f => String(f.key) === String(key));
+            if (idx === -1) return;
+            activeChatIndex = idx;
+            const dock = document.getElementById('chat-dock');
+            dock.classList.remove('hidden');
+            dock.classList.add('flex');
+            await loadMessagesForCurrentFriend();
+            renderChatDock();
+            document.getElementById('chat-message-input').focus();
+        }
+
+        async function cycleChatFriend() {
+            if (FRIENDS_LIST.length === 0) return;
+            activeChatIndex = (activeChatIndex + 1) % FRIENDS_LIST.length;
+            await loadMessagesForCurrentFriend();
+            renderChatDock();
+        }
+
+        function closeChatDock() {
+            const dock = document.getElementById('chat-dock');
+            dock.classList.add('hidden');
+            dock.classList.remove('flex');
+        }
+
+        async function loadMessagesForCurrentFriend() {
+            const friend = FRIENDS_LIST[activeChatIndex];
+            const activeUser = await getVerifiedWriteUser();
+            if (!friend || !activeUser || !isValidUuid(friend.key)) return;
+
+            const { data, error } = await sbClient
+                .from("messages")
+                .select("*")
+                .or(`and(sender_id.eq.${activeUser.id},receiver_id.eq.${friend.key}),and(sender_id.eq.${friend.key},receiver_id.eq.${activeUser.id})`)
+                .order("created_at", { ascending: true });
+
+            if (!error && Array.isArray(data)) {
+                chatThreads[friend.key] = data.map(m => ({
+                    fromMe: String(m.sender_id) === String(activeUser.id),
+                    text: m.content || "",
+                    time: formatTimeAgo(m.created_at)
+                }));
+            }
+        }
+
+        function renderChatDock() {
+            const friend = FRIENDS_LIST[activeChatIndex];
+            if (!friend) return;
+            document.getElementById('chat-peer-name').textContent = friend.name;
+            document.getElementById('chat-peer-avatar').src = friend.avatar;
+
+            const msgs = chatThreads[friend.key] || [];
+            const box = document.getElementById('chat-messages-box');
+            if (msgs.length === 0) {
+                box.innerHTML = `<p class="text-center text-slate-400 text-[11px] py-6">Send a message to ${escapeHTML(friend.name)} — saved to your account.</p>`;
+            } else {
+                box.innerHTML = msgs.map(m => `
+                    <div class="flex flex-col ${m.fromMe ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[80%] px-3.5 py-2 rounded-2xl ${m.fromMe ? 'bg-[#14532D] text-white rounded-br-xs' : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs'}">
+                            ${escapeHTML(m.text)}
+                        </div>
+                        <span class="text-[10px] text-slate-400 mt-0.5 px-1">${m.time}</span>
+                    </div>
+                `).join('');
+            }
+            box.scrollTop = box.scrollHeight;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function sendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-message-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const activeUser = await getVerifiedWriteUser();
+            if (!activeUser) {
+                return showToast("Session expired or not signed in. Please sign in again.");
+            }
+
+            const friend = FRIENDS_LIST[activeChatIndex];
+            if (!friend) return;
+
+            if (!chatThreads[friend.key]) chatThreads[friend.key] = [];
+            chatThreads[friend.key].push({ fromMe: true, text, time: "Just now" });
+            input.value = "";
+            renderChatDock();
+            renderAllPeopleViews();
+
+            if (isValidUuid(friend.key)) {
+                await sbClient.from("messages").insert([{
+                    sender_id: activeUser.id,
+                    receiver_id: friend.key,
+                    content: text
+                }]);
             }
         }
 
@@ -5590,94 +5662,82 @@
             const list = document.getElementById('notifications-list');
             const badge = document.getElementById('notif-badge');
             const unreadCount = NOTIFICATIONS.filter(n => n.unread).length;
-
             if (badge) {
                 badge.textContent = unreadCount;
                 badge.classList.toggle('hidden', unreadCount === 0);
             }
-
             if (!list) return;
             list.innerHTML = NOTIFICATIONS.map(n => `
-                <div onclick="markNotificationRead(${n.id})" class="p-3.5 rounded-xl flex items-start justify-between gap-3 cursor-pointer transition ${n.unread ? 'bg-leaf-50/90 border border-leaf-200/80' : 'bg-slate-50 hover:bg-slate-100/70'}">
+                <div onclick="markNotifRead(${n.id})" class="flex items-start justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition ${n.unread ? 'bg-leaf-50/70 border-leaf-200' : 'bg-white border-slate-100 hover:bg-slate-50'}">
                     <div class="flex items-start gap-3">
                         <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${n.unread ? 'bg-[#16A34A]' : 'bg-slate-300'}"></span>
                         <div>
                             <p class="text-xs sm:text-sm font-medium text-slate-800">${escapeHTML(n.text)}</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">${escapeHTML(n.time)}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${n.time}</p>
                         </div>
                     </div>
                 </div>
             `).join('');
         }
 
-        function markNotificationRead(id) {
-            const item = NOTIFICATIONS.find(n => n.id === id);
-            if (item) item.unread = false;
+        function markNotifRead(id) {
+            const n = NOTIFICATIONS.find(item => item.id === id);
+            if (n) n.unread = false;
             renderNotifications();
         }
 
         function markAllNotificationsRead() {
             NOTIFICATIONS.forEach(n => n.unread = false);
             renderNotifications();
+            showToast("All notifications marked as read");
         }
 
         function switchTab(tabName) {
-            if (!currentUser) {
-                applyAuthVisibilityGate();
-                return;
-            }
-            const views = ['home', 'media', 'friends', 'communities', 'notifications', 'profile', 'messages'];
-            views.forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                if (el) el.classList.toggle('hidden', v !== tabName);
+            ['home', 'media', 'friends', 'messages', 'communities', 'notifications', 'profile'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
             });
 
+            if (tabName === 'communities') {
+                exitSpaceDetailView();
+            }
+
             document.querySelectorAll('.nav-tab').forEach(btn => {
-                const isActive = btn.dataset.nav === tabName;
-                btn.classList.toggle('text-[#14532D]', isActive);
-                btn.classList.toggle('text-slate-500', !isActive);
-                const indicator = btn.querySelector('.nav-indicator');
-                if (indicator) indicator.classList.toggle('hidden', !isActive);
+                const active = btn.dataset.nav === tabName;
+                btn.classList.toggle('text-[#14532D]', active);
+                btn.classList.toggle('text-slate-500', !active);
+                btn.querySelector('.nav-indicator').classList.toggle('hidden', !active);
             });
 
             document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
-                const isActive = btn.dataset.navMobile === tabName;
-                btn.classList.toggle('text-[#14532D]', isActive);
-                btn.classList.toggle('border-[#14532D]', isActive);
-                btn.classList.toggle('font-semibold', isActive);
-                btn.classList.toggle('text-slate-500', !isActive);
-                btn.classList.toggle('border-transparent', !isActive);
+                const active = btn.dataset.navMobile === tabName;
+                btn.classList.toggle('text-[#14532D]', active);
+                btn.classList.toggle('border-[#14532D]', active);
+                btn.classList.toggle('font-semibold', active);
+                btn.classList.toggle('text-slate-500', !active);
+                btn.classList.toggle('border-transparent', !active);
             });
 
+            if (tabName === 'home') incrementVisiblePostViews();
             if (tabName === 'media') renderMediaHub();
-            if (tabName === 'communities') {
-                if (!activeSpaceId) {
-                    document.getElementById('comm-detail-panel')?.classList.add('hidden');
-                    document.getElementById('comm-directory-panel')?.classList.remove('hidden');
-                }
-                renderCommunities();
-            }
             if (tabName === 'friends') renderAllPeopleViews();
-            if (tabName === 'messages') renderMessagesContacts();
-            if (tabName === 'profile') {
-                updateUserUI();
-                switchProfileSubtab(activeProfileSubtab);
-            }
-            if (window.lucide) lucide.createIcons();
+            if (tabName === 'messages') renderAllPeopleViews();
+            if (tabName === 'profile') renderProfileSubtabs();
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.lucide) lucide.createIcons();
         }
 
         function toggleMobileSidebar() {
             const drawer = document.getElementById('mobile-drawer');
             const backdrop = document.getElementById('mobile-drawer-backdrop');
-            const isOpen = !drawer.classList.contains('-translate-x-full');
-            if (isOpen) {
+            const isClosed = drawer.classList.contains('-translate-x-full');
+            if (isClosed) {
+                cloneMobileSidebar();
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('-translate-x-full');
+            } else {
                 drawer.classList.add('-translate-x-full');
                 backdrop.classList.add('hidden');
-            } else {
-                cloneMobileSidebar();
-                drawer.classList.remove('-translate-x-full');
-                backdrop.classList.remove('hidden');
             }
         }
 
@@ -5690,62 +5750,54 @@
             }
         }
 
-        let taskLoaderCount = 0;
-        function showTaskLoader(label = "Loading...") {
-            taskLoaderCount += 1;
+        let taskLoaderTimeout = null;
+        function showTaskLoader(text = "Loading...") {
             const loader = document.getElementById('leaf-task-loader');
-            const textEl = document.getElementById('leaf-task-loader-text');
-            if (textEl) textEl.textContent = label;
-            if (loader) {
-                loader.classList.remove('hidden');
-                loader.classList.add('flex');
-            }
+            const label = document.getElementById('leaf-task-loader-text');
+            if (!loader) return;
+            if (label) label.textContent = text;
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+            clearTimeout(taskLoaderTimeout);
+            taskLoaderTimeout = setTimeout(() => hideTaskLoader(), 12000);
         }
 
         function hideTaskLoader() {
-            taskLoaderCount = Math.max(0, taskLoaderCount - 1);
-            if (taskLoaderCount === 0) {
-                const loader = document.getElementById('leaf-task-loader');
-                if (loader) {
-                    loader.classList.add('hidden');
-                    loader.classList.remove('flex');
-                }
-            }
+            clearTimeout(taskLoaderTimeout);
+            const loader = document.getElementById('leaf-task-loader');
+            if (!loader) return;
+            loader.classList.add('hidden');
+            loader.classList.remove('flex');
         }
 
-        function showToast(message) {
+        function showToast(msg) {
             const container = document.getElementById('toast-container');
-            if (!container) return;
             const toast = document.createElement('div');
-            toast.className = "bg-[#14532D] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-leaf-700/60 transition duration-300";
-            toast.textContent = message;
+            toast.className = "bg-[#14532D] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-leaf-500/30";
+            toast.textContent = msg;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                setTimeout(() => toast.remove(), 300);
+                toast.style.transition = 'opacity 250ms ease';
+                setTimeout(() => toast.remove(), 250);
             }, 2600);
         }
 
-        function formatTimeAgo(dateStr) {
-            if (!dateStr) return "Just now";
-            const diffSec = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+        function formatTimeAgo(isoString) {
+            if (!isoString) return "Just now";
+            const diffSec = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000);
             if (diffSec < 60) return "Just now";
             const diffMin = Math.floor(diffSec / 60);
             if (diffMin < 60) return `${diffMin}m ago`;
             const diffHr = Math.floor(diffMin / 60);
             if (diffHr < 24) return `${diffHr}h ago`;
-            const diffDay = Math.floor(diffHr / 24);
-            return `${diffDay}d ago`;
+            return `${Math.floor(diffHr / 24)}d ago`;
         }
 
         function escapeHTML(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            return String(str || '').replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
         }
     </script>
 </body>
