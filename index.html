@@ -4,21 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LeafSocial — Connect, Analyze &amp; Create</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --green-dark: #0b4628;
       --green-primary: #1b4332;
       --green-mid: #2d6a4f;
       --green-light: #40916c;
-      --green-tint: #d8f3dc;
-      --green-soft: #eef7f1;
+      --green-tint: #e8f5ee;
+      --green-soft: #f2f8f5;
       --bg: #f0f2f5;
       --surface: #ffffff;
       --text: #1c1e21;
       --text-muted: #65676b;
-      --border: #dddfe2;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-      --radius: 10px;
+      --border: #e4e6eb;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --radius: 12px;
     }
 
     * {
@@ -34,29 +35,40 @@
       min-height: 100vh;
     }
 
+    svg.icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     /* ================= AUTH SCREEN ================= */
     #authScreen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       background: linear-gradient(135deg, #f0f7f3 0%, #e4efe9 100%);
     }
 
     .auth-container {
-      max-width: 980px;
+      max-width: 960px;
       width: 100%;
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
-      gap: 48px;
+      gap: 44px;
       align-items: center;
     }
 
     .auth-brand {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .logo-box {
@@ -64,28 +76,28 @@
       align-items: center;
       gap: 12px;
       background: #fff;
-      padding: 12px 20px;
+      padding: 12px 18px;
       border-radius: 14px;
       box-shadow: var(--shadow);
       width: fit-content;
     }
 
     .logo-box img {
-      height: 52px;
+      height: 48px;
       width: auto;
       object-fit: contain;
       display: block;
     }
 
     .auth-brand h1 {
-      font-size: 30px;
+      font-size: 28px;
       color: var(--green-dark);
       line-height: 1.25;
       font-weight: 700;
     }
 
     .auth-brand p {
-      font-size: 16px;
+      font-size: 15px;
       color: var(--text-muted);
       line-height: 1.5;
     }
@@ -94,19 +106,18 @@
       background: var(--surface);
       padding: 24px;
       border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(11, 70, 40, 0.12);
+      box-shadow: 0 8px 24px rgba(11, 70, 40, 0.1);
       border: 1px solid var(--border);
     }
 
     .auth-card input {
       width: 100%;
-      padding: 13px 14px;
+      padding: 12px 14px;
       margin-bottom: 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 15px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
     .auth-card input:focus {
@@ -116,20 +127,17 @@
 
     .btn-primary {
       width: 100%;
-      padding: 12px;
+      padding: 11px 16px;
       border: none;
       border-radius: 8px;
       background: var(--green-dark);
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
     }
 
-    .btn-primary:hover {
-      background: var(--green-mid);
-    }
+    .btn-primary:hover { background: var(--green-mid); }
 
     .btn-secondary {
       width: 100%;
@@ -138,14 +146,10 @@
       border-radius: 8px;
       background: var(--green-light);
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       margin-top: 10px;
-    }
-
-    .btn-secondary:hover {
-      background: var(--green-mid);
     }
 
     .btn-outline {
@@ -161,10 +165,27 @@
       margin-top: 10px;
     }
 
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 16px 0;
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--green-tint);
+      color: var(--green-dark);
+      width: fit-content;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
     }
 
     /* ================= MODAL ================= */
@@ -179,9 +200,7 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       background: #fff;
@@ -201,29 +220,21 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .modal-header h2 {
-      font-size: 20px;
-      color: var(--green-dark);
-    }
+    .modal-header h2 { font-size: 19px; color: var(--green-dark); }
 
     .close-btn {
-      background: #e4e6eb;
+      background: var(--border);
       border: none;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       font-size: 18px;
       cursor: pointer;
     }
 
-    .name-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .modal input,
-    .modal select {
+    .modal input, .modal select {
       width: 100%;
       padding: 11px 12px;
       margin-bottom: 12px;
@@ -233,30 +244,31 @@
     }
 
     /* ================= MAIN APP ================= */
-    #mainApp {
-      display: none;
-    }
+    #mainApp { display: none; padding-bottom: 64px; }
 
-    /* Top Navbar */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 100;
-      height: 60px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
-      gap: 12px;
+      gap: 14px;
     }
 
     .nav-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 240px;
     }
 
@@ -265,10 +277,11 @@
       align-items: center;
       gap: 8px;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .nav-logo img {
-      height: 36px;
+      height: 34px;
       width: auto;
       object-fit: contain;
     }
@@ -276,11 +289,12 @@
     .search-box {
       background: var(--bg);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 7px 12px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex: 1;
+      color: var(--text-muted);
     }
 
     .search-box input {
@@ -289,18 +303,17 @@
       outline: none;
       width: 100%;
       font-size: 14px;
+      color: var(--text);
     }
 
     .nav-center {
       display: flex;
       align-items: center;
-      gap: 6px;
-      height: 100%;
+      gap: 4px;
     }
 
     .nav-tab {
-      height: 100%;
-      padding: 0 20px;
+      padding: 9px 16px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -308,15 +321,17 @@
       background: transparent;
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
-      border-bottom: 3px solid transparent;
-      transition: all 0.15s;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, background 0.15s;
     }
 
     .nav-tab:hover {
       background: var(--green-soft);
       color: var(--green-dark);
+      border-radius: 8px 8px 0 0;
     }
 
     .nav-tab.active {
@@ -328,34 +343,32 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: none;
-      background: #e4e6eb;
+      background: #eff1f3;
+      color: var(--text);
       cursor: pointer;
-      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
     }
 
-    .icon-btn:hover {
-      background: var(--green-tint);
-    }
+    .icon-btn:hover { background: var(--green-tint); color: var(--green-dark); }
 
     .avatar {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: var(--green-dark);
       color: #fff;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -363,21 +376,18 @@
       cursor: pointer;
     }
 
-    /* 3-Column Layout */
+    /* ================= LAYOUT ================= */
     .layout {
       max-width: 1380px;
       margin: 0 auto;
       padding: 16px;
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr) 280px;
-      gap: 20px;
+      grid-template-columns: 250px minmax(0, 1fr) 270px;
+      gap: 18px;
       align-items: start;
     }
 
-    .sidebar {
-      position: sticky;
-      top: 76px;
-    }
+    .sidebar { position: sticky; top: 72px; }
 
     .side-item {
       display: flex;
@@ -389,87 +399,106 @@
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
-      transition: background 0.15s;
     }
 
-    .side-item:hover,
-    .side-item.active {
+    .side-item:hover, .side-item.active {
       background: var(--green-tint);
       color: var(--green-dark);
     }
 
     .side-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
-      padding: 10px 12px 6px;
+      padding: 12px 12px 6px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
 
-    /* Cards & Views */
-    .view-section {
-      display: none;
-    }
-
-    .view-section.active {
-      display: block;
-    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
 
     .card {
       background: var(--surface);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid #eceef0;
     }
 
-    /* Stories */
+    /* ================= STORIES STRIP ================= */
     .stories-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
       gap: 10px;
-      margin-bottom: 16px;
+      overflow-x: auto;
+      padding: 2px 0 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+
+    .stories-row::-webkit-scrollbar { display: none; }
 
     .story-card {
+      flex: 0 0 104px;
       height: 150px;
       border-radius: 12px;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       color: #fff;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12px;
+      line-height: 1.2;
       cursor: pointer;
-      background: linear-gradient(160deg, var(--green-dark), var(--green-light));
+      background: linear-gradient(160deg, #0b4628, #40916c);
       box-shadow: var(--shadow);
-      transition: transform 0.15s;
+      position: relative;
+      overflow: hidden;
     }
 
-    .story-card:hover {
-      transform: translateY(-2px);
+    .story-card.create {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .story-card.create .story-plus {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--green-dark);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .story-card.alt1 { background: linear-gradient(160deg, #1b4332, #52b788); }
     .story-card.alt2 { background: linear-gradient(160deg, #081c15, #2d6a4f); }
     .story-card.alt3 { background: linear-gradient(160deg, #2d6a4f, #74c69d); }
+    .story-card.alt4 { background: linear-gradient(160deg, #14532d, #34d399); }
 
     .story-badge {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.2);
       border: 2px solid #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
     }
 
-    /* Post Composer */
+    /* ================= COMPOSER ================= */
     .composer-top {
       display: flex;
       gap: 10px;
@@ -480,7 +509,7 @@
       flex: 1;
       border: none;
       background: var(--bg);
-      padding: 12px 16px;
+      padding: 11px 15px;
       border-radius: 999px;
       font-size: 14px;
       outline: none;
@@ -490,15 +519,26 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 12px;
+      margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .composer-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
     }
 
     .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: transparent;
       border: none;
-      padding: 8px 12px;
+      padding: 7px 10px;
       border-radius: 8px;
       font-weight: 600;
       font-size: 13px;
@@ -506,12 +546,12 @@
       cursor: pointer;
     }
 
-    .action-pill:hover {
-      background: var(--bg);
-      color: var(--green-dark);
-    }
+    .action-pill:hover { background: var(--bg); color: var(--green-dark); }
+    .action-pill.photo svg { color: #16a34a; }
+    .action-pill.live svg { color: #dc2626; }
+    .action-pill.draft svg { color: #2563eb; }
 
-    /* Post Item */
+    /* ================= POSTS ================= */
     .post-header {
       display: flex;
       justify-content: space-between;
@@ -525,26 +565,19 @@
       gap: 10px;
     }
 
-    .post-author strong {
-      display: block;
-      font-size: 14px;
-    }
-
-    .post-author span {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .post-author strong { display: block; font-size: 14px; }
+    .post-author span { font-size: 12px; color: var(--text-muted); }
 
     .post-body {
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.5;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .post-stats {
       display: flex;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
@@ -553,11 +586,15 @@
     .post-actions {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 4px;
       padding-top: 6px;
     }
 
     .post-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       border: none;
       background: transparent;
       padding: 8px;
@@ -568,15 +605,14 @@
       cursor: pointer;
     }
 
-    .post-btn:hover,
-    .post-btn.liked {
+    .post-btn:hover, .post-btn.liked {
       background: var(--green-soft);
       color: var(--green-dark);
     }
 
     .comments-box {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
     }
 
@@ -603,41 +639,31 @@
       outline: none;
     }
 
-    /* Power BI / Studio / Shield Grids */
+    /* ================= POWER BI / STUDIO / SHIELD ================= */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .kpi-card {
       background: var(--surface);
-      padding: 16px;
+      padding: 14px;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       border-left: 4px solid var(--green-dark);
     }
 
-    .kpi-card .label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .kpi-card .value {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--green-dark);
-      margin-top: 4px;
-    }
+    .kpi-card .label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-card .value { font-size: 22px; font-weight: 700; color: var(--green-dark); margin-top: 4px; }
 
     .bar-chart {
       display: flex;
       align-items: flex-end;
-      gap: 14px;
-      height: 180px;
-      padding: 16px 8px 0;
+      gap: 10px;
+      height: 170px;
+      padding: 16px 4px 0;
     }
 
     .bar-col {
@@ -652,17 +678,12 @@
 
     .bar {
       width: 100%;
-      max-width: 44px;
+      max-width: 40px;
       background: linear-gradient(180deg, var(--green-light), var(--green-dark));
       border-radius: 6px 6px 0 0;
-      transition: height 0.3s;
     }
 
-    .bar-col span {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+    .bar-col span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
     .shield-row {
       display: flex;
@@ -670,11 +691,10 @@
       align-items: center;
       padding: 12px 0;
       border-bottom: 1px solid var(--border);
+      gap: 12px;
     }
 
-    .shield-row:last-child {
-      border-bottom: none;
-    }
+    .shield-row:last-child { border-bottom: none; }
 
     .toggle {
       width: 44px;
@@ -684,12 +704,10 @@
       position: relative;
       cursor: pointer;
       border: none;
-      transition: background 0.2s;
+      flex-shrink: 0;
     }
 
-    .toggle.on {
-      background: var(--green-mid);
-    }
+    .toggle.on { background: var(--green-mid); }
 
     .toggle::after {
       content: "";
@@ -703,40 +721,39 @@
       transition: transform 0.2s;
     }
 
-    .toggle.on::after {
-      transform: translateX(20px);
-    }
+    .toggle.on::after { transform: translateX(20px); }
 
-    /* Profile Header */
+    /* ================= PROFILE ================= */
     .profile-cover {
-      height: 180px;
-      border-radius: 10px 10px 0 0;
+      height: 150px;
+      border-radius: 12px 12px 0 0;
       background: linear-gradient(135deg, var(--green-dark), var(--green-light));
     }
 
     .profile-info {
       display: flex;
       align-items: flex-end;
-      gap: 16px;
-      padding: 0 20px 16px;
+      gap: 14px;
+      padding: 0 18px 16px;
       margin-top: -36px;
     }
 
     .profile-avatar {
-      width: 96px;
-      height: 96px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
       background: var(--green-dark);
       color: #fff;
       border: 4px solid #fff;
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    /* Contacts & Chat Popup */
+    /* ================= CONTACTS & FLOATING MESSENGER ================= */
     .contact-item {
       display: flex;
       align-items: center;
@@ -748,41 +765,68 @@
       font-weight: 500;
     }
 
-    .contact-item:hover {
-      background: var(--green-tint);
-    }
+    .contact-item:hover { background: var(--green-tint); }
 
     .dot-online {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: #31a24c;
+      background: #22c55e;
       margin-left: auto;
     }
+
+    .messenger-fab {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      border-radius: 999px;
+      padding: 8px 14px 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      z-index: 150;
+    }
+
+    .messenger-fab .fab-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--green-dark);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .messenger-fab strong { font-size: 13px; color: var(--text); display: block; line-height: 1.1; }
+    .messenger-fab span { font-size: 11px; color: var(--text-muted); }
 
     .chat-popup {
       position: fixed;
       bottom: 0;
-      right: 24px;
+      right: 16px;
       width: 300px;
+      max-width: calc(100vw - 32px);
       background: #fff;
-      border-radius: 10px 10px 0 0;
-      box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.16);
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 -2px 18px rgba(0, 0, 0, 0.18);
       border: 1px solid var(--border);
       display: none;
       flex-direction: column;
-      z-index: 200;
+      z-index: 250;
     }
 
-    .chat-popup.open {
-      display: flex;
-    }
+    .chat-popup.open { display: flex; }
 
     .chat-head {
       background: var(--green-dark);
       color: #fff;
-      padding: 10px 12px;
-      border-radius: 10px 10px 0 0;
+      padding: 10px 14px;
+      border-radius: 12px 12px 0 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -791,7 +835,7 @@
     }
 
     .chat-messages {
-      height: 220px;
+      height: 210px;
       overflow-y: auto;
       padding: 10px;
       display: flex;
@@ -807,16 +851,8 @@
       max-width: 82%;
     }
 
-    .msg.in {
-      background: #e4e6eb;
-      align-self: flex-start;
-    }
-
-    .msg.out {
-      background: var(--green-dark);
-      color: #fff;
-      align-self: flex-end;
-    }
+    .msg.in { background: #e4e6eb; align-self: flex-start; }
+    .msg.out { background: var(--green-dark); color: #fff; align-self: flex-end; }
 
     .chat-input {
       display: flex;
@@ -834,50 +870,218 @@
       outline: none;
     }
 
-    /* Toast */
     #toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 74px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--green-dark);
       color: #fff;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       display: none;
       z-index: 2000;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
     }
 
-    /* Responsive */
+    /* ================= COMPACT MOBILE LAYOUT ================= */
     @media (max-width: 980px) {
-      .auth-container {
-        grid-template-columns: 1fr;
-        gap: 24px;
+      .auth-container { grid-template-columns: 1fr; gap: 22px; }
+      .layout { grid-template-columns: 1fr; padding: 10px; gap: 0; }
+      .sidebar { display: none; }
+
+      .nav-inner {
+        flex-wrap: wrap;
+        padding: 8px 12px 0;
+        gap: 8px;
       }
-      .layout {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        display: none;
-      }
+
       .nav-left {
-        min-width: auto;
+        width: 100%;
+        min-width: 0;
+        justify-content: space-between;
       }
+
+      .nav-right {
+        position: absolute;
+        top: 8px;
+        right: 12px;
+        gap: 6px;
+      }
+
+      .icon-btn { width: 32px; height: 32px; }
+      .avatar { width: 32px; height: 32px; font-size: 12px; }
+
       .search-box {
-        display: none;
+        order: 3;
+        width: 100%;
+        flex: 0 0 100%;
+        padding: 8px 12px;
       }
-      .nav-tab span {
-        display: none;
+
+      .nav-center {
+        order: 4;
+        width: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: 0;
+        margin-top: 2px;
       }
-      .kpi-grid {
-        grid-template-columns: 1fr;
+
+      .nav-center::-webkit-scrollbar { display: none; }
+
+      .nav-tab {
+        padding: 9px 8px;
+        font-size: 12.5px;
+        gap: 5px;
+        flex: 1;
+        justify-content: center;
       }
-      .stories-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
+
+      .nav-tab svg.icon { width: 16px; height: 16px; }
+      .nav-tab span { display: inline; }
+
+      .stories-row { gap: 8px; }
+      .story-card { flex: 0 0 90px; height: 132px; padding: 8px; font-size: 11.5px; }
+
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .kpi-card { padding: 10px; }
+      .kpi-card .value { font-size: 18px; }
+
+      .composer-actions { flex-wrap: wrap; }
+      .action-pill { padding: 6px 8px; font-size: 12px; }
+    }
+
+    /* ================= STORY VIEWER MODAL ================= */
+    .story-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      padding: 16px;
+    }
+
+    .story-modal.open {
+      display: flex;
+    }
+
+    .story-frame {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: min(680px, 88vh);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      color: #fff;
+      background: linear-gradient(160deg, #0b4628, #40916c);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .story-progress-track {
+      display: flex;
+      gap: 5px;
+      z-index: 2;
+    }
+
+    .story-progress-seg {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.32);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .story-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      border-radius: 999px;
+    }
+
+    .story-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      z-index: 2;
+    }
+
+    .story-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-meta .story-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .story-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .story-body {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .story-body h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .story-body p {
+      font-size: 15px;
+      line-height: 1.5;
+      opacity: 0.94;
+    }
+
+    .story-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+      gap: 10px;
+    }
+
+    .story-nav button {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -890,20 +1094,17 @@
         <div class="logo-box">
           <img src="256334.png" alt="LeafSocial Logo" onerror="this.style.display='none'; document.getElementById('authSvgFallback').style.display='flex';" />
           <div id="authSvgFallback" style="display:none; align-items:center; gap:10px;">
-            <svg width="42" height="42" viewBox="0 0 100 100" fill="none">
+            <svg width="40" height="40" viewBox="0 0 100 100" fill="none">
               <path d="M50 8C26 24 14 48 14 68C14 84 30 94 50 94C70 94 86 84 86 68C86 48 74 24 50 8Z" fill="#0b4628"/>
               <path d="M50 92V28M50 76L30 58M50 76L70 58M50 56L34 40M50 56L66 40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="50" cy="28" r="5" fill="#fff"/>
-              <circle cx="30" cy="58" r="4.5" fill="#fff"/>
-              <circle cx="70" cy="58" r="4.5" fill="#fff"/>
-              <circle cx="34" cy="40" r="4" fill="#fff"/>
-              <circle cx="66" cy="40" r="4" fill="#fff"/>
+              <circle cx="50" cy="28" r="5" fill="#fff"/><circle cx="30" cy="58" r="4.5" fill="#fff"/><circle cx="70" cy="58" r="4.5" fill="#fff"/><circle cx="34" cy="40" r="4" fill="#fff"/><circle cx="66" cy="40" r="4" fill="#fff"/>
             </svg>
-            <span style="font-size:28px; font-weight:700; color:#0b4628;">LeafSocial</span>
+            <span style="font-size:26px; font-weight:700; color:#0b4628;">LeafSocial</span>
           </div>
         </div>
         <h1>Connect, share, analyze, and create with LeafSocial.</h1>
-        <p>A modern green-and-white social network built with Facebook-style feeds, Stories, Messenger, Power BI Analytics, Creator Studio, and LeafSocial Shield privacy controls.</p>
+        <p>Facebook-style mobile feed with Power BI Analytics, Creator Studio, LeafSocial Shield, and Supabase Realtime Chat.</p>
+        <div class="status-pill"><span class="status-dot"></span> <span id="backendStatus">Demo Mode (Add Supabase keys to go live)</span></div>
       </div>
 
       <div class="auth-card">
@@ -919,7 +1120,7 @@
     </div>
   </section>
 
-  <!-- Sign Up Modal -->
+  <!-- SIGN UP MODAL -->
   <div class="modal-backdrop" id="signupModal">
     <div class="modal">
       <div class="modal-header">
@@ -932,7 +1133,7 @@
           <input type="text" id="signupLast" placeholder="Last name" required />
         </div>
         <input type="email" id="signupEmail" placeholder="Email address" required />
-        <input type="password" id="signupPassword" placeholder="New password" required />
+        <input type="password" id="signupPassword" placeholder="New password (min 6 chars)" minlength="6" required />
         <select id="signupRole">
           <option value="Member">Personal Member</option>
           <option value="Creator">Content Creator</option>
@@ -945,96 +1146,127 @@
 
   <!-- ================= MAIN APP ================= -->
   <div id="mainApp">
-    <!-- Top Navbar -->
     <header class="navbar">
-      <div class="nav-left">
-        <div class="nav-logo" onclick="switchView('feed')">
-          <img src="256334.png" alt="LeafSocial" onerror="this.style.display='none'; document.getElementById('navSvgFallback').style.display='flex';" />
-          <div id="navSvgFallback" style="display:none; align-items:center; gap:6px;">
-            <svg width="32" height="32" viewBox="0 0 100 100" fill="none">
-              <path d="M50 8C26 24 14 48 14 68C14 84 30 94 50 94C70 94 86 84 86 68C86 48 74 24 50 8Z" fill="#0b4628"/>
-              <path d="M50 92V28M50 76L30 58M50 76L70 58M50 56L34 40M50 56L66 40" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="50" cy="28" r="5" fill="#fff"/>
-              <circle cx="30" cy="58" r="4.5" fill="#fff"/>
-              <circle cx="70" cy="58" r="4.5" fill="#fff"/>
-            </svg>
-            <strong style="color:#0b4628; font-size:18px;">LeafSocial</strong>
+      <div class="nav-inner">
+        <div class="nav-left">
+          <div class="nav-logo" onclick="switchView('feed')">
+            <img src="256334.png" alt="LeafSocial" onerror="this.style.display='none'; document.getElementById('navSvgFallback').style.display='flex';" />
+            <div id="navSvgFallback" style="display:none; align-items:center; gap:6px;">
+              <svg width="30" height="30" viewBox="0 0 100 100" fill="none">
+                <path d="M50 8C26 24 14 48 14 68C14 84 30 94 50 94C70 94 86 84 86 68C86 48 74 24 50 8Z" fill="#0b4628"/>
+                <path d="M50 92V28M50 76L30 58M50 76L70 58M50 56L34 40M50 56L66 40" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="50" cy="28" r="5" fill="#fff"/><circle cx="30" cy="58" r="4.5" fill="#fff"/><circle cx="70" cy="58" r="4.5" fill="#fff"/>
+              </svg>
+              <strong style="color:#0b4628; font-size:18px;">LeafSocial</strong>
+            </div>
+          </div>
+          <div class="search-box">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" placeholder="Search LeafSocial" />
           </div>
         </div>
-        <div class="search-box">
-          <span>&#128269;</span>
-          <input type="text" placeholder="Search LeafSocial..." />
+
+        <nav class="nav-center">
+          <button class="nav-tab active" data-view="feed" onclick="switchView('feed')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+            <span>Feed</span>
+          </button>
+          <button class="nav-tab" data-view="powerbi" onclick="switchView('powerbi')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            <span>Power BI</span>
+          </button>
+          <button class="nav-tab" data-view="studio" onclick="switchView('studio')">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
+            <span>Studio</span>
+          </button>
+          <button class="nav-tab" data-view="shield" onclick="switchView('shield')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+            <span>Shield</span>
+          </button>
+        </nav>
+
+        <div class="nav-right">
+          <button class="icon-btn" title="Notifications" onclick="showToast('All caught up!')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          </button>
+          <div class="avatar" id="navAvatar" title="Profile" onclick="switchView('profile')">LS</div>
+          <button class="icon-btn" title="Sign Out" onclick="handleLogout()">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
         </div>
-      </div>
-
-      <nav class="nav-center">
-        <button class="nav-tab active" data-view="feed" onclick="switchView('feed')">&#127968; <span>Feed</span></button>
-        <button class="nav-tab" data-view="powerbi" onclick="switchView('powerbi')">&#128202; <span>Power BI</span></button>
-        <button class="nav-tab" data-view="studio" onclick="switchView('studio')">&#127916; <span>Studio</span></button>
-        <button class="nav-tab" data-view="shield" onclick="switchView('shield')">&#128737; <span>Shield</span></button>
-      </nav>
-
-      <div class="nav-right">
-        <button class="icon-btn" title="Messenger" onclick="openChat('Tunde Bakare')">&#128172;</button>
-        <button class="icon-btn" title="Notifications" onclick="showToast('You have 3 new notifications')">&#128276;</button>
-        <div class="avatar" id="navAvatar" title="Profile" onclick="switchView('profile')">EA</div>
-        <button class="icon-btn" title="Sign Out" onclick="handleLogout()">&#10162;</button>
       </div>
     </header>
 
-    <!-- Main 3-Column Grid -->
     <div class="layout">
-      <!-- Left Sidebar -->
+      <!-- LEFT SIDEBAR (DESKTOP) -->
       <aside class="sidebar">
         <div class="side-item" onclick="switchView('profile')">
-          <div class="avatar" style="width:32px; height:32px; font-size:12px;" id="sideAvatar">EA</div>
-          <span id="sideName">Emmanuel Agwaraonye</span>
+          <div class="avatar" style="width:32px; height:32px; font-size:12px;" id="sideAvatar">LS</div>
+          <span id="sideName">Member</span>
         </div>
-        <div class="side-item active" data-side="feed" onclick="switchView('feed')">&#127968; News Feed</div>
-        <div class="side-item" data-side="powerbi" onclick="switchView('powerbi')">&#128202; Power BI Analytics</div>
-        <div class="side-item" data-side="studio" onclick="switchView('studio')">&#127916; Creator Studio</div>
-        <div class="side-item" data-side="shield" onclick="switchView('shield')">&#128737; LeafSocial Shield</div>
+        <div class="side-item active" data-side="feed" onclick="switchView('feed')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg> News Feed
+        </div>
+        <div class="side-item" data-side="powerbi" onclick="switchView('powerbi')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg> Power BI Analytics
+        </div>
+        <div class="side-item" data-side="studio" onclick="switchView('studio')">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg> Creator Studio
+        </div>
+        <div class="side-item" data-side="shield" onclick="switchView('shield')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg> LeafSocial Shield
+        </div>
         <div class="side-title">Shortcuts</div>
-        <div class="side-item" onclick="openChat('Amaka Okafor')">&#128172; Community Chat</div>
-        <div class="side-item" onclick="showToast('Saved items opened')">&#128278; Saved Posts</div>
-        <div class="side-item" onclick="handleLogout()">&#10162; Sign Out</div>
+        <div class="side-item" onclick="openChat('Community Chat')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Community Chat
+        </div>
       </aside>
 
-      <!-- Center Content -->
+      <!-- CENTER CONTENT -->
       <main>
         <!-- FEED VIEW -->
         <section id="view-feed" class="view-section active">
           <div class="stories-row">
-            <div class="story-card" onclick="showToast('Viewing Your Story')">
-              <div class="story-badge">+</div>
+            <div class="story-card create" onclick="showToast('Create Story coming soon')">
+              <div class="story-plus"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
               <span>Create Story</span>
             </div>
-            <div class="story-card alt1" onclick="showToast('Viewing Amaka Okafor’s Story')">
+            <div class="story-card alt1" onclick="openStory(0)">
               <div class="story-badge">AO</div>
               <span>Amaka Okafor</span>
             </div>
-            <div class="story-card alt2" onclick="showToast('Viewing Tunde Bakare’s Story')">
+            <div class="story-card alt2" onclick="openStory(1)">
               <div class="story-badge">TB</div>
               <span>Tunde Bakare</span>
             </div>
-            <div class="story-card alt3" onclick="showToast('Viewing LeafSocial BI’s Story')">
+            <div class="story-card alt3" onclick="openStory(2)">
               <div class="story-badge">BI</div>
               <span>LeafSocial BI</span>
+            </div>
+            <div class="story-card alt4" onclick="openStory(3)">
+              <div class="story-badge">CN</div>
+              <span>Chidi Nwosu</span>
             </div>
           </div>
 
           <div class="card">
             <div class="composer-top">
-              <div class="avatar" id="composerAvatar">EA</div>
+              <div class="avatar" id="composerAvatar">LS</div>
               <input type="text" id="postInput" placeholder="What's on your mind?" />
             </div>
             <div class="composer-actions">
-              <div>
-                <button class="action-pill" onclick="showToast('Photo upload ready')">&#128247; Photo</button>
-                <button class="action-pill" onclick="showToast('Live stream preview')">&#127909; Live Video</button>
-                <button class="action-pill" onclick="switchView('studio')">&#127916; Studio Draft</button>
+              <div class="composer-pills">
+                <button class="action-pill photo" onclick="showToast('Photo uploads use Supabase Storage')">
+                  <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg> Photo
+                </button>
+                <button class="action-pill live" onclick="showToast('Live video coming soon')">
+                  <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg> Live
+                </button>
+                <button class="action-pill draft" onclick="switchView('studio')">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Studio Draft
+                </button>
               </div>
-              <button class="btn-primary" style="width:auto; padding:8px 18px; font-size:14px;" onclick="createPost()">Post</button>
+              <button class="btn-primary" style="width:auto; padding:7px 16px; font-size:13px;" onclick="createPost()">Post</button>
             </div>
           </div>
 
@@ -1044,25 +1276,16 @@
         <!-- POWER BI VIEW -->
         <section id="view-powerbi" class="view-section">
           <div class="card">
-            <h2 style="color:var(--green-dark); margin-bottom:4px;">&#128202; Power BI Analytics</h2>
-            <p style="font-size:14px; color:var(--text-muted);">Live engagement, audience growth, and platform KPIs.</p>
+            <h2 style="color:var(--green-dark); font-size:19px; margin-bottom:4px;">Power BI Analytics</h2>
+            <p style="font-size:13px; color:var(--text-muted);">Live read-only aggregate metrics from <code>public.powerbi_summary</code>.</p>
           </div>
           <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="label">Total Reach</div>
-              <div class="value">128.4K</div>
-            </div>
-            <div class="kpi-card">
-              <div class="label">Engagement Rate</div>
-              <div class="value">9.6%</div>
-            </div>
-            <div class="kpi-card">
-              <div class="label">Active Members</div>
-              <div class="value">14,290</div>
-            </div>
+            <div class="kpi-card"><div class="label">Members</div><div class="value" id="biMembers">13</div></div>
+            <div class="kpi-card"><div class="label">Posts</div><div class="value" id="biPosts">0</div></div>
+            <div class="kpi-card"><div class="label">Likes</div><div class="value" id="biLikes">0</div></div>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:8px;">Weekly Engagement Volume</h3>
+            <h3 style="font-size:15px; margin-bottom:6px;">Weekly Engagement Volume</h3>
             <div class="bar-chart">
               <div class="bar-col"><div class="bar" style="height:48%;"></div><span>Mon</span></div>
               <div class="bar-col"><div class="bar" style="height:64%;"></div><span>Tue</span></div>
@@ -1075,27 +1298,16 @@
           </div>
         </section>
 
-        <!-- CREATOR STUDIO VIEW -->
+        <!-- STUDIO VIEW -->
         <section id="view-studio" class="view-section">
           <div class="card">
-            <h2 style="color:var(--green-dark); margin-bottom:4px;">&#127916; Creator Studio</h2>
-            <p style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">Draft and publish scheduled content directly to the LeafSocial feed.</p>
-            <input type="text" id="studioTitle" placeholder="Post headline..." style="width:100%; padding:11px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px;" />
-            <textarea id="studioBody" rows="4" placeholder="Write your creator post..." style="width:100%; padding:11px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; resize:vertical;"></textarea>
-            <button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="publishFromStudio()">Publish to Feed</button>
-          </div>
-          <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="label">Published Posts</div>
-              <div class="value" id="studioCount">2</div>
-            </div>
-            <div class="kpi-card">
-              <div class="label">Avg. Likes / Post</div>
-              <div class="value">42</div>
-            </div>
-            <div class="kpi-card">
-              <div class="label">Draft Queue</div>
-              <div class="value">3</div>
+            <h2 style="color:var(--green-dark); font-size:19px; margin-bottom:4px;">Creator Studio</h2>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Save drafts or publish straight to the LeafSocial feed.</p>
+            <input type="text" id="studioTitle" placeholder="Post headline..." style="width:100%; padding:11px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; font-size:14px;" />
+            <textarea id="studioBody" rows="4" placeholder="Write your creator post..." style="width:100%; padding:11px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; resize:vertical; font-size:14px;"></textarea>
+            <div style="display:flex; gap:10px;">
+              <button class="btn-primary" style="width:auto; padding:9px 18px; font-size:14px;" onclick="publishFromStudio('published')">Publish</button>
+              <button class="btn-outline" style="width:auto; padding:9px 18px; margin-top:0; font-size:14px;" onclick="publishFromStudio('draft')">Save Draft</button>
             </div>
           </div>
         </section>
@@ -1103,35 +1315,23 @@
         <!-- SHIELD VIEW -->
         <section id="view-shield" class="view-section">
           <div class="card">
-            <h2 style="color:var(--green-dark); margin-bottom:4px;">&#128737; LeafSocial Shield</h2>
-            <p style="font-size:14px; color:var(--text-muted); margin-bottom:12px;">Manage privacy, security, and content protection settings.</p>
+            <h2 style="color:var(--green-dark); font-size:19px; margin-bottom:4px;">LeafSocial Shield</h2>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Security &amp; privacy settings synced to <code>public.shield_settings</code>.</p>
             <div class="shield-row">
-              <div>
-                <strong>Two-Factor Authentication (2FA)</strong>
-                <div style="font-size:13px; color:var(--text-muted);">Require verification on new device logins.</div>
-              </div>
-              <button class="toggle on" onclick="this.classList.toggle('on'); showToast('2FA setting updated')"></button>
+              <div><strong style="font-size:14px;">Two-Factor Authentication (2FA)</strong><div style="font-size:12.5px; color:var(--text-muted);">Require verification on new device logins.</div></div>
+              <button class="toggle on" id="toggle-two_fa_enabled" onclick="toggleShield('two_fa_enabled')"></button>
             </div>
             <div class="shield-row">
-              <div>
-                <strong>Encrypted Messenger</strong>
-                <div style="font-size:13px; color:var(--text-muted);">End-to-end encryption for direct chats.</div>
-              </div>
-              <button class="toggle on" onclick="this.classList.toggle('on'); showToast('Encryption setting updated')"></button>
+              <div><strong style="font-size:14px;">Encrypted Messenger</strong><div style="font-size:12.5px; color:var(--text-muted);">End-to-end encryption for direct chats.</div></div>
+              <button class="toggle on" id="toggle-encrypted_chat" onclick="toggleShield('encrypted_chat')"></button>
             </div>
             <div class="shield-row">
-              <div>
-                <strong>Anti-Spam Feed Filter</strong>
-                <div style="font-size:13px; color:var(--text-muted);">Automatically hide suspicious links and bots.</div>
-              </div>
-              <button class="toggle on" onclick="this.classList.toggle('on'); showToast('Spam filter updated')"></button>
+              <div><strong style="font-size:14px;">Anti-Spam Feed Filter</strong><div style="font-size:12.5px; color:var(--text-muted);">Hide suspicious links and bot accounts.</div></div>
+              <button class="toggle on" id="toggle-anti_spam" onclick="toggleShield('anti_spam')"></button>
             </div>
             <div class="shield-row">
-              <div>
-                <strong>Profile Discovery</strong>
-                <div style="font-size:13px; color:var(--text-muted);">Allow public search engines to index your profile.</div>
-              </div>
-              <button class="toggle" onclick="this.classList.toggle('on'); showToast('Discovery setting updated')"></button>
+              <div><strong style="font-size:14px;">Profile Discovery</strong><div style="font-size:12.5px; color:var(--text-muted);">Allow public indexing of your profile.</div></div>
+              <button class="toggle" id="toggle-public_discovery" onclick="toggleShield('public_discovery')"></button>
             </div>
           </div>
         </section>
@@ -1141,58 +1341,64 @@
           <div class="card" style="padding:0; overflow:hidden;">
             <div class="profile-cover"></div>
             <div class="profile-info">
-              <div class="profile-avatar" id="profileAvatar">EA</div>
+              <div class="profile-avatar" id="profileAvatar">LS</div>
               <div style="padding-bottom:6px;">
-                <h2 id="profileName">Emmanuel Agwaraonye</h2>
-                <p id="profileRole" style="font-size:14px; color:var(--text-muted);">Member &bull; LeafSocial Community</p>
+                <h2 id="profileName" style="font-size:20px;">Member</h2>
+                <p id="profileRole" style="font-size:13px; color:var(--text-muted);">Member &bull; LeafSocial Community</p>
               </div>
             </div>
           </div>
           <div class="card">
-            <h3>About</h3>
-            <p style="font-size:14px; color:var(--text-muted); margin-top:6px;">Connected on LeafSocial. Exploring community updates, Power BI analytics, Creator Studio, and Shield privacy controls.</p>
+            <h3 style="font-size:15px;">About</h3>
+            <p id="profileBio" style="font-size:13.5px; color:var(--text-muted); margin-top:6px;">Connected on LeafSocial.</p>
           </div>
         </section>
       </main>
 
-      <!-- Right Sidebar -->
+      <!-- RIGHT SIDEBAR (DESKTOP) -->
       <aside class="sidebar">
         <div class="card">
-          <h4 style="margin-bottom:10px; color:var(--green-dark);">Contacts</h4>
+          <h4 style="margin-bottom:10px; color:var(--green-dark); font-size:14px;">Contacts</h4>
+          <div class="contact-item" onclick="openChat('Community Chat')">
+            <div class="avatar" style="width:32px; height:32px; font-size:12px;">CC</div>
+            <span>Community Chat</span><span class="dot-online"></span>
+          </div>
           <div class="contact-item" onclick="openChat('Tunde Bakare')">
-            <div class="avatar" style="width:32px; height:32px; font-size:12px;">TB</div>
-            <span>Tunde Bakare</span>
-            <span class="dot-online"></span>
+            <div class="avatar" style="width:32px; height:32px; font-size:12px; background:#2d6a4f;">TB</div>
+            <span>Tunde Bakare</span><span class="dot-online"></span>
           </div>
           <div class="contact-item" onclick="openChat('Amaka Okafor')">
-            <div class="avatar" style="width:32px; height:32px; font-size:12px; background:#2d6a4f;">AO</div>
-            <span>Amaka Okafor</span>
-            <span class="dot-online"></span>
-          </div>
-          <div class="contact-item" onclick="openChat('Chidi Nwosu')">
-            <div class="avatar" style="width:32px; height:32px; font-size:12px; background:#40916c;">CN</div>
-            <span>Chidi Nwosu</span>
-            <span class="dot-online"></span>
+            <div class="avatar" style="width:32px; height:32px; font-size:12px; background:#40916c;">AO</div>
+            <span>Amaka Okafor</span><span class="dot-online"></span>
           </div>
         </div>
-
         <div class="card">
-          <h4 style="margin-bottom:8px; color:var(--green-dark);">Shield Status</h4>
-          <p style="font-size:13px; color:var(--text-muted);">&#9989; Account protected with LeafSocial Shield. 2FA and Encrypted Chat are active.</p>
+          <h4 style="margin-bottom:6px; color:var(--green-dark); font-size:14px;">Shield Status</h4>
+          <p style="font-size:13px; color:var(--text-muted);">Account protected with LeafSocial Shield.</p>
         </div>
       </aside>
     </div>
+
+    <!-- FLOATING MESSENGER PILL -->
+    <div class="messenger-fab" onclick="openChat('Community Chat')">
+      <div class="fab-icon">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+      </div>
+      <div>
+        <strong>Messenger</strong>
+        <span>Community Chat</span>
+      </div>
+    </div>
   </div>
 
-  <!-- Floating Messenger Chat -->
+  <!-- CHAT POPUP -->
   <div class="chat-popup" id="chatPopup">
     <div class="chat-head">
-      <span id="chatUser">Tunde Bakare</span>
+      <span id="chatUser">Community Chat</span>
       <button onclick="closeChat()" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;">&times;</button>
     </div>
     <div class="chat-messages" id="chatMessages">
-      <div class="msg in">Hey! Welcome to the redesigned LeafSocial.</div>
-      <div class="msg in">Try out Power BI, Studio, and Shield from the top bar.</div>
+      <div class="msg in">Welcome to LeafSocial Realtime Chat!</div>
     </div>
     <div class="chat-input">
       <input type="text" id="chatInput" placeholder="Aa" onkeydown="if(event.key==='Enter') sendChat()" />
@@ -1200,42 +1406,75 @@
     </div>
   </div>
 
+  <!-- STORY VIEWER MODAL -->
+  <div class="story-modal" id="storyModal" onclick="if(event.target.id==='storyModal') closeStory()">
+    <div class="story-frame" id="storyFrame">
+      <div>
+        <div class="story-progress-track" id="storyProgressTrack"></div>
+        <div class="story-top-bar">
+          <div class="story-meta">
+            <div class="story-badge" id="storyAvatar">AO</div>
+            <div>
+              <strong id="storyAuthor" style="display:block; font-size:14px;">Amaka Okafor</strong>
+              <span id="storyTime" style="font-size:12px; opacity:0.85;">Just now</span>
+            </div>
+          </div>
+          <button class="story-close" onclick="closeStory()">&times;</button>
+        </div>
+      </div>
+
+      <div class="story-body">
+        <h3 id="storyHeading">Story Title</h3>
+        <p id="storyCaption">Story content appears here.</p>
+      </div>
+
+      <div class="story-nav">
+        <button onclick="prevStory()">Prev</button>
+        <button onclick="toggleStoryPause()" id="storyPauseBtn">Pause</button>
+        <button onclick="nextStory()">Next</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
-    const AUTH_KEY = 'leafsocial_user';
-    let currentUser = null;
+    // =========================================================================
+    // SUPABASE CONFIGURATION
+    // Replace these two values with your real Supabase Project URL and anon key.
+    // NEVER put your service_role key in frontend code!
+    // =========================================================================
+    const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
+    const hasSupabaseConfig =
+      SUPABASE_URL.startsWith('http') &&
+      !SUPABASE_URL.includes('YOUR_SUPABASE') &&
+      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
+
+    const sb = hasSupabaseConfig && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const AUTH_KEY = 'leafsocial_demo_user';
+    let currentUser = null;
+    let activeChatName = 'Community Chat';
     let posts = [
       {
-        id: 1,
-        author: 'LeafSocial Official',
-        initials: 'LS',
-        time: '2h ago',
-        body: 'Welcome to the redesigned LeafSocial! Enjoy a clean Facebook-style feed alongside Power BI Analytics, Creator Studio, and LeafSocial Shield.',
-        likes: 48,
-        liked: false,
-        comments: ['Love the green and white layout!']
-      },
-      {
-        id: 2,
+        id: 'demo-1',
         author: 'Amaka Okafor',
         initials: 'AO',
-        time: '5h ago',
-        body: 'Just reviewed this week’s engagement chart inside Power BI Analytics—reach is up to 128.4K!',
-        likes: 31,
+        time: 'Just now',
+        body: 'Power BI Analytics dashboard is now live! Database sync with 13 active users ready on #LeafSocial.',
+        likes: 13,
         liked: false,
-        comments: []
+        comments: ['Love the clean mobile layout!']
       }
     ];
+    let shieldState = { two_fa_enabled: true, encrypted_chat: true, anti_spam: true, public_discovery: false };
 
     function getInitials(name) {
-      return name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map(w => w[0].toUpperCase())
-        .join('') || 'LS';
+      return (name || 'LS').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS';
     }
 
     function showToast(msg) {
@@ -1246,219 +1485,494 @@
       window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
     }
 
+    function setBackendBadge() {
+      const el = document.getElementById('backendStatus');
+      el.textContent = sb ? 'Supabase Live Connected' : 'Demo Mode (Add Supabase keys to go live)';
+    }
+
     function showAuthView() {
       document.getElementById('authScreen').style.display = 'flex';
       document.getElementById('mainApp').style.display = 'none';
     }
 
-    function showMainApp(user) {
+    async function showMainApp(user) {
       currentUser = user;
       const initials = getInitials(user.name);
-      document.getElementById('navAvatar').textContent = initials;
-      document.getElementById('sideAvatar').textContent = initials;
-      document.getElementById('composerAvatar').textContent = initials;
-      document.getElementById('profileAvatar').textContent = initials;
+      ['navAvatar', 'sideAvatar', 'composerAvatar', 'profileAvatar'].forEach(id => {
+        document.getElementById(id).textContent = initials;
+      });
       document.getElementById('sideName').textContent = user.name;
       document.getElementById('profileName').textContent = user.name;
-      document.getElementById('profileRole').textContent = (user.role || 'Member') + ' \u2022 LeafSocial Community';
+      document.getElementById('profileRole').textContent = (user.role || 'Member') + ' • LeafSocial Community';
+      if (user.bio) document.getElementById('profileBio').textContent = user.bio;
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
-      renderPosts();
+
+      if (sb) {
+        await loadFeedFromSupabase();
+        await loadPowerBiSummary();
+        await loadShieldSettings();
+        subscribeRealtimeMessages();
+      } else {
+        renderPosts();
+        updateDemoBi();
+      }
     }
 
-    function handleLogin(e) {
+    // AUTH
+    async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
-      const namePart = email.split('@')[0].replace(/[._-]/g, ' ');
-      const formattedName = namePart.replace(/\b\w/g, c => c.toUpperCase()) || 'LeafSocial Member';
-      const user = { name: formattedName, email, role: 'Member' };
+      const password = document.getElementById('loginPassword').value;
+
+      if (sb) {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showToast(error.message);
+        const profile = await fetchOrCreateProfile(data.user);
+        showMainApp(profile);
+        showToast('Signed in with Supabase!');
+        return;
+      }
+
+      const name = email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) || 'Member';
+      const user = { id: 'demo-user', name, email, role: 'Member' };
       localStorage.setItem(AUTH_KEY, JSON.stringify(user));
       showMainApp(user);
-      showToast('Signed in successfully!');
+      showToast('Signed in (Demo Mode)');
     }
 
-    function handleDemoLogin() {
-      const user = { name: 'Emmanuel Agwaraonye', email: 'demo@leafsocial.app', role: 'Creator' };
-      localStorage.setItem(AUTH_KEY, JSON.stringify(user));
-      showMainApp(user);
-      showToast('Signed in with Demo Account!');
-    }
-
-    function openSignupModal() {
-      document.getElementById('signupModal').classList.add('open');
-    }
-
-    function closeSignupModal() {
-      document.getElementById('signupModal').classList.remove('open');
-    }
-
-    function handleSignup(e) {
+    async function handleSignup(e) {
       e.preventDefault();
       const first = document.getElementById('signupFirst').value.trim();
       const last = document.getElementById('signupLast').value.trim();
+      const fullName = `${first} ${last}`.trim();
       const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
       const role = document.getElementById('signupRole').value;
-      const user = { name: `${first} ${last}`.trim(), email, role };
+
+      if (sb) {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName, role } }
+        });
+        if (error) return showToast(error.message);
+        closeSignupModal();
+        if (data.session) {
+          const profile = await fetchOrCreateProfile(data.user, fullName, role);
+          showMainApp(profile);
+        }
+        showToast('Account created! Check your email if confirmation is enabled.');
+        return;
+      }
+
+      const user = { id: 'demo-user', name: fullName, email, role };
       localStorage.setItem(AUTH_KEY, JSON.stringify(user));
       closeSignupModal();
       showMainApp(user);
       showToast(`Welcome to LeafSocial, ${first}!`);
     }
 
-    function handleLogout() {
+    function handleDemoLogin() {
+      const user = { id: 'demo-user', name: 'Emmanuel Agwaraonye', email: 'demo@leafsocial.app', role: 'Creator' };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+      showMainApp(user);
+      showToast('Signed in with Demo Account!');
+    }
+
+    async function handleLogout() {
+      if (sb) await sb.auth.signOut();
       localStorage.removeItem(AUTH_KEY);
       showAuthView();
-      showToast('Signed out securely.');
+      showToast('Signed out.');
     }
+
+    async function fetchOrCreateProfile(authUser, fallbackName, fallbackRole) {
+      const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+      if (data) return { id: data.id, name: data.full_name, role: data.role, bio: data.bio, email: authUser.email };
+      const full_name = fallbackName || authUser.user_metadata?.full_name || authUser.email.split('@')[0];
+      const role = fallbackRole || authUser.user_metadata?.role || 'Member';
+      await sb.from('profiles').upsert({ id: authUser.id, full_name, role });
+      return { id: authUser.id, name: full_name, role, email: authUser.email };
+    }
+
+    function openSignupModal() { document.getElementById('signupModal').classList.add('open'); }
+    function closeSignupModal() { document.getElementById('signupModal').classList.remove('open'); }
 
     function switchView(view) {
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
       const target = document.getElementById('view-' + view);
       if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+      document.querySelectorAll('.side-item[data-side]').forEach(s => s.classList.toggle('active', s.dataset.side === view));
+    }
 
-      document.querySelectorAll('.nav-tab').forEach(t => {
-        t.classList.toggle('active', t.dataset.view === view);
+    // FEED
+    async function loadFeedFromSupabase() {
+      const { data, error } = await sb
+        .from('posts')
+        .select('id, title, body, source, status, created_at, profiles(full_name), post_likes(user_id), post_comments(body, profiles(full_name))')
+        .eq('status', 'published')
+        .order('created_at', { ascending: false });
+      if (error) return showToast('Could not load feed: ' + error.message);
+
+      posts = (data || []).map(row => {
+        const author = row.profiles?.full_name || 'LeafSocial Member';
+        const likesArr = row.post_likes || [];
+        return {
+          id: row.id,
+          author,
+          initials: getInitials(author),
+          time: new Date(row.created_at).toLocaleString(),
+          body: row.title ? `<strong>${row.title}</strong><br>${row.body}` : row.body,
+          likes: likesArr.length,
+          liked: likesArr.some(l => l.user_id === currentUser.id),
+          comments: (row.post_comments || []).map(c => `<strong>${c.profiles?.full_name || 'Member'}:</strong> ${c.body}`)
+        };
       });
-      document.querySelectorAll('.side-item[data-side]').forEach(s => {
-        s.classList.toggle('active', s.dataset.side === view);
-      });
+      renderPosts();
     }
 
     function renderPosts() {
       const container = document.getElementById('feedContainer');
+      if (!posts.length) {
+        container.innerHTML = '<div class="card"><p style="color:var(--text-muted); font-size:14px;">No posts yet. Be the first to post!</p></div>';
+        return;
+      }
       container.innerHTML = posts.map(post => `
         <article class="card">
           <div class="post-header">
             <div class="post-author">
               <div class="avatar">${post.initials}</div>
-              <div>
-                <strong>${post.author}</strong>
-                <span>${post.time}</span>
-              </div>
+              <div><strong>${post.author}</strong><span>${post.time}</span></div>
             </div>
           </div>
           <div class="post-body">${post.body}</div>
-          <div class="post-stats">
-            <span>&#128077; ${post.likes} Likes</span>
-            <span>${post.comments.length} Comments</span>
-          </div>
+          <div class="post-stats"><span>${post.likes} Likes</span><span>${post.comments.length} Comments</span></div>
           <div class="post-actions">
-            <button class="post-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">&#128077; Like</button>
-            <button class="post-btn" onclick="focusComment(${post.id})">&#128172; Comment</button>
-            <button class="post-btn" onclick="showToast('Post link copied!')">&#10150; Share</button>
+            <button class="post-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg> Like
+            </button>
+            <button class="post-btn" onclick="document.getElementById('comment-${post.id}')?.focus()">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Comment
+            </button>
+            <button class="post-btn" onclick="showToast('Link copied!')">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> Share
+            </button>
           </div>
           <div class="comments-box">
             ${post.comments.map(c => `<div class="comment-item">${c}</div>`).join('')}
             <div class="comment-form">
-              <input type="text" id="comment-${post.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment(${post.id})" />
-              <button class="btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="addComment(${post.id})">Send</button>
+              <input type="text" id="comment-${post.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment('${post.id}')" />
+              <button class="btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="addComment('${post.id}')">Send</button>
             </div>
           </div>
         </article>
       `).join('');
-      const countEl = document.getElementById('studioCount');
-      if (countEl) countEl.textContent = posts.length;
     }
 
-    function createPost() {
+    async function createPost() {
       const input = document.getElementById('postInput');
       const text = input.value.trim();
       if (!text) return;
-      posts.unshift({
-        id: Date.now(),
-        author: currentUser ? currentUser.name : 'Member',
-        initials: getInitials(currentUser ? currentUser.name : 'Member'),
-        time: 'Just now',
-        body: text,
-        likes: 0,
-        liked: false,
-        comments: []
-      });
+
+      if (sb) {
+        const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text });
+        if (error) return showToast(error.message);
+        input.value = '';
+        await loadFeedFromSupabase();
+        await loadPowerBiSummary();
+        showToast('Post published!');
+        return;
+      }
+
+      posts.unshift({ id: 'demo-' + Date.now(), author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', body: text, likes: 0, liked: false, comments: [] });
       input.value = '';
       renderPosts();
+      updateDemoBi();
       showToast('Post published!');
     }
 
-    function publishFromStudio() {
+    async function publishFromStudio(status) {
       const title = document.getElementById('studioTitle').value.trim();
       const body = document.getElementById('studioBody').value.trim();
       if (!title && !body) return;
-      posts.unshift({
-        id: Date.now(),
-        author: currentUser ? currentUser.name : 'Creator',
-        initials: getInitials(currentUser ? currentUser.name : 'Creator'),
-        time: 'Just now \u2022 Studio',
-        body: title ? `<strong>${title}</strong><br>${body}` : body,
-        likes: 0,
-        liked: false,
-        comments: []
-      });
+
+      if (sb) {
+        const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'studio', status, title: title || null, body: body || title });
+        if (error) return showToast(error.message);
+        document.getElementById('studioTitle').value = '';
+        document.getElementById('studioBody').value = '';
+        if (status === 'published') {
+          switchView('feed');
+          await loadFeedFromSupabase();
+        }
+        await loadPowerBiSummary();
+        showToast(status === 'draft' ? 'Draft saved!' : 'Published from Studio!');
+        return;
+      }
+
       document.getElementById('studioTitle').value = '';
       document.getElementById('studioBody').value = '';
-      switchView('feed');
-      renderPosts();
-      showToast('Published from Creator Studio!');
+      if (status === 'published') {
+        posts.unshift({ id: 'demo-' + Date.now(), author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now • Studio', body: title ? `<strong>${title}</strong><br>${body}` : body, likes: 0, liked: false, comments: [] });
+        switchView('feed');
+        renderPosts();
+        updateDemoBi();
+      }
+      showToast(status === 'draft' ? 'Draft saved (Demo)!' : 'Published from Studio!');
     }
 
-    function toggleLike(id) {
-      const post = posts.find(p => p.id === id);
+    async function toggleLike(postId) {
+      const post = posts.find(p => String(p.id) === String(postId));
       if (!post) return;
+      if (sb) {
+        if (post.liked) {
+          await sb.from('post_likes').delete().eq('post_id', postId).eq('user_id', currentUser.id);
+        } else {
+          await sb.from('post_likes').insert({ post_id: postId, user_id: currentUser.id });
+        }
+        await loadFeedFromSupabase();
+        await loadPowerBiSummary();
+        return;
+      }
       post.liked = !post.liked;
       post.likes += post.liked ? 1 : -1;
       renderPosts();
+      updateDemoBi();
     }
 
-    function focusComment(id) {
-      const el = document.getElementById('comment-' + id);
-      if (el) el.focus();
-    }
-
-    function addComment(id) {
-      const el = document.getElementById('comment-' + id);
-      if (!el) return;
-      const text = el.value.trim();
+    async function addComment(postId) {
+      const el = document.getElementById('comment-' + postId);
+      const text = el?.value.trim();
       if (!text) return;
-      const post = posts.find(p => p.id === id);
-      if (!post) return;
-      post.comments.push(`<strong>${currentUser ? currentUser.name : 'Member'}:</strong> ${text}`);
+      if (sb) {
+        const { error } = await sb.from('post_comments').insert({ post_id: postId, author_id: currentUser.id, body: text });
+        if (error) return showToast(error.message);
+        await loadFeedFromSupabase();
+        return;
+      }
+      const post = posts.find(p => String(p.id) === String(postId));
+      if (post) post.comments.push(`<strong>${currentUser.name}:</strong> ${text}`);
       renderPosts();
     }
 
+    // POWER BI
+    async function loadPowerBiSummary() {
+      const { data } = await sb.from('powerbi_summary').select('*').maybeSingle();
+      if (!data) return;
+      document.getElementById('biMembers').textContent = data.total_members;
+      document.getElementById('biPosts').textContent = data.published_posts;
+      document.getElementById('biLikes').textContent = data.total_likes;
+    }
+
+    function updateDemoBi() {
+      document.getElementById('biPosts').textContent = posts.length;
+      document.getElementById('biLikes').textContent = posts.reduce((s, p) => s + p.likes, 0);
+    }
+
+    // SHIELD
+    async function loadShieldSettings() {
+      const { data } = await sb.from('shield_settings').select('*').eq('user_id', currentUser.id).maybeSingle();
+      if (data) shieldState = data;
+      Object.keys(shieldState).forEach(key => {
+        const btn = document.getElementById('toggle-' + key);
+        if (btn) btn.classList.toggle('on', Boolean(shieldState[key]));
+      });
+    }
+
+    async function toggleShield(key) {
+      shieldState[key] = !shieldState[key];
+      const btn = document.getElementById('toggle-' + key);
+      if (btn) btn.classList.toggle('on', shieldState[key]);
+      if (sb) {
+        await sb.from('shield_settings').upsert({
+          user_id: currentUser.id,
+          two_fa_enabled: shieldState.two_fa_enabled,
+          encrypted_chat: shieldState.encrypted_chat,
+          anti_spam: shieldState.anti_spam,
+          public_discovery: shieldState.public_discovery
+        });
+      }
+      showToast('Shield setting saved!');
+    }
+
+    // CHAT
     function openChat(name) {
+      activeChatName = name;
       document.getElementById('chatUser').textContent = name;
       document.getElementById('chatPopup').classList.add('open');
+      if (sb) loadChatMessages(name);
+    }
+    function closeChat() { document.getElementById('chatPopup').classList.remove('open'); }
+
+    async function loadChatMessages(recipientName) {
+      const { data } = await sb.from('messages').select('body, sender_id, created_at').eq('recipient_name', recipientName).order('created_at', { ascending: true }).limit(40);
+      const box = document.getElementById('chatMessages');
+      if (!data || !data.length) {
+        box.innerHTML = '<div class="msg in">Start the conversation!</div>';
+        return;
+      }
+      box.innerHTML = data.map(m => `<div class="msg ${m.sender_id === currentUser.id ? 'out' : 'in'}">${m.body}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
     }
 
-    function closeChat() {
-      document.getElementById('chatPopup').classList.remove('open');
+    function subscribeRealtimeMessages() {
+      sb.channel('leafsocial-chat')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+          if (payload.new.recipient_name === activeChatName) {
+            const box = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'msg ' + (payload.new.sender_id === currentUser.id ? 'out' : 'in');
+            div.textContent = payload.new.body;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+          }
+        }).subscribe();
     }
 
-    function sendChat() {
+    async function sendChat() {
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
       if (!text) return;
+      input.value = '';
+      if (sb) {
+        await sb.from('messages').insert({ sender_id: currentUser.id, recipient_name: activeChatName, body: text });
+        return;
+      }
       const box = document.getElementById('chatMessages');
       const div = document.createElement('div');
       div.className = 'msg out';
       div.textContent = text;
       box.appendChild(div);
-      input.value = '';
       box.scrollTop = box.scrollHeight;
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = localStorage.getItem(AUTH_KEY);
-      if (saved) {
-        try {
-          showMainApp(JSON.parse(saved));
-        } catch {
-          showAuthView();
+    window.addEventListener('DOMContentLoaded', async () => {
+      setBackendBadge();
+      if (sb) {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) {
+          const profile = await fetchOrCreateProfile(session.user);
+          showMainApp(profile);
+          return;
         }
       } else {
-        showAuthView();
+        const saved = localStorage.getItem(AUTH_KEY);
+        if (saved) {
+          try { showMainApp(JSON.parse(saved)); return; } catch {}
+        }
       }
+      showAuthView();
     });
+
+    // ================= STORY VIEWER =================
+    const STORY_DURATION_MS = 5000;
+    const storiesData = [
+      {
+        author: 'Amaka Okafor',
+        initials: 'AO',
+        time: '12m ago',
+        heading: 'Power BI Live Sync',
+        caption: 'Checking this week’s engagement metrics inside LeafSocial Power BI—everything is crisp and fast on mobile.',
+        bg: 'linear-gradient(160deg, #1b4332, #52b788)'
+      },
+      {
+        author: 'Tunde Bakare',
+        initials: 'TB',
+        time: '45m ago',
+        heading: 'Creator Studio Drafts',
+        caption: 'Scheduling our next community announcement directly from Creator Studio.',
+        bg: 'linear-gradient(160deg, #081c15, #2d6a4f)'
+      },
+      {
+        author: 'LeafSocial BI',
+        initials: 'BI',
+        time: '2h ago',
+        heading: 'Community Snapshot',
+        caption: '13 members synced and ready. Weekly reach continues to climb across posts and comments.',
+        bg: 'linear-gradient(160deg, #2d6a4f, #74c69d)'
+      },
+      {
+        author: 'Chidi Nwosu',
+        initials: 'CN',
+        time: '3h ago',
+        heading: 'LeafSocial Shield',
+        caption: 'Reminder: Keep 2FA and Encrypted Messenger turned on in your Shield settings.',
+        bg: 'linear-gradient(160deg, #14532d, #34d399)'
+      }
+    ];
+
+    let activeStoryIndex = 0;
+    let storyProgress = 0;
+    let storyPaused = false;
+    let storyTimer = null;
+
+    function openStory(index) {
+      activeStoryIndex = index;
+      storyPaused = false;
+      document.getElementById('storyPauseBtn').textContent = 'Pause';
+      document.getElementById('storyModal').classList.add('open');
+      renderStorySlide();
+    }
+
+    function closeStory() {
+      clearInterval(storyTimer);
+      document.getElementById('storyModal').classList.remove('open');
+    }
+
+    function renderStorySlide() {
+      clearInterval(storyTimer);
+      storyProgress = 0;
+      const s = storiesData[activeStoryIndex];
+
+      document.getElementById('storyFrame').style.background = s.bg;
+      document.getElementById('storyAvatar').textContent = s.initials;
+      document.getElementById('storyAuthor').textContent = s.author;
+      document.getElementById('storyTime').textContent = s.time;
+      document.getElementById('storyHeading').textContent = s.heading;
+      document.getElementById('storyCaption').textContent = s.caption;
+
+      const track = document.getElementById('storyProgressTrack');
+      track.innerHTML = storiesData.map((_, i) => `
+        <div class="story-progress-seg">
+          <div class="story-progress-fill" id="story-fill-${i}" style="width:${i < activeStoryIndex ? '100%' : '0%'}"></div>
+        </div>
+      `).join('');
+
+      const stepMs = 50;
+      storyTimer = setInterval(() => {
+        if (storyPaused) return;
+        storyProgress += (stepMs / STORY_DURATION_MS) * 100;
+        const fill = document.getElementById('story-fill-' + activeStoryIndex);
+        if (fill) fill.style.width = Math.min(storyProgress, 100) + '%';
+        if (storyProgress >= 100) {
+          nextStory();
+        }
+      }, stepMs);
+    }
+
+    function nextStory() {
+      if (activeStoryIndex < storiesData.length - 1) {
+        activeStoryIndex++;
+        renderStorySlide();
+      } else {
+        closeStory();
+      }
+    }
+
+    function prevStory() {
+      if (activeStoryIndex > 0) {
+        activeStoryIndex--;
+      }
+      renderStorySlide();
+    }
+
+    function toggleStoryPause() {
+      storyPaused = !storyPaused;
+      document.getElementById('storyPauseBtn').textContent = storyPaused ? 'Resume' : 'Pause';
+    }
   </script>
 </body>
 </html>
