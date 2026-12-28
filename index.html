@@ -1158,6 +1158,108 @@
       object-fit: cover;
       z-index: 0;
     }
+
+    /* ================= FRIENDS, GROUPS & COMMUNITY ================= */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      color: var(--green-dark);
+      font-size: 19px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .mini-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-card strong {
+      font-size: 14px;
+      display: block;
+      color: var(--text);
+    }
+
+    .mini-card span.meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mini-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-sm.primary {
+      background: var(--green-dark);
+      color: #fff;
+    }
+
+    .btn-sm.outline {
+      background: transparent;
+      color: var(--green-dark);
+      border: 1px solid var(--green-dark);
+    }
+
+    .btn-sm.muted {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .badge-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--green-tint);
+      color: var(--green-dark);
+      width: fit-content;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -1246,6 +1348,18 @@
             <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
             <span>Feed</span>
           </button>
+          <button class="nav-tab" data-view="friends" onclick="switchView('friends')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            <span>Friends</span>
+          </button>
+          <button class="nav-tab" data-view="groups" onclick="switchView('groups')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            <span>Groups</span>
+          </button>
+          <button class="nav-tab" data-view="community" onclick="switchView('community')">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+            <span>Community</span>
+          </button>
           <button class="nav-tab" data-view="powerbi" onclick="switchView('powerbi')">
             <svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
             <span>Power BI</span>
@@ -1281,6 +1395,15 @@
         </div>
         <div class="side-item active" data-side="feed" onclick="switchView('feed')">
           <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg> News Feed
+        </div>
+        <div class="side-item" data-side="friends" onclick="switchView('friends')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> Friends
+        </div>
+        <div class="side-item" data-side="groups" onclick="switchView('groups')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> Groups
+        </div>
+        <div class="side-item" data-side="community" onclick="switchView('community')">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> Community
         </div>
         <div class="side-item" data-side="powerbi" onclick="switchView('powerbi')">
           <svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg> Power BI Analytics
@@ -1330,6 +1453,57 @@
           </div>
 
           <div id="feedContainer"></div>
+        </section>
+
+        <!-- FRIENDS VIEW -->
+        <section id="view-friends" class="view-section">
+          <div class="card">
+            <div class="section-header">
+              <h2>Friends &amp; People You May Know</h2>
+              <span class="badge-tag" id="friendsCountBadge">0 Friends</span>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted);">Connect with active LeafSocial members and message them directly.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px; margin-bottom:10px; color:var(--green-dark);">Friend Requests</h3>
+            <div class="grid-2" id="friendRequestsGrid"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px; margin-bottom:10px; color:var(--green-dark);">Your Friends</h3>
+            <div class="grid-2" id="friendsListGrid"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px; margin-bottom:10px; color:var(--green-dark);">Suggestions</h3>
+            <div class="grid-2" id="friendSuggestionsGrid"></div>
+          </div>
+        </section>
+
+        <!-- GROUPS VIEW -->
+        <section id="view-groups" class="view-section">
+          <div class="card">
+            <div class="section-header">
+              <h2>Groups</h2>
+              <button type="button" class="btn-sm primary" onclick="createDemoGroupPrompt()">+ Create Group</button>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted);">Join focused communities for builders, solar &amp; electrical pros, and data analysts.</p>
+          </div>
+          <div class="grid-2" id="groupsGrid"></div>
+        </section>
+
+        <!-- COMMUNITY VIEW -->
+        <section id="view-community" class="view-section">
+          <div class="card">
+            <div class="section-header">
+              <h2>LeafSocial Community Hub</h2>
+              <span class="badge-tag">Live Demo</span>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Share an update, question, or announcement with the wider LeafSocial community.</p>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="communityInput" placeholder="Post to Community Hub..." style="flex:1; padding:10px 12px; border:1px solid var(--border); border-radius:999px; font-size:14px; outline:none;" onkeydown="if(event.key==='Enter') postToCommunity()" />
+              <button type="button" class="btn-primary" style="width:auto; padding:8px 16px; font-size:13px;" onclick="postToCommunity()">Share</button>
+            </div>
+          </div>
+          <div id="communityPostsList"></div>
         </section>
 
         <!-- POWER BI VIEW -->
@@ -1602,9 +1776,15 @@
         await loadPowerBiSummary();
         await loadShieldSettings();
         subscribeRealtimeMessages();
+        renderFriends();
+        renderGroups();
+        renderCommunity();
       } else {
         renderPosts();
         updateDemoBi();
+        renderFriends();
+        renderGroups();
+        renderCommunity();
       }
     }
 
@@ -2267,6 +2447,239 @@
       e.target.reset();
       renderStoriesRow();
       showToast('Story shared (Demo)!');
+    }
+
+    // ================= FRIENDS, GROUPS & COMMUNITY (DEMO + READY FOR SUPABASE) =================
+    const friendRequests = [
+      { id: 'fr-1', name: 'Chidi Nwosu', initials: 'CN', role: 'Solar & Electrical Tech', mutual: 4 },
+      { id: 'fr-2', name: 'Zainab Bello', initials: 'ZB', role: 'UI/UX Designer', mutual: 3 }
+    ];
+
+    const friendsList = [
+      { id: 'f-1', name: 'Amaka Okafor', initials: 'AO', role: 'Business Analyst', mutual: 6, online: true },
+      { id: 'f-2', name: 'Tunde Bakare', initials: 'TB', role: 'Content Creator', mutual: 5, online: true }
+    ];
+
+    const friendSuggestions = [
+      { id: 's-1', name: 'Stephane M.', initials: 'SM', role: 'Business Admin Student', mutual: 2 },
+      { id: 's-2', name: 'Ngozi Eze', initials: 'NE', role: 'Community Moderator', mutual: 3 }
+    ];
+
+    const groupsData = [
+      { id: 'g-1', name: 'LeafSocial Builders', category: 'Tech & Web', members: 128, joined: true, desc: 'Shipping HTML/CSS/JS, Supabase, and Vercel features together.' },
+      { id: 'g-2', name: 'Solar & Electrical Lagos', category: 'Trades & Ops', members: 84, joined: true, desc: 'Field tips on solar installs, inverter sizing, and inventory audits.' },
+      { id: 'g-3', name: 'Power BI & Data Club', category: 'Analytics', members: 63, joined: false, desc: 'DAX formulas, dashboards, and PostgreSQL reporting.' },
+      { id: 'g-4', name: 'Campus & Business Talk', category: 'Education', members: 97, joined: false, desc: 'Study notes, capstone ideas, and career growth.' }
+    ];
+
+    const communityPosts = [
+      {
+        id: 'c-1',
+        author: 'Amaka Okafor',
+        initials: 'AO',
+        tag: 'Announcement',
+        time: '1h ago',
+        body: 'Welcome to the new LeafSocial Community Hub! Use Friends to connect, Groups to find your topic, and Messenger to chat live.',
+        likes: 14,
+        liked: false
+      },
+      {
+        id: 'c-2',
+        author: 'Tunde Bakare',
+        initials: 'TB',
+        tag: 'Showcase',
+        time: '3h ago',
+        body: 'Just tested the new Story viewer with the progress bar on mobile—super smooth and clean.',
+        likes: 9,
+        liked: false
+      }
+    ];
+
+    function renderFriends() {
+      const reqEl = document.getElementById('friendRequestsGrid');
+      const listEl = document.getElementById('friendsListGrid');
+      const sugEl = document.getElementById('friendSuggestionsGrid');
+      const badge = document.getElementById('friendsCountBadge');
+      if (badge) badge.textContent = friendsList.length + ' Friends';
+
+      if (reqEl) {
+        reqEl.innerHTML = friendRequests.length ? friendRequests.map(p => `
+          <div class="mini-card">
+            <div class="mini-card-top">
+              <div class="avatar">${p.initials}</div>
+              <div><strong>${p.name}</strong><span class="meta">${p.role} &bull; ${p.mutual} mutual</span></div>
+            </div>
+            <div class="pill-row">
+              <button class="btn-sm primary" onclick="acceptFriend('${p.id}')">Confirm</button>
+              <button class="btn-sm muted" onclick="declineFriend('${p.id}')">Delete</button>
+            </div>
+          </div>
+        `).join('') : '<p style="font-size:13px; color:var(--text-muted);">No pending friend requests.</p>';
+      }
+
+      if (listEl) {
+        listEl.innerHTML = friendsList.length ? friendsList.map(p => `
+          <div class="mini-card">
+            <div class="mini-card-top">
+              <div class="avatar" style="background:var(--green-mid);">${p.initials}</div>
+              <div><strong>${p.name}</strong><span class="meta">${p.role} &bull; ${p.mutual} mutual</span></div>
+            </div>
+            <div class="pill-row">
+              <button class="btn-sm primary" onclick="openChat('${p.name}')">Message</button>
+              <button class="btn-sm outline" onclick="removeFriend('${p.id}')">Remove</button>
+            </div>
+          </div>
+        `).join('') : '<p style="font-size:13px; color:var(--text-muted);">Add some friends from Suggestions below.</p>';
+      }
+
+      if (sugEl) {
+        sugEl.innerHTML = friendSuggestions.length ? friendSuggestions.map(p => `
+          <div class="mini-card">
+            <div class="mini-card-top">
+              <div class="avatar" style="background:var(--green-light);">${p.initials}</div>
+              <div><strong>${p.name}</strong><span class="meta">${p.role} &bull; ${p.mutual} mutual</span></div>
+            </div>
+            <div class="pill-row">
+              <button class="btn-sm primary" onclick="addSuggestedFriend('${p.id}')">Add Friend</button>
+            </div>
+          </div>
+        `).join('') : '<p style="font-size:13px; color:var(--text-muted);">You are all caught up on suggestions!</p>';
+      }
+    }
+
+    function acceptFriend(id) {
+      const idx = friendRequests.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const person = friendRequests.splice(idx, 1)[0];
+      friendsList.unshift({ ...person, online: true });
+      renderFriends();
+      showToast(`You are now friends with ${person.name}!`);
+    }
+
+    function declineFriend(id) {
+      const idx = friendRequests.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      friendRequests.splice(idx, 1);
+      renderFriends();
+      showToast('Request removed.');
+    }
+
+    function addSuggestedFriend(id) {
+      const idx = friendSuggestions.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const person = friendSuggestions.splice(idx, 1)[0];
+      friendsList.unshift({ ...person, online: true });
+      renderFriends();
+      showToast(`Added ${person.name} to Friends!`);
+    }
+
+    function removeFriend(id) {
+      const idx = friendsList.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const person = friendsList.splice(idx, 1)[0];
+      friendSuggestions.unshift(person);
+      renderFriends();
+      showToast(`Removed ${person.name}.`);
+    }
+
+    function renderGroups() {
+      const grid = document.getElementById('groupsGrid');
+      if (!grid) return;
+      grid.innerHTML = groupsData.map(g => `
+        <div class="mini-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <strong>${g.name}</strong>
+              <span class="meta">${g.members} members</span>
+            </div>
+            <span class="badge-tag">${g.category}</span>
+          </div>
+          <p>${g.desc}</p>
+          <div class="pill-row">
+            <button class="btn-sm ${g.joined ? 'outline' : 'primary'}" onclick="toggleGroupJoin('${g.id}')">
+              ${g.joined ? 'Leave Group' : 'Join Group'}
+            </button>
+            <button class="btn-sm muted" onclick="openChat('${g.name}')">Group Chat</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleGroupJoin(id) {
+      const g = groupsData.find(x => x.id === id);
+      if (!g) return;
+      g.joined = !g.joined;
+      g.members += g.joined ? 1 : -1;
+      renderGroups();
+      showToast(g.joined ? `Joined ${g.name}!` : `Left ${g.name}.`);
+    }
+
+    function createDemoGroupPrompt() {
+      const name = prompt('New group name:');
+      if (!name || !name.trim()) return;
+      groupsData.unshift({
+        id: 'g-' + Date.now(),
+        name: name.trim(),
+        category: 'Community',
+        members: 1,
+        joined: true,
+        desc: 'New member-created group on LeafSocial.'
+      });
+      renderGroups();
+      showToast(`Created "${name.trim()}"!`);
+    }
+
+    function renderCommunity() {
+      const el = document.getElementById('communityPostsList');
+      if (!el) return;
+      el.innerHTML = communityPosts.map(p => `
+        <article class="card">
+          <div class="post-header">
+            <div class="post-author">
+              <div class="avatar">${p.initials}</div>
+              <div><strong>${p.author}</strong><span>${p.time}</span></div>
+            </div>
+            <span class="badge-tag">${p.tag}</span>
+          </div>
+          <div class="post-body">${p.body}</div>
+          <div class="post-stats"><span>${p.likes} Likes</span></div>
+          <div class="post-actions" style="grid-template-columns: repeat(2, 1fr);">
+            <button class="post-btn ${p.liked ? 'liked' : ''}" onclick="toggleCommunityLike('${p.id}')">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg> Like
+            </button>
+            <button class="post-btn" onclick="openChat('Community Chat')">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Discuss in Chat
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleCommunityLike(id) {
+      const p = communityPosts.find(x => x.id === id);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      renderCommunity();
+    }
+
+    function postToCommunity() {
+      const input = document.getElementById('communityInput');
+      const text = input?.value.trim();
+      if (!text) return;
+      communityPosts.unshift({
+        id: 'c-' + Date.now(),
+        author: currentUser?.name || 'Member',
+        initials: getInitials(currentUser?.name || 'LS'),
+        tag: 'Update',
+        time: 'Just now',
+        body: text,
+        likes: 0,
+        liked: false
+      });
+      input.value = '';
+      renderCommunity();
+      showToast('Posted to Community Hub!');
     }
   </script>
 </body>
