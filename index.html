@@ -1703,8 +1703,8 @@
     // Replace these two values with your real Supabase Project URL and anon key.
     // NEVER put your service_role key in frontend code!
     // =========================================================================
-    const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://hgqcflcebwulalpatdxk.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Sgev1JKujy2DIuUgjyaS1A_fGK4jKai';
 
     const hasSupabaseConfig =
       SUPABASE_URL.startsWith('http') &&
@@ -1858,11 +1858,19 @@
 
     async function fetchOrCreateProfile(authUser, fallbackName, fallbackRole) {
       const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
-      if (data) return { id: data.id, name: data.full_name, role: data.role, bio: data.bio, email: authUser.email };
+      if (data) return {
+        id: data.id,
+        name: data.full_name,
+        role: data.role,
+        bio: data.bio,
+        avatar_url: data.avatar_url || null,
+        cover_url: data.cover_url || null,
+        email: authUser.email
+      };
       const full_name = fallbackName || authUser.user_metadata?.full_name || authUser.email.split('@')[0];
       const role = fallbackRole || authUser.user_metadata?.role || 'Member';
       await sb.from('profiles').upsert({ id: authUser.id, full_name, role });
-      return { id: authUser.id, name: full_name, role, email: authUser.email };
+      return { id: authUser.id, name: full_name, role, avatar_url: null, cover_url: null, email: authUser.email };
     }
 
     function openSignupModal() { document.getElementById('signupModal').classList.add('open'); }
