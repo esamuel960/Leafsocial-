@@ -1704,7 +1704,7 @@
     // NEVER put your service_role key in frontend code!
     // =========================================================================
     const SUPABASE_URL = 'https://hgqcflcebwulalpatdxk.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_Sgev1JKujy2DIuUgjyaS1A_fGK4jKai';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8';
 
     const hasSupabaseConfig =
       SUPABASE_URL.startsWith('http') &&
@@ -1763,7 +1763,7 @@
       document.getElementById('sideName').textContent = user.name;
       document.getElementById('profileName').textContent = user.name;
       document.getElementById('profileRole').textContent = (user.role || 'Member') + ' • LeafSocial Community';
-      if (user.bio) document.getElementById('profileBio').textContent = user.bio;
+      const bioEl = document.getElementById('profileBio'); if (user.bio && bioEl) bioEl.textContent = user.bio;
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
@@ -1796,7 +1796,7 @@
 
       if (sb) {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return showToast(error.message);
+        if (error) { console.error('Login error:', error); return showToast(`${error.status || ''} ${error.message}`.trim()); }
         const profile = await fetchOrCreateProfile(data.user);
         showMainApp(profile);
         showToast('Signed in with Supabase!');
