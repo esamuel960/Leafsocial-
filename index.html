@@ -1083,6 +1083,81 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    /* ================= REAL AVATAR, COVER & STORY MEDIA ================= */
+    .avatar img, .profile-avatar img, .story-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .profile-cover {
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .edit-cover-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(11, 70, 40, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .profile-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .edit-avatar-btn {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green-dark);
+      color: #fff;
+      border: 2px solid #fff;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-card.has-media {
+      background-size: cover;
+      background-position: center;
+    }
+
+    .story-card.has-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.72) 100%);
+      pointer-events: none;
+    }
+
+    .story-card.has-media > * { position: relative; z-index: 1; }
+
+    .story-frame-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
   </style>
 </head>
 <body>
@@ -1226,26 +1301,10 @@
       <main>
         <!-- FEED VIEW -->
         <section id="view-feed" class="view-section active">
-          <div class="stories-row">
-            <div class="story-card create" onclick="showToast('Create Story coming soon')">
+          <div class="stories-row" id="storiesRow">
+            <div class="story-card create" onclick="openCreateStoryModal()">
               <div class="story-plus"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
               <span>Create Story</span>
-            </div>
-            <div class="story-card alt1" onclick="openStory(0)">
-              <div class="story-badge">AO</div>
-              <span>Amaka Okafor</span>
-            </div>
-            <div class="story-card alt2" onclick="openStory(1)">
-              <div class="story-badge">TB</div>
-              <span>Tunde Bakare</span>
-            </div>
-            <div class="story-card alt3" onclick="openStory(2)">
-              <div class="story-badge">BI</div>
-              <span>LeafSocial BI</span>
-            </div>
-            <div class="story-card alt4" onclick="openStory(3)">
-              <div class="story-badge">CN</div>
-              <span>Chidi Nwosu</span>
             </div>
           </div>
 
@@ -1339,18 +1398,27 @@
         <!-- PROFILE VIEW -->
         <section id="view-profile" class="view-section">
           <div class="card" style="padding:0; overflow:hidden;">
-            <div class="profile-cover"></div>
+            <div class="profile-cover" id="profileCoverBox">
+              <button type="button" class="edit-cover-btn" onclick="document.getElementById('coverFileInput').click()">Change Cover</button>
+              <input type="file" id="coverFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'cover')" />
+            </div>
             <div class="profile-info">
-              <div class="profile-avatar" id="profileAvatar">LS</div>
-              <div style="padding-bottom:6px;">
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar" id="profileAvatar">LS</div>
+                <button type="button" class="edit-avatar-btn" title="Change profile photo" onclick="document.getElementById('avatarFileInput').click()">✎</button>
+                <input type="file" id="avatarFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'avatar')" />
+              </div>
+              <div style="padding-bottom:6px; flex:1;">
                 <h2 id="profileName" style="font-size:20px;">Member</h2>
                 <p id="profileRole" style="font-size:13px; color:var(--text-muted);">Member &bull; LeafSocial Community</p>
               </div>
             </div>
           </div>
           <div class="card">
-            <h3 style="font-size:15px;">About</h3>
-            <p id="profileBio" style="font-size:13.5px; color:var(--text-muted); margin-top:6px;">Connected on LeafSocial.</p>
+            <h3 style="font-size:15px; margin-bottom:8px;">Edit Profile Details</h3>
+            <input type="text" id="editFullName" placeholder="Full name" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; font-size:14px;" />
+            <textarea id="editBio" rows="3" placeholder="Write your bio..." style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; font-size:14px;"></textarea>
+            <button type="button" class="btn-primary" style="width:auto; padding:8px 16px; font-size:13px;" onclick="saveProfileDetails()">Save Profile</button>
           </div>
         </section>
       </main>
@@ -1436,6 +1504,23 @@
     </div>
   </div>
 
+  <!-- CREATE STORY MODAL -->
+  <div class="modal-backdrop" id="createStoryModal" onclick="if(event.target.id==='createStoryModal') closeCreateStoryModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Create Story</h2>
+        <button class="close-btn" onclick="closeCreateStoryModal()">&times;</button>
+      </div>
+      <form onsubmit="submitNewStory(event)">
+        <input type="text" id="newStoryHeading" placeholder="Story headline (e.g. Lagos Sunset)" required />
+        <input type="text" id="newStoryCaption" placeholder="Short caption..." />
+        <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:6px;">Optional story photo:</label>
+        <input type="file" id="newStoryFile" accept="image/*" />
+        <button type="submit" class="btn-primary">Share to Story Feed</button>
+      </form>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -1508,6 +1593,9 @@
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
+
+      applyUserMediaToUI(user);
+      loadStoriesFeed();
 
       if (sb) {
         await loadFeedFromSupabase();
@@ -1928,6 +2016,15 @@
       const s = storiesData[activeStoryIndex];
 
       document.getElementById('storyFrame').style.background = s.bg;
+      const frame = document.getElementById('storyFrame');
+      const oldImg = frame.querySelector('.story-frame-media');
+      if (oldImg) oldImg.remove();
+      if (s.media_url) {
+        const img = document.createElement('img');
+        img.src = s.media_url;
+        img.className = 'story-frame-media';
+        frame.prepend(img);
+      }
       document.getElementById('storyAvatar').textContent = s.initials;
       document.getElementById('storyAuthor').textContent = s.author;
       document.getElementById('storyTime').textContent = s.time;
@@ -1972,6 +2069,204 @@
     function toggleStoryPause() {
       storyPaused = !storyPaused;
       document.getElementById('storyPauseBtn').textContent = storyPaused ? 'Resume' : 'Pause';
+    }
+
+    // ================= REAL PROFILE MEDIA & BIO =================
+    function applyAvatarElement(el, user) {
+      if (!el) return;
+      if (user.avatar_url) {
+        el.innerHTML = `<img src="${user.avatar_url}" alt="${user.name || 'User'}" />`;
+      } else {
+        el.textContent = getInitials(user.name);
+      }
+    }
+
+    function applyUserMediaToUI(user) {
+      ['navAvatar', 'sideAvatar', 'composerAvatar', 'profileAvatar'].forEach(id => {
+        applyAvatarElement(document.getElementById(id), user);
+      });
+      const coverBox = document.getElementById('profileCoverBox');
+      if (coverBox && user.cover_url) {
+        coverBox.style.backgroundImage = `url('${user.cover_url}')`;
+      }
+      const nameInput = document.getElementById('editFullName');
+      const bioInput = document.getElementById('editBio');
+      if (nameInput) nameInput.value = user.name || '';
+      if (bioInput) bioInput.value = user.bio || '';
+    }
+
+    async function uploadProfileMedia(event, type) {
+      const file = event.target.files?.[0];
+      if (!file || !currentUser) return;
+
+      // Demo mode fallback using local Data URL
+      if (!sb) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (type === 'avatar') currentUser.avatar_url = reader.result;
+          else currentUser.cover_url = reader.result;
+          localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
+          applyUserMediaToUI(currentUser);
+          showToast(type === 'avatar' ? 'Profile photo updated (Demo)!' : 'Cover photo updated (Demo)!');
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const ext = file.name.split('.').pop();
+      const filePath = `${currentUser.id}/${type}-${Date.now()}.${ext}`;
+      const { error: uploadErr } = await sb.storage
+        .from('leafsocial-media')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadErr) return showToast('Upload failed: ' + uploadErr.message);
+
+      const { data: pub } = sb.storage.from('leafsocial-media').getPublicUrl(filePath);
+      const column = type === 'avatar' ? 'avatar_url' : 'cover_url';
+
+      const { error: dbErr } = await sb
+        .from('profiles')
+        .update({ [column]: pub.publicUrl })
+        .eq('id', currentUser.id);
+
+      if (dbErr) return showToast('Could not save URL: ' + dbErr.message);
+
+      currentUser[column] = pub.publicUrl;
+      applyUserMediaToUI(currentUser);
+      showToast(type === 'avatar' ? 'Profile picture updated!' : 'Cover photo updated!');
+    }
+
+    async function saveProfileDetails() {
+      const newName = document.getElementById('editFullName').value.trim();
+      const newBio = document.getElementById('editBio').value.trim();
+      if (!newName) return showToast('Name cannot be empty.');
+
+      if (sb) {
+        const { error } = await sb
+          .from('profiles')
+          .update({ full_name: newName, bio: newBio })
+          .eq('id', currentUser.id);
+        if (error) return showToast(error.message);
+      } else {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ ...currentUser, name: newName, bio: newBio }));
+      }
+
+      currentUser.name = newName;
+      currentUser.bio = newBio;
+      document.getElementById('sideName').textContent = newName;
+      document.getElementById('profileName').textContent = newName;
+      applyUserMediaToUI(currentUser);
+      showToast('Profile saved!');
+    }
+
+    // ================= REAL STORY FEED =================
+    function openCreateStoryModal() {
+      document.getElementById('createStoryModal').classList.add('open');
+    }
+    function closeCreateStoryModal() {
+      document.getElementById('createStoryModal').classList.remove('open');
+    }
+
+    async function loadStoriesFeed() {
+      if (sb) {
+        const { data, error } = await sb
+          .from('stories')
+          .select('id, heading, caption, media_url, bg_gradient, created_at, profiles(full_name, avatar_url)')
+          .gt('expires_at', new Date().toISOString())
+          .order('created_at', { ascending: false });
+
+        if (!error && data && data.length) {
+          storiesData.length = 0;
+          data.forEach(s => {
+            const author = s.profiles?.full_name || 'LeafSocial Member';
+            storiesData.push({
+              author,
+              initials: getInitials(author),
+              avatar_url: s.profiles?.avatar_url || null,
+              time: new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              heading: s.heading || '',
+              caption: s.caption || '',
+              media_url: s.media_url || null,
+              bg: s.bg_gradient || 'linear-gradient(160deg, #1b4332, #52b788)'
+            });
+          });
+        }
+      }
+      renderStoriesRow();
+    }
+
+    function renderStoriesRow() {
+      const row = document.getElementById('storiesRow');
+      if (!row) return;
+      const createCard = `
+        <div class="story-card create" onclick="openCreateStoryModal()">
+          <div class="story-plus"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+          <span>Create Story</span>
+        </div>
+      `;
+      const cards = storiesData.map((s, idx) => `
+        <div class="story-card ${s.media_url ? 'has-media' : ''}"
+             style="${s.media_url ? `background-image:url('${s.media_url}')` : `background:${s.bg}`}"
+             onclick="openStory(${idx})">
+          <div class="story-badge">${s.avatar_url ? `<img src="${s.avatar_url}" alt="${s.author}" />` : s.initials}</div>
+          <span>${s.author}</span>
+        </div>
+      `).join('');
+      row.innerHTML = createCard + cards;
+    }
+
+    async function submitNewStory(e) {
+      e.preventDefault();
+      const heading = document.getElementById('newStoryHeading').value.trim();
+      const caption = document.getElementById('newStoryCaption').value.trim();
+      const file = document.getElementById('newStoryFile').files?.[0];
+      let media_url = null;
+
+      if (file) {
+        if (sb) {
+          const ext = file.name.split('.').pop();
+          const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
+          const { error: upErr } = await sb.storage.from('leafsocial-media').upload(path, file);
+          if (upErr) return showToast('Story photo upload failed: ' + upErr.message);
+          media_url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+        } else {
+          media_url = await new Promise(resolve => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.readAsDataURL(file);
+          });
+        }
+      }
+
+      if (sb) {
+        const { error } = await sb.from('stories').insert({
+          author_id: currentUser.id,
+          heading,
+          caption,
+          media_url
+        });
+        if (error) return showToast(error.message);
+        closeCreateStoryModal();
+        e.target.reset();
+        await loadStoriesFeed();
+        showToast('Story shared!');
+        return;
+      }
+
+      storiesData.unshift({
+        author: currentUser.name,
+        initials: getInitials(currentUser.name),
+        avatar_url: currentUser.avatar_url || null,
+        time: 'Just now',
+        heading,
+        caption,
+        media_url,
+        bg: 'linear-gradient(160deg, #0b4628, #40916c)'
+      });
+      closeCreateStoryModal();
+      e.target.reset();
+      renderStoriesRow();
+      showToast('Story shared (Demo)!');
     }
   </script>
 </body>
