@@ -1159,6 +1159,14 @@
       z-index: 0;
     }
 
+    .story-frame-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 45%, rgba(0,0,0,0.72) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
     /* ================= FRIENDS, GROUPS & COMMUNITY ================= */
     .section-header {
       display: flex;
@@ -2203,21 +2211,31 @@
       storyProgress = 0;
       const s = storiesData[activeStoryIndex];
 
-      document.getElementById('storyFrame').style.background = s.bg;
       const frame = document.getElementById('storyFrame');
+      frame.style.background = s.bg || 'linear-gradient(160deg, #0b4628, #40916c)';
       const oldImg = frame.querySelector('.story-frame-media');
       if (oldImg) oldImg.remove();
+      const oldScrim = frame.querySelector('.story-frame-scrim');
+      if (oldScrim) oldScrim.remove();
       if (s.media_url) {
+        const scrim = document.createElement('div');
+        scrim.className = 'story-frame-scrim';
+        frame.prepend(scrim);
         const img = document.createElement('img');
         img.src = s.media_url;
         img.className = 'story-frame-media';
         frame.prepend(img);
       }
-      document.getElementById('storyAvatar').textContent = s.initials;
+      const storyAv = document.getElementById('storyAvatar');
+      if (s.avatar_url) {
+        storyAv.innerHTML = `<img src="${s.avatar_url}" alt="${s.author}" />`;
+      } else {
+        storyAv.textContent = s.initials;
+      }
       document.getElementById('storyAuthor').textContent = s.author;
       document.getElementById('storyTime').textContent = s.time;
-      document.getElementById('storyHeading').textContent = s.heading;
-      document.getElementById('storyCaption').textContent = s.caption;
+      document.getElementById('storyHeading').textContent = s.heading || '';
+      document.getElementById('storyCaption').textContent = s.caption || '';
 
       const track = document.getElementById('storyProgressTrack');
       track.innerHTML = storiesData.map((_, i) => `
@@ -2359,25 +2377,33 @@
       if (sb) {
         const { data, error } = await sb
           .from('stories')
-          .select('id, heading, caption, media_url, bg_gradient, created_at, profiles(full_name, avatar_url)')
-          .gt('expires_at', new Date().toISOString())
-          .order('created_at', { ascending: false });
+          .select('id, heading, caption, media_url, bg_gradient, created_at, expires_at, profiles(full_name, avatar_url)')
+          .order('created_at', { ascending: false })
+          .limit(30);
 
-        if (!error && data && data.length) {
-          storiesData.length = 0;
-          data.forEach(s => {
-            const author = s.profiles?.full_name || 'LeafSocial Member';
-            storiesData.push({
-              author,
-              initials: getInitials(author),
-              avatar_url: s.profiles?.avatar_url || null,
-              time: new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              heading: s.heading || '',
-              caption: s.caption || '',
-              media_url: s.media_url || null,
-              bg: s.bg_gradient || 'linear-gradient(160deg, #1b4332, #52b788)'
+        if (error) {
+          console.error('Stories load error:', error);
+          showToast('Stories could not load: ' + error.message);
+        } else if (data && data.length) {
+          const now = Date.now();
+          const active = data.filter(s => !s.expires_at || new Date(s.expires_at).getTime() > now);
+          if (active.length) {
+            storiesData.length = 0;
+            active.forEach(s => {
+              const author = s.profiles?.full_name || 'LeafSocial Member';
+              storiesData.push({
+                id: s.id,
+                author,
+                initials: getInitials(author),
+                avatar_url: s.profiles?.avatar_url || null,
+                time: new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                heading: s.heading || '',
+                caption: s.caption || '',
+                media_url: s.media_url || null,
+                bg: s.bg_gradient || 'linear-gradient(160deg, #1b4332, #52b788)'
+              });
             });
-          });
+          }
         }
       }
       renderStoriesRow();
@@ -2427,13 +2453,19 @@
       }
 
       if (sb) {
+        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
         const { error } = await sb.from('stories').insert({
           author_id: currentUser.id,
           heading,
           caption,
-          media_url
+          media_url,
+          bg_gradient: 'linear-gradient(160deg, #0b4628, #40916c)',
+          expires_at: expiresAt
         });
-        if (error) return showToast(error.message);
+        if (error) {
+          console.error('Story insert error:', error);
+          return showToast('Story failed: ' + error.message);
+        }
         closeCreateStoryModal();
         e.target.reset();
         await loadStoriesFeed();
