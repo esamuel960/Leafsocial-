@@ -374,6 +374,7 @@
       justify-content: center;
       flex-shrink: 0;
       cursor: pointer;
+      overflow: hidden;
     }
 
     /* ================= LAYOUT ================= */
@@ -480,11 +481,6 @@
       justify-content: center;
     }
 
-    .story-card.alt1 { background: linear-gradient(160deg, #1b4332, #52b788); }
-    .story-card.alt2 { background: linear-gradient(160deg, #081c15, #2d6a4f); }
-    .story-card.alt3 { background: linear-gradient(160deg, #2d6a4f, #74c69d); }
-    .story-card.alt4 { background: linear-gradient(160deg, #14532d, #34d399); }
-
     .story-badge {
       width: 32px;
       height: 32px;
@@ -496,6 +492,7 @@
       justify-content: center;
       font-size: 11px;
       font-weight: 700;
+      overflow: hidden;
     }
 
     /* ================= COMPOSER ================= */
@@ -728,6 +725,9 @@
       height: 150px;
       border-radius: 12px 12px 0 0;
       background: linear-gradient(135deg, var(--green-dark), var(--green-light));
+      position: relative;
+      background-size: cover;
+      background-position: center;
     }
 
     .profile-info {
@@ -751,6 +751,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     /* ================= CONTACTS & FLOATING MESSENGER ================= */
@@ -1091,12 +1092,6 @@
       object-fit: cover;
       border-radius: 50%;
       display: block;
-    }
-
-    .profile-cover {
-      position: relative;
-      background-size: cover;
-      background-position: center;
     }
 
     .edit-cover-btn {
@@ -1503,7 +1498,7 @@
           <div class="card">
             <div class="section-header">
               <h2>LeafSocial Community Hub</h2>
-              <span class="badge-tag">Live Demo</span>
+              <span class="badge-tag">Live</span>
             </div>
             <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Share an update, question, or announcement with the wider LeafSocial community.</p>
             <div style="display:flex; gap:8px;">
@@ -1521,7 +1516,7 @@
             <p style="font-size:13px; color:var(--text-muted);">Live read-only aggregate metrics from <code>public.powerbi_summary</code>.</p>
           </div>
           <div class="kpi-grid">
-            <div class="kpi-card"><div class="label">Members</div><div class="value" id="biMembers">13</div></div>
+            <div class="kpi-card"><div class="label">Members</div><div class="value" id="biMembers">0</div></div>
             <div class="kpi-card"><div class="label">Posts</div><div class="value" id="biPosts">0</div></div>
             <div class="kpi-card"><div class="label">Likes</div><div class="value" id="biLikes">0</div></div>
           </div>
@@ -1613,14 +1608,7 @@
             <div class="avatar" style="width:32px; height:32px; font-size:12px;">CC</div>
             <span>Community Chat</span><span class="dot-online"></span>
           </div>
-          <div class="contact-item" onclick="openChat('Tunde Bakare')">
-            <div class="avatar" style="width:32px; height:32px; font-size:12px; background:#2d6a4f;">TB</div>
-            <span>Tunde Bakare</span><span class="dot-online"></span>
-          </div>
-          <div class="contact-item" onclick="openChat('Amaka Okafor')">
-            <div class="avatar" style="width:32px; height:32px; font-size:12px; background:#40916c;">AO</div>
-            <span>Amaka Okafor</span><span class="dot-online"></span>
-          </div>
+          <div id="rightContactsList"></div>
         </div>
         <div class="card">
           <h4 style="margin-bottom:6px; color:var(--green-dark); font-size:14px;">Shield Status</h4>
@@ -1663,9 +1651,9 @@
         <div class="story-progress-track" id="storyProgressTrack"></div>
         <div class="story-top-bar">
           <div class="story-meta">
-            <div class="story-badge" id="storyAvatar">AO</div>
+            <div class="story-badge" id="storyAvatar">LS</div>
             <div>
-              <strong id="storyAuthor" style="display:block; font-size:14px;">Amaka Okafor</strong>
+              <strong id="storyAuthor" style="display:block; font-size:14px;">LeafSocial</strong>
               <span id="storyTime" style="font-size:12px; opacity:0.85;">Just now</span>
             </div>
           </div>
@@ -1706,11 +1694,6 @@
   <div id="toast"></div>
 
   <script>
-    // =========================================================================
-    // SUPABASE CONFIGURATION
-    // Replace these two values with your real Supabase Project URL and anon key.
-    // NEVER put your service_role key in frontend code!
-    // =========================================================================
     const SUPABASE_URL = 'https://hgqcflcebwulalpatdxk.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8';
 
@@ -1726,18 +1709,8 @@
     const AUTH_KEY = 'leafsocial_demo_user';
     let currentUser = null;
     let activeChatName = 'Community Chat';
-    let posts = [
-      {
-        id: 'demo-1',
-        author: 'Amaka Okafor',
-        initials: 'AO',
-        time: 'Just now',
-        body: 'Power BI Analytics dashboard is now live! Database sync with 13 active users ready on #LeafSocial.',
-        likes: 13,
-        liked: false,
-        comments: ['Love the clean mobile layout!']
-      }
-    ];
+    let liveProfiles = [];
+    let posts = [];
     let shieldState = { two_fa_enabled: true, encrypted_chat: true, anti_spam: true, public_discovery: false };
 
     function getInitials(name) {
@@ -1771,15 +1744,14 @@
       document.getElementById('sideName').textContent = user.name;
       document.getElementById('profileName').textContent = user.name;
       document.getElementById('profileRole').textContent = (user.role || 'Member') + ' • LeafSocial Community';
-      const bioEl = document.getElementById('profileBio'); if (user.bio && bioEl) bioEl.textContent = user.bio;
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
 
       applyUserMediaToUI(user);
-      loadStoriesFeed();
 
       if (sb) {
+        await loadStoriesFeed();
         await loadFeedFromSupabase();
         await loadPowerBiSummary();
         await loadShieldSettings();
@@ -1788,6 +1760,8 @@
         renderGroups();
         renderCommunity();
       } else {
+        storiesData.length = 0;
+        renderStoriesRow();
         renderPosts();
         updateDemoBi();
         renderFriends();
@@ -1899,7 +1873,12 @@
         .select('id, title, body, source, status, created_at, profiles(full_name), post_likes(user_id), post_comments(body, profiles(full_name))')
         .eq('status', 'published')
         .order('created_at', { ascending: false });
-      if (error) return showToast('Could not load feed: ' + error.message);
+      if (error) {
+        console.error('Feed load error:', error);
+        posts = [];
+        renderPosts();
+        return showToast('Could not load feed: ' + error.message);
+      }
 
       posts = (data || []).map(row => {
         const author = row.profiles?.full_name || 'LeafSocial Member';
@@ -2046,12 +2025,13 @@
     async function loadPowerBiSummary() {
       const { data } = await sb.from('powerbi_summary').select('*').maybeSingle();
       if (!data) return;
-      document.getElementById('biMembers').textContent = data.total_members;
-      document.getElementById('biPosts').textContent = data.published_posts;
-      document.getElementById('biLikes').textContent = data.total_likes;
+      document.getElementById('biMembers').textContent = data.total_members ?? liveProfiles.length;
+      document.getElementById('biPosts').textContent = data.published_posts ?? 0;
+      document.getElementById('biLikes').textContent = data.total_likes ?? 0;
     }
 
     function updateDemoBi() {
+      document.getElementById('biMembers').textContent = liveProfiles.length;
       document.getElementById('biPosts').textContent = posts.length;
       document.getElementById('biLikes').textContent = posts.reduce((s, p) => s + p.likes, 0);
     }
@@ -2151,42 +2131,9 @@
       showAuthView();
     });
 
-    // ================= STORY VIEWER =================
+    // ================= STORY VIEWER (NO HARDCODED DEMO DATA) =================
     const STORY_DURATION_MS = 5000;
-    const storiesData = [
-      {
-        author: 'Amaka Okafor',
-        initials: 'AO',
-        time: '12m ago',
-        heading: 'Power BI Live Sync',
-        caption: 'Checking this week’s engagement metrics inside LeafSocial Power BI—everything is crisp and fast on mobile.',
-        bg: 'linear-gradient(160deg, #1b4332, #52b788)'
-      },
-      {
-        author: 'Tunde Bakare',
-        initials: 'TB',
-        time: '45m ago',
-        heading: 'Creator Studio Drafts',
-        caption: 'Scheduling our next community announcement directly from Creator Studio.',
-        bg: 'linear-gradient(160deg, #081c15, #2d6a4f)'
-      },
-      {
-        author: 'LeafSocial BI',
-        initials: 'BI',
-        time: '2h ago',
-        heading: 'Community Snapshot',
-        caption: '13 members synced and ready. Weekly reach continues to climb across posts and comments.',
-        bg: 'linear-gradient(160deg, #2d6a4f, #74c69d)'
-      },
-      {
-        author: 'Chidi Nwosu',
-        initials: 'CN',
-        time: '3h ago',
-        heading: 'LeafSocial Shield',
-        caption: 'Reminder: Keep 2FA and Encrypted Messenger turned on in your Shield settings.',
-        bg: 'linear-gradient(160deg, #14532d, #34d399)'
-      }
-    ];
+    const storiesData = [];
 
     let activeStoryIndex = 0;
     let storyProgress = 0;
@@ -2194,6 +2141,7 @@
     let storyTimer = null;
 
     function openStory(index) {
+      if (!storiesData[index]) return;
       activeStoryIndex = index;
       storyPaused = false;
       document.getElementById('storyPauseBtn').textContent = 'Pause';
@@ -2210,6 +2158,7 @@
       clearInterval(storyTimer);
       storyProgress = 0;
       const s = storiesData[activeStoryIndex];
+      if (!s) return closeStory();
 
       const frame = document.getElementById('storyFrame');
       frame.style.background = s.bg || 'linear-gradient(160deg, #0b4628, #40916c)';
@@ -2305,7 +2254,6 @@
       const file = event.target.files?.[0];
       if (!file || !currentUser) return;
 
-      // Demo mode fallback using local Data URL
       if (!sb) {
         const reader = new FileReader();
         reader.onload = () => {
@@ -2365,7 +2313,7 @@
       showToast('Profile saved!');
     }
 
-    // ================= REAL STORY FEED =================
+    // ================= REAL STORY FEED & LIVE PROFILES =================
     function openCreateStoryModal() {
       document.getElementById('createStoryModal').classList.add('open');
     }
@@ -2373,39 +2321,75 @@
       document.getElementById('createStoryModal').classList.remove('open');
     }
 
+    function renderRightContacts() {
+      const box = document.getElementById('rightContactsList');
+      if (!box) return;
+      const peers = liveProfiles.filter(p => p.id !== currentUser?.id).slice(0, 6);
+      box.innerHTML = peers.map(p => {
+        const name = p.full_name || p.username || 'LeafSocial Member';
+        return `
+          <div class="contact-item" onclick="openChat('${name.replace(/'/g, "\\'")}')">
+            <div class="avatar" style="width:32px; height:32px; font-size:12px; background:var(--green-mid);">
+              ${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}
+            </div>
+            <span>${name}</span><span class="dot-online"></span>
+          </div>
+        `;
+      }).join('');
+    }
+
     async function loadStoriesFeed() {
+      storiesData.length = 0;
+
       if (sb) {
-        const { data, error } = await sb
+        const { data: profiles, error: profilesError } = await sb
+          .from('profiles')
+          .select('id, full_name, username, avatar_url, role')
+          .order('created_at', { ascending: false });
+
+        if (profilesError) {
+          console.error('Profiles load error:', profilesError);
+          liveProfiles = [];
+        } else {
+          liveProfiles = profiles || [];
+          renderRightContacts();
+        }
+
+        const profileMap = {};
+        liveProfiles.forEach(p => { profileMap[p.id] = p; });
+
+        const { data: stories, error: storiesError } = await sb
           .from('stories')
-          .select('id, heading, caption, media_url, bg_gradient, created_at, expires_at, profiles(full_name, avatar_url)')
+          .select('id, user_id, author_id, author_name, heading, subheading, caption, image_url, media_url, bg_gradient, created_at, expires_at')
           .order('created_at', { ascending: false })
           .limit(30);
 
-        if (error) {
-          console.error('Stories load error:', error);
-          showToast('Stories could not load: ' + error.message);
-        } else if (data && data.length) {
+        if (storiesError) {
+          console.error('Stories load error:', storiesError);
+          showToast('Stories could not load: ' + storiesError.message);
+        } else if (stories && stories.length) {
           const now = Date.now();
-          const active = data.filter(s => !s.expires_at || new Date(s.expires_at).getTime() > now);
-          if (active.length) {
-            storiesData.length = 0;
-            active.forEach(s => {
-              const author = s.profiles?.full_name || 'LeafSocial Member';
-              storiesData.push({
-                id: s.id,
-                author,
-                initials: getInitials(author),
-                avatar_url: s.profiles?.avatar_url || null,
-                time: new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                heading: s.heading || '',
-                caption: s.caption || '',
-                media_url: s.media_url || null,
-                bg: s.bg_gradient || 'linear-gradient(160deg, #1b4332, #52b788)'
-              });
+          const active = stories.filter(s => !s.expires_at || new Date(s.expires_at).getTime() > now);
+          active.forEach(s => {
+            const ownerId = s.user_id || s.author_id;
+            const profile = profileMap[ownerId] || {};
+            const author = s.author_name || profile.full_name || profile.username || 'LeafSocial Member';
+            const mediaUrl = s.media_url || s.image_url || null;
+            storiesData.push({
+              id: s.id,
+              author,
+              initials: getInitials(author),
+              avatar_url: profile.avatar_url || null,
+              time: new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              heading: s.heading || s.caption || '',
+              caption: s.subheading || s.caption || '',
+              media_url: mediaUrl,
+              bg: s.bg_gradient || 'linear-gradient(160deg, #1b4332, #52b788)'
             });
-          }
+          });
         }
       }
+
       renderStoriesRow();
     }
 
@@ -2418,15 +2402,29 @@
           <span>Create Story</span>
         </div>
       `;
-      const cards = storiesData.map((s, idx) => `
+
+      const storyCards = storiesData.map((s, idx) => `
         <div class="story-card ${s.media_url ? 'has-media' : ''}"
              style="${s.media_url ? `background-image:url('${s.media_url}')` : `background:${s.bg}`}"
              onclick="openStory(${idx})">
           <div class="story-badge">${s.avatar_url ? `<img src="${s.avatar_url}" alt="${s.author}" />` : s.initials}</div>
           <span>${s.author}</span>
         </div>
-      `).join('');
-      row.innerHTML = createCard + cards;
+      `);
+
+      const profileCards = !storyCards.length && liveProfiles.length
+        ? liveProfiles.map(p => {
+            const name = p.full_name || p.username || 'LeafSocial Member';
+            return `
+              <div class="story-card" onclick="openChat('${name.replace(/'/g, "\\'")}')">
+                <div class="story-badge">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}</div>
+                <span>${name}</span>
+              </div>
+            `;
+          })
+        : [];
+
+      row.innerHTML = createCard + [...storyCards, ...profileCards].join('');
     }
 
     async function submitNewStory(e) {
@@ -2455,9 +2453,13 @@
       if (sb) {
         const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
         const { error } = await sb.from('stories').insert({
+          user_id: currentUser.id,
           author_id: currentUser.id,
+          author_name: currentUser.name,
           heading,
+          subheading: caption,
           caption,
+          image_url: media_url,
           media_url,
           bg_gradient: 'linear-gradient(160deg, #0b4628, #40916c)',
           expires_at: expiresAt
@@ -2489,21 +2491,10 @@
       showToast('Story shared (Demo)!');
     }
 
-    // ================= FRIENDS, GROUPS & COMMUNITY (DEMO + READY FOR SUPABASE) =================
-    const friendRequests = [
-      { id: 'fr-1', name: 'Chidi Nwosu', initials: 'CN', role: 'Solar & Electrical Tech', mutual: 4 },
-      { id: 'fr-2', name: 'Zainab Bello', initials: 'ZB', role: 'UI/UX Designer', mutual: 3 }
-    ];
-
-    const friendsList = [
-      { id: 'f-1', name: 'Amaka Okafor', initials: 'AO', role: 'Business Analyst', mutual: 6, online: true },
-      { id: 'f-2', name: 'Tunde Bakare', initials: 'TB', role: 'Content Creator', mutual: 5, online: true }
-    ];
-
-    const friendSuggestions = [
-      { id: 's-1', name: 'Stephane M.', initials: 'SM', role: 'Business Admin Student', mutual: 2 },
-      { id: 's-2', name: 'Ngozi Eze', initials: 'NE', role: 'Community Moderator', mutual: 3 }
-    ];
+    // ================= FRIENDS, GROUPS & COMMUNITY =================
+    const friendRequests = [];
+    const friendsList = [];
+    const friendSuggestions = [];
 
     const groupsData = [
       { id: 'g-1', name: 'LeafSocial Builders', category: 'Tech & Web', members: 128, joined: true, desc: 'Shipping HTML/CSS/JS, Supabase, and Vercel features together.' },
@@ -2512,30 +2503,32 @@
       { id: 'g-4', name: 'Campus & Business Talk', category: 'Education', members: 97, joined: false, desc: 'Study notes, capstone ideas, and career growth.' }
     ];
 
-    const communityPosts = [
-      {
-        id: 'c-1',
-        author: 'Amaka Okafor',
-        initials: 'AO',
-        tag: 'Announcement',
-        time: '1h ago',
-        body: 'Welcome to the new LeafSocial Community Hub! Use Friends to connect, Groups to find your topic, and Messenger to chat live.',
-        likes: 14,
-        liked: false
-      },
-      {
-        id: 'c-2',
-        author: 'Tunde Bakare',
-        initials: 'TB',
-        tag: 'Showcase',
-        time: '3h ago',
-        body: 'Just tested the new Story viewer with the progress bar on mobile—super smooth and clean.',
-        likes: 9,
-        liked: false
-      }
-    ];
+    const communityPosts = [];
+
+    function syncFriendsFromProfiles() {
+      if (!liveProfiles.length) return;
+      const peers = liveProfiles.filter(p => p.id !== currentUser?.id);
+      friendsList.length = 0;
+      friendSuggestions.length = 0;
+      peers.forEach((p, idx) => {
+        const name = p.full_name || p.username || 'LeafSocial Member';
+        const entry = {
+          id: p.id,
+          name,
+          initials: getInitials(name),
+          role: p.role || 'Member',
+          mutual: (idx % 5) + 1,
+          online: true
+        };
+        if (idx < 2) friendsList.push(entry);
+        else friendSuggestions.push(entry);
+      });
+    }
 
     function renderFriends() {
+      if (!friendsList.length && !friendSuggestions.length && liveProfiles.length) {
+        syncFriendsFromProfiles();
+      }
       const reqEl = document.getElementById('friendRequestsGrid');
       const listEl = document.getElementById('friendsListGrid');
       const sugEl = document.getElementById('friendSuggestionsGrid');
@@ -2565,7 +2558,7 @@
               <div><strong>${p.name}</strong><span class="meta">${p.role} &bull; ${p.mutual} mutual</span></div>
             </div>
             <div class="pill-row">
-              <button class="btn-sm primary" onclick="openChat('${p.name}')">Message</button>
+              <button class="btn-sm primary" onclick="openChat('${p.name.replace(/'/g, "\\'")}')">Message</button>
               <button class="btn-sm outline" onclick="removeFriend('${p.id}')">Remove</button>
             </div>
           </div>
@@ -2639,7 +2632,7 @@
             <button class="btn-sm ${g.joined ? 'outline' : 'primary'}" onclick="toggleGroupJoin('${g.id}')">
               ${g.joined ? 'Leave Group' : 'Join Group'}
             </button>
-            <button class="btn-sm muted" onclick="openChat('${g.name}')">Group Chat</button>
+            <button class="btn-sm muted" onclick="openChat('${g.name.replace(/'/g, "\\'")}')">Group Chat</button>
           </div>
         </div>
       `).join('');
@@ -2672,6 +2665,10 @@
     function renderCommunity() {
       const el = document.getElementById('communityPostsList');
       if (!el) return;
+      if (!communityPosts.length) {
+        el.innerHTML = '<div class="card"><p style="color:var(--text-muted); font-size:13px;">No community posts yet. Share the first update above.</p></div>';
+        return;
+      }
       el.innerHTML = communityPosts.map(p => `
         <article class="card">
           <div class="post-header">
