@@ -2577,8 +2577,8 @@
 
       const { data: rows, error } = await sb
         .from('friendships')
-        .select('id, requester_id, addressee_id, status')
-        .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+        .select('*')
+        .or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
 
       if (error) {
         console.error('Friendships load error:', error);
@@ -2594,21 +2594,22 @@
       const connectedIds = new Set([currentUser.id]);
 
       (rows || []).forEach(r => {
-        const otherId = r.requester_id === currentUser.id ? r.addressee_id : r.requester_id;
+        const otherId = r.user_id === currentUser.id ? r.friend_id : r.user_id;
         const p = profileMap[otherId];
         if (!p) return;
         connectedIds.add(otherId);
         const entry = {
-          friendshipId: r.id,
+          friendshipId: r.id ?? `${r.user_id}-${r.friend_id}`,
           id: p.id,
           name: p.full_name || p.username || 'LeafSocial Member',
           initials: getInitials(p.full_name || p.username),
           role: p.role || 'Member',
           avatar_url: p.avatar_url || null
         };
-        if (r.status === 'accepted') {
+        const status = r.status || 'accepted';
+        if (status === 'accepted') {
           friendsList.push(entry);
-        } else if (r.addressee_id === currentUser.id) {
+        } else if (r.friend_id === currentUser.id) {
           friendRequests.push(entry);
         } else {
           sentRequests.push(otherId);
@@ -2687,9 +2688,9 @@
     async function addSuggestedFriend(targetId) {
       if (sb) {
         const { error } = await sb.from('friendships').insert({
-          requester_id: currentUser.id,
-          addressee_id: targetId,
-          status: 'pending'
+          user_id: currentUser.id,
+          friend_id: targetId,
+          requester_key: `${currentUser.id}:${targetId}`
         });
         if (error) return showToast('Could not send request: ' + error.message);
       }
@@ -2702,8 +2703,8 @@
         const { error } = await sb
           .from('friendships')
           .update({ status: 'accepted' })
-          .eq('requester_id', senderId)
-          .eq('addressee_id', currentUser.id);
+          .eq('user_id', senderId)
+          .eq('friend_id', currentUser.id);
         if (error) return showToast('Could not confirm: ' + error.message);
       }
       await renderFriends();
@@ -2715,8 +2716,8 @@
         const { error } = await sb
           .from('friendships')
           .delete()
-          .eq('requester_id', senderId)
-          .eq('addressee_id', currentUser.id);
+          .eq('user_id', senderId)
+          .eq('friend_id', currentUser.id);
         if (error) return showToast('Could not delete: ' + error.message);
       }
       await renderFriends();
@@ -2728,7 +2729,7 @@
         const { error } = await sb
           .from('friendships')
           .delete()
-          .or(`and(requester_id.eq.${currentUser.id},addressee_id.eq.${otherId}),and(requester_id.eq.${otherId},addressee_id.eq.${currentUser.id})`);
+          .or(`and(user_id.eq.${currentUser.id},friend_id.eq.${otherId}),and(user_id.eq.${otherId},friend_id.eq.${currentUser.id})`);
         if (error) return showToast('Could not remove: ' + error.message);
       }
       await renderFriends();
