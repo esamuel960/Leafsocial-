@@ -1691,6 +1691,25 @@
     </div>
   </div>
 
+  <!-- VIEW OTHER USER PROFILE MODAL -->
+  <div class="modal-backdrop" id="userProfileModal" onclick="if(event.target.id==='userProfileModal') closeUserProfile()">
+    <div class="modal" style="padding:0; overflow:hidden;">
+      <div id="upCover" style="height:110px; background:linear-gradient(135deg, var(--green-dark), var(--green-light)); background-size:cover; background-position:center; position:relative;">
+        <button class="close-btn" onclick="closeUserProfile()" style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.4); color:#fff;">&times;</button>
+      </div>
+      <div style="padding:0 18px 18px; margin-top:-32px;">
+        <div class="avatar" id="upAvatar" style="width:68px; height:68px; border:3px solid #fff; font-size:22px; margin-bottom:8px;">LS</div>
+        <h2 id="upName" style="color:var(--green-dark); font-size:19px;">Member</h2>
+        <p id="upRole" style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Member &bull; LeafSocial</p>
+        <p id="upBio" style="font-size:14px; line-height:1.45; margin-bottom:14px; color:var(--text);">No bio yet.</p>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" id="upMessageBtn" style="width:auto; padding:8px 16px; font-size:13px;">Message</button>
+          <button class="btn-outline" id="upFriendBtn" style="width:auto; padding:8px 16px; margin-top:0; font-size:13px;">Add Friend</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -1712,6 +1731,7 @@
     let liveProfiles = [];
     let posts = [];
     let shieldState = { two_fa_enabled: true, encrypted_chat: true, anti_spam: true, public_discovery: false };
+    let sentRequests = [];
 
     function getInitials(name) {
       return (name || 'LS').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS';
@@ -1756,7 +1776,7 @@
         await loadPowerBiSummary();
         await loadShieldSettings();
         subscribeRealtimeMessages();
-        renderFriends();
+        await renderFriends();
         renderGroups();
         renderCommunity();
       } else {
@@ -1764,7 +1784,7 @@
         renderStoriesRow();
         renderPosts();
         updateDemoBi();
-        renderFriends();
+        await renderFriends();
         renderGroups();
         renderCommunity();
       }
@@ -2313,6 +2333,53 @@
       showToast('Profile saved!');
     }
 
+    // ================= VIEW OTHER USER PROFILE =================
+    function openUserProfile(userId) {
+      const p = liveProfiles.find(x => x.id === userId);
+      if (!p) return showToast('Profile not found.');
+      const name = p.full_name || p.username || 'LeafSocial Member';
+
+      document.getElementById('upName').textContent = name;
+      document.getElementById('upRole').textContent = (p.role || 'Member') + ' • LeafSocial';
+      document.getElementById('upBio').textContent = p.bio || 'No bio added yet.';
+
+      const cover = document.getElementById('upCover');
+      cover.style.backgroundImage = p.cover_url
+        ? `url('${p.cover_url}')`
+        : 'linear-gradient(135deg, var(--green-dark), var(--green-light))';
+
+      const av = document.getElementById('upAvatar');
+      av.innerHTML = p.avatar_url
+        ? `<img src="${p.avatar_url}" alt="${name}" />`
+        : getInitials(name);
+
+      document.getElementById('upMessageBtn').onclick = () => {
+        closeUserProfile();
+        openChat(name);
+      };
+
+      const friendBtn = document.getElementById('upFriendBtn');
+      if (p.id === currentUser?.id) {
+        friendBtn.style.display = 'none';
+      } else {
+        friendBtn.style.display = 'inline-block';
+        const isFriend = friendsList.some(f => f.id === p.id);
+        const isPending = friendRequests.some(r => r.id === p.id) || sentRequests.includes(p.id);
+        friendBtn.textContent = isFriend ? 'Remove Friend' : isPending ? 'Request Pending' : 'Add Friend';
+        friendBtn.onclick = async () => {
+          if (isFriend) await removeFriend(p.id);
+          else if (!isPending) await addSuggestedFriend(p.id);
+          closeUserProfile();
+        };
+      }
+
+      document.getElementById('userProfileModal').classList.add('open');
+    }
+
+    function closeUserProfile() {
+      document.getElementById('userProfileModal').classList.remove('open');
+    }
+
     // ================= REAL STORY FEED & LIVE PROFILES =================
     function openCreateStoryModal() {
       document.getElementById('createStoryModal').classList.add('open');
@@ -2328,7 +2395,7 @@
       box.innerHTML = peers.map(p => {
         const name = p.full_name || p.username || 'LeafSocial Member';
         return `
-          <div class="contact-item" onclick="openChat('${name.replace(/'/g, "\\'")}')">
+          <div class="contact-item" onclick="openUserProfile('${p.id}')">
             <div class="avatar" style="width:32px; height:32px; font-size:12px; background:var(--green-mid);">
               ${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}
             </div>
@@ -2344,7 +2411,7 @@
       if (sb) {
         const { data: profiles, error: profilesError } = await sb
           .from('profiles')
-          .select('id, full_name, username, avatar_url, role')
+          .select('id, full_name, username, avatar_url, cover_url, bio, role')
           .order('created_at', { ascending: false });
 
         if (profilesError) {
@@ -2416,7 +2483,7 @@
         ? liveProfiles.map(p => {
             const name = p.full_name || p.username || 'LeafSocial Member';
             return `
-              <div class="story-card" onclick="openChat('${name.replace(/'/g, "\\'")}')">
+              <div class="story-card" onclick="openUserProfile('${p.id}')">
                 <div class="story-badge">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}</div>
                 <span>${name}</span>
               </div>
@@ -2491,7 +2558,7 @@
       showToast('Story shared (Demo)!');
     }
 
-    // ================= FRIENDS, GROUPS & COMMUNITY =================
+    // ================= PERSISTENT FRIENDS (SUPABASE) =================
     const friendRequests = [];
     const friendsList = [];
     const friendSuggestions = [];
@@ -2505,30 +2572,66 @@
 
     const communityPosts = [];
 
-    function syncFriendsFromProfiles() {
-      if (!liveProfiles.length) return;
-      const peers = liveProfiles.filter(p => p.id !== currentUser?.id);
+    async function loadFriendshipsFromSupabase() {
+      if (!sb || !currentUser?.id) return;
+
+      const { data: rows, error } = await sb
+        .from('friendships')
+        .select('id, requester_id, addressee_id, status')
+        .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+      if (error) {
+        console.error('Friendships load error:', error);
+        return;
+      }
+
+      const profileMap = {};
+      liveProfiles.forEach(p => { profileMap[p.id] = p; });
+
+      friendRequests.length = 0;
       friendsList.length = 0;
-      friendSuggestions.length = 0;
-      peers.forEach((p, idx) => {
-        const name = p.full_name || p.username || 'LeafSocial Member';
+      sentRequests = [];
+      const connectedIds = new Set([currentUser.id]);
+
+      (rows || []).forEach(r => {
+        const otherId = r.requester_id === currentUser.id ? r.addressee_id : r.requester_id;
+        const p = profileMap[otherId];
+        if (!p) return;
+        connectedIds.add(otherId);
         const entry = {
+          friendshipId: r.id,
           id: p.id,
-          name,
-          initials: getInitials(name),
+          name: p.full_name || p.username || 'LeafSocial Member',
+          initials: getInitials(p.full_name || p.username),
           role: p.role || 'Member',
-          mutual: (idx % 5) + 1,
-          online: true
+          avatar_url: p.avatar_url || null
         };
-        if (idx < 2) friendsList.push(entry);
-        else friendSuggestions.push(entry);
+        if (r.status === 'accepted') {
+          friendsList.push(entry);
+        } else if (r.addressee_id === currentUser.id) {
+          friendRequests.push(entry);
+        } else {
+          sentRequests.push(otherId);
+        }
+      });
+
+      friendSuggestions.length = 0;
+      liveProfiles.forEach(p => {
+        if (!connectedIds.has(p.id)) {
+          friendSuggestions.push({
+            id: p.id,
+            name: p.full_name || p.username || 'LeafSocial Member',
+            initials: getInitials(p.full_name || p.username),
+            role: p.role || 'Member',
+            avatar_url: p.avatar_url || null
+          });
+        }
       });
     }
 
-    function renderFriends() {
-      if (!friendsList.length && !friendSuggestions.length && liveProfiles.length) {
-        syncFriendsFromProfiles();
-      }
+    async function renderFriends() {
+      if (sb) await loadFriendshipsFromSupabase();
+
       const reqEl = document.getElementById('friendRequestsGrid');
       const listEl = document.getElementById('friendsListGrid');
       const sugEl = document.getElementById('friendSuggestionsGrid');
@@ -2538,9 +2641,9 @@
       if (reqEl) {
         reqEl.innerHTML = friendRequests.length ? friendRequests.map(p => `
           <div class="mini-card">
-            <div class="mini-card-top">
-              <div class="avatar">${p.initials}</div>
-              <div><strong>${p.name}</strong><span class="meta">${p.role} &bull; ${p.mutual} mutual</span></div>
+            <div class="mini-card-top" style="cursor:pointer;" onclick="openUserProfile('${p.id}')">
+              <div class="avatar">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${p.name}" />` : p.initials}</div>
+              <div><strong>${p.name}</strong><span class="meta">${p.role}</span></div>
             </div>
             <div class="pill-row">
               <button class="btn-sm primary" onclick="acceptFriend('${p.id}')">Confirm</button>
@@ -2553,66 +2656,83 @@
       if (listEl) {
         listEl.innerHTML = friendsList.length ? friendsList.map(p => `
           <div class="mini-card">
-            <div class="mini-card-top">
-              <div class="avatar" style="background:var(--green-mid);">${p.initials}</div>
-              <div><strong>${p.name}</strong><span class="meta">${p.role} &bull; ${p.mutual} mutual</span></div>
+            <div class="mini-card-top" style="cursor:pointer;" onclick="openUserProfile('${p.id}')">
+              <div class="avatar" style="background:var(--green-mid);">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${p.name}" />` : p.initials}</div>
+              <div><strong>${p.name}</strong><span class="meta">${p.role}</span></div>
             </div>
             <div class="pill-row">
               <button class="btn-sm primary" onclick="openChat('${p.name.replace(/'/g, "\\'")}')">Message</button>
               <button class="btn-sm outline" onclick="removeFriend('${p.id}')">Remove</button>
             </div>
           </div>
-        `).join('') : '<p style="font-size:13px; color:var(--text-muted);">Add some friends from Suggestions below.</p>';
+        `).join('') : '<p style="font-size:13px; color:var(--text-muted);">No friends yet. Add someone below.</p>';
       }
 
       if (sugEl) {
         sugEl.innerHTML = friendSuggestions.length ? friendSuggestions.map(p => `
           <div class="mini-card">
-            <div class="mini-card-top">
-              <div class="avatar" style="background:var(--green-light);">${p.initials}</div>
-              <div><strong>${p.name}</strong><span class="meta">${p.role} &bull; ${p.mutual} mutual</span></div>
+            <div class="mini-card-top" style="cursor:pointer;" onclick="openUserProfile('${p.id}')">
+              <div class="avatar" style="background:var(--green-light);">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${p.name}" />` : p.initials}</div>
+              <div><strong>${p.name}</strong><span class="meta">${p.role}</span></div>
             </div>
             <div class="pill-row">
               <button class="btn-sm primary" onclick="addSuggestedFriend('${p.id}')">Add Friend</button>
+              <button class="btn-sm outline" onclick="openUserProfile('${p.id}')">View Profile</button>
             </div>
           </div>
         `).join('') : '<p style="font-size:13px; color:var(--text-muted);">You are all caught up on suggestions!</p>';
       }
     }
 
-    function acceptFriend(id) {
-      const idx = friendRequests.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const person = friendRequests.splice(idx, 1)[0];
-      friendsList.unshift({ ...person, online: true });
-      renderFriends();
-      showToast(`You are now friends with ${person.name}!`);
+    async function addSuggestedFriend(targetId) {
+      if (sb) {
+        const { error } = await sb.from('friendships').insert({
+          requester_id: currentUser.id,
+          addressee_id: targetId,
+          status: 'pending'
+        });
+        if (error) return showToast('Could not send request: ' + error.message);
+      }
+      await renderFriends();
+      showToast('Friend request sent!');
     }
 
-    function declineFriend(id) {
-      const idx = friendRequests.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      friendRequests.splice(idx, 1);
-      renderFriends();
+    async function acceptFriend(senderId) {
+      if (sb) {
+        const { error } = await sb
+          .from('friendships')
+          .update({ status: 'accepted' })
+          .eq('requester_id', senderId)
+          .eq('addressee_id', currentUser.id);
+        if (error) return showToast('Could not confirm: ' + error.message);
+      }
+      await renderFriends();
+      showToast('Friend request accepted!');
+    }
+
+    async function declineFriend(senderId) {
+      if (sb) {
+        const { error } = await sb
+          .from('friendships')
+          .delete()
+          .eq('requester_id', senderId)
+          .eq('addressee_id', currentUser.id);
+        if (error) return showToast('Could not delete: ' + error.message);
+      }
+      await renderFriends();
       showToast('Request removed.');
     }
 
-    function addSuggestedFriend(id) {
-      const idx = friendSuggestions.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const person = friendSuggestions.splice(idx, 1)[0];
-      friendsList.unshift({ ...person, online: true });
-      renderFriends();
-      showToast(`Added ${person.name} to Friends!`);
-    }
-
-    function removeFriend(id) {
-      const idx = friendsList.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const person = friendsList.splice(idx, 1)[0];
-      friendSuggestions.unshift(person);
-      renderFriends();
-      showToast(`Removed ${person.name}.`);
+    async function removeFriend(otherId) {
+      if (sb) {
+        const { error } = await sb
+          .from('friendships')
+          .delete()
+          .or(`and(requester_id.eq.${currentUser.id},addressee_id.eq.${otherId}),and(requester_id.eq.${otherId},addressee_id.eq.${currentUser.id})`);
+        if (error) return showToast('Could not remove: ' + error.message);
+      }
+      await renderFriends();
+      showToast('Friend removed.');
     }
 
     function renderGroups() {
