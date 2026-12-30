@@ -2633,7 +2633,7 @@
         const reactionRows = rData || [];
         const commentRows = cData || [];
 
-        posts = rows.map(r => {
+        const mapped = rows.map(r => {
           const ownerId = r.author_id || r.user_id;
           const authorName = profileMap[ownerId]?.full_name || (ownerId === currentUser?.id ? currentUser.name : 'Member');
           const rxCounts = defaultReactionCounts();
@@ -2670,6 +2670,17 @@
             comments: postComments
           };
         });
+
+        // Never wipe a non-empty feed with an empty read
+        if (mapped.length === 0 && posts.length > 0) {
+          console.warn('Supabase returned 0 posts; keeping existing feed.');
+          return;
+        }
+
+        // Preserve any newly-inserted post not yet visible in the SELECT response
+        const fetchedIds = new Set(mapped.map(p => String(p.id)));
+        const keepLocal = posts.filter(p => !fetchedIds.has(String(p.id)) && p.author_id === currentUser?.id);
+        posts = [...keepLocal, ...mapped];
 
         renderPosts();
         renderBiSuite();
