@@ -296,6 +296,76 @@
     .chat-input { display: flex; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 8px; border-top: 1px solid var(--border); background: #fff; flex-shrink: 0; }
     .chat-input input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; font-size: 14px; outline: none; }
 
+    /* ================= RICH INBOX ATTACHMENTS, FEELINGS & REACTIONS ================= */
+    .chat-toolbar {
+      display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+      border-top: 1px solid var(--border); background: #fff; overflow-x: auto; scrollbar-width: none;
+    }
+    .chat-toolbar::-webkit-scrollbar { display: none; }
+    .chat-tool-btn {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--green-soft); color: var(--green-dark);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chat-tool-btn:hover { background: var(--green-tint); }
+    .chat-tool-btn.recording { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    .chat-draft-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 12px; background: var(--green-soft); border-top: 1px dashed var(--green-light);
+      font-size: 12px; color: var(--green-dark); font-weight: 600;
+    }
+    .chat-draft-bar.show { display: flex; }
+
+    .chat-feeling-picker {
+      display: none; gap: 6px; padding: 6px 10px; background: #fff;
+      border-top: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
+    }
+    .chat-feeling-picker.open { display: flex; }
+    .chat-feeling-chip {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--bg);
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chat-feeling-chip:hover { background: var(--green-tint); border-color: var(--green-light); }
+
+    .msg-feeling-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; margin-bottom: 4px; background: rgba(255,255,255,0.2);
+    }
+    .msg.in .msg-feeling-tag { background: var(--green-tint); color: var(--green-dark); }
+
+    .msg-media img { max-width: 220px; width: 100%; border-radius: 10px; display: block; margin-top: 6px; }
+    .msg-media video { max-width: 240px; width: 100%; border-radius: 10px; display: block; margin-top: 6px; background: #000; }
+    .msg-media audio { width: 220px; max-width: 100%; height: 34px; margin-top: 6px; display: block; }
+    .msg-doc-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 6px 10px;
+      border-radius: 8px; background: rgba(255,255,255,0.18); color: inherit;
+      font-size: 12px; font-weight: 600; text-decoration: underline;
+    }
+    .msg.in .msg-doc-link { background: #fff; color: var(--green-dark); }
+
+    .msg-meta-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; position: relative; }
+    .msg-react-trigger {
+      border: none; background: transparent; font-size: 12px; cursor: pointer;
+      color: var(--text-muted); padding: 1px 4px; border-radius: 6px;
+    }
+    .msg-react-trigger:hover { background: var(--green-tint); color: var(--green-dark); }
+    .msg-reactions-bar { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+    .msg-reaction-pill {
+      font-size: 11px; background: #fff; border: 1px solid var(--border);
+      border-radius: 999px; padding: 1px 6px; font-weight: 600; cursor: pointer;
+    }
+    .msg-reaction-picker {
+      display: none; position: absolute; bottom: 20px; left: 0; background: #fff;
+      border: 1px solid var(--border); border-radius: 999px; padding: 4px 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18); z-index: 50; gap: 3px;
+    }
+    .msg-row.out .msg-reaction-picker { left: auto; right: 0; }
+    .msg-reaction-picker.open { display: flex; }
+    .msg-reaction-picker button {
+      border: none; background: transparent; font-size: 17px; cursor: pointer; padding: 2px 4px;
+    }
+
     @media (min-width: 768px) {
       .chat-popup { inset: auto 16px 0 auto; width: 370px; height: 530px; max-height: calc(100dvh - 32px); border-radius: 14px 14px 0 0; border: 1px solid var(--border); box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.22); }
       .chat-head { border-radius: 14px 14px 0 0; }
@@ -897,6 +967,40 @@
       <button onclick="closeChat()" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
     </div>
     <div class="chat-messages" id="chatMessages"></div>
+
+    <!-- Hidden file inputs for Inbox -->
+    <input type="file" id="chatPhotoInput" accept="image/*" hidden onchange="handleChatFile(event, 'photo')" />
+    <input type="file" id="chatVideoInput" accept="video/*" hidden onchange="handleChatFile(event, 'video')" />
+    <input type="file" id="chatMusicInput" accept="audio/*" hidden onchange="handleChatFile(event, 'music')" />
+    <input type="file" id="chatDocInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar" hidden onchange="handleChatFile(event, 'document')" />
+
+    <!-- Feeling / mood selector -->
+    <div class="chat-feeling-picker" id="chatFeelingPicker">
+      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('😊 Happy')">😊 Happy</button>
+      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('🔥 Motivated')">🔥 Motivated</button>
+      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('🙏 Grateful')">🙏 Grateful</button>
+      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('😎 Chill')">😎 Chill</button>
+      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('🤔 Thinking')">🤔 Thinking</button>
+      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('😢 Sad')">😢 Sad</button>
+      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('❤️ Loved')">❤️ Loved</button>
+    </div>
+
+    <!-- Pending attachment / feeling preview -->
+    <div class="chat-draft-bar" id="chatDraftBar">
+      <span id="chatDraftLabel"></span>
+      <button type="button" class="btn-sm muted" onclick="clearChatDraft()">Remove</button>
+    </div>
+
+    <!-- Rich attachment toolbar -->
+    <div class="chat-toolbar">
+      <button type="button" class="chat-tool-btn" onclick="toggleChatFeelingPicker()">😊 Feeling</button>
+      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatPhotoInput').click()">📷 Photo</button>
+      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatVideoInput').click()">🎥 Video</button>
+      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatMusicInput').click()">🎵 Music</button>
+      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatDocInput').click()">📄 Doc</button>
+      <button type="button" class="chat-tool-btn" id="chatVoiceBtn" onclick="toggleChatVoiceRecording()">🎤 Voice</button>
+    </div>
+
     <div class="chat-input">
       <input type="text" id="chatInput" placeholder="Aa" onkeydown="if(event.key==='Enter') sendChat()" />
       <button onclick="sendChat()" class="btn-primary" style="width:auto; padding:6px 14px; font-size:13px;">Send</button>
@@ -1316,7 +1420,6 @@
       document.getElementById('biIssueCountBadge').textContent = openIssues;
       document.getElementById('biLivePostsCount').textContent = posts.length;
 
-      // Phase 1 KPIs
       const maskMargin = rlsView !== 'exec';
       document.getElementById('biMasterKpis').innerHTML = `
         <div class="kpi-card"><div class="label">Entity Revenue</div><div class="value">${formatBiMoney(totalRev)}</div><div class="sub">${scopedEntities.length} active entity(s)</div></div>
@@ -1327,21 +1430,18 @@
         <div class="kpi-card"><div class="label">Open Issues</div><div class="value">${openIssues}</div><div class="sub">Escalated from Phase 2</div></div>
       `;
 
-      // Entity bar chart
       const maxRev = Math.max(...scopedEntities.map(e => e.revUsd), 1);
       document.getElementById('biEntityChart').innerHTML = scopedEntities.map(e => {
         const h = Math.max(16, Math.round((e.revUsd / maxRev) * 100));
         return `<div class="bar-col"><div class="bar" style="height:${h}%;" title="${e.name}: ${formatBiMoney(e.revUsd)}"></div><span>${e.name.split(' ')[0]}</span></div>`;
       }).join('');
 
-      // Trust rows
       document.getElementById('biTrustRows').innerHTML = BI_DATASETS.map(d => {
         const cls = d.status === 'ok' ? 'chip-ok' : 'chip-warn';
         const label = d.status === 'ok' ? 'Healthy' : 'Stale';
         return `<tr><td><strong>${d.name}</strong></td><td>${d.owner}</td><td>${d.sync}</td><td>${d.sla}</td><td><span class="chip-status ${cls}">${label}</span></td></tr>`;
       }).join('');
 
-      // RLS matrix
       document.getElementById('biRlsRows').innerHTML = BI_RLS_ROLES.map(r => `
         <tr>
           <td><strong>${r.role}</strong></td>
@@ -1352,7 +1452,6 @@
         </tr>
       `).join('');
 
-      // Issue queue
       document.getElementById('biIssuesRows').innerHTML = biIssues.map(i => `
         <tr>
           <td><strong>${i.id}</strong></td>
@@ -1363,12 +1462,10 @@
         </tr>
       `).join('');
 
-      // Audit log
       document.getElementById('biAuditRows').innerHTML = biAuditLog.map(a => `
         <tr><td>${a.time}</td><td>${escapeHtml(a.actor)}</td><td>${escapeHtml(a.event)}</td><td>${escapeHtml(a.scope)}</td></tr>
       `).join('');
 
-      // Phase 2 User KPIs & banner
       const scopeLabel = rlsView === 'exec' ? 'Executive Scope (All Entities)' : (rlsView === 'sales' ? 'Solar & Trades Ops (Margins Masked)' : 'Field Rep Scope (Assigned Rows)');
       document.getElementById('biUserScopeBanner').textContent = `${scopeLabel} • Certified semantic model`;
       const userRows = getFilteredBiUserRows();
@@ -1416,9 +1513,7 @@
       renderBiUserTable();
       showToast(mode === 'overdue' ? 'Showing Needs Attention view' : 'Showing My Default view');
     }
-    function toggleBiGlossary() {
-      document.getElementById('biGlossaryBox')?.classList.toggle('show');
-    }
+    function toggleBiGlossary() { document.getElementById('biGlossaryBox')?.classList.toggle('show'); }
     function triggerBiRefresh() {
       BI_DATASETS.forEach(d => { d.sync = 'Just now'; d.status = 'ok'; });
       recordBiAudit('Triggered semantic refresh', 'all datasets');
@@ -1479,6 +1574,9 @@
       }
       if (!e.target.closest('.post-actions-wrap')) {
         document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
+      }
+      if (!e.target.closest('.msg-meta-row')) {
+        document.querySelectorAll('.msg-reaction-picker.open').forEach(el => el.classList.remove('open'));
       }
     });
 
@@ -1716,7 +1814,120 @@
       await renderFriends(); showToast('Friend removed.');
     }
 
-    // ================= CHAT =================
+    // ================= CHAT (WITH REACTIONS, FEELINGS & RICH ATTACHMENTS) =================
+    const CHAT_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+    let chatDraftMedia = null;
+    let chatSelectedFeeling = '';
+    let chatMediaRecorder = null;
+    let chatVoiceChunks = [];
+    let localMessageReactions = {};
+
+    function toggleChatFeelingPicker() {
+      document.getElementById('chatFeelingPicker')?.classList.toggle('open');
+    }
+
+    function selectChatFeeling(feeling) {
+      chatSelectedFeeling = feeling;
+      document.getElementById('chatFeelingPicker')?.classList.remove('open');
+      renderChatDraftBar();
+    }
+
+    function handleChatFile(e, type) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const maxMB = type === 'video' ? 100 : (type === 'photo' ? 25 : 50);
+      if (file.size > maxMB * 1024 * 1024) {
+        e.target.value = '';
+        return showToast(`File too large. Max for ${type} is ${maxMB} MB.`);
+      }
+      chatDraftMedia = { type, file, name: file.name || `${type}-${Date.now()}` };
+      renderChatDraftBar();
+    }
+
+    async function toggleChatVoiceRecording() {
+      const btn = document.getElementById('chatVoiceBtn');
+      if (chatMediaRecorder && chatMediaRecorder.state === 'recording') {
+        chatMediaRecorder.stop();
+        btn.classList.remove('recording');
+        btn.textContent = '🎤 Voice';
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        return showToast('Voice recording not supported here.');
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chatVoiceChunks = [];
+        const opts = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 }
+          : undefined;
+        chatMediaRecorder = opts ? new MediaRecorder(stream, opts) : new MediaRecorder(stream);
+        chatMediaRecorder.ondataavailable = ev => { if (ev.data.size) chatVoiceChunks.push(ev.data); };
+        chatMediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(chatVoiceChunks, { type: chatMediaRecorder.mimeType || 'audio/webm' });
+          chatVoiceChunks = [];
+          chatDraftMedia = { type: 'voice', file: blob, name: `voice-${Date.now()}.webm` };
+          renderChatDraftBar();
+          showToast('Voice note ready to send!');
+        };
+        chatMediaRecorder.start();
+        btn.classList.add('recording');
+        btn.textContent = '⏹ Stop';
+      } catch {
+        showToast('Microphone permission denied.');
+      }
+    }
+
+    function renderChatDraftBar() {
+      const bar = document.getElementById('chatDraftBar');
+      const label = document.getElementById('chatDraftLabel');
+      const parts = [];
+      if (chatSelectedFeeling) parts.push(`Feeling: ${chatSelectedFeeling}`);
+      if (chatDraftMedia) parts.push(`${chatDraftMedia.type.toUpperCase()}: ${chatDraftMedia.name}`);
+      if (!parts.length) {
+        bar?.classList.remove('show');
+        return;
+      }
+      label.textContent = parts.join(' • ');
+      bar?.classList.add('show');
+    }
+
+    function clearChatDraft() {
+      chatDraftMedia = null;
+      chatSelectedFeeling = '';
+      ['chatPhotoInput', 'chatVideoInput', 'chatMusicInput', 'chatDocInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      renderChatDraftBar();
+    }
+
+    function toggleMsgReactionPicker(msgId, e) {
+      e?.stopPropagation();
+      document.querySelectorAll('.msg-reaction-picker.open').forEach(el => {
+        if (el.id !== 'mrp-' + msgId) el.classList.remove('open');
+      });
+      document.getElementById('mrp-' + msgId)?.classList.toggle('open');
+    }
+
+    function reactToMessage(msgId, emoji) {
+      if (!localMessageReactions[msgId]) localMessageReactions[msgId] = {};
+      localMessageReactions[msgId][emoji] = (localMessageReactions[msgId][emoji] || 0) + 1;
+      document.getElementById('mrp-' + msgId)?.classList.remove('open');
+      renderChatList(chatMessagesCache);
+    }
+
+    function renderChatMedia(m) {
+      if (!m.media_url) return '';
+      const url = escapeHtml(m.media_url);
+      const name = escapeHtml(m.media_name || m.media_type || 'attachment');
+      if (m.media_type === 'photo') return `<div class="msg-media"><img src="${url}" alt="${name}" /></div>`;
+      if (m.media_type === 'video') return `<div class="msg-media"><video src="${url}" controls playsinline preload="metadata"></video></div>`;
+      if (m.media_type === 'music' || m.media_type === 'voice') return `<div class="msg-media"><audio src="${url}" controls preload="metadata"></audio></div>`;
+      return `<a class="msg-doc-link" href="${url}" target="_blank" rel="noopener" download="${name}">📄 ${name}</a>`;
+    }
+
     function openChat(peer) {
       activeChatPeer = typeof peer === 'string' ? { id: 'community', name: peer } : peer;
       document.getElementById('chatUser').textContent = activeChatPeer.name;
@@ -1738,12 +1949,31 @@
       box.innerHTML = chatMessagesCache.map(m => {
         const isOut = m.sender_id === currentUser?.id;
         const label = receiptLabel(m);
-        return `<div class="msg-row ${isOut ? 'out' : 'in'}"><div class="msg ${isOut ? 'out' : 'in'}">${m.body}</div><span class="msg-receipt ${label === 'Read' ? 'read' : ''}">${label}</span></div>`;
+        const feelingHtml = m.feeling ? `<div class="msg-feeling-tag">Feeling ${escapeHtml(m.feeling)}</div><br/>` : '';
+        const rxMap = localMessageReactions[m.id] || {};
+        const rxPills = Object.entries(rxMap)
+          .map(([em, count]) => `<span class="msg-reaction-pill" onclick="reactToMessage('${m.id}', '${em}')">${em} ${count}</span>`)
+          .join('');
+        return `
+          <div class="msg-row ${isOut ? 'out' : 'in'}">
+            <div class="msg ${isOut ? 'out' : 'in'}">
+              ${feelingHtml}${escapeHtml(m.body || '')}
+              ${renderChatMedia(m)}
+            </div>
+            <div class="msg-meta-row">
+              <button type="button" class="msg-react-trigger" onclick="toggleMsgReactionPicker('${m.id}', event)">☺ React</button>
+              <div class="msg-reactions-bar">${rxPills}</div>
+              <span class="msg-receipt ${label === 'Read' ? 'read' : ''}">${label}</span>
+              <div class="msg-reaction-picker" id="mrp-${m.id}">
+                ${CHAT_REACTIONS.map(em => `<button type="button" onclick="reactToMessage('${m.id}', '${em}')">${em}</button>`).join('')}
+              </div>
+            </div>
+          </div>`;
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
     function renderDemoChat() {
-      renderChatList([{ id: '1', sender_id: 'other', body: 'Hey! Welcome to LeafSocial.', delivered_at: new Date().toISOString(), read_at: new Date().toISOString() }]);
+      renderChatList([{ id: '1', sender_id: 'other', body: 'Hey! Welcome to LeafSocial.', feeling: '😊 Happy', delivered_at: new Date().toISOString(), read_at: new Date().toISOString() }]);
     }
     async function loadChatMessages() {
       let data = [];
@@ -1779,19 +2009,55 @@
         }).subscribe();
     }
     async function sendChat() {
-      const input = document.getElementById('chatInput'); const text = input.value.trim(); if (!text) return;
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text && !chatDraftMedia && !chatSelectedFeeling) return;
       input.value = '';
+
+      let mediaUrl = null, mediaType = null, mediaName = null;
+      if (chatDraftMedia?.file) {
+        mediaType = chatDraftMedia.type;
+        mediaName = chatDraftMedia.name;
+        if (sb) {
+          if (navigator.onLine === false) return showToast('You appear to be offline.');
+          const ext = (mediaName.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
+          const path = `${currentUser.id}/chat-${Date.now()}.${ext}`;
+          const upErr = await uploadMediaWithRetry('leafsocial-media', path, chatDraftMedia.file, buildStorageUploadOptions(chatDraftMedia.file));
+          if (upErr) return showToast('Chat upload failed: ' + upErr.message);
+          mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+        } else {
+          mediaUrl = URL.createObjectURL(chatDraftMedia.file);
+        }
+      }
+
+      const feeling = chatSelectedFeeling || null;
+      clearChatDraft();
+
       if (sb) {
         const basePayload = { sender_id: currentUser.id, recipient_name: activeChatPeer.name, body: text };
-        const fullPayload = supportsRecipientIdColumn ? { ...basePayload, recipient_id: activeChatPeer.id === 'community' ? null : activeChatPeer.id, delivered_at: activeChatPeer.id !== 'community' && isPeerOnline(activeChatPeer.id) ? new Date().toISOString() : null } : basePayload;
+        const fullPayload = {
+          ...basePayload,
+          ...(supportsRecipientIdColumn ? { recipient_id: activeChatPeer.id === 'community' ? null : activeChatPeer.id } : {}),
+          delivered_at: activeChatPeer.id !== 'community' && isPeerOnline(activeChatPeer.id) ? new Date().toISOString() : null,
+          feeling, media_url: mediaUrl, media_type: mediaType, media_name: mediaName
+        };
         let { error } = await sb.from('messages').insert(fullPayload);
-        if (error && /recipient_id|delivered_at/i.test(error.message || '')) { supportsRecipientIdColumn = false; error = (await sb.from('messages').insert(basePayload)).error; }
+        if (error && /feeling|media_|recipient_id|delivered_at/i.test(error.message || '')) {
+          error = (await sb.from('messages').insert(basePayload)).error;
+        }
         if (error) return showToast(error.message);
-        await loadChatMessages(); return;
+        await loadChatMessages();
+        return;
       }
+
       const now = new Date().toISOString();
-      const newMsg = { id: 'm-' + Date.now(), sender_id: currentUser.id, body: text, delivered_at: null, read_at: null };
-      chatMessagesCache.push(newMsg); renderChatList(chatMessagesCache);
+      const newMsg = {
+        id: 'm-' + Date.now(), sender_id: currentUser.id, body: text, feeling,
+        media_url: mediaUrl, media_type: mediaType, media_name: mediaName,
+        delivered_at: null, read_at: null
+      };
+      chatMessagesCache.push(newMsg);
+      renderChatList(chatMessagesCache);
       setTimeout(() => { newMsg.delivered_at = now; renderChatList(chatMessagesCache); }, 500);
       setTimeout(() => { newMsg.read_at = now; renderChatList(chatMessagesCache); }, 1600);
     }
