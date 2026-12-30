@@ -203,7 +203,6 @@
     .post-audio-box audio { width: 100%; height: 36px; }
     .media-fallback-link { font-size: 12.5px; font-weight: 600; color: var(--green-dark); text-decoration: underline; }
 
-    /* Post & Story owner menu (Edit / Delete in one dropdown) */
     .owner-menu-wrap { position: relative; display: inline-flex; align-items: center; }
     .owner-menu-btn {
       border: none; background: transparent; color: var(--text-muted);
@@ -227,7 +226,6 @@
     .owner-menu-item.danger { color: #b91c1c; border-top: 1px solid #f0f2f5; }
     .owner-menu-item.danger:hover { background: #fee2e2; }
 
-    /* Story viewer top-right controls */
     .story-top-actions { display: flex; align-items: center; gap: 6px; }
     .story-top-actions .owner-menu-btn {
       background: rgba(0, 0, 0, 0.35); color: #fff; width: 34px; height: 34px;
@@ -244,7 +242,6 @@
     .post-btn { display: flex; align-items: center; justify-content: center; gap: 6px; border: none; background: transparent; padding: 8px; border-radius: 6px; font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
     .post-btn:hover, .post-btn.reacted { background: var(--green-soft); color: var(--green-dark); }
 
-    /* Unified Emoji / Feeling / Reaction Single-Icon Picker */
     .unified-emoji-wrap { position: relative; display: inline-flex; align-items: center; }
     .unified-emoji-btn {
       display: inline-flex; align-items: center; justify-content: center;
@@ -410,7 +407,6 @@
     }
     .msg-reaction-pill.mine { border-color: var(--green-dark); background: var(--green-tint); color: var(--green-dark); }
 
-    /* Single dropdown menu for Edit & Delete */
     .msg-menu-wrap { position: relative; display: inline-flex; align-items: center; }
     .msg-menu-btn {
       border: none; background: transparent; font-size: 14px; line-height: 1; font-weight: 700;
@@ -1225,6 +1221,7 @@
     let posts = [];
     let feedLoading = false;
     let chatMessagesCache = [];
+    let unreadMessageCount = 0;
     let shieldState = { two_fa_enabled: true, encrypted_chat: true, anti_spam: true, public_discovery: false };
     let activeProfileModalUserId = null;
     let activeProfileModalTab = 'all';
@@ -1554,6 +1551,7 @@
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
 
+      requestNotificationPermission();
       await loadProfilesAndStories();
       await setupRealtimePresence();
       await loadFeedFromSupabase();
@@ -2074,6 +2072,27 @@
     let chatVoiceChunks = [];
     let messageReactionsByMsg = {};
 
+    function updateUnreadBadge() {
+      const badge = document.getElementById('navUnreadBadge');
+      if (!badge) return;
+      badge.textContent = unreadMessageCount > 99 ? '99+' : String(unreadMessageCount);
+      badge.classList.toggle('show', unreadMessageCount > 0);
+    }
+
+    function showBrowserMessageAlert(senderName, bodyText) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      new Notification(`New message from ${senderName}`, {
+        body: bodyText || 'Come online to check your messages on LeafSocial.',
+        tag: 'leafsocial-msg'
+      });
+    }
+
+    function requestNotificationPermission() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
+
     async function loadMessageReactions(messageIds) {
       messageReactionsByMsg = {};
       if (!messageIds.length) return;
@@ -2269,6 +2288,8 @@
 
     function openChat(peer) {
       activeChatPeer = typeof peer === 'string' ? { id: 'community', name: peer } : peer;
+      unreadMessageCount = 0;
+      updateUnreadBadge();
       document.getElementById('chatUser').textContent = activeChatPeer.name;
       document.getElementById('chatPresenceSub').textContent = activeChatPeer.id === 'community' ? 'Public room' : (isPeerOnline(activeChatPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeChatPeer.id]));
       document.getElementById('chatPopup').classList.add('open');
@@ -2362,11 +2383,31 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async payload => {
           const row = payload.new || payload.old;
           if (!row) return;
-          const matchesActive = activeChatPeer.id === 'community' ? row.recipient_name === 'Community Chat' : (row.sender_id === activeChatPeer.id || row.recipient_id === activeChatPeer.id || row.recipient_name === activeChatPeer.name);
+
+          const chatIsOpen = document.getElementById('chatPopup').classList.contains('open');
+          const matchesActive = activeChatPeer.id === 'community'
+            ? row.recipient_name === 'Community Chat'
+            : (row.sender_id === activeChatPeer.id || row.recipient_id === activeChatPeer.id || row.recipient_name === activeChatPeer.name);
+
           if (payload.eventType === 'INSERT' && row.recipient_id === currentUser.id && row.sender_id !== currentUser.id) {
-            await sb.from('messages').update({ delivered_at: new Date().toISOString() }).eq('id', row.id).catch(() => {});
+            await sb.from('messages')
+              .update({ delivered_at: new Date().toISOString() })
+              .eq('id', row.id)
+              .catch(() => {});
+
+            if (!chatIsOpen || !matchesActive) {
+              unreadMessageCount += 1;
+              updateUnreadBadge();
+              const sender = liveProfiles.find(p => p.id === row.sender_id);
+              const senderName = sender?.full_name || 'A member';
+              showToast(`New message from ${senderName}`);
+              showBrowserMessageAlert(senderName, row.body);
+            }
           }
-          if (matchesActive && document.getElementById('chatPopup').classList.contains('open')) await loadChatMessages();
+
+          if (matchesActive && chatIsOpen) {
+            await loadChatMessages();
+          }
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, async () => {
           if (document.getElementById('chatPopup').classList.contains('open')) await loadChatMessages();
@@ -2528,11 +2569,28 @@
       liveProfiles = profiles || []; lastSeenMap = {};
       liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
       const profileMap = Object.fromEntries(liveProfiles.map(p => [p.id, p]));
-      const { data: stories } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(30);
-      const now = Date.now();
-      (stories || []).filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : new Date(s.created_at).getTime() + STORY_TTL_MS) > now).forEach(s => {
-        const ownerId = s.user_id || s.author_id; const prof = profileMap[ownerId] || {}; const author = s.author_name || prof.full_name || 'Member';
-        storiesData.push({ id: s.id, author_id: ownerId, author, initials: getInitials(author), avatar_url: prof.avatar_url || null, heading: s.heading || s.caption || '', caption: s.subheading || s.caption || '', media_url: s.media_url || s.image_url || null, media_type: s.media_type || 'image', expires_at: s.expires_at || (s.created_at ? new Date(new Date(s.created_at).getTime() + STORY_TTL_MS).toISOString() : null), bg: s.bg_gradient || 'linear-gradient(160deg, #0b4628, #40916c)' });
+      const { data: stories, error: storiesError } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(30);
+      if (storiesError) {
+        console.error('Stories load error:', storiesError);
+        showToast('Stories load error: ' + storiesError.message);
+      }
+      (stories || []).forEach(s => {
+        const ownerId = s.user_id || s.author_id;
+        const prof = profileMap[ownerId] || {};
+        const author = s.author_name || prof.full_name || 'Member';
+        storiesData.push({
+          id: s.id,
+          author_id: ownerId,
+          author,
+          initials: getInitials(author),
+          avatar_url: prof.avatar_url || null,
+          heading: s.heading || s.caption || '',
+          caption: s.subheading || s.caption || '',
+          media_url: s.media_url || s.image_url || null,
+          media_type: s.media_type || 'image',
+          expires_at: s.expires_at || (s.created_at ? new Date(new Date(s.created_at).getTime() + STORY_TTL_MS).toISOString() : null),
+          bg: s.bg_gradient || 'linear-gradient(160deg, #0b4628, #40916c)'
+        });
       });
       renderRightContacts(); renderStoriesRow();
     }
@@ -2620,7 +2678,6 @@
         }
 
         const rows = data || [];
-        // Guard against transient empty reads when local optimistic posts already exist
         if (!rows.length && posts.some(p => String(p.id).startsWith('temp-'))) {
           return;
         }
@@ -2671,13 +2728,11 @@
           };
         });
 
-        // Never wipe a non-empty feed with an empty read
         if (mapped.length === 0 && posts.length > 0) {
           console.warn('Supabase returned 0 posts; keeping existing feed.');
           return;
         }
 
-        // Preserve any newly-inserted post not yet visible in the SELECT response
         const fetchedIds = new Set(mapped.map(p => String(p.id)));
         const keepLocal = posts.filter(p => !fetchedIds.has(String(p.id)) && p.author_id === currentUser?.id);
         posts = [...keepLocal, ...mapped];
@@ -2792,7 +2847,6 @@
 
       if (error) return showToast('Post failed: ' + error.message);
 
-      // Immediately prepend the confirmed DB row so it never disappears
       posts.unshift({
         id: inserted.id,
         author_id: inserted.author_id,
