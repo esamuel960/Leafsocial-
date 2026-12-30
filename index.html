@@ -1223,6 +1223,7 @@
     let lastSeenMap = {};
     let friendshipMap = {};
     let posts = [];
+    let feedLoading = false;
     let chatMessagesCache = [];
     let shieldState = { two_fa_enabled: true, encrypted_chat: true, anti_spam: true, public_discovery: false };
     let activeProfileModalUserId = null;
@@ -1559,6 +1560,11 @@
       await loadPowerBiSummary();
       await loadShieldSettings();
       subscribeRealtimeMessages();
+      sb.channel('leafsocial-posts-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => {
+          loadFeedFromSupabase(true);
+        })
+        .subscribe();
       await renderFriends();
       renderGroups();
       renderCommunity();
@@ -2597,71 +2603,79 @@
     function prevStory() { if (activeStoryIndex > 0) { activeStoryIndex--; renderStorySlide(); } }
     function toggleStoryPause() { storyPaused = !storyPaused; document.getElementById('storyPauseBtn').textContent = storyPaused ? 'Resume' : 'Pause'; }
 
-    async function loadFeedFromSupabase() {
-      const { data, error } = await sb
-        .from('posts')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(100);
+    async function loadFeedFromSupabase(preserveOnError = true) {
+      if (feedLoading) return;
+      feedLoading = true;
+      try {
+        const { data, error } = await sb
+          .from('posts')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
 
-      if (error) {
-        console.error('Feed load error:', error);
-        showToast(`Feed error: ${error.message}`);
-        return;
+        if (error) {
+          console.error('Feed load error:', error);
+          if (!preserveOnError || !posts.length) showToast(`Feed error: ${error.message}`);
+          return;
+        }
+
+        const rows = data || [];
+        // Guard against transient empty reads when local optimistic posts already exist
+        if (!rows.length && posts.some(p => String(p.id).startsWith('temp-'))) {
+          return;
+        }
+
+        const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
+        const [{ data: rData }, { data: cData }] = await Promise.all([
+          sb.from('post_reactions').select('post_id, user_id, reaction'),
+          sb.from('post_comments').select('post_id, author_id, body, created_at').order('created_at', { ascending: true })
+        ]);
+        const reactionRows = rData || [];
+        const commentRows = cData || [];
+
+        posts = rows.map(r => {
+          const ownerId = r.author_id || r.user_id;
+          const authorName = profileMap[ownerId]?.full_name || (ownerId === currentUser?.id ? currentUser.name : 'Member');
+          const rxCounts = defaultReactionCounts();
+          let userReaction = null;
+
+          reactionRows
+            .filter(x => x.post_id === r.id)
+            .forEach(x => {
+              if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
+              if (x.user_id === currentUser?.id) userReaction = x.reaction;
+            });
+
+          const postComments = commentRows
+            .filter(c => c.post_id === r.id)
+            .map(c => {
+              const cName = profileMap[c.author_id]?.full_name || (c.author_id === currentUser?.id ? currentUser.name : 'Member');
+              return `<strong>${escapeHtml(cName)}:</strong> ${escapeHtml(c.body)}`;
+            });
+
+          return {
+            id: r.id,
+            author_id: ownerId,
+            author: authorName,
+            initials: getInitials(authorName),
+            time: r.created_at ? new Date(r.created_at).toLocaleString() : 'Just now',
+            raw_body: r.body || '',
+            body: r.title ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}` : escapeHtml(r.body || ''),
+            edited_at: r.updated_at && r.updated_at !== r.created_at ? r.updated_at : null,
+            media_url: r.media_url || null,
+            media_type: r.media_type || null,
+            media_name: r.media_name || null,
+            reactions: rxCounts,
+            userReaction,
+            comments: postComments
+          };
+        });
+
+        renderPosts();
+        renderBiSuite();
+      } finally {
+        feedLoading = false;
       }
-
-      const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
-      const rows = data || [];
-
-      const { data: rData } = await sb.from('post_reactions').select('post_id, user_id, reaction');
-      const reactionRows = rData || [];
-
-      const { data: cData } = await sb
-        .from('post_comments')
-        .select('post_id, author_id, body, created_at')
-        .order('created_at', { ascending: true });
-      const commentRows = cData || [];
-
-      posts = rows.map(r => {
-        const ownerId = r.author_id || r.user_id;
-        const authorName = profileMap[ownerId]?.full_name || (ownerId === currentUser?.id ? currentUser.name : 'Member');
-        const rxCounts = defaultReactionCounts();
-        let userReaction = null;
-
-        reactionRows
-          .filter(x => x.post_id === r.id)
-          .forEach(x => {
-            if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
-            if (x.user_id === currentUser?.id) userReaction = x.reaction;
-          });
-
-        const postComments = commentRows
-          .filter(c => c.post_id === r.id)
-          .map(c => {
-            const cName = profileMap[c.author_id]?.full_name || (c.author_id === currentUser?.id ? currentUser.name : 'Member');
-            return `<strong>${escapeHtml(cName)}:</strong> ${escapeHtml(c.body)}`;
-          });
-
-        return {
-          id: r.id,
-          author_id: ownerId,
-          author: authorName,
-          initials: getInitials(authorName),
-          time: r.created_at ? new Date(r.created_at).toLocaleString() : 'Just now',
-          raw_body: r.body || '',
-          body: r.title ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}` : escapeHtml(r.body || ''),
-          edited_at: r.updated_at && r.updated_at !== r.created_at ? r.updated_at : null,
-          media_url: r.media_url || null,
-          media_type: r.media_type || null,
-          media_name: r.media_name || null,
-          reactions: rxCounts,
-          userReaction,
-          comments: postComments
-        };
-      });
-
-      renderPosts();
-      renderBiSuite();
     }
 
     function renderPostMedia(post) {
@@ -2733,20 +2747,63 @@
     }
 
     async function createPost() {
-      const input = document.getElementById('postInput'); const text = input.value.trim(); if (!text && !draftMedia) return showToast('Add text or media first.');
-      let mediaUrl = draftMedia?.url || null, mediaType = draftMedia?.type || null, mediaName = draftMedia?.name || null;
+      const input = document.getElementById('postInput');
+      const text = input.value.trim();
+      if (!text && !draftMedia) return showToast('Add text or media first.');
+
+      let mediaUrl = draftMedia?.url || null;
+      let mediaType = draftMedia?.type || null;
+      let mediaName = draftMedia?.name || null;
+
       if (draftMedia?.file) {
         if (navigator.onLine === false) return showToast('You appear to be offline. Reconnect and retry.');
         await sb.auth.getSession().catch(() => {});
         const ext = (draftMedia.name.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
         const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
         const upErr = await uploadMediaWithRetry('leafsocial-media', path, draftMedia.file, buildStorageUploadOptions(draftMedia.file));
-        if (upErr) return showToast('Upload failed (check 4G/CORS/bucket): ' + upErr.message);
+        if (upErr) return showToast('Upload failed: ' + upErr.message);
         mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
       }
-      const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text, media_url: mediaUrl, media_type: mediaType, media_name: mediaName });
+
+      const { data: inserted, error } = await sb
+        .from('posts')
+        .insert({
+          author_id: currentUser.id,
+          source: 'feed',
+          status: 'published',
+          body: text,
+          media_url: mediaUrl,
+          media_type: mediaType,
+          media_name: mediaName
+        })
+        .select('*')
+        .single();
+
       if (error) return showToast('Post failed: ' + error.message);
-      input.value = ''; clearComposerMedia(); await loadFeedFromSupabase(); await loadPowerBiSummary(); showToast('Posted!');
+
+      // Immediately prepend the confirmed DB row so it never disappears
+      posts.unshift({
+        id: inserted.id,
+        author_id: inserted.author_id,
+        author: currentUser.name,
+        initials: getInitials(currentUser.name),
+        time: inserted.created_at ? new Date(inserted.created_at).toLocaleString() : 'Just now',
+        raw_body: inserted.body || '',
+        body: escapeHtml(inserted.body || ''),
+        edited_at: null,
+        media_url: inserted.media_url || null,
+        media_type: inserted.media_type || null,
+        media_name: inserted.media_name || null,
+        reactions: defaultReactionCounts(),
+        userReaction: null,
+        comments: []
+      });
+
+      input.value = '';
+      clearComposerMedia();
+      renderPosts();
+      renderBiSuite();
+      showToast('Posted!');
     }
 
     async function publishFromStudio(status) {
