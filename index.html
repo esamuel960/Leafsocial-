@@ -875,7 +875,7 @@
     let activeSharePost = null;
 
     // Composer media + voice note state
-    let draftMedia = null; // { type: 'photo'|'video'|'music'|'voice', file: File|Blob, url: string, name: string }
+    let draftMedia = null; // { type: 'photo'|'video'|'music'|'voice', file: File|Blob, url: string|null, name: string }
     let mediaRecorder = null;
     let voiceChunks = [];
 
@@ -1495,8 +1495,26 @@
     function handleComposerFile(e, type) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      draftMedia = { type, file, url, name: file.name };
+
+      // Hard size guard to stop low-memory crashes on mobile browsers
+      const maxMB = type === 'video' ? 25 : (type === 'photo' ? 10 : 15);
+      if (file.size > maxMB * 1024 * 1024) {
+        e.target.value = '';
+        return showToast(`File too large (${(file.size / 1048576).toFixed(1)} MB). Max for ${type} is ${maxMB} MB.`);
+      }
+
+      // Revoke any previous preview URL immediately to free RAM
+      if (draftMedia?.url && draftMedia.url.startsWith('blob:')) {
+        URL.revokeObjectURL(draftMedia.url);
+      }
+
+      // Do NOT create a blob URL for the preview—just keep the file reference & metadata
+      draftMedia = {
+        type,
+        file,
+        url: null,
+        name: file.name || `${type}-${Date.now()}`
+      };
       renderComposerDraft();
     }
 
@@ -1514,13 +1532,20 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
+        // Lower bitrate keeps voice note blobs very small
+        const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 }
+          : undefined;
+        mediaRecorder = options ? new MediaRecorder(stream, options) : new MediaRecorder(stream);
         mediaRecorder.ondataavailable = ev => { if (ev.data.size) voiceChunks.push(ev.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
           const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-          const url = URL.createObjectURL(blob);
-          draftMedia = { type: 'voice', file: blob, url, name: `voice-note-${Date.now()}.webm` };
+          voiceChunks = []; // Free chunk array right away
+          if (draftMedia?.url && draftMedia.url.startsWith('blob:')) {
+            URL.revokeObjectURL(draftMedia.url);
+          }
+          draftMedia = { type: 'voice', file: blob, url: null, name: `voice-note-${Date.now()}.webm` };
           renderComposerDraft();
           showToast('Voice note ready to post!');
         };
@@ -1543,6 +1568,9 @@
     }
 
     function clearComposerMedia() {
+      if (draftMedia?.url && draftMedia.url.startsWith('blob:')) {
+        URL.revokeObjectURL(draftMedia.url);
+      }
       draftMedia = null;
       ['composerPhotoInput', 'composerVideoInput', 'composerMusicInput', 'composerVoiceInput'].forEach(id => {
         const el = document.getElementById(id);
@@ -1955,6 +1983,7 @@
         });
         if (upErr) return showToast('Upload failed: ' + upErr.message);
         mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+        mediaFile = null; // Free file from RAM after upload
       }
 
       if (sb) {
