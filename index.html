@@ -203,6 +203,38 @@
     .post-audio-box audio { width: 100%; height: 36px; }
     .media-fallback-link { font-size: 12.5px; font-weight: 600; color: var(--green-dark); text-decoration: underline; }
 
+    /* Post & Story owner menu (Edit / Delete in one dropdown) */
+    .owner-menu-wrap { position: relative; display: inline-flex; align-items: center; }
+    .owner-menu-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 18px; line-height: 1; font-weight: 700; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .owner-menu-btn:hover { background: var(--green-tint); color: var(--green-dark); }
+    .owner-menu-dropdown {
+      display: none; position: absolute; top: 34px; right: 0; min-width: 126px;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18); z-index: 80; overflow: hidden;
+      flex-direction: column;
+    }
+    .owner-menu-dropdown.open { display: flex; }
+    .owner-menu-item {
+      border: none; background: #fff; color: var(--text); text-align: left;
+      padding: 9px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .owner-menu-item:hover { background: var(--green-soft); color: var(--green-dark); }
+    .owner-menu-item.danger { color: #b91c1c; border-top: 1px solid #f0f2f5; }
+    .owner-menu-item.danger:hover { background: #fee2e2; }
+
+    /* Story viewer top-right controls */
+    .story-top-actions { display: flex; align-items: center; gap: 6px; }
+    .story-top-actions .owner-menu-btn {
+      background: rgba(0, 0, 0, 0.35); color: #fff; width: 34px; height: 34px;
+    }
+    .story-top-actions .owner-menu-btn:hover { background: rgba(0, 0, 0, 0.55); color: #fff; }
+    .post-edited-tag { font-size: 11px; color: var(--text-muted); font-style: italic; margin-left: 6px; }
+
     .post-stats { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--text-muted); padding-bottom: 8px; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; }
     .reaction-summary { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .reaction-pill { display: inline-flex; align-items: center; gap: 3px; background: var(--bg); padding: 2px 7px; border-radius: 999px; font-size: 12px; color: var(--text); font-weight: 600; }
@@ -1075,9 +1107,21 @@
         <div class="story-top-bar">
           <div class="story-meta">
             <div class="story-badge" id="storyAvatar">LS</div>
-            <div><strong id="storyAuthor" style="display:block; font-size:14px;">LeafSocial</strong><span id="storyTime" style="font-size:12px;">Just now</span></div>
+            <div>
+              <strong id="storyAuthor" style="display:block; font-size:14px;">LeafSocial</strong>
+              <span id="storyTime" style="font-size:12px;">Just now</span>
+            </div>
           </div>
-          <button class="story-close" onclick="closeStory()">&times;</button>
+          <div class="story-top-actions">
+            <div class="owner-menu-wrap" id="storyOwnerMenuWrap" style="display:none;">
+              <button type="button" class="owner-menu-btn" title="Story options" onclick="toggleOwnerMenu('storyMenuDropdown', event)">⋯</button>
+              <div class="owner-menu-dropdown" id="storyMenuDropdown">
+                <button type="button" class="owner-menu-item" onclick="editActiveStory()">✏️ Edit Story</button>
+                <button type="button" class="owner-menu-item danger" onclick="deleteActiveStory()">🗑️ Delete Story</button>
+              </div>
+            </div>
+            <button class="story-close" onclick="closeStory()">&times;</button>
+          </div>
         </div>
       </div>
       <div class="story-body"><h3 id="storyHeading"></h3><p id="storyCaption"></p></div>
@@ -1159,9 +1203,14 @@
 
     const AUTH_KEY = 'leafsocial_demo_user';
     const DEMO_CHAT_KEY = 'leafsocial_demo_messages_v1';
+    const DEMO_POSTS_KEY = 'leafsocial_demo_posts_v1';
+    const DEMO_STORIES_KEY = 'leafsocial_demo_stories_v1';
     const STORY_TTL_MS = 24 * 60 * 60 * 1000;
     const MAX_STORY_VIDEO_SECONDS = 180;
     const VOICE_WAVE_SVG = `<svg class="voice-wave-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5c-2.9 0-5 2.1-5 5 0 1.4-.5 2.4-1.3 3.4-.5.6-.3 1.4.5 1.6l.8.2v2.1c0 1.3 1 2.3 2.3 2.3H11v2.2"/><path d="M15.5 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M18.6 7a7.5 7.5 0 0 1 0 10"/></svg>`;
+
+    const demoSessionPostMedia = {};
+    const demoSessionStoryMedia = {};
 
     const REACTIONS = [
       { key: 'like', emoji: '👍', label: 'Like' },
@@ -1251,6 +1300,193 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3600);
     };
+
+    function toggleOwnerMenu(menuId, e) {
+      e?.stopPropagation();
+      document.querySelectorAll('.owner-menu-dropdown.open').forEach(el => {
+        if (el.id !== menuId) el.classList.remove('open');
+      });
+      document.getElementById(menuId)?.classList.toggle('open');
+    }
+
+    // ================= DEMO PERSISTENCE (POSTS & 24H STORIES) =================
+    function saveDemoPosts() {
+      try {
+        const clean = posts.map(p => {
+          const copy = { ...p, media_file: null };
+          if (copy.media_url && copy.media_url.startsWith('blob:')) {
+            demoSessionPostMedia[copy.id] = copy.media_url;
+            copy.media_url = null;
+          }
+          return copy;
+        });
+        localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(clean));
+      } catch {
+        try {
+          const slim = posts.slice(0, 30).map(p => ({ ...p, media_url: null, media_file: null }));
+          localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(slim));
+        } catch {}
+      }
+    }
+
+    function loadDemoPosts() {
+      try {
+        const raw = localStorage.getItem(DEMO_POSTS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        posts = (Array.isArray(parsed) ? parsed : []).map(p => ({
+          ...p,
+          media_url: demoSessionPostMedia[p.id] || p.media_url || null
+        }));
+      } catch {}
+    }
+
+    function saveDemoStories() {
+      try {
+        const now = Date.now();
+        const active = storiesData.filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : now + STORY_TTL_MS) > now);
+        const clean = active.map(s => {
+          const copy = { ...s };
+          if (copy.media_url && copy.media_url.startsWith('blob:')) {
+            demoSessionStoryMedia[copy.id] = copy.media_url;
+            copy.media_url = null;
+          }
+          return copy;
+        });
+        localStorage.setItem(DEMO_STORIES_KEY, JSON.stringify(clean));
+      } catch {}
+    }
+
+    function loadDemoStories() {
+      try {
+        const raw = localStorage.getItem(DEMO_STORIES_KEY);
+        if (!raw) return;
+        const now = Date.now();
+        const parsed = JSON.parse(raw);
+        (Array.isArray(parsed) ? parsed : [])
+          .filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : 0) > now)
+          .forEach(s => storiesData.push({
+            ...s,
+            media_url: demoSessionStoryMedia[s.id] || s.media_url || null
+          }));
+      } catch {}
+    }
+
+    // ================= POST EDIT & DELETE =================
+    async function editPost(postId) {
+      document.getElementById('pmenu-' + postId)?.classList.remove('open');
+      const p = posts.find(x => String(x.id) === String(postId));
+      if (!p || p.author_id !== currentUser?.id) return;
+
+      const plainBody = (p.raw_body !== undefined ? p.raw_body : (p.body || '').replace(/<[^>]+>/g, ' ')).trim();
+      const newBody = prompt('Edit post text:', plainBody);
+      if (newBody === null) return;
+
+      const cleaned = newBody.trim();
+      if (!cleaned && !p.media_url) return showToast('Post cannot be empty without media.');
+
+      p.raw_body = cleaned;
+      p.body = escapeHtml(cleaned);
+      p.edited_at = new Date().toISOString();
+      renderPosts();
+
+      if (sb) {
+        const { error } = await sb.from('posts')
+          .update({ body: cleaned, updated_at: p.edited_at })
+          .eq('id', postId)
+          .eq('author_id', currentUser.id);
+        if (error) return showToast('Edit failed: ' + error.message);
+        showToast('Post updated!');
+      } else {
+        saveDemoPosts();
+        showToast('Post updated!');
+      }
+    }
+
+    async function deletePost(postId) {
+      document.getElementById('pmenu-' + postId)?.classList.remove('open');
+      const p = posts.find(x => String(x.id) === String(postId));
+      if (!p || p.author_id !== currentUser?.id) return;
+      if (!confirm('Delete this post permanently?')) return;
+
+      if (demoSessionPostMedia[postId]) {
+        URL.revokeObjectURL(demoSessionPostMedia[postId]);
+        delete demoSessionPostMedia[postId];
+      }
+      posts = posts.filter(x => String(x.id) !== String(postId));
+      renderPosts();
+
+      if (sb) {
+        const { error } = await sb.from('posts')
+          .delete()
+          .eq('id', postId)
+          .eq('author_id', currentUser.id);
+        if (error) return showToast('Delete failed: ' + error.message);
+        showToast('Post deleted!');
+      } else {
+        saveDemoPosts();
+        updateDemoBi();
+        showToast('Post deleted!');
+      }
+    }
+
+    // ================= STORY EDIT & DELETE =================
+    async function editActiveStory() {
+      document.getElementById('storyMenuDropdown')?.classList.remove('open');
+      const s = storiesData[activeStoryIndex];
+      if (!s || s.author_id !== currentUser?.id) return;
+
+      storyPaused = true;
+      const newHeading = prompt('Edit story headline:', s.heading || '');
+      if (newHeading === null) { storyPaused = false; return; }
+      const newCaption = prompt('Edit story caption:', s.caption || '');
+      if (newCaption === null) { storyPaused = false; return; }
+
+      s.heading = newHeading.trim();
+      s.caption = newCaption.trim();
+      renderStorySlide();
+      renderStoriesRow();
+
+      if (sb) {
+        const { error } = await sb.from('stories')
+          .update({ heading: s.heading, caption: s.caption })
+          .eq('id', s.id);
+        if (error) showToast('Story edit failed: ' + error.message);
+        else showToast('Story updated!');
+      } else {
+        saveDemoStories();
+        showToast('Story updated!');
+      }
+      storyPaused = false;
+    }
+
+    async function deleteActiveStory() {
+      document.getElementById('storyMenuDropdown')?.classList.remove('open');
+      const s = storiesData[activeStoryIndex];
+      if (!s || s.author_id !== currentUser?.id) return;
+      if (!confirm('Delete this story?')) return;
+
+      if (demoSessionStoryMedia[s.id]) {
+        URL.revokeObjectURL(demoSessionStoryMedia[s.id]);
+        delete demoSessionStoryMedia[s.id];
+      }
+      storiesData.splice(activeStoryIndex, 1);
+
+      if (sb) {
+        const { error } = await sb.from('stories').delete().eq('id', s.id);
+        if (error) return showToast('Story delete failed: ' + error.message);
+      } else {
+        saveDemoStories();
+      }
+
+      renderStoriesRow();
+      if (!storiesData.length) closeStory();
+      else {
+        activeStoryIndex = Math.min(activeStoryIndex, storiesData.length - 1);
+        renderStorySlide();
+      }
+      showToast('Story deleted!');
+    }
 
     function formatLastSeen(iso) {
       if (!iso) return 'Offline';
@@ -1366,6 +1602,7 @@
         await loadShieldSettings();
         subscribeRealtimeMessages();
       } else {
+        loadDemoPosts();
         renderPosts();
         updateDemoBi();
       }
@@ -1654,6 +1891,9 @@
       if (!e.target.closest('.msg-menu-wrap')) {
         document.querySelectorAll('.msg-menu-dropdown.open').forEach(el => el.classList.remove('open'));
       }
+      if (!e.target.closest('.owner-menu-wrap')) {
+        document.querySelectorAll('.owner-menu-dropdown.open').forEach(el => el.classList.remove('open'));
+      }
     });
 
     function renderUsersDrawer() {
@@ -1895,8 +2135,8 @@
     let chatSelectedFeeling = '';
     let chatMediaRecorder = null;
     let chatVoiceChunks = [];
-    let messageReactionsByMsg = {}; // { [messageId]: [{ user_id, emoji }] }
-    const demoSessionMediaUrls = {}; // { [msgId]: blobUrl }
+    let messageReactionsByMsg = {};
+    const demoSessionMediaUrls = {};
 
     function initChatFeelingPicker() {
       const picker = document.getElementById('chatFeelingPicker');
@@ -1921,7 +2161,6 @@
       try {
         localStorage.setItem(DEMO_CHAT_KEY, JSON.stringify(payload));
       } catch {
-        // Low-memory / quota fallback: keep last 25 lightweight messages in localStorage
         try {
           payload.messages = payload.messages.slice(-25).map(m => ({ ...m, media_url: null }));
           localStorage.setItem(DEMO_CHAT_KEY, JSON.stringify(payload));
@@ -2422,7 +2661,7 @@
       if (sb) {
         if (removing) { const { error } = await sb.from('post_reactions').delete().eq('post_id', postId).eq('user_id', currentUser.id); if (error) showToast('Reaction error: ' + error.message); }
         else { const { error } = await sb.from('post_reactions').upsert({ post_id: postId, user_id: currentUser.id, reaction: reactionKey }, { onConflict: 'post_id,user_id' }); if (error) showToast('Reaction error: ' + error.message); }
-      } else updateDemoBi();
+      } else { saveDemoPosts(); updateDemoBi(); }
     }
     function insertCommentEmoji(postId, emoji) { const el = document.getElementById('comment-' + postId); if (!el) return; el.value = (el.value + ' ' + emoji).trim(); el.focus(); }
 
@@ -2482,7 +2721,7 @@
         const now = Date.now();
         (stories || []).filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : new Date(s.created_at).getTime() + STORY_TTL_MS) > now).forEach(s => {
           const ownerId = s.user_id || s.author_id; const prof = profileMap[ownerId] || {}; const author = s.author_name || prof.full_name || 'Member';
-          storiesData.push({ id: s.id, author_id: ownerId, author, initials: getInitials(author), avatar_url: prof.avatar_url || null, heading: s.heading || s.caption || '', caption: s.subheading || s.caption || '', media_url: s.media_url || s.image_url || null, media_type: s.media_type || 'image', bg: s.bg_gradient || 'linear-gradient(160deg, #0b4628, #40916c)' });
+          storiesData.push({ id: s.id, author_id: ownerId, author, initials: getInitials(author), avatar_url: prof.avatar_url || null, heading: s.heading || s.caption || '', caption: s.subheading || s.caption || '', media_url: s.media_url || s.image_url || null, media_type: s.media_type || 'image', expires_at: s.expires_at || (s.created_at ? new Date(new Date(s.created_at).getTime() + STORY_TTL_MS).toISOString() : null), bg: s.bg_gradient || 'linear-gradient(160deg, #0b4628, #40916c)' });
         });
       } else {
         liveProfiles = [
@@ -2490,6 +2729,7 @@
           { id: 'u-2', full_name: 'Tunde Adeyemi', role: 'Analyst', bio: 'Power BI & SQL.' },
           { id: 'u-3', full_name: 'Chidinma Eze', role: 'Member', bio: 'Community host.' }
         ];
+        loadDemoStories();
       }
       renderRightContacts(); renderStoriesRow();
     }
@@ -2515,18 +2755,30 @@
       e.preventDefault();
       const heading = document.getElementById('newStoryHeading').value.trim(); const caption = document.getElementById('newStoryCaption').value.trim(); const file = document.getElementById('newStoryFile').files?.[0];
       let media_url = null, media_type = 'image';
-      if (file && sb) {
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase(); const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
-        const { error } = await sb.storage.from('leafsocial-media').upload(path, file, buildStorageUploadOptions(file));
-        if (error) return showToast(error.message);
-        media_url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+      if (file) {
         media_type = (file.type?.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv|avi)$/i.test(file.name)) ? 'video' : 'image';
+        if (sb) {
+          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase(); const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
+          const { error } = await sb.storage.from('leafsocial-media').upload(path, file, buildStorageUploadOptions(file));
+          if (error) return showToast(error.message);
+          media_url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+        } else {
+          try { media_url = URL.createObjectURL(file); } catch {}
+        }
       }
-      if (sb) { const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url, media_type, image_url: media_url, expires_at: new Date(Date.now() + STORY_TTL_MS).toISOString() }); if (error) return showToast(error.message); }
-      else storiesData.unshift({ author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), heading, caption, media_url, media_type, bg: 'linear-gradient(160deg, #0b4628, #40916c)' });
+      const expiresAt = new Date(Date.now() + STORY_TTL_MS).toISOString();
+      if (sb) {
+        const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url, media_type, image_url: media_url, expires_at: expiresAt });
+        if (error) return showToast(error.message);
+      } else {
+        const storyId = 'st-' + Date.now();
+        if (media_url && media_url.startsWith('blob:')) demoSessionStoryMedia[storyId] = media_url;
+        storiesData.unshift({ id: storyId, author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), heading, caption, media_url, media_type, expires_at: expiresAt, bg: 'linear-gradient(160deg, #0b4628, #40916c)' });
+        saveDemoStories();
+      }
       closeCreateStoryModal(); e.target.reset();
       const hint = document.getElementById('storyFileHint'); if (hint) hint.textContent = '';
-      await loadProfilesAndStories(); showToast('Story shared!');
+      await loadProfilesAndStories(); showToast('Story shared (24h)!');
     }
     function openStory(idx) { activeStoryIndex = idx; storyPaused = false; document.getElementById('storyModal').classList.add('open'); renderStorySlide(); }
     function closeStory() { clearInterval(storyTimer); document.getElementById('storyModal').classList.remove('open'); }
@@ -2539,6 +2791,18 @@
         const img = document.createElement('img'); img.src = s.media_url; img.className = 'story-frame-media'; frame.prepend(img);
         const scrim = document.createElement('div'); scrim.className = 'story-frame-scrim'; frame.appendChild(scrim);
         storyTimer = setInterval(() => { if (storyPaused) return; storyProgress += 1; const fill = document.getElementById('story-fill-' + activeStoryIndex); if (fill) fill.style.width = storyProgress + '%'; if (storyProgress >= 100) nextStory(); }, 50);
+      }
+      const isOwner = s.author_id === currentUser?.id;
+      const menuWrap = document.getElementById('storyOwnerMenuWrap');
+      if (menuWrap) menuWrap.style.display = isOwner ? 'inline-flex' : 'none';
+      const timeEl = document.getElementById('storyTime');
+      if (timeEl) {
+        if (s.expires_at) {
+          const hrsLeft = Math.max(0, Math.ceil((new Date(s.expires_at).getTime() - Date.now()) / 3600000));
+          timeEl.textContent = `${hrsLeft}h left`;
+        } else {
+          timeEl.textContent = '24h story';
+        }
       }
       document.getElementById('storyAuthor').textContent = s.author; document.getElementById('storyHeading').textContent = s.heading; document.getElementById('storyCaption').textContent = s.caption;
       document.getElementById('storyProgressTrack').innerHTML = storiesData.map((_, i) => `<div class="story-progress-seg"><div class="story-progress-fill" id="story-fill-${i}" style="width:${i < activeStoryIndex ? '100%' : '0%'}"></div></div>`).join('');
@@ -2568,7 +2832,9 @@
         return {
           id: r.id, author_id: ownerId, author: authorName, initials: getInitials(authorName),
           time: r.created_at ? new Date(r.created_at).toLocaleString() : 'Just now',
+          raw_body: r.body || '',
           body: r.title ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}` : escapeHtml(r.body || ''),
+          edited_at: r.updated_at && r.updated_at !== r.created_at ? r.updated_at : null,
           media_url: r.media_url || null, media_type: r.media_type || null, media_name: r.media_name || null,
           reactions: rxCounts, userReaction, comments: postComments
         };
@@ -2595,9 +2861,21 @@
       el.innerHTML = posts.map(p => {
         const rx = { ...defaultReactionCounts(), ...(p.reactions || {}) }; const totalRx = totalReactionsCount(p); const activeRx = REACTIONS.find(r => r.key === p.userReaction);
         const summaryChips = REACTIONS.filter(r => (rx[r.key] || 0) > 0).map(r => `<span class="reaction-pill">${r.emoji} ${rx[r.key]}</span>`).join('');
+        const editedBadge = p.edited_at ? '<span class="post-edited-tag">(edited)</span>' : '';
+        const ownerMenu = p.author_id === currentUser?.id ? `
+          <div class="owner-menu-wrap">
+            <button type="button" class="owner-menu-btn" title="Post options" onclick="toggleOwnerMenu('pmenu-${p.id}', event)">⋯</button>
+            <div class="owner-menu-dropdown" id="pmenu-${p.id}">
+              <button type="button" class="owner-menu-item" onclick="editPost('${p.id}')">✏️ Edit</button>
+              <button type="button" class="owner-menu-item danger" onclick="deletePost('${p.id}')">🗑️ Delete</button>
+            </div>
+          </div>` : '';
         return `
           <article class="card">
-            <div class="post-header"><div class="post-author" style="cursor:pointer;" onclick="openUserProfile('${p.author_id}')"><div class="avatar">${p.initials}</div><div><strong>${p.author}</strong><span>${p.time}</span></div></div></div>
+            <div class="post-header">
+              <div class="post-author" style="cursor:pointer;" onclick="openUserProfile('${p.author_id}')"><div class="avatar">${p.initials}</div><div><strong>${p.author}</strong><span>${p.time}${editedBadge}</span></div></div>
+              ${ownerMenu}
+            </div>
             ${p.body ? `<div class="post-body">${p.body}</div>` : ''}
             ${renderPostMedia(p)}
             <div class="post-stats"><div class="reaction-summary">${summaryChips || `${totalRx} Reactions`}</div><span>${p.comments.length} Comments</span></div>
@@ -2645,25 +2923,36 @@
         const upErr = await uploadMediaWithRetry('leafsocial-media', path, draftMedia.file, buildStorageUploadOptions(draftMedia.file));
         if (upErr) return showToast('Upload failed (check 4G/CORS/bucket): ' + upErr.message);
         mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl; mediaFile = null;
+      } else if (!sb && draftMedia?.file) {
+        try { mediaUrl = URL.createObjectURL(draftMedia.file); } catch {}
       }
       if (sb) {
         const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text, media_url: mediaUrl, media_type: mediaType, media_name: mediaName });
         if (error) return showToast('Post failed: ' + error.message);
         input.value = ''; clearComposerMedia(); await loadFeedFromSupabase(); await loadPowerBiSummary(); return showToast('Posted!');
       }
-      posts.unshift({ id: 'd-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', body: text, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, media_file: mediaFile, reactions: defaultReactionCounts(), userReaction: null, comments: [] });
+      const postId = 'd-' + Date.now();
+      if (mediaUrl && mediaUrl.startsWith('blob:')) demoSessionPostMedia[postId] = mediaUrl;
+      posts.unshift({ id: postId, author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', raw_body: text, body: escapeHtml(text), edited_at: null, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, media_file: mediaFile, reactions: defaultReactionCounts(), userReaction: null, comments: [] });
+      saveDemoPosts();
       input.value = ''; clearComposerMedia(); renderPosts(); updateDemoBi();
     }
 
     async function publishFromStudio(status) {
       const title = document.getElementById('studioTitle').value.trim(); const body = document.getElementById('studioBody').value.trim(); if (!title && !body) return;
-      if (sb) { await sb.from('posts').insert({ author_id: currentUser.id, source: 'studio', status, title: title || null, body: body || title }); if (status === 'published') { switchView('feed'); await loadFeedFromSupabase(); } }
+      if (sb) {
+        await sb.from('posts').insert({ author_id: currentUser.id, source: 'studio', status, title: title || null, body: body || title });
+        if (status === 'published') { switchView('feed'); await loadFeedFromSupabase(); }
+      } else if (status === 'published') {
+        posts.unshift({ id: 'd-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', raw_body: body || title, body: title ? `<strong>${escapeHtml(title)}</strong><br>${escapeHtml(body || '')}` : escapeHtml(title), edited_at: null, media_url: null, media_type: null, media_name: null, reactions: defaultReactionCounts(), userReaction: null, comments: [] });
+        saveDemoPosts(); switchView('feed'); renderPosts();
+      }
       document.getElementById('studioTitle').value = ''; document.getElementById('studioBody').value = ''; showToast(status === 'draft' ? 'Draft saved!' : 'Published!');
     }
     async function addComment(id) {
       const el = document.getElementById('comment-' + id); const text = el?.value.trim(); if (!text) return;
       if (sb) { await sb.from('post_comments').insert({ post_id: id, author_id: currentUser.id, body: text }); await loadFeedFromSupabase(); return; }
-      const p = posts.find(x => String(x.id) === String(id)); if (p) p.comments.push(`<strong>${currentUser.name}:</strong> ${text}`); renderPosts();
+      const p = posts.find(x => String(x.id) === String(id)); if (p) { p.comments.push(`<strong>${currentUser.name}:</strong> ${escapeHtml(text)}`); saveDemoPosts(); } renderPosts();
     }
     async function loadPowerBiSummary() { await sb.from('powerbi_summary').select('*').maybeSingle(); renderBiSuite(); }
     function updateDemoBi() { renderBiSuite(); }
