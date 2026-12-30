@@ -244,27 +244,34 @@
     .post-btn { display: flex; align-items: center; justify-content: center; gap: 6px; border: none; background: transparent; padding: 8px; border-radius: 6px; font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
     .post-btn:hover, .post-btn.reacted { background: var(--green-soft); color: var(--green-dark); }
 
-    .reaction-picker {
-      position: absolute; bottom: 44px; left: 4px; background: #fff; border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 8px; display: none; gap: 4px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2); z-index: 60;
+    /* Unified Emoji / Feeling / Reaction Single-Icon Picker */
+    .unified-emoji-wrap { position: relative; display: inline-flex; align-items: center; }
+    .unified-emoji-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--green-soft); font-size: 18px; cursor: pointer; flex-shrink: 0;
     }
-    .post-actions-wrap.picker-open .reaction-picker,
-    .post-actions-wrap:hover .reaction-picker { display: flex; }
-    .reaction-choice {
-      width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
-      font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: transform 0.15s ease, background 0.15s ease;
+    .unified-emoji-btn:hover { background: var(--green-tint); border-color: var(--green-light); }
+    .unified-emoji-popover {
+      display: none; position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      width: min(340px, calc(100vw - 24px)); background: #fff; border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24); z-index: 2300; overflow: hidden;
     }
-    .reaction-choice:hover { transform: scale(1.28) translateY(-4px); background: var(--green-soft); }
+    .unified-emoji-popover.open { display: flex; flex-direction: column; }
+    .unified-emoji-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--green-soft); border-bottom: 1px solid var(--border); }
+    .unified-emoji-tab { border: none; background: transparent; padding: 9px 6px; font-size: 12.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+    .unified-emoji-tab.active { background: #fff; color: var(--green-dark); border-bottom: 2px solid var(--green-dark); }
+    .unified-emoji-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; max-height: 210px; overflow-y: auto; }
+    .unified-emoji-grid button {
+      border: 1px solid transparent; background: var(--bg); border-radius: 999px;
+      padding: 5px 10px; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .unified-emoji-grid button:hover { background: var(--green-tint); border-color: var(--green-light); }
+    .unified-emoji-grid button.feeling-pill { font-size: 12.5px; font-weight: 600; color: var(--text); }
 
     .comments-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
     .comment-item { background: var(--bg); padding: 8px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 6px; }
-    .comment-emoji-bar { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
-    .comment-emoji-bar::-webkit-scrollbar { display: none; }
-    .comment-emoji-btn { border: none; background: var(--bg); border-radius: 999px; padding: 3px 8px; font-size: 15px; cursor: pointer; }
-    .comment-emoji-btn:hover { background: var(--green-tint); }
-    .comment-form { display: flex; gap: 8px; margin-top: 6px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 6px; align-items: center; }
     .comment-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-size: 13px; outline: none; }
 
     /* ================= SHARE MODAL ================= */
@@ -374,17 +381,6 @@
     }
     .chat-draft-bar.show { display: flex; }
 
-    .chat-feeling-picker {
-      display: none; gap: 6px; padding: 6px 10px; background: #fff;
-      border-top: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
-    }
-    .chat-feeling-picker.open { display: flex; }
-    .chat-feeling-chip {
-      flex-shrink: 0; border: 1px solid var(--border); background: var(--bg);
-      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .chat-feeling-chip:hover { background: var(--green-tint); border-color: var(--green-light); }
-
     .msg-feeling-tag {
       display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
       border-radius: 999px; margin-bottom: 4px; background: rgba(255,255,255,0.2);
@@ -403,8 +399,8 @@
 
     .msg-meta-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; position: relative; flex-wrap: wrap; }
     .msg-react-trigger {
-      border: none; background: transparent; font-size: 12px; cursor: pointer;
-      color: var(--text-muted); padding: 1px 4px; border-radius: 6px;
+      border: none; background: transparent; font-size: 15px; line-height: 1; cursor: pointer;
+      color: var(--text-muted); padding: 2px 5px; border-radius: 6px;
     }
     .msg-react-trigger:hover { background: var(--green-tint); color: var(--green-dark); }
     .msg-reactions-bar { display: inline-flex; gap: 3px; flex-wrap: wrap; }
@@ -436,17 +432,6 @@
     .msg-menu-item.danger:hover { background: #fee2e2; }
 
     .msg-edited-tag { font-size: 10px; opacity: 0.72; margin-left: 6px; font-style: italic; }
-    .msg-reaction-picker {
-      display: none; position: absolute; bottom: 22px; left: 0; max-width: 270px;
-      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 6px 8px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.18); z-index: 50; gap: 3px; flex-wrap: wrap;
-    }
-    .msg-row.out .msg-reaction-picker { left: auto; right: 0; }
-    .msg-reaction-picker.open { display: flex; }
-    .msg-reaction-picker button {
-      border: none; background: transparent; font-size: 17px; cursor: pointer; padding: 2px 4px; border-radius: 6px;
-    }
-    .msg-reaction-picker button:hover { background: var(--green-soft); }
 
     @media (min-width: 768px) {
       .chat-popup { inset: auto 16px 0 auto; width: 370px; height: 530px; max-height: calc(100dvh - 32px); border-radius: 14px 14px 0 0; border: 1px solid var(--border); box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.22); }
@@ -1066,18 +1051,15 @@
       onchange="handleUnifiedChatFile(event)"
     />
 
-    <!-- Full emoji feeling selector -->
-    <div class="chat-feeling-picker" id="chatFeelingPicker"></div>
-
     <!-- Pending attachment / feeling preview -->
     <div class="chat-draft-bar" id="chatDraftBar">
       <span id="chatDraftLabel"></span>
       <button type="button" class="btn-sm muted" onclick="clearChatDraft()">Remove</button>
     </div>
 
-    <!-- Clean 3-button toolbar: Feeling, Unified Attach, Voice -->
+    <!-- Clean 3-button toolbar: Single Emoji/Feeling/Reaction icon, Unified Attach, Voice -->
     <div class="chat-toolbar">
-      <button type="button" class="chat-tool-btn" onclick="toggleChatFeelingPicker()">😊 Feeling</button>
+      <button type="button" class="unified-emoji-btn" title="Emojis, Feelings &amp; Reactions" onclick="openUnifiedEmojiPicker('chat', null, event)">😊</button>
       <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatAttachInput').click()">📎 Attach</button>
       <button type="button" class="chat-tool-btn" id="chatVoiceBtn" onclick="toggleChatVoiceRecording()">
         <svg class="voice-wave-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1192,6 +1174,16 @@
     </div>
   </div>
 
+  <!-- Single Unified Emoji / Feeling / Reaction Popover -->
+  <div class="unified-emoji-popover" id="unifiedEmojiPopover" onclick="event.stopPropagation()">
+    <div class="unified-emoji-tabs">
+      <button type="button" class="unified-emoji-tab active" data-uetab="reactions" onclick="switchUnifiedEmojiTab('reactions')">Reactions</button>
+      <button type="button" class="unified-emoji-tab" data-uetab="feelings" onclick="switchUnifiedEmojiTab('feelings')">Feelings</button>
+      <button type="button" class="unified-emoji-tab" data-uetab="emojis" onclick="switchUnifiedEmojiTab('emojis')">Emojis</button>
+    </div>
+    <div class="unified-emoji-grid" id="unifiedEmojiGrid"></div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -1255,6 +1247,76 @@
     let draftMedia = null;
     let mediaRecorder = null;
     let voiceChunks = [];
+
+    // ================= UNIFIED EMOJI / FEELING / REACTION CONTROLLER =================
+    let ueContext = { mode: 'chat', targetId: null };
+    let ueActiveTab = 'reactions';
+
+    function openUnifiedEmojiPicker(mode, targetId, e) {
+      e?.stopPropagation();
+      ueContext = { mode, targetId };
+      const pop = document.getElementById('unifiedEmojiPopover');
+      if (!pop) return;
+      ueActiveTab = (mode === 'post' || mode === 'msg') ? 'reactions' : (mode === 'comment' ? 'emojis' : 'feelings');
+      renderUnifiedEmojiGrid();
+      pop.classList.add('open');
+    }
+
+    function closeUnifiedEmojiPicker() {
+      document.getElementById('unifiedEmojiPopover')?.classList.remove('open');
+    }
+
+    function switchUnifiedEmojiTab(tab) {
+      ueActiveTab = tab;
+      renderUnifiedEmojiGrid();
+    }
+
+    function renderUnifiedEmojiGrid() {
+      document.querySelectorAll('.unified-emoji-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.uetab === ueActiveTab);
+      });
+      const grid = document.getElementById('unifiedEmojiGrid');
+      if (!grid) return;
+
+      if (ueActiveTab === 'reactions') {
+        grid.innerHTML = REACTIONS.map(r =>
+          `<button type="button" title="${r.label}" onclick="pickUnifiedEmoji('${r.key}', '${r.emoji}', 'reaction')">${r.emoji} <span style="font-size:11.5px;font-weight:600;">${r.label}</span></button>`
+        ).join('');
+      } else if (ueActiveTab === 'feelings') {
+        grid.innerHTML = CHAT_FEELINGS.map(f =>
+          `<button type="button" class="feeling-pill" onclick="pickUnifiedEmoji('${f}', '${f}', 'feeling')">${f}</button>`
+        ).join('');
+      } else {
+        const allEmojis = [...new Set([...CHAT_REACTIONS, ...COMMENT_EMOJIS])];
+        grid.innerHTML = allEmojis.map(em =>
+          `<button type="button" onclick="pickUnifiedEmoji('${em}', '${em}', 'emoji')">${em}</button>`
+        ).join('');
+      }
+    }
+
+    function pickUnifiedEmoji(key, val, kind) {
+      if (ueContext.mode === 'post' && ueContext.targetId) {
+        if (kind === 'reaction') setPostReaction(ueContext.targetId, key);
+        else if (kind === 'feeling') {
+          const el = document.getElementById('comment-' + ueContext.targetId);
+          if (el) el.value = (el.value + ' ' + val).trim();
+        } else {
+          insertCommentEmoji(ueContext.targetId, val);
+        }
+      } else if (ueContext.mode === 'comment' && ueContext.targetId) {
+        insertCommentEmoji(ueContext.targetId, val);
+      } else if (ueContext.mode === 'msg' && ueContext.targetId) {
+        reactToMessage(ueContext.targetId, kind === 'reaction' ? val : key);
+      } else {
+        if (kind === 'feeling') {
+          selectChatFeeling(val);
+        } else {
+          const ci = document.getElementById('chatInput');
+          if (ci) { ci.value = (ci.value + ' ' + val).trim(); ci.focus(); }
+        }
+      }
+      closeUnifiedEmojiPicker();
+    }
 
     // ================= TWO-PHASE POWER BI STATE =================
     const BI_ENTITIES = [
@@ -1592,8 +1654,6 @@
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
 
-      initChatFeelingPicker();
-
       await loadProfilesAndStories();
       if (sb) {
         await setupRealtimePresence();
@@ -1882,17 +1942,14 @@
       if (!e.target.closest('#upMoreMenu') && !e.target.closest('#upMoreBtn') && !e.target.closest('.up-topbar-actions')) {
         document.getElementById('upMoreMenu')?.classList.remove('open');
       }
-      if (!e.target.closest('.post-actions-wrap')) {
-        document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
-      }
-      if (!e.target.closest('.msg-meta-row')) {
-        document.querySelectorAll('.msg-reaction-picker.open').forEach(el => el.classList.remove('open'));
-      }
       if (!e.target.closest('.msg-menu-wrap')) {
         document.querySelectorAll('.msg-menu-dropdown.open').forEach(el => el.classList.remove('open'));
       }
       if (!e.target.closest('.owner-menu-wrap')) {
         document.querySelectorAll('.owner-menu-dropdown.open').forEach(el => el.classList.remove('open'));
+      }
+      if (!e.target.closest('#unifiedEmojiPopover') && !e.target.closest('.unified-emoji-btn') && !e.target.closest('.msg-react-trigger')) {
+        closeUnifiedEmojiPicker();
       }
     });
 
@@ -2130,21 +2187,13 @@
       await renderFriends(); showToast('Friend removed.');
     }
 
-    // ================= CHAT (PERSISTENT, SINGLE-MENU EDIT/DELETE, FULL EMOJI, LOW-MEMORY SAFE) =================
+    // ================= CHAT (PERSISTENT, SINGLE-MENU EDIT/DELETE, UNIFIED EMOJI PICKER) =================
     let chatDraftMedia = null;
     let chatSelectedFeeling = '';
     let chatMediaRecorder = null;
     let chatVoiceChunks = [];
     let messageReactionsByMsg = {};
     const demoSessionMediaUrls = {};
-
-    function initChatFeelingPicker() {
-      const picker = document.getElementById('chatFeelingPicker');
-      if (!picker) return;
-      picker.innerHTML = CHAT_FEELINGS.map(f =>
-        `<button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('${f}')">${f}</button>`
-      ).join('');
-    }
 
     function saveDemoChatStore() {
       const payload = {
@@ -2197,13 +2246,8 @@
       });
     }
 
-    function toggleChatFeelingPicker() {
-      document.getElementById('chatFeelingPicker')?.classList.toggle('open');
-    }
-
     function selectChatFeeling(feeling) {
       chatSelectedFeeling = feeling;
-      document.getElementById('chatFeelingPicker')?.classList.remove('open');
       renderChatDraftBar();
     }
 
@@ -2286,18 +2330,8 @@
       renderChatDraftBar();
     }
 
-    function toggleMsgReactionPicker(msgId, e) {
-      e?.stopPropagation();
-      document.querySelectorAll('.msg-menu-dropdown.open').forEach(el => el.classList.remove('open'));
-      document.querySelectorAll('.msg-reaction-picker.open').forEach(el => {
-        if (el.id !== 'mrp-' + msgId) el.classList.remove('open');
-      });
-      document.getElementById('mrp-' + msgId)?.classList.toggle('open');
-    }
-
     function toggleMsgMenu(msgId, e) {
       e?.stopPropagation();
-      document.querySelectorAll('.msg-reaction-picker.open').forEach(el => el.classList.remove('open'));
       document.querySelectorAll('.msg-menu-dropdown.open').forEach(el => {
         if (el.id !== 'mmenu-' + msgId) el.classList.remove('open');
       });
@@ -2305,7 +2339,6 @@
     }
 
     async function reactToMessage(msgId, emoji) {
-      document.getElementById('mrp-' + msgId)?.classList.remove('open');
       const list = messageReactionsByMsg[msgId] || [];
       const existing = list.find(r => r.user_id === currentUser?.id);
       const removing = existing?.emoji === emoji;
@@ -2468,13 +2501,10 @@
               ${renderChatMedia(m)}
             </div>
             <div class="msg-meta-row">
-              <button type="button" class="msg-react-trigger" onclick="toggleMsgReactionPicker('${m.id}', event)">☺ React</button>
+              <button type="button" class="msg-react-trigger" title="React" onclick="openUnifiedEmojiPicker('msg', '${m.id}', event)">😊</button>
               ${ownerMenu}
               <div class="msg-reactions-bar">${rxPills}</div>
               <span class="msg-receipt ${label === 'Read' ? 'read' : ''}">${label}</span>
-              <div class="msg-reaction-picker" id="mrp-${m.id}">
-                ${CHAT_REACTIONS.map(em => `<button type="button" onclick="reactToMessage('${m.id}', '${em}')">${em}</button>`).join('')}
-              </div>
             </div>
           </div>`;
       }).join('');
@@ -2642,13 +2672,6 @@
     // ================= POSTS, REACTIONS, SHARE =================
     function defaultReactionCounts() { return { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 }; }
     function totalReactionsCount(post) { return Object.values(post.reactions || {}).reduce((a, b) => a + (Number(b) || 0), 0); }
-    function toggleReactionPicker(postId, e) {
-      e?.stopPropagation();
-      const wrap = document.getElementById('actions-' + postId); if (!wrap) return;
-      const wasOpen = wrap.classList.contains('picker-open');
-      document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
-      if (!wasOpen) wrap.classList.add('picker-open');
-    }
     async function setPostReaction(postId, reactionKey) {
       const p = posts.find(x => String(x.id) === String(postId)); if (!p) return;
       p.reactions = { ...defaultReactionCounts(), ...(p.reactions || {}) };
@@ -2656,7 +2679,6 @@
       if (prev && p.reactions[prev] > 0) p.reactions[prev] -= 1;
       if (removing) p.userReaction = null;
       else { p.userReaction = reactionKey; p.reactions[reactionKey] = (p.reactions[reactionKey] || 0) + 1; }
-      document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
       renderPosts();
       if (sb) {
         if (removing) { const { error } = await sb.from('post_reactions').delete().eq('post_id', postId).eq('user_id', currentUser.id); if (error) showToast('Reaction error: ' + error.message); }
@@ -2880,17 +2902,16 @@
             ${renderPostMedia(p)}
             <div class="post-stats"><div class="reaction-summary">${summaryChips || `${totalRx} Reactions`}</div><span>${p.comments.length} Comments</span></div>
             <div class="post-actions-wrap" id="actions-${p.id}">
-              <div class="reaction-picker">${REACTIONS.map(r => `<button type="button" class="reaction-choice" title="${r.label}" onclick="setPostReaction('${p.id}', '${r.key}')">${r.emoji}</button>`).join('')}</div>
               <div class="post-actions">
-                <button type="button" class="post-btn ${activeRx ? 'reacted' : ''}" onclick="toggleReactionPicker('${p.id}', event)">${activeRx ? `${activeRx.emoji} ${activeRx.label}` : '👍 React'}</button>
+                <button type="button" class="post-btn ${activeRx ? 'reacted' : ''}" onclick="openUnifiedEmojiPicker('post', '${p.id}', event)">${activeRx ? `${activeRx.emoji} ${activeRx.label}` : '😊 React'}</button>
                 <button type="button" class="post-btn" onclick="document.getElementById('comment-${p.id}')?.focus()">Comment</button>
                 <button type="button" class="post-btn" onclick="openShareModal('${p.id}')">Share</button>
               </div>
             </div>
             <div class="comments-box">
               ${p.comments.map(c => `<div class="comment-item">${c}</div>`).join('')}
-              <div class="comment-emoji-bar">${COMMENT_EMOJIS.map(em => `<button type="button" class="comment-emoji-btn" onclick="insertCommentEmoji('${p.id}', '${em}')">${em}</button>`).join('')}</div>
               <div class="comment-form">
+                <button type="button" class="unified-emoji-btn" title="Emojis &amp; Feelings" onclick="openUnifiedEmojiPicker('comment', '${p.id}', event)">😊</button>
                 <input type="text" id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment('${p.id}')" />
                 <button type="button" class="btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="addComment('${p.id}')">Send</button>
               </div>
