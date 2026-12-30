@@ -18,6 +18,12 @@
       --text: #1c1e21;
       --text-muted: #65676b;
       --border: #e4e6eb;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
       --radius: 12px;
     }
@@ -55,12 +61,12 @@
     /* ================= MODAL ================= */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 460px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); max-height: 90dvh; overflow-y: auto; }
+    .modal { background: #fff; width: 100%; max-width: 480px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); max-height: 90dvh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .modal-header h2 { font-size: 19px; color: var(--green-dark); }
     .close-btn { background: var(--border); border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; cursor: pointer; }
     .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .modal input, .modal select { width: 100%; padding: 11px 12px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .modal input, .modal select, .modal textarea { width: 100%; padding: 11px 12px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
 
     /* ================= MAIN APP ================= */
     #mainApp { display: none; padding-bottom: 64px; }
@@ -111,10 +117,7 @@
     .user-msg-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
     .user-msg-row:hover { background: var(--green-tint); }
     .presence-wrap { position: relative; flex-shrink: 0; }
-    .presence-dot {
-      position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%;
-      border: 2px solid #fff; background: #9ca3af;
-    }
+    .presence-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; background: #9ca3af; }
     .presence-dot.online { background: #16a34a; }
     .user-msg-meta { flex: 1; min-width: 0; }
     .user-msg-meta strong { display: block; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -150,18 +153,10 @@
     .composer-top { display: flex; gap: 10px; align-items: center; }
     .composer-top input { flex: 1; border: none; background: var(--bg); padding: 11px 15px; border-radius: 999px; font-size: 14px; outline: none; }
     .composer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); gap: 6px; flex-wrap: wrap; }
-    .composer-actions .btn-primary {
-      flex-shrink: 0;
-      margin-left: auto;
-    }
+    .composer-actions .btn-primary { flex-shrink: 0; margin-left: auto; }
     @media (max-width: 640px) {
-      .composer-actions {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .composer-actions .btn-primary {
-        width: 100%;
-      }
+      .composer-actions { flex-direction: column; align-items: stretch; }
+      .composer-actions .btn-primary { width: 100%; }
     }
     .composer-pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .action-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--green-soft); border: none; padding: 6px 10px; border-radius: 8px; font-weight: 600; font-size: 12.5px; color: var(--green-dark); cursor: pointer; }
@@ -192,7 +187,6 @@
     .post-btn { display: flex; align-items: center; justify-content: center; gap: 6px; border: none; background: transparent; padding: 8px; border-radius: 6px; font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
     .post-btn:hover, .post-btn.reacted { background: var(--green-soft); color: var(--green-dark); }
 
-    /* Facebook-style reaction bar */
     .reaction-picker {
       position: absolute; bottom: 44px; left: 4px; background: #fff; border: 1px solid var(--border);
       border-radius: 999px; padding: 5px 8px; display: none; gap: 4px;
@@ -216,25 +210,54 @@
     .comment-form { display: flex; gap: 8px; margin-top: 6px; }
     .comment-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-size: 13px; outline: none; }
 
-    /* ================= SHARE MODAL (FACEBOOK, WHATSAPP, INSTAGRAM, X, TIKTOK) ================= */
+    /* ================= SHARE MODAL ================= */
     .share-preview { padding: 10px 12px; border-radius: 10px; background: var(--green-soft); border: 1px solid var(--border); margin-bottom: 14px; font-size: 13px; }
     .share-targets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .share-target-btn {
-      display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; color: var(--text);
-    }
+    .share-target-btn { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; color: var(--text); }
     .share-target-btn:hover { background: var(--green-soft); border-color: var(--green-light); }
     .share-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
 
-    /* ================= POWER BI / STUDIO / SHIELD / PROFILE ================= */
+    /* ================= TWO-PHASE POWER BI SUITE ================= */
+    .bi-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .bi-phase-switch { display: inline-flex; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); gap: 4px; }
+    .bi-phase-btn { border: none; background: transparent; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+    .bi-phase-btn.active { background: var(--green-dark); color: #fff; }
+    .bi-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .bi-controls select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 13px; font-weight: 600; color: var(--text); }
+    .bi-fx-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--green-dark); background: var(--green-soft); padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+    .bi-phase-pane { display: none; }
+    .bi-phase-pane.active { display: block; }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .kpi-card { background: var(--surface); padding: 14px; border-radius: var(--radius); box-shadow: var(--shadow); border-left: 4px solid var(--green-dark); }
-    .kpi-card .label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-    .kpi-card .value { font-size: 22px; font-weight: 700; color: var(--green-dark); margin-top: 4px; }
+    .kpi-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi-card { background: var(--surface); padding: 13px 14px; border-radius: var(--radius); box-shadow: var(--shadow); border-left: 4px solid var(--green-dark); border-top: 1px solid #eceef0; border-right: 1px solid #eceef0; border-bottom: 1px solid #eceef0; }
+    .kpi-card .label { font-size: 11.5px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-card .value { font-size: 21px; font-weight: 700; color: var(--green-dark); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-card .sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    .bi-split-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .bi-subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .bi-subtab { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .bi-subtab.active { background: var(--green-tint); border-color: var(--green-light); color: var(--green-dark); }
+    .bi-table-wrap { overflow-x: auto; }
+    .bi-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .bi-table th, .bi-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bi-table th { font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); background: var(--green-soft); }
+
+    .chip-status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .chip-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .chip-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .chip-err { background: var(--err-bg); color: var(--err-text); }
+
+    .bi-alert-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-text); font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .bi-glossary-box { margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: var(--green-soft); border: 1px solid #cce7d8; font-size: 12.5px; color: var(--text); display: none; }
+    .bi-glossary-box.show { display: block; }
+
     .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding: 16px 4px 0; }
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
-    .bar { width: 100%; max-width: 40px; background: linear-gradient(180deg, var(--green-light), var(--green-dark)); border-radius: 6px 6px 0 0; }
+    .bar { width: 100%; max-width: 44px; background: linear-gradient(180deg, var(--green-light), var(--green-dark)); border-radius: 6px 6px 0 0; transition: height 0.25s ease; }
     .bar-col span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
     .shield-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
     .toggle { width: 44px; height: 24px; border-radius: 999px; background: #cbd2d9; position: relative; cursor: pointer; border: none; flex-shrink: 0; }
     .toggle.on { background: var(--green-mid); }
@@ -247,27 +270,17 @@
     .profile-avatar { width: 84px; height: 84px; border-radius: 50%; background: var(--green-dark); color: #fff; border: 4px solid #fff; font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .edit-avatar-btn { position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--green-dark); color: #fff; border: 2px solid #fff; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-    /* ================= CONTACTS & CHAT WITH RECEIPTS ================= */
+    /* ================= CONTACTS & CHAT ================= */
     .contact-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
     .contact-item:hover { background: var(--green-tint); }
-    .messenger-fab {
-      position: fixed; bottom: 16px; right: 16px; background: #fff; border: 1px solid var(--border);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14); border-radius: 999px; padding: 8px 14px 8px 10px;
-      display: flex; align-items: center; gap: 8px; cursor: pointer; z-index: 150;
-    }
+    .messenger-fab { position: fixed; bottom: 16px; right: 16px; background: #fff; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14); border-radius: 999px; padding: 8px 14px 8px 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; z-index: 150; }
     .messenger-fab .fab-icon { width: 30px; height: 30px; border-radius: 50%; background: var(--green-dark); color: #fff; display: flex; align-items: center; justify-content: center; }
     .messenger-fab strong { font-size: 13px; color: var(--text); display: block; line-height: 1.1; }
     .messenger-fab span { font-size: 11px; color: var(--text-muted); }
 
-    .chat-popup {
-      position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: 100vw;
-      background: #fff; border-radius: 0; border: none; display: none; flex-direction: column; z-index: 1550;
-    }
+    .chat-popup { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: 100vw; background: #fff; border-radius: 0; border: none; display: none; flex-direction: column; z-index: 1550; }
     .chat-popup.open { display: flex; }
-    .chat-head {
-      background: var(--green-dark); color: #fff; padding: 12px 14px; display: flex;
-      justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; flex-shrink: 0;
-    }
+    .chat-head { background: var(--green-dark); color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; flex-shrink: 0; }
     .chat-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .chat-back-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .chat-presence-sub { font-size: 11.5px; font-weight: 400; opacity: 0.9; display: block; }
@@ -306,6 +319,8 @@
       .nav-tab { padding: 9px 8px; font-size: 12.5px; gap: 5px; flex: 1; justify-content: center; }
       .nav-tab svg.icon { width: 16px; height: 16px; }
       .users-drawer { top: 52px; right: 8px; width: calc(100vw - 16px); }
+      .bi-split-2 { grid-template-columns: 1fr; }
+      .kpi-grid-6 { grid-template-columns: repeat(2, 1fr); }
     }
 
     /* ================= STORY VIEWER ================= */
@@ -347,19 +362,12 @@
 
     /* ================= FULL-SCREEN PROFILE SHEET ================= */
     .modal-backdrop.profile-backdrop { padding: 0; background: rgba(0, 0, 0, 0.55); z-index: 1400; }
-    .profile-sheet {
-      background: #fff; width: 100vw; max-width: 620px; height: 100dvh; max-height: 100dvh;
-      overflow-y: auto; border-radius: 0; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35); position: relative;
-    }
+    .profile-sheet { background: #fff; width: 100vw; max-width: 620px; height: 100dvh; max-height: 100dvh; overflow-y: auto; border-radius: 0; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35); position: relative; }
     @media (min-width: 640px) {
       .modal-backdrop.profile-backdrop { padding: 12px; }
       .profile-sheet { width: 100%; height: 96dvh; max-height: 96dvh; border-radius: 16px; }
     }
-    .up-topbar {
-      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
-      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom: 1px solid var(--border);
-    }
+    .up-topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom: 1px solid var(--border); }
     .up-top-title { font-size: 15px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .up-topbar-actions { display: flex; align-items: center; gap: 4px; }
     .up-icon-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
@@ -383,11 +391,7 @@
     .up-btn.blue { background: #1877f2; color: #fff; }
     .up-btn.icon-only { width: 48px; background: #e4e6eb; color: var(--text); }
 
-    .up-menu {
-      position: fixed; right: max(16px, calc(50vw - 294px)); width: 220px; background: #fff;
-      border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-      display: none; flex-direction: column; z-index: 2200; overflow: hidden;
-    }
+    .up-menu { position: fixed; right: max(16px, calc(50vw - 294px)); width: 220px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22); display: none; flex-direction: column; z-index: 2200; overflow: hidden; }
     .up-menu.open { display: flex; }
     .up-menu button { padding: 12px 14px; border: none; background: #fff; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; border-bottom: 1px solid #f0f2f5; }
     .up-menu button:hover { background: var(--green-soft); }
@@ -424,7 +428,7 @@
           </div>
         </div>
         <h1>Connect, share, analyze, and create with LeafSocial.</h1>
-        <p>Facebook-style mobile feed with reactions, media &amp; voice notes, cross-platform sharing, Power BI Analytics, Creator Studio, LeafSocial Shield, live presence, and message receipts.</p>
+        <p>Facebook-style mobile feed with reactions, media &amp; voice notes, cross-platform sharing, Two-Phase Power BI Analytics, Creator Studio, LeafSocial Shield, live presence, and message receipts.</p>
         <div class="status-pill"><span class="status-dot"></span> <span id="backendStatus">Demo Mode</span></div>
       </div>
 
@@ -616,23 +620,156 @@
           <div id="communityPostsList"></div>
         </section>
 
-        <!-- POWER BI -->
+        <!-- TWO-PHASE POWER BI SUITE -->
         <section id="view-powerbi" class="view-section">
-          <div class="card"><h2 style="color:var(--green-dark); font-size:19px;">Power BI Analytics</h2></div>
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="label">Members</div><div class="value" id="biMembers">0</div></div>
-            <div class="kpi-card"><div class="label">Posts</div><div class="value" id="biPosts">0</div></div>
-            <div class="kpi-card"><div class="label">Reactions</div><div class="value" id="biLikes">0</div></div>
-          </div>
           <div class="card">
-            <div class="bar-chart">
-              <div class="bar-col"><div class="bar" style="height:48%;"></div><span>Mon</span></div>
-              <div class="bar-col"><div class="bar" style="height:64%;"></div><span>Tue</span></div>
-              <div class="bar-col"><div class="bar" style="height:56%;"></div><span>Wed</span></div>
-              <div class="bar-col"><div class="bar" style="height:82%;"></div><span>Thu</span></div>
-              <div class="bar-col"><div class="bar" style="height:95%;"></div><span>Fri</span></div>
-              <div class="bar-col"><div class="bar" style="height:74%;"></div><span>Sat</span></div>
-              <div class="bar-col"><div class="bar" style="height:68%;"></div><span>Sun</span></div>
+            <div class="bi-toolbar">
+              <div>
+                <h2 style="color:var(--green-dark); font-size:19px;">Power BI Enterprise Suite</h2>
+                <p id="biModeSubtitle" style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">Phase 1: Master Control Plane • Cross-company governance &amp; RLS</p>
+              </div>
+              <div class="bi-phase-switch">
+                <button type="button" class="bi-phase-btn active" id="biPhaseBtnMaster" onclick="switchBiPhase('master')">Phase 1: Master</button>
+                <button type="button" class="bi-phase-btn" id="biPhaseBtnUser" onclick="switchBiPhase('user')">Phase 2: User</button>
+              </div>
+            </div>
+            <div class="bi-controls" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+              <select id="biEntitySelect" onchange="renderBiSuite()">
+                <option value="all">Entity: All Entities</option>
+                <option value="hq">LeafSocial HQ (Lagos)</option>
+                <option value="solar">Solar &amp; Trades Ops</option>
+                <option value="retail">Retail &amp; Stock Unit</option>
+              </select>
+              <select id="biScopePreviewSelect" onchange="renderBiSuite()" title="Simulate RLS user scope">
+                <option value="exec">RLS View: Executive / Master</option>
+                <option value="sales">RLS View: Ops Lead (Masked Margins)</option>
+                <option value="field">RLS View: Field Rep (Scoped Rows)</option>
+              </select>
+              <label class="bi-fx-toggle">
+                <input type="checkbox" id="biFxNormalize" checked onchange="renderBiSuite()" />
+                Normalize FX (USD)
+              </label>
+              <button type="button" class="btn-sm outline" onclick="openBiIssueModal()">Report Data Issue</button>
+            </div>
+          </div>
+
+          <!-- PHASE 1: MASTER ACCOUNT (CONTROL PLANE) -->
+          <div id="biPhaseMaster" class="bi-phase-pane active">
+            <div class="kpi-grid-6" id="biMasterKpis"></div>
+
+            <div class="bi-subtabs">
+              <button type="button" class="bi-subtab active" data-bi-tab="deck" onclick="switchBiMasterTab('deck')">Command Deck</button>
+              <button type="button" class="bi-subtab" data-bi-tab="trust" onclick="switchBiMasterTab('trust')">Data Trust &amp; Refresh</button>
+              <button type="button" class="bi-subtab" data-bi-tab="rls" onclick="switchBiMasterTab('rls')">RLS / OLS Matrix</button>
+              <button type="button" class="bi-subtab" data-bi-tab="issues" onclick="switchBiMasterTab('issues')">Issue Queue (<span id="biIssueCountBadge">0</span>)</button>
+              <button type="button" class="bi-subtab" data-bi-tab="audit" onclick="switchBiMasterTab('audit')">Audit Ledger</button>
+            </div>
+
+            <div id="biMasterTab-deck" class="bi-master-panel">
+              <div class="bi-split-2">
+                <div class="card" style="margin-bottom:0;">
+                  <div class="section-header">
+                    <h3 style="font-size:15px; color:var(--green-dark);">Entity Revenue vs. Target</h3>
+                    <span class="badge-tag" id="biCurrencyBadge">USD</span>
+                  </div>
+                  <div class="bar-chart" id="biEntityChart"></div>
+                </div>
+                <div class="card" style="margin-bottom:0;">
+                  <h3 style="font-size:15px; color:var(--green-dark); margin-bottom:10px;">Capacity &amp; FinOps</h3>
+                  <div class="shield-row"><span>Semantic Model Compute</span><strong>64% / 100%</strong></div>
+                  <div class="shield-row"><span>Slow DAX Queries (&gt;2s)</span><span class="chip-status chip-warn">2 flagged</span></div>
+                  <div class="shield-row"><span>Live Feed Posts Synced</span><strong id="biLivePostsCount">0</strong></div>
+                  <div class="shield-row" style="border-bottom:none;"><span>Export Guardrail</span><span class="chip-status chip-ok">Watermarked</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="biMasterTab-trust" class="bi-master-panel" style="display:none;">
+              <div class="card">
+                <div class="section-header">
+                  <h3 style="font-size:15px; color:var(--green-dark);">Dataset Freshness &amp; SLA</h3>
+                  <button type="button" class="btn-sm primary" onclick="triggerBiRefresh()">Trigger Refresh</button>
+                </div>
+                <div class="bi-table-wrap">
+                  <table class="bi-table">
+                    <thead><tr><th>Dataset</th><th>Owner</th><th>Last Sync</th><th>SLA</th><th>Status</th></tr></thead>
+                    <tbody id="biTrustRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div id="biMasterTab-rls" class="bi-master-panel" style="display:none;">
+              <div class="card">
+                <h3 style="font-size:15px; color:var(--green-dark); margin-bottom:10px;">Row-Level &amp; Object-Level Security Matrix</h3>
+                <div class="bi-table-wrap">
+                  <table class="bi-table">
+                    <thead><tr><th>Role / Group</th><th>Entity Scope</th><th>Masked OLS Columns</th><th>Raw CSV Export</th><th>Action</th></tr></thead>
+                    <tbody id="biRlsRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div id="biMasterTab-issues" class="bi-master-panel" style="display:none;">
+              <div class="card">
+                <h3 style="font-size:15px; color:var(--green-dark); margin-bottom:10px;">Escalated User Data Issues</h3>
+                <div class="bi-table-wrap">
+                  <table class="bi-table">
+                    <thead><tr><th>Report</th><th>Entity</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="biIssuesRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div id="biMasterTab-audit" class="bi-master-panel" style="display:none;">
+              <div class="card">
+                <h3 style="font-size:15px; color:var(--green-dark); margin-bottom:10px;">Governance Audit Ledger</h3>
+                <div class="bi-table-wrap">
+                  <table class="bi-table">
+                    <thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Scope</th></tr></thead>
+                    <tbody id="biAuditRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHASE 2: USER ACCOUNT (OPERATIONAL PLANE) -->
+          <div id="biPhaseUser" class="bi-phase-pane">
+            <div class="bi-alert-strip">
+              <span id="biUserScopeBanner">Scoped to your assigned RLS territory • Certified semantic model</span>
+              <button type="button" class="btn-sm primary" onclick="openBiIssueModal()">Report Issue</button>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <h3 style="font-size:15px; color:var(--green-dark);">Saved Views &amp; Glossary</h3>
+                <div class="pill-row">
+                  <button type="button" class="btn-sm muted" onclick="applyBiSavedView('default')">My Default</button>
+                  <button type="button" class="btn-sm muted" onclick="applyBiSavedView('overdue')">Needs Attention</button>
+                  <button type="button" class="btn-sm outline" onclick="toggleBiGlossary()">Metric Glossary (?)</button>
+                </div>
+              </div>
+              <div class="bi-glossary-box" id="biGlossaryBox">
+                <strong>Metric Definitions:</strong> Revenue reflects invoiced net sales after intercompany eliminations. Margin % is masked (<code>***</code>) under non-executive OLS roles.
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="biUserKpis"></div>
+
+            <div class="card">
+              <div class="section-header">
+                <h3 style="font-size:15px; color:var(--green-dark);">Actionable Work Queue</h3>
+                <input type="text" id="biUserSearch" placeholder="Filter accounts..." oninput="renderBiUserTable()" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px;" />
+              </div>
+              <div class="bi-table-wrap">
+                <table class="bi-table">
+                  <thead><tr><th>Account</th><th>Entity</th><th>Balance</th><th>Days Past Due</th><th>Status</th></tr></thead>
+                  <tbody id="biUserRows"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -709,7 +846,22 @@
     </div>
   </div>
 
-  <!-- SHARE MODAL (FACEBOOK, WHATSAPP, INSTAGRAM, X, TIKTOK) -->
+  <!-- REPORT DATA ISSUE MODAL (PHASE 2 -> PHASE 1 QUEUE) -->
+  <div class="modal-backdrop" id="biIssueModal" onclick="if(event.target.id==='biIssueModal') closeBiIssueModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Report Data Issue</h2>
+        <button class="close-btn" onclick="closeBiIssueModal()">&times;</button>
+      </div>
+      <form onsubmit="submitBiIssue(event)">
+        <input type="text" id="biIssueReportSlug" value="revenue-ops-canvas" required />
+        <textarea id="biIssueDesc" rows="3" placeholder="Describe the discrepancy, filter mismatch, or stale row..." required></textarea>
+        <button type="submit" class="btn-primary">Send to Master Queue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHARE MODAL -->
   <div class="modal-backdrop" id="shareModal" onclick="if(event.target.id==='shareModal') closeShareModal()">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -718,24 +870,12 @@
       </div>
       <div class="share-preview" id="sharePreviewBox">Preparing share...</div>
       <div class="share-targets-grid">
-        <button type="button" class="share-target-btn" onclick="shareToPlatform('facebook')">
-          <span class="share-dot" style="background:#1877f2;"></span>Facebook
-        </button>
-        <button type="button" class="share-target-btn" onclick="shareToPlatform('whatsapp')">
-          <span class="share-dot" style="background:#25d366;"></span>WhatsApp
-        </button>
-        <button type="button" class="share-target-btn" onclick="shareToPlatform('instagram')">
-          <span class="share-dot" style="background:#e1306c;"></span>Instagram
-        </button>
-        <button type="button" class="share-target-btn" onclick="shareToPlatform('x')">
-          <span class="share-dot" style="background:#111827;"></span>X (Twitter)
-        </button>
-        <button type="button" class="share-target-btn" onclick="shareToPlatform('tiktok')">
-          <span class="share-dot" style="background:#00f2ea;"></span>TikTok
-        </button>
-        <button type="button" class="share-target-btn" onclick="shareToPlatform('native')">
-          <span class="share-dot" style="background:#0b4628;"></span>Device Share
-        </button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('facebook')"><span class="share-dot" style="background:#1877f2;"></span>Facebook</button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('whatsapp')"><span class="share-dot" style="background:#25d366;"></span>WhatsApp</button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('instagram')"><span class="share-dot" style="background:#e1306c;"></span>Instagram</button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('x')"><span class="share-dot" style="background:#111827;"></span>X (Twitter)</button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('tiktok')"><span class="share-dot" style="background:#00f2ea;"></span>TikTok</button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('native')"><span class="share-dot" style="background:#0b4628;"></span>Device Share</button>
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-outline" style="margin-top:0;" onclick="copyShareLink()">Copy Link &amp; Caption</button>
@@ -888,10 +1028,40 @@
     let supportsRecipientIdColumn = true;
     let activeSharePost = null;
 
-    // Composer media + voice note state
-    let draftMedia = null; // { type: 'photo'|'video'|'music'|'voice', file: File|Blob, url: string|null, name: string }
+    let draftMedia = null;
     let mediaRecorder = null;
     let voiceChunks = [];
+
+    // ================= TWO-PHASE POWER BI STATE =================
+    const BI_ENTITIES = [
+      { id: 'hq', name: 'LeafSocial HQ', revUsd: 420000, targetUsd: 400000, marginPct: 38.4, slaPct: 99.8, currency: 'USD' },
+      { id: 'solar', name: 'Solar & Trades Ops', revUsd: 315000, targetUsd: 290000, marginPct: 31.2, slaPct: 99.2, currency: 'NGN' },
+      { id: 'retail', name: 'Retail & Stock Unit', revUsd: 198000, targetUsd: 210000, marginPct: 24.6, slaPct: 97.9, currency: 'NGN' }
+    ];
+    const BI_DATASETS = [
+      { name: 'sem_revenue_star', owner: 'Finance BI', sync: '6m ago', sla: '99.9%', status: 'ok' },
+      { name: 'dim_user_access_rls', owner: 'SecOps', sync: '14m ago', sla: '99.5%', status: 'ok' },
+      { name: 'inv_stock_snapshot', owner: 'Solar Ops', sync: '2h ago', sla: '96.0%', status: 'warn' }
+    ];
+    const BI_RLS_ROLES = [
+      { role: 'master_admin', scope: 'All Entities', masked: 'None (Audited)', exportCsv: true },
+      { role: 'ops_lead', scope: 'Solar & Trades Ops', masked: 'payroll_cost, net_margin', exportCsv: false },
+      { role: 'field_rep', scope: 'Assigned Territory', masked: 'cogs_unit, salary, pii_email', exportCsv: false }
+    ];
+    const BI_WORK_QUEUE = [
+      { account: 'Festac Solar Grid #14', entity: 'solar', entityLabel: 'Solar & Trades Ops', balance: 48200, daysPastDue: 19, status: 'Overdue' },
+      { account: 'Amuwo Stock Batch 9', entity: 'retail', entityLabel: 'Retail & Stock Unit', balance: 19400, daysPastDue: 4, status: 'Review' },
+      { account: 'Enterprise Media Retainer', entity: 'hq', entityLabel: 'LeafSocial HQ', balance: 82000, daysPastDue: 0, status: 'On Track' }
+    ];
+    let biIssues = [
+      { id: 'ISS-101', report: 'inv_stock_snapshot', entity: 'retail', desc: 'Warehouse count lags POS by 2 hours on SKU-44.', status: 'open' }
+    ];
+    let biAuditLog = [
+      { time: 'Just now', actor: 'System', event: 'RLS policy verified', scope: 'dim_user_access_rls' }
+    ];
+    let activeBiPhase = 'master';
+    let activeBiMasterTab = 'deck';
+    let biUserFilterMode = 'default';
 
     const getInitials = n => (n || 'LS').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS';
     const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1025,6 +1195,7 @@
       await renderFriends();
       renderGroups();
       renderCommunity();
+      renderBiSuite();
       renderUsersDrawer();
       renderPresenceCounts();
     }
@@ -1089,6 +1260,199 @@
       document.getElementById('view-' + view)?.classList.add('active');
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
       document.querySelectorAll('.side-item[data-side]').forEach(s => s.classList.toggle('active', s.dataset.side === view));
+      if (view === 'powerbi') renderBiSuite();
+    }
+
+    // ================= TWO-PHASE POWER BI LOGIC =================
+    function recordBiAudit(event, scope) {
+      biAuditLog.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        actor: currentUser?.name || 'Master Admin',
+        event,
+        scope
+      });
+      biAuditLog = biAuditLog.slice(0, 20);
+    }
+
+    function switchBiPhase(phase) {
+      activeBiPhase = phase;
+      document.getElementById('biPhaseBtnMaster')?.classList.toggle('active', phase === 'master');
+      document.getElementById('biPhaseBtnUser')?.classList.toggle('active', phase === 'user');
+      document.getElementById('biPhaseMaster')?.classList.toggle('active', phase === 'master');
+      document.getElementById('biPhaseUser')?.classList.toggle('active', phase === 'user');
+      document.getElementById('biModeSubtitle').textContent = phase === 'master'
+        ? 'Phase 1: Master Control Plane • Cross-company governance & RLS'
+        : 'Phase 2: User Operational Plane • Role-scoped KPIs & work queue';
+      recordBiAudit(`Switched to ${phase === 'master' ? 'Phase 1 Master' : 'Phase 2 User'}`, phase);
+      renderBiSuite();
+    }
+
+    function switchBiMasterTab(tab) {
+      activeBiMasterTab = tab;
+      document.querySelectorAll('.bi-subtab').forEach(b => b.classList.toggle('active', b.dataset.biTab === tab));
+      document.querySelectorAll('.bi-master-panel').forEach(p => { p.style.display = 'none'; });
+      const panel = document.getElementById('biMasterTab-' + tab);
+      if (panel) panel.style.display = 'block';
+    }
+
+    function formatBiMoney(usdAmount) {
+      const fx = document.getElementById('biFxNormalize')?.checked;
+      if (fx) return '$' + Math.round(usdAmount).toLocaleString();
+      return '₦' + Math.round(usdAmount * 1580).toLocaleString();
+    }
+
+    function renderBiSuite() {
+      const entityId = document.getElementById('biEntitySelect')?.value || 'all';
+      const rlsView = document.getElementById('biScopePreviewSelect')?.value || 'exec';
+      const fx = document.getElementById('biFxNormalize')?.checked;
+      const badge = document.getElementById('biCurrencyBadge');
+      if (badge) badge.textContent = fx ? 'USD (FX Norm)' : 'NGN (Local)';
+
+      const scopedEntities = entityId === 'all' ? BI_ENTITIES : BI_ENTITIES.filter(e => e.id === entityId);
+      const totalRev = scopedEntities.reduce((s, e) => s + e.revUsd, 0);
+      const avgSla = (scopedEntities.reduce((s, e) => s + e.slaPct, 0) / Math.max(1, scopedEntities.length)).toFixed(1);
+      const totalReactions = posts.reduce((s, p) => s + totalReactionsCount(p), 0);
+      const openIssues = biIssues.filter(i => i.status !== 'resolved').length;
+      document.getElementById('biIssueCountBadge').textContent = openIssues;
+      document.getElementById('biLivePostsCount').textContent = posts.length;
+
+      // Phase 1 KPIs
+      const maskMargin = rlsView !== 'exec';
+      document.getElementById('biMasterKpis').innerHTML = `
+        <div class="kpi-card"><div class="label">Entity Revenue</div><div class="value">${formatBiMoney(totalRev)}</div><div class="sub">${scopedEntities.length} active entity(s)</div></div>
+        <div class="kpi-card"><div class="label">Avg Margin</div><div class="value">${maskMargin ? '*** (OLS)' : '31.4%'}</div><div class="sub">${maskMargin ? 'Masked by policy' : '+1.8% vs plan'}</div></div>
+        <div class="kpi-card"><div class="label">Refresh SLA</div><div class="value">${avgSla}%</div><div class="sub">Target 99.0%</div></div>
+        <div class="kpi-card"><div class="label">Members</div><div class="value">${liveProfiles.length}</div><div class="sub">SSO + RLS mapped</div></div>
+        <div class="kpi-card"><div class="label">Posts / Reactions</div><div class="value">${posts.length} / ${totalReactions}</div><div class="sub">Live feed telemetry</div></div>
+        <div class="kpi-card"><div class="label">Open Issues</div><div class="value">${openIssues}</div><div class="sub">Escalated from Phase 2</div></div>
+      `;
+
+      // Entity bar chart
+      const maxRev = Math.max(...scopedEntities.map(e => e.revUsd), 1);
+      document.getElementById('biEntityChart').innerHTML = scopedEntities.map(e => {
+        const h = Math.max(16, Math.round((e.revUsd / maxRev) * 100));
+        return `<div class="bar-col"><div class="bar" style="height:${h}%;" title="${e.name}: ${formatBiMoney(e.revUsd)}"></div><span>${e.name.split(' ')[0]}</span></div>`;
+      }).join('');
+
+      // Trust rows
+      document.getElementById('biTrustRows').innerHTML = BI_DATASETS.map(d => {
+        const cls = d.status === 'ok' ? 'chip-ok' : 'chip-warn';
+        const label = d.status === 'ok' ? 'Healthy' : 'Stale';
+        return `<tr><td><strong>${d.name}</strong></td><td>${d.owner}</td><td>${d.sync}</td><td>${d.sla}</td><td><span class="chip-status ${cls}">${label}</span></td></tr>`;
+      }).join('');
+
+      // RLS matrix
+      document.getElementById('biRlsRows').innerHTML = BI_RLS_ROLES.map(r => `
+        <tr>
+          <td><strong>${r.role}</strong></td>
+          <td>${r.scope}</td>
+          <td>${r.masked}</td>
+          <td>${r.exportCsv ? '<span class="chip-status chip-ok">Allowed</span>' : '<span class="chip-status chip-warn">Blocked</span>'}</td>
+          <td><button type="button" class="btn-sm muted" onclick="previewRlsRole('${r.role}')">Preview</button></td>
+        </tr>
+      `).join('');
+
+      // Issue queue
+      document.getElementById('biIssuesRows').innerHTML = biIssues.map(i => `
+        <tr>
+          <td><strong>${i.id}</strong></td>
+          <td>${i.entity}</td>
+          <td>${escapeHtml(i.desc)}</td>
+          <td><span class="chip-status ${i.status === 'resolved' ? 'chip-ok' : 'chip-warn'}">${i.status}</span></td>
+          <td>${i.status === 'resolved' ? '—' : `<button type="button" class="btn-sm primary" onclick="resolveBiIssue('${i.id}')">Resolve</button>`}</td>
+        </tr>
+      `).join('');
+
+      // Audit log
+      document.getElementById('biAuditRows').innerHTML = biAuditLog.map(a => `
+        <tr><td>${a.time}</td><td>${escapeHtml(a.actor)}</td><td>${escapeHtml(a.event)}</td><td>${escapeHtml(a.scope)}</td></tr>
+      `).join('');
+
+      // Phase 2 User KPIs & banner
+      const scopeLabel = rlsView === 'exec' ? 'Executive Scope (All Entities)' : (rlsView === 'sales' ? 'Solar & Trades Ops (Margins Masked)' : 'Field Rep Scope (Assigned Rows)');
+      document.getElementById('biUserScopeBanner').textContent = `${scopeLabel} • Certified semantic model`;
+      const userRows = getFilteredBiUserRows();
+      const userBalance = userRows.reduce((s, r) => s + r.balance, 0);
+      const overdueCount = userRows.filter(r => r.daysPastDue > 0).length;
+      document.getElementById('biUserKpis').innerHTML = `
+        <div class="kpi-card"><div class="label">Scoped Pipeline</div><div class="value">${formatBiMoney(userBalance)}</div><div class="sub">${userRows.length} accounts</div></div>
+        <div class="kpi-card"><div class="label">Needs Attention</div><div class="value">${overdueCount}</div><div class="sub">Past due items</div></div>
+        <div class="kpi-card"><div class="label">Gross Margin</div><div class="value">${maskMargin ? 'Hidden' : '32.8%'}</div><div class="sub">${maskMargin ? 'Contact Master for OLS' : 'On target'}</div></div>
+      `;
+      renderBiUserTable();
+    }
+
+    function getFilteredBiUserRows() {
+      const entityId = document.getElementById('biEntitySelect')?.value || 'all';
+      const rlsView = document.getElementById('biScopePreviewSelect')?.value || 'exec';
+      const q = (document.getElementById('biUserSearch')?.value || '').trim().toLowerCase();
+      return BI_WORK_QUEUE.filter(r => {
+        if (entityId !== 'all' && r.entity !== entityId) return false;
+        if (rlsView === 'sales' && r.entity === 'hq') return false;
+        if (rlsView === 'field' && r.entity !== 'solar') return false;
+        if (biUserFilterMode === 'overdue' && r.daysPastDue <= 0) return false;
+        if (q && !r.account.toLowerCase().includes(q) && !r.entityLabel.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderBiUserTable() {
+      const rows = getFilteredBiUserRows();
+      const tbody = document.getElementById('biUserRows');
+      if (!tbody) return;
+      tbody.innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.account)}</strong></td>
+          <td>${escapeHtml(r.entityLabel)}</td>
+          <td>${formatBiMoney(r.balance)}</td>
+          <td>${r.daysPastDue}d</td>
+          <td><span class="chip-status ${r.daysPastDue > 0 ? 'chip-warn' : 'chip-ok'}">${r.status}</span></td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="color:var(--text-muted);">No records in current RLS scope.</td></tr>';
+    }
+
+    function applyBiSavedView(mode) {
+      biUserFilterMode = mode;
+      renderBiUserTable();
+      showToast(mode === 'overdue' ? 'Showing Needs Attention view' : 'Showing My Default view');
+    }
+    function toggleBiGlossary() {
+      document.getElementById('biGlossaryBox')?.classList.toggle('show');
+    }
+    function triggerBiRefresh() {
+      BI_DATASETS.forEach(d => { d.sync = 'Just now'; d.status = 'ok'; });
+      recordBiAudit('Triggered semantic refresh', 'all datasets');
+      renderBiSuite();
+      showToast('Dataset refresh completed!');
+    }
+    function previewRlsRole(role) {
+      const map = { master_admin: 'exec', ops_lead: 'sales', field_rep: 'field' };
+      const sel = document.getElementById('biScopePreviewSelect');
+      if (sel && map[role]) sel.value = map[role];
+      recordBiAudit(`Previewed RLS role ${role}`, 'OLS/RLS test');
+      renderBiSuite();
+      showToast(`Previewing ${role} scope`);
+    }
+    function openBiIssueModal() { document.getElementById('biIssueModal')?.classList.add('open'); }
+    function closeBiIssueModal() { document.getElementById('biIssueModal')?.classList.remove('open'); }
+    function submitBiIssue(e) {
+      e.preventDefault();
+      const report = document.getElementById('biIssueReportSlug').value.trim();
+      const desc = document.getElementById('biIssueDesc').value.trim();
+      const entity = document.getElementById('biEntitySelect')?.value || 'all';
+      biIssues.unshift({ id: 'ISS-' + Math.floor(200 + Math.random() * 799), report, entity, desc, status: 'open' });
+      recordBiAudit('Reported data issue', report);
+      document.getElementById('biIssueDesc').value = '';
+      closeBiIssueModal();
+      renderBiSuite();
+      showToast('Issue sent to Master Queue!');
+    }
+    function resolveBiIssue(id) {
+      const item = biIssues.find(i => i.id === id);
+      if (item) item.status = 'resolved';
+      recordBiAudit(`Resolved ${id}`, 'issue queue');
+      renderBiSuite();
+      showToast(`${id} marked resolved`);
     }
 
     // ================= TOP USERS / MESSAGES DRAWER =================
@@ -1140,10 +1504,7 @@
               <div class="avatar">${u.avatar_url ? `<img src="${u.avatar_url}" alt="${name}" />` : getInitials(name)}</div>
               <span class="presence-dot ${online ? 'online' : ''}"></span>
             </div>
-            <div class="user-msg-meta">
-              <strong>${name}</strong>
-              <span>${statusText}</span>
-            </div>
+            <div class="user-msg-meta"><strong>${name}</strong><span>${statusText}</span></div>
             <button type="button" class="btn-sm muted" onclick="event.stopPropagation(); closeUsersDrawer(); openUserProfile('${u.id}');">Profile</button>
           </div>`;
       }).join('');
@@ -1151,7 +1512,7 @@
       list.innerHTML = communityRow + (userRows || '<div style="padding:14px; font-size:13px; color:var(--text-muted);">No other users found.</div>');
     }
 
-    // ================= FULL-SCREEN PROFILE MODAL + WORKING ADD FRIEND =================
+    // ================= FULL-SCREEN PROFILE MODAL + FRIENDSHIPS =================
     function toggleProfileMoreMenu(e) {
       e.stopPropagation();
       const menu = document.getElementById('upMoreMenu');
@@ -1297,7 +1658,6 @@
       document.getElementById('userProfileModal').classList.remove('open');
     }
 
-    // ================= FRIENDSHIPS =================
     async function loadFriendshipsFromSupabase() {
       friendshipMap = {};
       if (!sb || !currentUser?.id) return;
@@ -1326,28 +1686,11 @@
     }
 
     async function addSuggestedFriend(targetId) {
-      if (!sb) {
-        friendshipMap[targetId] = { status: 'pending', requesterId: currentUser.id };
-        await renderFriends();
-        return showToast('Friend request sent!');
-      }
-      const { data: existing, error: lookupErr } = await sb
-        .from('friendships')
-        .select('id, status')
-        .or(`and(user_id.eq.${currentUser.id},friend_id.eq.${targetId}),and(user_id.eq.${targetId},friend_id.eq.${currentUser.id})`)
-        .maybeSingle();
+      if (!sb) { friendshipMap[targetId] = { status: 'pending', requesterId: currentUser.id }; await renderFriends(); return showToast('Friend request sent!'); }
+      const { data: existing, error: lookupErr } = await sb.from('friendships').select('id, status').or(`and(user_id.eq.${currentUser.id},friend_id.eq.${targetId}),and(user_id.eq.${targetId},friend_id.eq.${currentUser.id})`).maybeSingle();
       if (lookupErr) return showToast('Friend lookup failed: ' + lookupErr.message);
-      if (existing) {
-        showToast(existing.status === 'accepted' ? 'Already friends.' : 'Friend request already pending.');
-        await renderFriends();
-        return;
-      }
-      const { error } = await sb.from('friendships').insert({
-        user_id: currentUser.id,
-        friend_id: targetId,
-        status: 'pending',
-        requester_key: `${currentUser.id}:${targetId}`
-      });
+      if (existing) { showToast(existing.status === 'accepted' ? 'Already friends.' : 'Friend request already pending.'); await renderFriends(); return; }
+      const { error } = await sb.from('friendships').insert({ user_id: currentUser.id, friend_id: targetId, status: 'pending', requester_key: `${currentUser.id}:${targetId}` });
       if (error) return showToast('Friend request failed: ' + error.message);
       await renderFriends();
       showToast('Friend request sent!');
@@ -1355,55 +1698,43 @@
     async function cancelFriendRequest(targetId) {
       if (sb) await sb.from('friendships').delete().eq('user_id', currentUser.id).eq('friend_id', targetId);
       else delete friendshipMap[targetId];
-      await renderFriends();
-      showToast('Friend request cancelled.');
+      await renderFriends(); showToast('Friend request cancelled.');
     }
     async function acceptFriend(senderId) {
       if (sb) await sb.from('friendships').update({ status: 'accepted' }).eq('user_id', senderId).eq('friend_id', currentUser.id);
       else friendshipMap[senderId] = { status: 'accepted', requesterId: senderId };
-      await renderFriends();
-      showToast('Friend request accepted!');
+      await renderFriends(); showToast('Friend request accepted!');
     }
     async function declineFriend(senderId) {
       if (sb) await sb.from('friendships').delete().eq('user_id', senderId).eq('friend_id', currentUser.id);
       else delete friendshipMap[senderId];
-      await renderFriends();
-      showToast('Request deleted.');
+      await renderFriends(); showToast('Request deleted.');
     }
     async function removeFriend(otherId) {
       if (sb) await sb.from('friendships').delete().or(`and(user_id.eq.${currentUser.id},friend_id.eq.${otherId}),and(user_id.eq.${otherId},friend_id.eq.${currentUser.id})`);
       else delete friendshipMap[otherId];
-      await renderFriends();
-      showToast('Friend removed.');
+      await renderFriends(); showToast('Friend removed.');
     }
 
-    // ================= CHAT WITH SENT / DELIVERED / RECEIVED / READ =================
+    // ================= CHAT =================
     function openChat(peer) {
       activeChatPeer = typeof peer === 'string' ? { id: 'community', name: peer } : peer;
       document.getElementById('chatUser').textContent = activeChatPeer.name;
-      document.getElementById('chatPresenceSub').textContent = activeChatPeer.id === 'community'
-        ? 'Public room'
-        : (isPeerOnline(activeChatPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeChatPeer.id]));
+      document.getElementById('chatPresenceSub').textContent = activeChatPeer.id === 'community' ? 'Public room' : (isPeerOnline(activeChatPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeChatPeer.id]));
       document.getElementById('chatPopup').classList.add('open');
-      if (sb) loadChatMessages();
-      else renderDemoChat();
+      if (sb) loadChatMessages(); else renderDemoChat();
     }
     function closeChat() { document.getElementById('chatPopup').classList.remove('open'); }
-
     function receiptLabel(msg) {
       if (msg.sender_id !== currentUser?.id) return 'Received';
       if (msg.read_at) return 'Read';
       if (msg.delivered_at) return 'Delivered';
       return 'Sent';
     }
-
     function renderChatList(rows) {
       chatMessagesCache = rows || [];
       const box = document.getElementById('chatMessages');
-      if (!chatMessagesCache.length) {
-        box.innerHTML = '<div class="msg-row in"><div class="msg in">Start the conversation!</div></div>';
-        return;
-      }
+      if (!chatMessagesCache.length) { box.innerHTML = '<div class="msg-row in"><div class="msg in">Start the conversation!</div></div>'; return; }
       box.innerHTML = chatMessagesCache.map(m => {
         const isOut = m.sender_id === currentUser?.id;
         const label = receiptLabel(m);
@@ -1411,347 +1742,171 @@
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
-
     function renderDemoChat() {
-      renderChatList([
-        { id: '1', sender_id: 'other', body: 'Hey! Welcome to LeafSocial.', delivered_at: new Date().toISOString(), read_at: new Date().toISOString() }
-      ]);
+      renderChatList([{ id: '1', sender_id: 'other', body: 'Hey! Welcome to LeafSocial.', delivered_at: new Date().toISOString(), read_at: new Date().toISOString() }]);
     }
-
     async function loadChatMessages() {
       let data = [];
       if (activeChatPeer.id === 'community') {
         const res = await sb.from('messages').select('*').eq('recipient_name', 'Community Chat').order('created_at', { ascending: true }).limit(60);
         data = res.data || [];
       } else if (supportsRecipientIdColumn) {
-        const res = await sb
-          .from('messages')
-          .select('*')
-          .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeChatPeer.id}),and(sender_id.eq.${activeChatPeer.id},recipient_id.eq.${currentUser.id})`)
-          .order('created_at', { ascending: true })
-          .limit(60);
-        if (res.error && /recipient_id/i.test(res.error.message || '')) {
-          supportsRecipientIdColumn = false;
-        } else {
-          data = res.data || [];
-        }
+        const res = await sb.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeChatPeer.id}),and(sender_id.eq.${activeChatPeer.id},recipient_id.eq.${currentUser.id})`).order('created_at', { ascending: true }).limit(60);
+        if (res.error && /recipient_id/i.test(res.error.message || '')) supportsRecipientIdColumn = false;
+        else data = res.data || [];
       }
-
       if (!supportsRecipientIdColumn && activeChatPeer.id !== 'community') {
-        const res = await sb
-          .from('messages')
-          .select('*')
-          .in('recipient_name', [activeChatPeer.name, currentUser.name])
-          .order('created_at', { ascending: true })
-          .limit(60);
-        data = (res.data || []).filter(m =>
-          (m.sender_id === currentUser.id && m.recipient_name === activeChatPeer.name) ||
-          (m.sender_id === activeChatPeer.id && m.recipient_name === activeChatPeer.name)
-        );
+        const res = await sb.from('messages').select('*').in('recipient_name', [activeChatPeer.name, currentUser.name]).order('created_at', { ascending: true }).limit(60);
+        data = (res.data || []).filter(m => (m.sender_id === currentUser.id && m.recipient_name === activeChatPeer.name) || (m.sender_id === activeChatPeer.id && m.recipient_name === activeChatPeer.name));
       }
-
       renderChatList(data);
-
       const incomingIds = (data || []).filter(m => m.sender_id !== currentUser.id && !m.read_at).map(m => m.id);
       if (incomingIds.length) {
         const now = new Date().toISOString();
         await sb.from('messages').update({ delivered_at: now, read_at: now }).in('id', incomingIds).catch(() => {});
       }
     }
-
     function subscribeRealtimeMessages() {
       sb.channel('leafsocial-chat-receipts')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async payload => {
           const row = payload.new || payload.old;
           if (!row) return;
-          const matchesActive = activeChatPeer.id === 'community'
-            ? row.recipient_name === 'Community Chat'
-            : (row.sender_id === activeChatPeer.id || row.recipient_id === activeChatPeer.id || row.recipient_name === activeChatPeer.name);
-
+          const matchesActive = activeChatPeer.id === 'community' ? row.recipient_name === 'Community Chat' : (row.sender_id === activeChatPeer.id || row.recipient_id === activeChatPeer.id || row.recipient_name === activeChatPeer.name);
           if (payload.eventType === 'INSERT' && row.recipient_id === currentUser.id && row.sender_id !== currentUser.id) {
             await sb.from('messages').update({ delivered_at: new Date().toISOString() }).eq('id', row.id).catch(() => {});
           }
-          if (matchesActive && document.getElementById('chatPopup').classList.contains('open')) {
-            await loadChatMessages();
-          }
+          if (matchesActive && document.getElementById('chatPopup').classList.contains('open')) await loadChatMessages();
         }).subscribe();
     }
-
     async function sendChat() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text) return;
+      const input = document.getElementById('chatInput'); const text = input.value.trim(); if (!text) return;
       input.value = '';
-
       if (sb) {
         const basePayload = { sender_id: currentUser.id, recipient_name: activeChatPeer.name, body: text };
-        const fullPayload = supportsRecipientIdColumn
-          ? {
-              ...basePayload,
-              recipient_id: activeChatPeer.id === 'community' ? null : activeChatPeer.id,
-              delivered_at: activeChatPeer.id !== 'community' && isPeerOnline(activeChatPeer.id) ? new Date().toISOString() : null
-            }
-          : basePayload;
-
+        const fullPayload = supportsRecipientIdColumn ? { ...basePayload, recipient_id: activeChatPeer.id === 'community' ? null : activeChatPeer.id, delivered_at: activeChatPeer.id !== 'community' && isPeerOnline(activeChatPeer.id) ? new Date().toISOString() : null } : basePayload;
         let { error } = await sb.from('messages').insert(fullPayload);
-        if (error && /recipient_id|delivered_at/i.test(error.message || '')) {
-          supportsRecipientIdColumn = false;
-          error = (await sb.from('messages').insert(basePayload)).error;
-        }
+        if (error && /recipient_id|delivered_at/i.test(error.message || '')) { supportsRecipientIdColumn = false; error = (await sb.from('messages').insert(basePayload)).error; }
         if (error) return showToast(error.message);
-        await loadChatMessages();
-        return;
+        await loadChatMessages(); return;
       }
-
       const now = new Date().toISOString();
       const newMsg = { id: 'm-' + Date.now(), sender_id: currentUser.id, body: text, delivered_at: null, read_at: null };
-      chatMessagesCache.push(newMsg);
-      renderChatList(chatMessagesCache);
+      chatMessagesCache.push(newMsg); renderChatList(chatMessagesCache);
       setTimeout(() => { newMsg.delivered_at = now; renderChatList(chatMessagesCache); }, 500);
       setTimeout(() => { newMsg.read_at = now; renderChatList(chatMessagesCache); }, 1600);
     }
 
-    // ================= COMPOSER MEDIA & VOICE RECORDING =================
+    // ================= COMPOSER MEDIA & VOICE =================
     function handleComposerFile(e, type) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
+      const file = e.target.files?.[0]; if (!file) return;
       const maxMB = type === 'video' ? 100 : (type === 'photo' ? 25 : 50);
-      if (file.size > maxMB * 1024 * 1024) {
-        e.target.value = '';
-        return showToast(`File too large (${(file.size / 1048576).toFixed(1)} MB). Max for ${type} is ${maxMB} MB.`);
-      }
-
-      if (draftMedia?.url && draftMedia.url.startsWith('blob:')) {
-        URL.revokeObjectURL(draftMedia.url);
-      }
-
-      draftMedia = {
-        type,
-        file,
-        url: null,
-        name: file.name || `${type}-${Date.now()}`
-      };
+      if (file.size > maxMB * 1024 * 1024) { e.target.value = ''; return showToast(`File too large. Max for ${type} is ${maxMB} MB.`); }
+      if (draftMedia?.url?.startsWith('blob:')) URL.revokeObjectURL(draftMedia.url);
+      draftMedia = { type, file, url: null, name: file.name || `${type}-${Date.now()}` };
       renderComposerDraft();
     }
-
     async function toggleVoiceRecording() {
       const btn = document.getElementById('voiceRecordBtn');
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-        btn.classList.remove('recording');
-        btn.textContent = 'Voice Note';
-        return;
-      }
-      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-        return showToast('Voice recording not supported here; use Audio File.');
-      }
+      if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.classList.remove('recording'); btn.textContent = 'Voice Note'; return; }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return showToast('Voice recording not supported here.');
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceChunks = [];
-        const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-          ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 }
-          : undefined;
+        const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 } : undefined;
         mediaRecorder = options ? new MediaRecorder(stream, options) : new MediaRecorder(stream);
         mediaRecorder.ondataavailable = ev => { if (ev.data.size) voiceChunks.push(ev.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
           const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
           voiceChunks = [];
-          if (draftMedia?.url && draftMedia.url.startsWith('blob:')) {
-            URL.revokeObjectURL(draftMedia.url);
-          }
+          if (draftMedia?.url?.startsWith('blob:')) URL.revokeObjectURL(draftMedia.url);
           draftMedia = { type: 'voice', file: blob, url: null, name: `voice-note-${Date.now()}.webm` };
-          renderComposerDraft();
-          showToast('Voice note ready to post!');
+          renderComposerDraft(); showToast('Voice note ready to post!');
         };
-        mediaRecorder.start();
-        btn.classList.add('recording');
-        btn.textContent = 'Stop Rec';
-        showToast('Recording voice note...');
-      } catch {
-        showToast('Microphone permission denied.');
-      }
+        mediaRecorder.start(); btn.classList.add('recording'); btn.textContent = 'Stop Rec'; showToast('Recording voice note...');
+      } catch { showToast('Microphone permission denied.'); }
     }
-
     function renderComposerDraft() {
-      const box = document.getElementById('composerDraftAttachment');
-      const label = document.getElementById('composerDraftLabel');
+      const box = document.getElementById('composerDraftAttachment'); const label = document.getElementById('composerDraftLabel');
       if (!draftMedia) { box.classList.remove('show'); return; }
       const tagMap = { photo: 'Photo', video: 'Video', music: 'Music', voice: 'Voice Note' };
       label.textContent = `${tagMap[draftMedia.type] || 'Media'}: ${draftMedia.name}`;
       box.classList.add('show');
     }
-
     function clearComposerMedia() {
-      if (draftMedia?.url && draftMedia.url.startsWith('blob:')) {
-        URL.revokeObjectURL(draftMedia.url);
-      }
+      if (draftMedia?.url?.startsWith('blob:')) URL.revokeObjectURL(draftMedia.url);
       draftMedia = null;
-      ['composerPhotoInput', 'composerVideoInput', 'composerMusicInput', 'composerVoiceInput'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
+      ['composerPhotoInput', 'composerVideoInput', 'composerMusicInput', 'composerVoiceInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       renderComposerDraft();
     }
 
-    // ================= POSTS, REACTIONS & COMMENTS =================
-    function defaultReactionCounts() {
-      return { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 };
-    }
-
-    function totalReactionsCount(post) {
-      return Object.values(post.reactions || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-    }
-
+    // ================= POSTS, REACTIONS, SHARE =================
+    function defaultReactionCounts() { return { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 }; }
+    function totalReactionsCount(post) { return Object.values(post.reactions || {}).reduce((a, b) => a + (Number(b) || 0), 0); }
     function toggleReactionPicker(postId, e) {
       e?.stopPropagation();
-      const wrap = document.getElementById('actions-' + postId);
-      if (!wrap) return;
+      const wrap = document.getElementById('actions-' + postId); if (!wrap) return;
       const wasOpen = wrap.classList.contains('picker-open');
       document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
       if (!wasOpen) wrap.classList.add('picker-open');
     }
-
     async function setPostReaction(postId, reactionKey) {
-      const p = posts.find(x => String(x.id) === String(postId));
-      if (!p) return;
+      const p = posts.find(x => String(x.id) === String(postId)); if (!p) return;
       p.reactions = { ...defaultReactionCounts(), ...(p.reactions || {}) };
-
-      const prev = p.userReaction;
-      const removing = prev === reactionKey;
-
+      const prev = p.userReaction; const removing = prev === reactionKey;
       if (prev && p.reactions[prev] > 0) p.reactions[prev] -= 1;
-      if (removing) {
-        p.userReaction = null;
-      } else {
-        p.userReaction = reactionKey;
-        p.reactions[reactionKey] = (p.reactions[reactionKey] || 0) + 1;
-      }
-
+      if (removing) p.userReaction = null;
+      else { p.userReaction = reactionKey; p.reactions[reactionKey] = (p.reactions[reactionKey] || 0) + 1; }
       document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
       renderPosts();
-
       if (sb) {
-        if (removing) {
-          const { error } = await sb.from('post_reactions').delete().eq('post_id', postId).eq('user_id', currentUser.id);
-          if (error) showToast('Reaction error: ' + error.message);
-        } else {
-          const { error } = await sb.from('post_reactions').upsert(
-            { post_id: postId, user_id: currentUser.id, reaction: reactionKey },
-            { onConflict: 'post_id,user_id' }
-          );
-          if (error) showToast('Reaction error: ' + error.message);
-        }
-      } else {
-        updateDemoBi();
-      }
+        if (removing) { const { error } = await sb.from('post_reactions').delete().eq('post_id', postId).eq('user_id', currentUser.id); if (error) showToast('Reaction error: ' + error.message); }
+        else { const { error } = await sb.from('post_reactions').upsert({ post_id: postId, user_id: currentUser.id, reaction: reactionKey }, { onConflict: 'post_id,user_id' }); if (error) showToast('Reaction error: ' + error.message); }
+      } else updateDemoBi();
     }
+    function insertCommentEmoji(postId, emoji) { const el = document.getElementById('comment-' + postId); if (!el) return; el.value = (el.value + ' ' + emoji).trim(); el.focus(); }
 
-    function insertCommentEmoji(postId, emoji) {
-      const el = document.getElementById('comment-' + postId);
-      if (!el) return;
-      el.value = (el.value + ' ' + emoji).trim();
-      el.focus();
-    }
-
-    // ================= SHARE MODAL (FACEBOOK, WHATSAPP, INSTAGRAM, X, TIKTOK) =================
     function openShareModal(postId) {
-      const post = posts.find(p => String(p.id) === String(postId));
-      if (!post) return;
+      const post = posts.find(p => String(p.id) === String(postId)); if (!post) return;
       activeSharePost = post;
       const plainText = (post.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
       const mediaText = post.media_type ? ` • Attached ${post.media_type.toUpperCase()}` : '';
       document.getElementById('sharePreviewBox').innerHTML = `<strong>${post.author}</strong>${mediaText}<div style="margin-top:4px; color:var(--text-muted);">${plainText || 'Media post'}</div>`;
-      const dlBtn = document.getElementById('downloadShareMediaBtn');
-      dlBtn.style.display = post.media_url ? 'block' : 'none';
+      document.getElementById('downloadShareMediaBtn').style.display = post.media_url ? 'block' : 'none';
       document.getElementById('shareModal').classList.add('open');
     }
-
-    function closeShareModal() {
-      document.getElementById('shareModal').classList.remove('open');
-      activeSharePost = null;
-    }
-
+    function closeShareModal() { document.getElementById('shareModal').classList.remove('open'); activeSharePost = null; }
     function getSharePayload(post) {
       const url = `${location.origin}${location.pathname}?post=${encodeURIComponent(post.id)}`;
       const plainText = (post.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
       const mediaLabel = post.media_type ? ` [${post.media_type.toUpperCase()}]` : '';
-      const text = `${post.author}${mediaLabel}: ${plainText}`.trim();
-      return { url, text };
+      return { url, text: `${post.author}${mediaLabel}: ${plainText}`.trim() };
     }
-
     async function shareToPlatform(platform) {
       if (!activeSharePost) return;
       const { url, text } = getSharePayload(activeSharePost);
-      const encUrl = encodeURIComponent(url);
-      const encText = encodeURIComponent(text);
-
+      const encUrl = encodeURIComponent(url); const encText = encodeURIComponent(text);
       if (platform === 'native' && navigator.share) {
-        try {
-          const shareData = { title: 'LeafSocial Post', text, url };
-          if (activeSharePost.media_file && navigator.canShare?.({ files: [activeSharePost.media_file] })) {
-            shareData.files = [activeSharePost.media_file];
-          }
-          await navigator.share(shareData);
-          return showToast('Shared via device sheet!');
-        } catch {
-          return;
-        }
+        try { const shareData = { title: 'LeafSocial Post', text, url }; if (activeSharePost.media_file && navigator.canShare?.({ files: [activeSharePost.media_file] })) shareData.files = [activeSharePost.media_file]; await navigator.share(shareData); return showToast('Shared via device sheet!'); } catch { return; }
       }
-
-      if (platform === 'facebook') {
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, '_blank', 'noopener');
-        return showToast('Opening Facebook share...');
-      }
-      if (platform === 'whatsapp') {
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener');
-        return showToast('Opening WhatsApp...');
-      }
-      if (platform === 'x') {
-        window.open(`https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`, '_blank', 'noopener');
-        return showToast('Opening X composer...');
-      }
-      if (platform === 'instagram') {
-        await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
-        window.open('https://www.instagram.com/', '_blank', 'noopener');
-        return showToast('Caption & link copied — paste into Instagram!');
-      }
-      if (platform === 'tiktok') {
-        await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
-        window.open('https://www.tiktok.com/upload', '_blank', 'noopener');
-        return showToast('Caption & link copied — attach media on TikTok!');
-      }
+      if (platform === 'facebook') { window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, '_blank', 'noopener'); return showToast('Opening Facebook share...'); }
+      if (platform === 'whatsapp') { window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener'); return showToast('Opening WhatsApp...'); }
+      if (platform === 'x') { window.open(`https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`, '_blank', 'noopener'); return showToast('Opening X composer...'); }
+      if (platform === 'instagram') { await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {}); window.open('https://www.instagram.com/', '_blank', 'noopener'); return showToast('Caption & link copied — paste into Instagram!'); }
+      if (platform === 'tiktok') { await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {}); window.open('https://www.tiktok.com/upload', '_blank', 'noopener'); return showToast('Caption & link copied — attach media on TikTok!'); }
     }
+    async function copyShareLink() { if (!activeSharePost) return; const { url, text } = getSharePayload(activeSharePost); await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {}); showToast('Post & link copied!'); }
+    function downloadShareMedia() { if (!activeSharePost?.media_url) return; const a = document.createElement('a'); a.href = activeSharePost.media_url; a.download = activeSharePost.media_name || `leafsocial-${activeSharePost.media_type || 'media'}`; a.click(); showToast('Downloading media...'); }
 
-    async function copyShareLink() {
-      if (!activeSharePost) return;
-      const { url, text } = getSharePayload(activeSharePost);
-      await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
-      showToast('Post & link copied!');
-    }
-
-    function downloadShareMedia() {
-      if (!activeSharePost?.media_url) return;
-      const a = document.createElement('a');
-      a.href = activeSharePost.media_url;
-      a.download = activeSharePost.media_name || `leafsocial-${activeSharePost.media_type || 'media'}`;
-      a.click();
-      showToast('Downloading media...');
-    }
-
-    // ================= PROFILES, STORIES, FEED, GROUPS, COMMUNITY =================
     const storiesData = [];
     let activeStoryIndex = 0, storyProgress = 0, storyPaused = false, storyTimer = null;
     const isVideoStory = s => Boolean(s?.media_url) && (s.media_type === 'video' || /\.(mp4|mov|webm|m4v|3gp|ogg)(\?|$)/i.test(s.media_url || ''));
 
     function renderRightContacts() {
-      const box = document.getElementById('rightContactsList');
-      if (!box) return;
+      const box = document.getElementById('rightContactsList'); if (!box) return;
       const peers = liveProfiles.filter(p => p.id !== currentUser?.id).slice(0, 6);
       box.innerHTML = peers.map(p => {
-        const name = p.full_name || 'Member';
-        const online = isPeerOnline(p.id);
+        const name = p.full_name || 'Member'; const online = isPeerOnline(p.id);
         return `<div class="contact-item" onclick="openUserProfile('${p.id}')"><div class="presence-wrap"><div class="avatar" style="width:32px; height:32px; font-size:12px;">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}</div><span class="presence-dot ${online ? 'online' : ''}"></span></div><span>${name}</span></div>`;
       }).join('');
     }
@@ -1760,16 +1915,13 @@
       storiesData.length = 0;
       if (sb) {
         const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
-        liveProfiles = profiles || [];
-        lastSeenMap = {};
+        liveProfiles = profiles || []; lastSeenMap = {};
         liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
         const profileMap = Object.fromEntries(liveProfiles.map(p => [p.id, p]));
         const { data: stories } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(30);
         const now = Date.now();
         (stories || []).filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : new Date(s.created_at).getTime() + STORY_TTL_MS) > now).forEach(s => {
-          const ownerId = s.user_id || s.author_id;
-          const prof = profileMap[ownerId] || {};
-          const author = s.author_name || prof.full_name || 'Member';
+          const ownerId = s.user_id || s.author_id; const prof = profileMap[ownerId] || {}; const author = s.author_name || prof.full_name || 'Member';
           storiesData.push({ id: s.id, author_id: ownerId, author, initials: getInitials(author), avatar_url: prof.avatar_url || null, heading: s.heading || s.caption || '', caption: s.subheading || s.caption || '', media_url: s.media_url || s.image_url || null, media_type: s.media_type || 'image', bg: s.bg_gradient || 'linear-gradient(160deg, #0b4628, #40916c)' });
         });
       } else {
@@ -1779,89 +1931,56 @@
           { id: 'u-3', full_name: 'Chidinma Eze', role: 'Member', bio: 'Community host.' }
         ];
       }
-      renderRightContacts();
-      renderStoriesRow();
+      renderRightContacts(); renderStoriesRow();
     }
 
     function renderStoriesRow() {
-      const row = document.getElementById('storiesRow');
-      if (!row) return;
+      const row = document.getElementById('storiesRow'); if (!row) return;
       const createCard = `<div class="story-card create" onclick="openCreateStoryModal()"><div class="story-plus">+</div><span>Create Story</span></div>`;
       const cards = storiesData.map((s, idx) => `<div class="story-card ${s.media_url ? 'has-media' : ''}" style="${s.media_url && !isVideoStory(s) ? `background-image:url('${s.media_url}')` : `background:${s.bg}`}" onclick="openStory(${idx})">${isVideoStory(s) ? '<span class="story-video-badge">VIDEO</span>' : ''}<div class="story-badge">${s.avatar_url ? `<img src="${s.avatar_url}" alt="${s.author}" />` : s.initials}</div><span>${s.author}</span></div>`);
       row.innerHTML = createCard + cards.join('');
     }
-
     function openCreateStoryModal() { document.getElementById('createStoryModal').classList.add('open'); }
     function closeCreateStoryModal() { document.getElementById('createStoryModal').classList.remove('open'); }
     async function validateStoryFileInput(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const hint = document.getElementById('storyFileHint');
-      if (hint) hint.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
+      const f = e.target.files?.[0]; if (!f) return;
+      const hint = document.getElementById('storyFileHint'); if (hint) hint.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
       if (f.type?.startsWith('video/')) {
-        const url = URL.createObjectURL(f);
-        const v = document.createElement('video');
-        v.preload = 'metadata';
-        v.onloadedmetadata = () => {
-          URL.revokeObjectURL(url);
-          if (v.duration > MAX_STORY_VIDEO_SECONDS) { showToast('Max story video length is 3 minutes.'); e.target.value = ''; if (hint) hint.textContent = ''; }
-        };
+        const url = URL.createObjectURL(f); const v = document.createElement('video'); v.preload = 'metadata';
+        v.onloadedmetadata = () => { URL.revokeObjectURL(url); if (v.duration > MAX_STORY_VIDEO_SECONDS) { showToast('Max story video length is 3 minutes.'); e.target.value = ''; if (hint) hint.textContent = ''; } };
         v.src = url;
       }
     }
     async function submitNewStory(e) {
       e.preventDefault();
-      const heading = document.getElementById('newStoryHeading').value.trim();
-      const caption = document.getElementById('newStoryCaption').value.trim();
-      const file = document.getElementById('newStoryFile').files?.[0];
-      let media_url = null;
-      let media_type = 'image';
+      const heading = document.getElementById('newStoryHeading').value.trim(); const caption = document.getElementById('newStoryCaption').value.trim(); const file = document.getElementById('newStoryFile').files?.[0];
+      let media_url = null, media_type = 'image';
       if (file && sb) {
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-        const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase(); const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
         const { error } = await sb.storage.from('leafsocial-media').upload(path, file, buildStorageUploadOptions(file));
         if (error) return showToast(error.message);
         media_url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
         media_type = (file.type?.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv|avi)$/i.test(file.name)) ? 'video' : 'image';
       }
-      if (sb) {
-        const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url, media_type, image_url: media_url, expires_at: new Date(Date.now() + STORY_TTL_MS).toISOString() });
-        if (error) return showToast(error.message);
-      } else {
-        storiesData.unshift({ author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), heading, caption, media_url, media_type, bg: 'linear-gradient(160deg, #0b4628, #40916c)' });
-      }
-      closeCreateStoryModal();
-      e.target.reset();
-      const hint = document.getElementById('storyFileHint');
-      if (hint) hint.textContent = '';
-      await loadProfilesAndStories();
-      showToast('Story shared!');
+      if (sb) { const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url, media_type, image_url: media_url, expires_at: new Date(Date.now() + STORY_TTL_MS).toISOString() }); if (error) return showToast(error.message); }
+      else storiesData.unshift({ author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), heading, caption, media_url, media_type, bg: 'linear-gradient(160deg, #0b4628, #40916c)' });
+      closeCreateStoryModal(); e.target.reset();
+      const hint = document.getElementById('storyFileHint'); if (hint) hint.textContent = '';
+      await loadProfilesAndStories(); showToast('Story shared!');
     }
-
     function openStory(idx) { activeStoryIndex = idx; storyPaused = false; document.getElementById('storyModal').classList.add('open'); renderStorySlide(); }
     function closeStory() { clearInterval(storyTimer); document.getElementById('storyModal').classList.remove('open'); }
     function renderStorySlide() {
-      clearInterval(storyTimer); storyProgress = 0;
-      const s = storiesData[activeStoryIndex]; if (!s) return closeStory();
-      const frame = document.getElementById('storyFrame');
-      frame.querySelectorAll('.story-frame-media, .story-frame-scrim').forEach(el => el.remove());
+      clearInterval(storyTimer); storyProgress = 0; const s = storiesData[activeStoryIndex]; if (!s) return closeStory();
+      const frame = document.getElementById('storyFrame'); frame.querySelectorAll('.story-frame-media, .story-frame-scrim').forEach(el => el.remove());
       if (s.media_url && isVideoStory(s)) {
-        const v = document.createElement('video'); v.src = s.media_url; v.className = 'story-frame-media'; v.autoplay = true; v.playsInline = true; v.controls = true;
-        v.onended = nextStory; frame.prepend(v);
+        const v = document.createElement('video'); v.src = s.media_url; v.className = 'story-frame-media'; v.autoplay = true; v.playsInline = true; v.controls = true; v.onended = nextStory; frame.prepend(v);
       } else if (s.media_url) {
         const img = document.createElement('img'); img.src = s.media_url; img.className = 'story-frame-media'; frame.prepend(img);
         const scrim = document.createElement('div'); scrim.className = 'story-frame-scrim'; frame.appendChild(scrim);
-        storyTimer = setInterval(() => {
-          if (storyPaused) return;
-          storyProgress += 1;
-          const fill = document.getElementById('story-fill-' + activeStoryIndex);
-          if (fill) fill.style.width = storyProgress + '%';
-          if (storyProgress >= 100) nextStory();
-        }, 50);
+        storyTimer = setInterval(() => { if (storyPaused) return; storyProgress += 1; const fill = document.getElementById('story-fill-' + activeStoryIndex); if (fill) fill.style.width = storyProgress + '%'; if (storyProgress >= 100) nextStory(); }, 50);
       }
-      document.getElementById('storyAuthor').textContent = s.author;
-      document.getElementById('storyHeading').textContent = s.heading;
-      document.getElementById('storyCaption').textContent = s.caption;
+      document.getElementById('storyAuthor').textContent = s.author; document.getElementById('storyHeading').textContent = s.heading; document.getElementById('storyCaption').textContent = s.caption;
       document.getElementById('storyProgressTrack').innerHTML = storiesData.map((_, i) => `<div class="story-progress-seg"><div class="story-progress-fill" id="story-fill-${i}" style="width:${i < activeStoryIndex ? '100%' : '0%'}"></div></div>`).join('');
     }
     function nextStory() { if (activeStoryIndex < storiesData.length - 1) { activeStoryIndex++; renderStorySlide(); } else closeStory(); }
@@ -1869,87 +1988,40 @@
     function toggleStoryPause() { storyPaused = !storyPaused; document.getElementById('storyPauseBtn').textContent = storyPaused ? 'Resume' : 'Pause'; }
 
     async function loadFeedFromSupabase() {
-      const { data, error } = await sb
-        .from('posts')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(50);
-
-      if (error) {
-        console.error('Feed load error:', error);
-        showToast(`Feed error (${error.code || 'err'}): ${error.message}`);
-        return;
-      }
-
+      const { data, error } = await sb.from('posts').select('*').order('created_at', { ascending: false }).limit(50);
+      if (error) { console.error('Feed load error:', error); showToast(`Feed error (${error.code || 'err'}): ${error.message}`); return; }
       const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
       const rows = data || [];
-
       let reactionRows = [];
-      const { data: rData, error: rErr } = await sb
-        .from('post_reactions')
-        .select('post_id, user_id, reaction');
-      if (rErr) console.warn('post_reactions skipped:', rErr);
-      else reactionRows = rData || [];
-
+      const { data: rData, error: rErr } = await sb.from('post_reactions').select('post_id, user_id, reaction');
+      if (rErr) console.warn('post_reactions skipped:', rErr); else reactionRows = rData || [];
       let commentRows = [];
-      const { data: cData, error: cErr } = await sb
-        .from('post_comments')
-        .select('post_id, author_id, body, created_at')
-        .order('created_at', { ascending: true });
-      if (cErr) console.warn('post_comments skipped:', cErr);
-      else commentRows = cData || [];
+      const { data: cData, error: cErr } = await sb.from('post_comments').select('post_id, author_id, body, created_at').order('created_at', { ascending: true });
+      if (cErr) console.warn('post_comments skipped:', cErr); else commentRows = cData || [];
 
       posts = rows.map(r => {
         const ownerId = r.author_id || r.user_id;
         const authorName = profileMap[ownerId]?.full_name || (ownerId === currentUser?.id ? currentUser.name : 'Member');
-
-        const rxCounts = defaultReactionCounts();
-        let userReaction = null;
-        reactionRows
-          .filter(x => x.post_id === r.id)
-          .forEach(x => {
-            if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
-            if (x.user_id === currentUser?.id) userReaction = x.reaction;
-          });
-
-        const postComments = commentRows
-          .filter(c => c.post_id === r.id)
-          .map(c => {
-            const cName = profileMap[c.author_id]?.full_name || (c.author_id === currentUser?.id ? currentUser.name : 'Member');
-            return `<strong>${escapeHtml(cName)}:</strong> ${escapeHtml(c.body)}`;
-          });
-
+        const rxCounts = defaultReactionCounts(); let userReaction = null;
+        reactionRows.filter(x => x.post_id === r.id).forEach(x => { if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1; if (x.user_id === currentUser?.id) userReaction = x.reaction; });
+        const postComments = commentRows.filter(c => c.post_id === r.id).map(c => { const cName = profileMap[c.author_id]?.full_name || (c.author_id === currentUser?.id ? currentUser.name : 'Member'); return `<strong>${escapeHtml(cName)}:</strong> ${escapeHtml(c.body)}`; });
         return {
-          id: r.id,
-          author_id: ownerId,
-          author: authorName,
-          initials: getInitials(authorName),
+          id: r.id, author_id: ownerId, author: authorName, initials: getInitials(authorName),
           time: r.created_at ? new Date(r.created_at).toLocaleString() : 'Just now',
-          body: r.title
-            ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}`
-            : escapeHtml(r.body || ''),
-          media_url: r.media_url || null,
-          media_type: r.media_type || null,
-          media_name: r.media_name || null,
-          reactions: rxCounts,
-          userReaction,
-          comments: postComments
+          body: r.title ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}` : escapeHtml(r.body || ''),
+          media_url: r.media_url || null, media_type: r.media_type || null, media_name: r.media_name || null,
+          reactions: rxCounts, userReaction, comments: postComments
         };
       });
-
       renderPosts();
+      renderBiSuite();
     }
 
     function renderPostMedia(post) {
       if (!post.media_url) return '';
-      const safeUrl = escapeHtml(post.media_url);
-      const safeName = escapeHtml(post.media_name || post.media_type || 'media file');
-      if (post.media_type === 'photo') {
-        return `<div class="post-media"><img src="${safeUrl}" alt="${safeName}" onerror="this.outerHTML='<div style=\\'padding:12px;color:#fff;\\'><a class=\\'media-fallback-link\\' style=\\'color:#86efac;\\' href=\\'${safeUrl}\\' target=\\'_blank\\' rel=\\'noopener\\'>Open photo: ${safeName}</a></div>'" /></div>`;
-      }
-      if (post.media_type === 'video') {
-        return `<div class="post-media"><video src="${safeUrl}" controls playsinline preload="metadata"></video><div style="padding:6px 10px;background:#0f172a;"><a class="media-fallback-link" style="color:#86efac;" href="${safeUrl}" target="_blank" rel="noopener">Open / download video (${safeName})</a></div></div>`;
-      }
+      const safeUrl = escapeHtml(post.media_url); const safeName = escapeHtml(post.media_name || post.media_type || 'media file');
+      if (post.media_type === 'photo') return `<div class="post-media"><img src="${safeUrl}" alt="${safeName}" onerror="this.outerHTML='<div style=\\'padding:12px;color:#fff;\\'><a class=\\'media-fallback-link\\' style=\\'color:#86efac;\\' href=\\'${safeUrl}\\' target=\\'_blank\\' rel=\\'noopener\\'>Open photo: ${safeName}</a></div>'" /></div>`;
+      if (post.media_type === 'video') return `<div class="post-media"><video src="${safeUrl}" controls playsinline preload="metadata"></video><div style="padding:6px 10px;background:#0f172a;"><a class="media-fallback-link" style="color:#86efac;" href="${safeUrl}" target="_blank" rel="noopener">Open / download video (${safeName})</a></div></div>`;
       if (post.media_type === 'music' || post.media_type === 'voice') {
         const title = post.media_type === 'voice' ? `Voice Note • ${safeName}` : `Music • ${safeName}`;
         return `<div class="post-audio-box"><span class="audio-label">${title}</span><audio src="${safeUrl}" controls preload="metadata"></audio><a class="media-fallback-link" href="${safeUrl}" target="_blank" rel="noopener" download="${safeName}">Open / download audio file</a></div>`;
@@ -1961,45 +2033,25 @@
       const el = document.getElementById('feedContainer');
       if (!posts.length) return el.innerHTML = '<div class="card"><p style="color:var(--text-muted);">No posts yet.</p></div>';
       el.innerHTML = posts.map(p => {
-        const rx = { ...defaultReactionCounts(), ...(p.reactions || {}) };
-        const totalRx = totalReactionsCount(p);
-        const activeRx = REACTIONS.find(r => r.key === p.userReaction);
-        const summaryChips = REACTIONS
-          .filter(r => (rx[r.key] || 0) > 0)
-          .map(r => `<span class="reaction-pill">${r.emoji} ${rx[r.key]}</span>`)
-          .join('');
-
+        const rx = { ...defaultReactionCounts(), ...(p.reactions || {}) }; const totalRx = totalReactionsCount(p); const activeRx = REACTIONS.find(r => r.key === p.userReaction);
+        const summaryChips = REACTIONS.filter(r => (rx[r.key] || 0) > 0).map(r => `<span class="reaction-pill">${r.emoji} ${rx[r.key]}</span>`).join('');
         return `
           <article class="card">
-            <div class="post-header">
-              <div class="post-author" style="cursor:pointer;" onclick="openUserProfile('${p.author_id}')">
-                <div class="avatar">${p.initials}</div>
-                <div><strong>${p.author}</strong><span>${p.time}</span></div>
-              </div>
-            </div>
+            <div class="post-header"><div class="post-author" style="cursor:pointer;" onclick="openUserProfile('${p.author_id}')"><div class="avatar">${p.initials}</div><div><strong>${p.author}</strong><span>${p.time}</span></div></div></div>
             ${p.body ? `<div class="post-body">${p.body}</div>` : ''}
             ${renderPostMedia(p)}
-            <div class="post-stats">
-              <div class="reaction-summary">${summaryChips || `${totalRx} Reactions`}</div>
-              <span>${p.comments.length} Comments</span>
-            </div>
+            <div class="post-stats"><div class="reaction-summary">${summaryChips || `${totalRx} Reactions`}</div><span>${p.comments.length} Comments</span></div>
             <div class="post-actions-wrap" id="actions-${p.id}">
-              <div class="reaction-picker">
-                ${REACTIONS.map(r => `<button type="button" class="reaction-choice" title="${r.label}" onclick="setPostReaction('${p.id}', '${r.key}')">${r.emoji}</button>`).join('')}
-              </div>
+              <div class="reaction-picker">${REACTIONS.map(r => `<button type="button" class="reaction-choice" title="${r.label}" onclick="setPostReaction('${p.id}', '${r.key}')">${r.emoji}</button>`).join('')}</div>
               <div class="post-actions">
-                <button type="button" class="post-btn ${activeRx ? 'reacted' : ''}" onclick="toggleReactionPicker('${p.id}', event)">
-                  ${activeRx ? `${activeRx.emoji} ${activeRx.label}` : '👍 React'}
-                </button>
+                <button type="button" class="post-btn ${activeRx ? 'reacted' : ''}" onclick="toggleReactionPicker('${p.id}', event)">${activeRx ? `${activeRx.emoji} ${activeRx.label}` : '👍 React'}</button>
                 <button type="button" class="post-btn" onclick="document.getElementById('comment-${p.id}')?.focus()">Comment</button>
                 <button type="button" class="post-btn" onclick="openShareModal('${p.id}')">Share</button>
               </div>
             </div>
             <div class="comments-box">
               ${p.comments.map(c => `<div class="comment-item">${c}</div>`).join('')}
-              <div class="comment-emoji-bar">
-                ${COMMENT_EMOJIS.map(em => `<button type="button" class="comment-emoji-btn" onclick="insertCommentEmoji('${p.id}', '${em}')">${em}</button>`).join('')}
-              </div>
+              <div class="comment-emoji-bar">${COMMENT_EMOJIS.map(em => `<button type="button" class="comment-emoji-btn" onclick="insertCommentEmoji('${p.id}', '${em}')">${em}</button>`).join('')}</div>
               <div class="comment-form">
                 <input type="text" id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment('${p.id}')" />
                 <button type="button" class="btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="addComment('${p.id}')">Send</button>
@@ -2010,63 +2062,22 @@
     }
 
     async function createPost() {
-      const input = document.getElementById('postInput');
-      const text = input.value.trim();
-      if (!text && !draftMedia) return showToast('Add text or media first.');
-
-      let mediaUrl = draftMedia?.url || null;
-      let mediaType = draftMedia?.type || null;
-      let mediaName = draftMedia?.name || null;
-      let mediaFile = draftMedia?.file || null;
-
+      const input = document.getElementById('postInput'); const text = input.value.trim(); if (!text && !draftMedia) return showToast('Add text or media first.');
+      let mediaUrl = draftMedia?.url || null, mediaType = draftMedia?.type || null, mediaName = draftMedia?.name || null, mediaFile = draftMedia?.file || null;
       if (sb && draftMedia?.file) {
         const ext = (draftMedia.name.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
         const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
         const { error: upErr } = await sb.storage.from('leafsocial-media').upload(path, draftMedia.file, buildStorageUploadOptions(draftMedia.file));
         if (upErr) return showToast('Upload failed: ' + upErr.message);
-        mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
-        mediaFile = null;
+        mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl; mediaFile = null;
       }
-
       if (sb) {
-        const payload = {
-          author_id: currentUser.id,
-          source: 'feed',
-          status: 'published',
-          body: text,
-          media_url: mediaUrl,
-          media_type: mediaType,
-          media_name: mediaName
-        };
-        const { error } = await sb.from('posts').insert(payload);
+        const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text, media_url: mediaUrl, media_type: mediaType, media_name: mediaName });
         if (error) return showToast('Post failed: ' + error.message);
-
-        input.value = '';
-        clearComposerMedia();
-        await loadFeedFromSupabase();
-        await loadPowerBiSummary();
-        return showToast('Posted!');
+        input.value = ''; clearComposerMedia(); await loadFeedFromSupabase(); await loadPowerBiSummary(); return showToast('Posted!');
       }
-
-      posts.unshift({
-        id: 'd-' + Date.now(),
-        author_id: currentUser.id,
-        author: currentUser.name,
-        initials: getInitials(currentUser.name),
-        time: 'Just now',
-        body: text,
-        media_url: mediaUrl,
-        media_type: mediaType,
-        media_name: mediaName,
-        media_file: mediaFile,
-        reactions: defaultReactionCounts(),
-        userReaction: null,
-        comments: []
-      });
-      input.value = '';
-      clearComposerMedia();
-      renderPosts();
-      updateDemoBi();
+      posts.unshift({ id: 'd-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', body: text, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, media_file: mediaFile, reactions: defaultReactionCounts(), userReaction: null, comments: [] });
+      input.value = ''; clearComposerMedia(); renderPosts(); updateDemoBi();
     }
 
     async function publishFromStudio(status) {
@@ -2074,24 +2085,13 @@
       if (sb) { await sb.from('posts').insert({ author_id: currentUser.id, source: 'studio', status, title: title || null, body: body || title }); if (status === 'published') { switchView('feed'); await loadFeedFromSupabase(); } }
       document.getElementById('studioTitle').value = ''; document.getElementById('studioBody').value = ''; showToast(status === 'draft' ? 'Draft saved!' : 'Published!');
     }
-
     async function addComment(id) {
       const el = document.getElementById('comment-' + id); const text = el?.value.trim(); if (!text) return;
       if (sb) { await sb.from('post_comments').insert({ post_id: id, author_id: currentUser.id, body: text }); await loadFeedFromSupabase(); return; }
       const p = posts.find(x => String(x.id) === String(id)); if (p) p.comments.push(`<strong>${currentUser.name}:</strong> ${text}`); renderPosts();
     }
-    async function loadPowerBiSummary() {
-      const { data } = await sb.from('powerbi_summary').select('*').maybeSingle();
-      if (!data) return;
-      document.getElementById('biMembers').textContent = data.total_members ?? liveProfiles.length;
-      document.getElementById('biPosts').textContent = data.published_posts ?? 0;
-      document.getElementById('biLikes').textContent = data.total_likes ?? 0;
-    }
-    function updateDemoBi() {
-      document.getElementById('biMembers').textContent = liveProfiles.length;
-      document.getElementById('biPosts').textContent = posts.length;
-      document.getElementById('biLikes').textContent = posts.reduce((s, p) => s + totalReactionsCount(p), 0);
-    }
+    async function loadPowerBiSummary() { await sb.from('powerbi_summary').select('*').maybeSingle(); renderBiSuite(); }
+    function updateDemoBi() { renderBiSuite(); }
     async function loadShieldSettings() {
       const { data } = await sb.from('shield_settings').select('*').eq('user_id', currentUser.id).maybeSingle();
       if (data) shieldState = data;
@@ -2113,16 +2113,12 @@
         await sb.from('profiles').update({ [type === 'avatar' ? 'avatar_url' : 'cover_url']: url }).eq('id', currentUser.id);
         currentUser[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
       }
-      showMainApp(currentUser);
-      showToast('Profile photo updated!');
+      showMainApp(currentUser); showToast('Profile photo updated!');
     }
     async function saveProfileDetails() {
-      const name = document.getElementById('editFullName').value.trim(); const bio = document.getElementById('editBio').value.trim();
-      if (!name) return;
+      const name = document.getElementById('editFullName').value.trim(); const bio = document.getElementById('editBio').value.trim(); if (!name) return;
       if (sb) await sb.from('profiles').update({ full_name: name, bio }).eq('id', currentUser.id);
-      currentUser.name = name; currentUser.bio = bio;
-      showMainApp(currentUser);
-      showToast('Profile saved!');
+      currentUser.name = name; currentUser.bio = bio; showMainApp(currentUser); showToast('Profile saved!');
     }
 
     const groupsData = [
