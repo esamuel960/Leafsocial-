@@ -662,7 +662,7 @@
               </div>
               <div style="padding-bottom:6px; flex:1;">
                 <h2 id="profileName" style="font-size:20px;">Member</h2>
-                <p id="profileRole" style="font-size:13px; color:var(--text-muted);">Member</p>
+                <p id="profileRole" style="font-size:13px; color:var(--text-muted);">Member • LeafSocial Community</p>
               </div>
             </div>
           </div>
@@ -1575,9 +1575,10 @@
       p.reactions = { ...defaultReactionCounts(), ...(p.reactions || {}) };
 
       const prev = p.userReaction;
-      if (prev && p.reactions[prev] > 0) p.reactions[prev] -= 1;
+      const removing = prev === reactionKey;
 
-      if (prev === reactionKey) {
+      if (prev && p.reactions[prev] > 0) p.reactions[prev] -= 1;
+      if (removing) {
         p.userReaction = null;
       } else {
         p.userReaction = reactionKey;
@@ -1586,7 +1587,21 @@
 
       document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
       renderPosts();
-      if (!sb) updateDemoBi();
+
+      if (sb) {
+        if (removing) {
+          const { error } = await sb.from('post_reactions').delete().eq('post_id', postId).eq('user_id', currentUser.id);
+          if (error) showToast('Reaction error: ' + error.message);
+        } else {
+          const { error } = await sb.from('post_reactions').upsert(
+            { post_id: postId, user_id: currentUser.id, reaction: reactionKey },
+            { onConflict: 'post_id,user_id' }
+          );
+          if (error) showToast('Reaction error: ' + error.message);
+        }
+      } else {
+        updateDemoBi();
+      }
     }
 
     function insertCommentEmoji(postId, emoji) {
@@ -1804,18 +1819,54 @@
     function toggleStoryPause() { storyPaused = !storyPaused; document.getElementById('storyPauseBtn').textContent = storyPaused ? 'Resume' : 'Pause'; }
 
     async function loadFeedFromSupabase() {
-      const { data } = await sb.from('posts').select('id, author_id, title, body, created_at, profiles(full_name), post_likes(user_id), post_comments(body, profiles(full_name))').eq('status', 'published').order('created_at', { ascending: false });
-      posts = (data || []).map(r => ({
-        id: r.id,
-        author_id: r.author_id,
-        author: r.profiles?.full_name || 'Member',
-        initials: getInitials(r.profiles?.full_name),
-        time: new Date(r.created_at).toLocaleString(),
-        body: r.title ? `<strong>${r.title}</strong><br>${r.body}` : r.body,
-        reactions: { ...defaultReactionCounts(), like: (r.post_likes || []).length },
-        userReaction: (r.post_likes || []).some(l => l.user_id === currentUser.id) ? 'like' : null,
-        comments: (r.post_comments || []).map(c => `<strong>${c.profiles?.full_name || 'Member'}:</strong> ${c.body}`)
-      }));
+      const { data, error } = await sb
+        .from('posts')
+        .select('id, author_id, title, body, media_url, media_type, media_name, created_at, profiles(full_name), post_likes(user_id), post_comments(body, profiles(full_name))')
+        .eq('status', 'published')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        showToast('Feed load error: ' + error.message);
+        return;
+      }
+
+      let reactionRows = [];
+      const { data: rData, error: rErr } = await sb
+        .from('post_reactions')
+        .select('post_id, user_id, reaction');
+      if (!rErr && rData) reactionRows = rData;
+
+      posts = (data || []).map(r => {
+        const rxCounts = defaultReactionCounts();
+        let userReaction = null;
+
+        const postRx = reactionRows.filter(x => x.post_id === r.id);
+        if (postRx.length) {
+          postRx.forEach(x => {
+            if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
+            if (x.user_id === currentUser.id) userReaction = x.reaction;
+          });
+        } else {
+          rxCounts.like = (r.post_likes || []).length;
+          if ((r.post_likes || []).some(l => l.user_id === currentUser.id)) userReaction = 'like';
+        }
+
+        return {
+          id: r.id,
+          author_id: r.author_id,
+          author: r.profiles?.full_name || 'Member',
+          initials: getInitials(r.profiles?.full_name),
+          time: new Date(r.created_at).toLocaleString(),
+          body: r.title ? `<strong>${r.title}</strong><br>${r.body || ''}` : (r.body || ''),
+          media_url: r.media_url || null,
+          media_type: r.media_type || null,
+          media_name: r.media_name || null,
+          reactions: rxCounts,
+          userReaction,
+          comments: (r.post_comments || []).map(c => `<strong>${c.profiles?.full_name || 'Member'}:</strong> ${c.body}`)
+        };
+      });
+
       renderPosts();
     }
 
@@ -1899,17 +1950,31 @@
       if (sb && draftMedia?.file) {
         const ext = (draftMedia.name.split('.').pop() || 'bin').toLowerCase();
         const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
-        const { error } = await sb.storage.from('leafsocial-media').upload(path, draftMedia.file);
-        if (!error) mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+        const { error: upErr } = await sb.storage.from('leafsocial-media').upload(path, draftMedia.file, {
+          contentType: draftMedia.file.type || undefined
+        });
+        if (upErr) return showToast('Upload failed: ' + upErr.message);
+        mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
       }
 
       if (sb) {
-        await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text || `[${mediaType}]` });
+        const payload = {
+          author_id: currentUser.id,
+          source: 'feed',
+          status: 'published',
+          body: text,
+          media_url: mediaUrl,
+          media_type: mediaType,
+          media_name: mediaName
+        };
+        const { error } = await sb.from('posts').insert(payload);
+        if (error) return showToast('Post failed: ' + error.message);
+
         input.value = '';
         clearComposerMedia();
         await loadFeedFromSupabase();
         await loadPowerBiSummary();
-        return;
+        return showToast('Posted!');
       }
 
       posts.unshift({
