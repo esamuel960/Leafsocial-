@@ -968,11 +968,14 @@
     </div>
     <div class="chat-messages" id="chatMessages"></div>
 
-    <!-- Hidden file inputs for Inbox -->
-    <input type="file" id="chatPhotoInput" accept="image/*" hidden onchange="handleChatFile(event, 'photo')" />
-    <input type="file" id="chatVideoInput" accept="video/*" hidden onchange="handleChatFile(event, 'video')" />
-    <input type="file" id="chatMusicInput" accept="audio/*" hidden onchange="handleChatFile(event, 'music')" />
-    <input type="file" id="chatDocInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar" hidden onchange="handleChatFile(event, 'document')" />
+    <!-- Single unified file input for Photo, Video, Music & Doc -->
+    <input
+      type="file"
+      id="chatAttachInput"
+      accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar"
+      hidden
+      onchange="handleUnifiedChatFile(event)"
+    />
 
     <!-- Feeling / mood selector -->
     <div class="chat-feeling-picker" id="chatFeelingPicker">
@@ -991,13 +994,10 @@
       <button type="button" class="btn-sm muted" onclick="clearChatDraft()">Remove</button>
     </div>
 
-    <!-- Rich attachment toolbar -->
+    <!-- Clean 3-button toolbar: Feeling, Unified Attach, Voice -->
     <div class="chat-toolbar">
       <button type="button" class="chat-tool-btn" onclick="toggleChatFeelingPicker()">😊 Feeling</button>
-      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatPhotoInput').click()">📷 Photo</button>
-      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatVideoInput').click()">🎥 Video</button>
-      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatMusicInput').click()">🎵 Music</button>
-      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatDocInput').click()">📄 Doc</button>
+      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatAttachInput').click()">📎 Attach</button>
       <button type="button" class="chat-tool-btn" id="chatVoiceBtn" onclick="toggleChatVoiceRecording()">🎤 Voice</button>
     </div>
 
@@ -1814,7 +1814,7 @@
       await renderFriends(); showToast('Friend removed.');
     }
 
-    // ================= CHAT (WITH REACTIONS, FEELINGS & RICH ATTACHMENTS) =================
+    // ================= CHAT (WITH REACTIONS, FEELINGS & UNIFIED ATTACHMENTS) =================
     const CHAT_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
     let chatDraftMedia = null;
     let chatSelectedFeeling = '';
@@ -1832,9 +1832,19 @@
       renderChatDraftBar();
     }
 
-    function handleChatFile(e, type) {
+    function detectChatMediaType(file) {
+      const mime = (file.type || '').toLowerCase();
+      const name = (file.name || '').toLowerCase();
+      if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|heic|heif|avif|bmp|svg)$/.test(name)) return 'photo';
+      if (mime.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv|avi)$/.test(name)) return 'video';
+      if (mime.startsWith('audio/') || /\.(mp3|m4a|aac|flac|ogg|opus|wav|wma|amr)$/.test(name)) return 'music';
+      return 'document';
+    }
+
+    function handleUnifiedChatFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      const type = detectChatMediaType(file);
       const maxMB = type === 'video' ? 100 : (type === 'photo' ? 25 : 50);
       if (file.size > maxMB * 1024 * 1024) {
         e.target.value = '';
@@ -1896,10 +1906,8 @@
     function clearChatDraft() {
       chatDraftMedia = null;
       chatSelectedFeeling = '';
-      ['chatPhotoInput', 'chatVideoInput', 'chatMusicInput', 'chatDocInput'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
+      const el = document.getElementById('chatAttachInput');
+      if (el) el.value = '';
       renderChatDraftBar();
     }
 
