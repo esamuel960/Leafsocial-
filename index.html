@@ -1516,19 +1516,16 @@
       const file = e.target.files?.[0];
       if (!file) return;
 
-      // Hard size guard to stop low-memory crashes on mobile browsers
       const maxMB = type === 'video' ? 100 : (type === 'photo' ? 25 : 50);
       if (file.size > maxMB * 1024 * 1024) {
         e.target.value = '';
         return showToast(`File too large (${(file.size / 1048576).toFixed(1)} MB). Max for ${type} is ${maxMB} MB.`);
       }
 
-      // Revoke any previous preview URL immediately to free RAM
       if (draftMedia?.url && draftMedia.url.startsWith('blob:')) {
         URL.revokeObjectURL(draftMedia.url);
       }
 
-      // Do NOT create a blob URL for the preview—just keep the file reference & metadata
       draftMedia = {
         type,
         file,
@@ -1552,7 +1549,6 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceChunks = [];
-        // Lower bitrate keeps voice note blobs very small
         const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
           ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 }
           : undefined;
@@ -1561,7 +1557,7 @@
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
           const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-          voiceChunks = []; // Free chunk array right away
+          voiceChunks = [];
           if (draftMedia?.url && draftMedia.url.startsWith('blob:')) {
             URL.revokeObjectURL(draftMedia.url);
           }
@@ -1875,30 +1871,33 @@
     async function loadFeedFromSupabase() {
       const { data, error } = await sb
         .from('posts')
-        .select('id, author_id, user_id, title, body, status, media_url, media_type, media_name, created_at')
+        .select('*')
         .order('created_at', { ascending: false })
         .limit(50);
 
       if (error) {
-        showToast('Feed load error: ' + error.message);
+        console.error('Feed load error:', error);
+        showToast(`Feed error (${error.code || 'err'}): ${error.message}`);
         return;
       }
 
       const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
-      const rows = (data || []).filter(r => !r.status || r.status === 'published');
+      const rows = data || [];
 
       let reactionRows = [];
       const { data: rData, error: rErr } = await sb
         .from('post_reactions')
         .select('post_id, user_id, reaction');
-      if (!rErr && rData) reactionRows = rData;
+      if (rErr) console.warn('post_reactions skipped:', rErr);
+      else reactionRows = rData || [];
 
       let commentRows = [];
       const { data: cData, error: cErr } = await sb
         .from('post_comments')
         .select('post_id, author_id, body, created_at')
         .order('created_at', { ascending: true });
-      if (!cErr && cData) commentRows = cData;
+      if (cErr) console.warn('post_comments skipped:', cErr);
+      else commentRows = cData || [];
 
       posts = rows.map(r => {
         const ownerId = r.author_id || r.user_id;
@@ -1906,11 +1905,12 @@
 
         const rxCounts = defaultReactionCounts();
         let userReaction = null;
-        const postRx = reactionRows.filter(x => x.post_id === r.id);
-        postRx.forEach(x => {
-          if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
-          if (x.user_id === currentUser?.id) userReaction = x.reaction;
-        });
+        reactionRows
+          .filter(x => x.post_id === r.id)
+          .forEach(x => {
+            if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
+            if (x.user_id === currentUser?.id) userReaction = x.reaction;
+          });
 
         const postComments = commentRows
           .filter(c => c.post_id === r.id)
@@ -1924,8 +1924,10 @@
           author_id: ownerId,
           author: authorName,
           initials: getInitials(authorName),
-          time: new Date(r.created_at).toLocaleString(),
-          body: r.title ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}` : escapeHtml(r.body || ''),
+          time: r.created_at ? new Date(r.created_at).toLocaleString() : 'Just now',
+          body: r.title
+            ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}`
+            : escapeHtml(r.body || ''),
           media_url: r.media_url || null,
           media_type: r.media_type || null,
           media_name: r.media_name || null,
@@ -2023,7 +2025,7 @@
         const { error: upErr } = await sb.storage.from('leafsocial-media').upload(path, draftMedia.file, buildStorageUploadOptions(draftMedia.file));
         if (upErr) return showToast('Upload failed: ' + upErr.message);
         mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
-        mediaFile = null; // Free file from RAM after upload
+        mediaFile = null;
       }
 
       if (sb) {
