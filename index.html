@@ -1498,7 +1498,9 @@
       if (presenceChannel) await sb.removeChannel(presenceChannel);
 
       const markSeen = async () => {
-        await sb.from('profiles').update({ last_seen: new Date().toISOString(), is_online: true }).eq('id', currentUser.id).catch(() => {});
+        try {
+          await sb.from('profiles').update({ last_seen: new Date().toISOString(), is_online: true }).eq('id', currentUser.id);
+        } catch (e) {}
       };
       await markSeen();
 
@@ -1596,7 +1598,9 @@
 
     async function handleLogout() {
       if (currentUser?.id) {
-        await sb.from('profiles').update({ is_online: false, last_seen: new Date().toISOString() }).eq('id', currentUser.id).catch(() => {});
+        try {
+          await sb.from('profiles').update({ is_online: false, last_seen: new Date().toISOString() }).eq('id', currentUser.id);
+        } catch (e) {}
         await sb.auth.signOut();
       }
       showAuthView();
@@ -2374,7 +2378,9 @@
       const incomingIds = data.filter(m => m.sender_id !== currentUser.id && !m.read_at).map(m => m.id);
       if (incomingIds.length) {
         const now = new Date().toISOString();
-        await sb.from('messages').update({ delivered_at: now, read_at: now }).in('id', incomingIds).catch(() => {});
+        try {
+          await sb.from('messages').update({ delivered_at: now, read_at: now }).in('id', incomingIds);
+        } catch (e) {}
       }
     }
 
@@ -2390,10 +2396,11 @@
             : (row.sender_id === activeChatPeer.id || row.recipient_id === activeChatPeer.id || row.recipient_name === activeChatPeer.name);
 
           if (payload.eventType === 'INSERT' && row.recipient_id === currentUser.id && row.sender_id !== currentUser.id) {
-            await sb.from('messages')
-              .update({ delivered_at: new Date().toISOString() })
-              .eq('id', row.id)
-              .catch(() => {});
+            try {
+              await sb.from('messages')
+                .update({ delivered_at: new Date().toISOString() })
+                .eq('id', row.id);
+            } catch (e) {}
 
             if (!chatIsOpen || !matchesActive) {
               unreadMessageCount += 1;
