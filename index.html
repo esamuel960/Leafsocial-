@@ -550,7 +550,7 @@
       overflow: hidden;
     }
 
-    /* ================= CONTACTS & FLOATING MESSENGER ================= */
+    /* ================= CONTACTS & FULL-SCREEN / DOCKED MESSENGER ================= */
     .contact-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
     .contact-item:hover { background: var(--green-tint); }
     .dot-online { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-left: auto; }
@@ -577,17 +577,17 @@
 
     .chat-popup {
       position: fixed;
-      bottom: 0;
-      right: 16px;
-      width: 300px;
-      max-width: calc(100vw - 32px);
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
       background: #fff;
-      border-radius: 12px 12px 0 0;
-      box-shadow: 0 -2px 18px rgba(0, 0, 0, 0.18);
-      border: 1px solid var(--border);
+      border-radius: 0;
+      box-shadow: none;
+      border: none;
       display: none;
       flex-direction: column;
-      z-index: 250;
+      z-index: 1500;
     }
 
     .chat-popup.open { display: flex; }
@@ -595,21 +595,60 @@
     .chat-head {
       background: var(--green-dark);
       color: #fff;
-      padding: 10px 14px;
-      border-radius: 12px 12px 0 0;
+      padding: 12px 14px;
+      border-radius: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 15px;
+      flex-shrink: 0;
     }
 
-    .chat-messages { height: 210px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: #f9fbfa; }
-    .msg { padding: 8px 12px; border-radius: 14px; font-size: 13px; max-width: 82%; }
+    .chat-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-back-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 18px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .chat-messages {
+      flex: 1;
+      height: auto;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f9fbfa;
+    }
+    .msg { padding: 9px 13px; border-radius: 16px; font-size: 14px; max-width: 82%; line-height: 1.4; }
     .msg.in { background: #e4e6eb; align-self: flex-start; }
     .msg.out { background: var(--green-dark); color: #fff; align-self: flex-end; }
-    .chat-input { display: flex; padding: 8px; gap: 6px; border-top: 1px solid var(--border); }
-    .chat-input input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-size: 13px; outline: none; }
+    .chat-input {
+      display: flex;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .chat-input input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; font-size: 14px; outline: none; }
+
+    @media (min-width: 768px) {
+      .chat-popup {
+        inset: auto 16px 0 auto;
+        width: 360px;
+        height: 520px;
+        max-height: calc(100dvh - 32px);
+        border-radius: 14px 14px 0 0;
+        border: 1px solid var(--border);
+        box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.22);
+      }
+      .chat-head { border-radius: 14px 14px 0 0; }
+      .chat-input { padding-bottom: 10px; }
+    }
 
     #toast {
       position: fixed;
@@ -623,7 +662,7 @@
       font-size: 13px;
       font-weight: 600;
       display: none;
-      z-index: 2000;
+      z-index: 2500;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
       white-space: nowrap;
     }
@@ -652,38 +691,69 @@
       .action-pill { padding: 6px 8px; font-size: 12px; }
     }
 
-    /* ================= STORY VIEWER MODAL ================= */
-    .story-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: none; align-items: center; justify-content: center; z-index: 1200; padding: 16px; }
+    /* ================= FULL-SCREEN STORY VIEWER MODAL ================= */
+    .story-modal {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1600;
+      padding: 0;
+    }
     .story-modal.open { display: flex; }
 
     .story-frame {
       position: relative;
       width: 100%;
-      max-width: 390px;
-      height: min(680px, 88vh);
-      border-radius: 16px;
+      max-width: 480px;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 14px;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
       color: #fff;
       background: linear-gradient(160deg, #0b4628, #40916c);
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
     }
 
-    .story-progress-track { display: flex; gap: 5px; z-index: 2; }
-    .story-progress-seg { flex: 1; height: 3px; background: rgba(255, 255, 255, 0.32); border-radius: 999px; overflow: hidden; }
+    @media (min-width: 640px) {
+      .story-modal { padding: 16px; background: rgba(0, 0, 0, 0.9); }
+      .story-frame {
+        height: min(760px, 94dvh);
+        max-height: 94dvh;
+        border-radius: 18px;
+        padding: 16px;
+      }
+    }
+
+    .story-tap-zones {
+      position: absolute;
+      inset: 76px 0 70px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      z-index: 2;
+    }
+    .story-tap-prev, .story-tap-next { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+    .story-progress-track { display: flex; gap: 5px; z-index: 4; position: relative; }
+    .story-progress-seg { flex: 1; height: 3px; background: rgba(255, 255, 255, 0.35); border-radius: 999px; overflow: hidden; }
     .story-progress-fill { height: 100%; width: 0%; background: #fff; border-radius: 999px; }
-    .story-top-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; z-index: 2; }
+    .story-top-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; z-index: 4; position: relative; }
     .story-meta { display: flex; align-items: center; gap: 10px; }
-    .story-meta .story-badge { width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
-    .story-close { width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.28); color: #fff; font-size: 20px; cursor: pointer; }
-    .story-body { position: relative; z-index: 2; text-align: center; padding: 20px; }
-    .story-body h3 { font-size: 22px; margin-bottom: 10px; }
-    .story-body p { font-size: 15px; line-height: 1.5; opacity: 0.94; }
-    .story-nav { display: flex; justify-content: space-between; align-items: center; z-index: 2; gap: 10px; }
-    .story-nav button { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(0, 0, 0, 0.25); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .story-meta .story-badge { width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; overflow: hidden; }
+    .story-close { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 20px; cursor: pointer; }
+    .story-body { position: relative; z-index: 3; text-align: center; padding: 20px; pointer-events: none; }
+    .story-body h3 { font-size: 24px; margin-bottom: 10px; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+    .story-body p { font-size: 15.5px; line-height: 1.5; opacity: 0.96; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+    .story-nav { display: flex; justify-content: space-between; align-items: center; z-index: 4; position: relative; gap: 10px; }
+    .story-nav button { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(0, 0, 0, 0.32); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
 
     /* ================= REAL AVATAR, COVER & STORY MEDIA ================= */
     .avatar img, .profile-avatar img, .story-badge img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
@@ -771,18 +841,19 @@
       width: fit-content;
     }
 
-    /* ================= INDIVIDUAL PROFILE SHEET ================= */
+    /* ================= FULL-SCREEN INDIVIDUAL PROFILE SHEET ================= */
     .modal-backdrop.profile-backdrop {
       padding: 0;
       background: rgba(0, 0, 0, 0.55);
+      z-index: 1400;
     }
 
     .profile-sheet {
       background: #fff;
-      width: 100%;
+      width: 100vw;
       max-width: 540px;
-      height: 100vh;
-      max-height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
       overflow-y: auto;
       border-radius: 0;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
@@ -792,8 +863,9 @@
     @media (min-width: 640px) {
       .modal-backdrop.profile-backdrop { padding: 16px; }
       .profile-sheet {
+        width: 100%;
         height: auto;
-        max-height: 92vh;
+        max-height: 92dvh;
         border-radius: 16px;
       }
     }
@@ -807,7 +879,7 @@
       grid-template-columns: auto 1fr auto;
       align-items: center;
       gap: 8px;
-      padding: 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       border-bottom: 1px solid var(--border);
     }
     .up-top-title { font-size: 15px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -884,7 +956,7 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
       display: none;
       flex-direction: column;
-      z-index: 2000;
+      z-index: 2200;
       overflow: hidden;
     }
     .up-menu.open { display: flex; }
@@ -1296,24 +1368,32 @@
     </div>
   </div>
 
-  <!-- CHAT POPUP -->
+  <!-- FULL-SCREEN CHAT POPUP -->
   <div class="chat-popup" id="chatPopup">
     <div class="chat-head">
-      <span id="chatUser">Community Chat</span>
-      <button onclick="closeChat()" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;">&times;</button>
+      <div class="chat-head-left">
+        <button type="button" class="chat-back-btn" onclick="closeChat()" aria-label="Back">&larr;</button>
+        <span id="chatUser" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Community Chat</span>
+      </div>
+      <button onclick="closeChat()" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer; line-height:1;">&times;</button>
     </div>
     <div class="chat-messages" id="chatMessages">
       <div class="msg in">Welcome to LeafSocial Realtime Chat!</div>
     </div>
     <div class="chat-input">
       <input type="text" id="chatInput" placeholder="Aa" onkeydown="if(event.key==='Enter') sendChat()" />
-      <button onclick="sendChat()" class="btn-primary" style="width:auto; padding:6px 12px; font-size:13px;">Send</button>
+      <button onclick="sendChat()" class="btn-primary" style="width:auto; padding:6px 14px; font-size:13px;">Send</button>
     </div>
   </div>
 
-  <!-- STORY VIEWER MODAL -->
+  <!-- FULL-SCREEN STORY VIEWER MODAL -->
   <div class="story-modal" id="storyModal" onclick="if(event.target.id==='storyModal') closeStory()">
     <div class="story-frame" id="storyFrame">
+      <div class="story-tap-zones">
+        <div class="story-tap-prev" onclick="prevStory()" title="Previous story"></div>
+        <div class="story-tap-next" onclick="nextStory()" title="Next story"></div>
+      </div>
+
       <div>
         <div class="story-progress-track" id="storyProgressTrack"></div>
         <div class="story-top-bar">
@@ -1321,10 +1401,10 @@
             <div class="story-badge" id="storyAvatar">LS</div>
             <div>
               <strong id="storyAuthor" style="display:block; font-size:14px;">LeafSocial</strong>
-              <span id="storyTime" style="font-size:12px; opacity:0.85;">Just now</span>
+              <span id="storyTime" style="font-size:12px; opacity:0.88;">Just now</span>
             </div>
           </div>
-          <button class="story-close" onclick="closeStory()">&times;</button>
+          <button class="story-close" onclick="closeStory()" aria-label="Close">&times;</button>
         </div>
       </div>
 
@@ -1345,7 +1425,7 @@
   <div class="modal-backdrop" id="createStoryModal" onclick="if(event.target.id==='createStoryModal') closeCreateStoryModal()">
     <div class="modal">
       <div class="modal-header">
-        <h2>Create Story</h2>
+        <h2>Create Story (24h)</h2>
         <button class="close-btn" onclick="closeCreateStoryModal()">&times;</button>
       </div>
       <form onsubmit="submitNewStory(event)">
@@ -1358,7 +1438,7 @@
     </div>
   </div>
 
-  <!-- INDIVIDUAL PROFILE MODAL -->
+  <!-- FULL-SCREEN INDIVIDUAL PROFILE MODAL -->
   <div class="modal-backdrop profile-backdrop" id="userProfileModal" onclick="if(event.target.id==='userProfileModal') closeUserProfile()">
     <div class="profile-sheet" onclick="event.stopPropagation()">
       <div class="up-topbar">
@@ -1434,6 +1514,7 @@
       : null;
 
     const AUTH_KEY = 'leafsocial_demo_user';
+    const STORY_TTL_MS = 24 * 60 * 60 * 1000;
     let currentUser = null;
     let activeChatName = 'Community Chat';
     let liveProfiles = [];
@@ -1460,6 +1541,33 @@
     }
     function setMutedIds(arr) {
       localStorage.setItem(getPrefKey('muted'), JSON.stringify([...new Set(arr)]));
+    }
+
+    function getDemoStoriesKey() {
+      return `leafsocial_demo_stories_${currentUser?.id || 'guest'}`;
+    }
+    function loadDemoStories() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(getDemoStoriesKey()) || '[]');
+        const now = Date.now();
+        const valid = raw.filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : (s.created_at || now) + STORY_TTL_MS) > now);
+        localStorage.setItem(getDemoStoriesKey(), JSON.stringify(valid));
+        return valid;
+      } catch {
+        return [];
+      }
+    }
+    function saveDemoStories(list) {
+      localStorage.setItem(getDemoStoriesKey(), JSON.stringify(list));
+    }
+
+    function formatStoryAge(createdAt) {
+      const diffMs = Math.max(0, Date.now() - new Date(createdAt).getTime());
+      const mins = Math.floor(diffMs / 60000);
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return `${mins}m`;
+      const hrs = Math.floor(mins / 60);
+      return `${hrs}h`;
     }
 
     function getInitials(name) {
@@ -1509,8 +1617,7 @@
         renderGroups();
         renderCommunity();
       } else {
-        storiesData.length = 0;
-        renderStoriesRow();
+        await loadStoriesFeed();
         renderPosts();
         updateDemoBi();
         await renderFriends();
@@ -1868,6 +1975,16 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    window.addEventListener('keydown', e => {
+      if (document.getElementById('storyModal')?.classList.contains('open')) {
+        if (e.key === 'ArrowRight') nextStory();
+        else if (e.key === 'ArrowLeft') prevStory();
+        else if (e.key === 'Escape') closeStory();
+      } else if (e.key === 'Escape') {
+        closeUserProfile();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', async () => {
       setBackendBadge();
       if (sb) {
@@ -1915,6 +2032,13 @@
       const s = storiesData[activeStoryIndex];
       if (!s) return closeStory();
 
+      if (s.expires_at && new Date(s.expires_at).getTime() <= Date.now()) {
+        storiesData.splice(activeStoryIndex, 1);
+        renderStoriesRow();
+        if (storiesData[activeStoryIndex]) return renderStorySlide();
+        return closeStory();
+      }
+
       const frame = document.getElementById('storyFrame');
       frame.style.background = s.bg || 'linear-gradient(160deg, #0b4628, #40916c)';
       const oldImg = frame.querySelector('.story-frame-media');
@@ -1937,7 +2061,7 @@
         storyAv.textContent = s.initials;
       }
       document.getElementById('storyAuthor').textContent = s.author;
-      document.getElementById('storyTime').textContent = s.time;
+      document.getElementById('storyTime').textContent = s.created_at ? `${formatStoryAge(s.created_at)} • 24h` : (s.time || 'Just now');
       document.getElementById('storyHeading').textContent = s.heading || '';
       document.getElementById('storyCaption').textContent = s.caption || '';
 
@@ -1968,8 +2092,10 @@
     }
 
     function prevStory() {
-      if (activeStoryIndex > 0) activeStoryIndex--;
-      renderStorySlide();
+      if (activeStoryIndex > 0) {
+        activeStoryIndex--;
+        renderStorySlide();
+      }
     }
 
     function toggleStoryPause() {
@@ -2182,7 +2308,7 @@
             <button type="button" class="up-link" onclick="closeUserProfile(); switchView('friends');">See all</button>
           </div>
           <div class="up-friends-4">
-            ${friendTiles.map((f, idx) => {
+            ${friendTiles.map(f => {
               const fname = f.full_name || f.username || 'Member';
               return `
                 <div class="up-friend-card" onclick="openUserProfile('${f.id}')">
@@ -2233,6 +2359,7 @@
     async function loadStoriesFeed() {
       storiesData.length = 0;
       const blocked = new Set(getBlockedIds());
+      const now = Date.now();
 
       if (sb) {
         const { data: profiles, error: profilesError } = await sb
@@ -2261,23 +2388,30 @@
           console.error('Stories load error:', storiesError);
           showToast('Stories could not load: ' + storiesError.message);
         } else if (stories && stories.length) {
-          const now = Date.now();
           const active = stories.filter(s => {
             const ownerId = s.user_id || s.author_id;
             if (ownerId && blocked.has(ownerId)) return false;
-            return !s.expires_at || new Date(s.expires_at).getTime() > now;
+            const expiryMs = s.expires_at
+              ? new Date(s.expires_at).getTime()
+              : (s.created_at ? new Date(s.created_at).getTime() + STORY_TTL_MS : now + STORY_TTL_MS);
+            return expiryMs > now;
           });
           active.forEach(s => {
             const ownerId = s.user_id || s.author_id;
             const profile = profileMap[ownerId] || {};
             const author = s.author_name || profile.full_name || profile.username || 'LeafSocial Member';
             const mediaUrl = s.media_url || s.image_url || null;
+            const createdAt = s.created_at || new Date().toISOString();
+            const expiresAt = s.expires_at || new Date(new Date(createdAt).getTime() + STORY_TTL_MS).toISOString();
             storiesData.push({
               id: s.id,
+              author_id: ownerId,
               author,
               initials: getInitials(author),
               avatar_url: profile.avatar_url || null,
-              time: s.created_at ? new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now',
+              created_at: createdAt,
+              expires_at: expiresAt,
+              time: formatStoryAge(createdAt),
               heading: s.heading || s.title || s.caption || '',
               caption: s.subheading || s.caption || '',
               media_url: mediaUrl,
@@ -2285,6 +2419,14 @@
             });
           });
         }
+      } else {
+        const demoStories = loadDemoStories().filter(s => !blocked.has(s.author_id));
+        demoStories.forEach(s => {
+          storiesData.push({
+            ...s,
+            time: formatStoryAge(s.created_at)
+          });
+        });
       }
 
       renderStoriesRow();
@@ -2347,8 +2489,10 @@
         }
       }
 
+      const createdAt = new Date().toISOString();
+      const expiresAt = new Date(Date.now() + STORY_TTL_MS).toISOString();
+
       if (sb) {
-        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
         const { error } = await sb.from('stories').insert({
           user_id: currentUser.id,
           author_id: currentUser.id,
@@ -2359,6 +2503,7 @@
           image_url: media_url,
           media_url,
           bg_gradient: 'linear-gradient(160deg, #0b4628, #40916c)',
+          created_at: createdAt,
           expires_at: expiresAt
         });
         if (error) {
@@ -2368,24 +2513,31 @@
         closeCreateStoryModal();
         e.target.reset();
         await loadStoriesFeed();
-        showToast('Story shared!');
+        showToast('Story shared (lasts 24h)!');
         return;
       }
 
-      storiesData.unshift({
+      const newDemoStory = {
+        id: 'story-' + Date.now(),
+        author_id: currentUser.id,
         author: currentUser.name,
         initials: getInitials(currentUser.name),
         avatar_url: currentUser.avatar_url || null,
+        created_at: createdAt,
+        expires_at: expiresAt,
         time: 'Just now',
         heading,
         caption,
         media_url,
         bg: 'linear-gradient(160deg, #0b4628, #40916c)'
-      });
+      };
+      const existing = loadDemoStories();
+      existing.unshift(newDemoStory);
+      saveDemoStories(existing);
       closeCreateStoryModal();
       e.target.reset();
-      renderStoriesRow();
-      showToast('Story shared (Demo)!');
+      await loadStoriesFeed();
+      showToast('Story shared (lasts 24h)!');
     }
 
     // ================= PERSISTENT FRIENDS (SUPABASE) =================
