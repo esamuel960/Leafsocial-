@@ -566,7 +566,7 @@
         </div>
         <h1>Connect, share, analyze, and create with LeafSocial.</h1>
         <p>Facebook-style mobile feed with reactions, media &amp; voice notes, cross-platform sharing, Two-Phase Power BI Analytics, Creator Studio, LeafSocial Shield, live presence, and message receipts.</p>
-        <div class="status-pill"><span class="status-dot"></span> <span id="backendStatus">Demo Mode</span></div>
+        <div class="status-pill"><span class="status-dot"></span> <span id="backendStatus">Connecting...</span></div>
       </div>
 
       <div class="auth-card">
@@ -577,7 +577,6 @@
         </form>
         <div class="divider"></div>
         <button type="button" class="btn-secondary" onclick="openSignupModal()">Create New Account</button>
-        <button type="button" class="btn-outline" onclick="handleDemoLogin()">Quick Demo Login</button>
       </div>
     </div>
   </section>
@@ -743,7 +742,7 @@
           <div class="card">
             <div class="section-header">
               <h2>Groups</h2>
-              <button type="button" class="btn-sm primary" onclick="createDemoGroupPrompt()">+ Create Group</button>
+              <button type="button" class="btn-sm primary" onclick="createGroupPrompt()">+ Create Group</button>
             </div>
           </div>
           <div class="grid-2" id="groupsGrid"></div>
@@ -990,7 +989,7 @@
     </div>
   </div>
 
-  <!-- REPORT DATA ISSUE MODAL (PHASE 2 -> PHASE 1 QUEUE) -->
+  <!-- REPORT DATA ISSUE MODAL -->
   <div class="modal-backdrop" id="biIssueModal" onclick="if(event.target.id==='biIssueModal') closeBiIssueModal()">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -1042,7 +1041,6 @@
     </div>
     <div class="chat-messages" id="chatMessages"></div>
 
-    <!-- Single unified file input for Photo, Video, Music & Doc -->
     <input
       type="file"
       id="chatAttachInput"
@@ -1051,13 +1049,11 @@
       onchange="handleUnifiedChatFile(event)"
     />
 
-    <!-- Pending attachment / feeling preview -->
     <div class="chat-draft-bar" id="chatDraftBar">
       <span id="chatDraftLabel"></span>
       <button type="button" class="btn-sm muted" onclick="clearChatDraft()">Remove</button>
     </div>
 
-    <!-- Clean 3-button toolbar: Single Emoji/Feeling/Reaction icon, Unified Attach, Voice -->
     <div class="chat-toolbar">
       <button type="button" class="unified-emoji-btn" title="Emojis, Feelings &amp; Reactions" onclick="openUnifiedEmojiPicker('chat', null, event)">😊</button>
       <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatAttachInput').click()">📎 Attach</button>
@@ -1190,19 +1186,11 @@
     const SUPABASE_URL = 'https://hgqcflcebwulalpatdxk.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8';
 
-    const hasSupabaseConfig = SUPABASE_URL.startsWith('http') && !SUPABASE_URL.includes('YOUR_SUPABASE') && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
-    const sb = hasSupabaseConfig && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const AUTH_KEY = 'leafsocial_demo_user';
-    const DEMO_CHAT_KEY = 'leafsocial_demo_messages_v1';
-    const DEMO_POSTS_KEY = 'leafsocial_demo_posts_v1';
-    const DEMO_STORIES_KEY = 'leafsocial_demo_stories_v1';
     const STORY_TTL_MS = 24 * 60 * 60 * 1000;
     const MAX_STORY_VIDEO_SECONDS = 180;
     const VOICE_WAVE_SVG = `<svg class="voice-wave-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5c-2.9 0-5 2.1-5 5 0 1.4-.5 2.4-1.3 3.4-.5.6-.3 1.4.5 1.6l.8.2v2.1c0 1.3 1 2.3 2.3 2.3H11v2.2"/><path d="M15.5 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M18.6 7a7.5 7.5 0 0 1 0 10"/></svg>`;
-
-    const demoSessionPostMedia = {};
-    const demoSessionStoryMedia = {};
 
     const REACTIONS = [
       { key: 'like', emoji: '👍', label: 'Like' },
@@ -1371,69 +1359,6 @@
       document.getElementById(menuId)?.classList.toggle('open');
     }
 
-    // ================= DEMO PERSISTENCE (POSTS & 24H STORIES) =================
-    function saveDemoPosts() {
-      try {
-        const clean = posts.map(p => {
-          const copy = { ...p, media_file: null };
-          if (copy.media_url && copy.media_url.startsWith('blob:')) {
-            demoSessionPostMedia[copy.id] = copy.media_url;
-            copy.media_url = null;
-          }
-          return copy;
-        });
-        localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(clean));
-      } catch {
-        try {
-          const slim = posts.slice(0, 30).map(p => ({ ...p, media_url: null, media_file: null }));
-          localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(slim));
-        } catch {}
-      }
-    }
-
-    function loadDemoPosts() {
-      try {
-        const raw = localStorage.getItem(DEMO_POSTS_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        posts = (Array.isArray(parsed) ? parsed : []).map(p => ({
-          ...p,
-          media_url: demoSessionPostMedia[p.id] || p.media_url || null
-        }));
-      } catch {}
-    }
-
-    function saveDemoStories() {
-      try {
-        const now = Date.now();
-        const active = storiesData.filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : now + STORY_TTL_MS) > now);
-        const clean = active.map(s => {
-          const copy = { ...s };
-          if (copy.media_url && copy.media_url.startsWith('blob:')) {
-            demoSessionStoryMedia[copy.id] = copy.media_url;
-            copy.media_url = null;
-          }
-          return copy;
-        });
-        localStorage.setItem(DEMO_STORIES_KEY, JSON.stringify(clean));
-      } catch {}
-    }
-
-    function loadDemoStories() {
-      try {
-        const raw = localStorage.getItem(DEMO_STORIES_KEY);
-        if (!raw) return;
-        const now = Date.now();
-        const parsed = JSON.parse(raw);
-        (Array.isArray(parsed) ? parsed : [])
-          .filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : 0) > now)
-          .forEach(s => storiesData.push({
-            ...s,
-            media_url: demoSessionStoryMedia[s.id] || s.media_url || null
-          }));
-      } catch {}
-    }
-
     // ================= POST EDIT & DELETE =================
     async function editPost(postId) {
       document.getElementById('pmenu-' + postId)?.classList.remove('open');
@@ -1447,23 +1372,18 @@
       const cleaned = newBody.trim();
       if (!cleaned && !p.media_url) return showToast('Post cannot be empty without media.');
 
+      const editedAt = new Date().toISOString();
+      const { error } = await sb.from('posts')
+        .update({ body: cleaned, updated_at: editedAt })
+        .eq('id', postId)
+        .eq('author_id', currentUser.id);
+      if (error) return showToast('Edit failed: ' + error.message);
+
       p.raw_body = cleaned;
       p.body = escapeHtml(cleaned);
-      p.edited_at = new Date().toISOString();
+      p.edited_at = editedAt;
       renderPosts();
-
-      if (sb) {
-        const { error } = await sb.from('posts')
-          .update({ body: cleaned, updated_at: p.edited_at })
-          .eq('id', postId)
-          .eq('author_id', currentUser.id);
-        if (error) return showToast('Edit failed: ' + error.message);
-        saveDemoPosts();
-        showToast('Post updated!');
-      } else {
-        saveDemoPosts();
-        showToast('Post updated!');
-      }
+      showToast('Post updated!');
     }
 
     async function deletePost(postId) {
@@ -1472,26 +1392,15 @@
       if (!p || p.author_id !== currentUser?.id) return;
       if (!confirm('Delete this post permanently?')) return;
 
-      if (demoSessionPostMedia[postId]) {
-        URL.revokeObjectURL(demoSessionPostMedia[postId]);
-        delete demoSessionPostMedia[postId];
-      }
+      const { error } = await sb.from('posts')
+        .delete()
+        .eq('id', postId)
+        .eq('author_id', currentUser.id);
+      if (error) return showToast('Delete failed: ' + error.message);
+
       posts = posts.filter(x => String(x.id) !== String(postId));
       renderPosts();
-
-      if (sb) {
-        const { error } = await sb.from('posts')
-          .delete()
-          .eq('id', postId)
-          .eq('author_id', currentUser.id);
-        if (error) return showToast('Delete failed: ' + error.message);
-        saveDemoPosts();
-        showToast('Post deleted!');
-      } else {
-        saveDemoPosts();
-        updateDemoBi();
-        showToast('Post deleted!');
-      }
+      showToast('Post deleted!');
     }
 
     // ================= STORY EDIT & DELETE =================
@@ -1506,19 +1415,16 @@
       const newCaption = prompt('Edit story caption:', s.caption || '');
       if (newCaption === null) { storyPaused = false; return; }
 
-      s.heading = newHeading.trim();
-      s.caption = newCaption.trim();
-      renderStorySlide();
-      renderStoriesRow();
-
-      if (sb) {
-        const { error } = await sb.from('stories')
-          .update({ heading: s.heading, caption: s.caption })
-          .eq('id', s.id);
-        if (error) showToast('Story edit failed: ' + error.message);
-        else showToast('Story updated!');
+      const { error } = await sb.from('stories')
+        .update({ heading: newHeading.trim(), caption: newCaption.trim() })
+        .eq('id', s.id);
+      if (error) {
+        showToast('Story edit failed: ' + error.message);
       } else {
-        saveDemoStories();
+        s.heading = newHeading.trim();
+        s.caption = newCaption.trim();
+        renderStorySlide();
+        renderStoriesRow();
         showToast('Story updated!');
       }
       storyPaused = false;
@@ -1530,19 +1436,10 @@
       if (!s || s.author_id !== currentUser?.id) return;
       if (!confirm('Delete this story?')) return;
 
-      if (demoSessionStoryMedia[s.id]) {
-        URL.revokeObjectURL(demoSessionStoryMedia[s.id]);
-        delete demoSessionStoryMedia[s.id];
-      }
+      const { error } = await sb.from('stories').delete().eq('id', s.id);
+      if (error) return showToast('Story delete failed: ' + error.message);
+
       storiesData.splice(activeStoryIndex, 1);
-
-      if (sb) {
-        const { error } = await sb.from('stories').delete().eq('id', s.id);
-        if (error) return showToast('Story delete failed: ' + error.message);
-      } else {
-        saveDemoStories();
-      }
-
       renderStoriesRow();
       if (!storiesData.length) closeStory();
       else {
@@ -1599,7 +1496,7 @@
     }
 
     async function setupRealtimePresence() {
-      if (!sb || !currentUser?.id) return;
+      if (!currentUser?.id) return;
       if (presenceChannel) await sb.removeChannel(presenceChannel);
 
       const markSeen = async () => {
@@ -1632,7 +1529,7 @@
 
     // ================= AUTH & INIT =================
     function setBackendBadge() {
-      document.getElementById('backendStatus').textContent = sb ? 'Supabase Live Connected' : 'Demo Mode';
+      document.getElementById('backendStatus').textContent = 'Supabase Live Connected';
     }
     function showAuthView() {
       document.getElementById('authScreen').style.display = 'flex';
@@ -1657,17 +1554,11 @@
       document.getElementById('mainApp').style.display = 'block';
 
       await loadProfilesAndStories();
-      if (sb) {
-        await setupRealtimePresence();
-        await loadFeedFromSupabase();
-        await loadPowerBiSummary();
-        await loadShieldSettings();
-        subscribeRealtimeMessages();
-      } else {
-        loadDemoPosts();
-        renderPosts();
-        updateDemoBi();
-      }
+      await setupRealtimePresence();
+      await loadFeedFromSupabase();
+      await loadPowerBiSummary();
+      await loadShieldSettings();
+      subscribeRealtimeMessages();
       await renderFriends();
       renderGroups();
       renderCommunity();
@@ -1680,47 +1571,33 @@
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
-      if (sb) {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return showToast(error.message);
-        const profile = await fetchOrCreateProfile(data.user);
-        return showMainApp(profile);
-      }
-      const user = { id: 'demo-user', name: email.split('@')[0] || 'Member', email, role: 'Member' };
-      localStorage.setItem(AUTH_KEY, JSON.stringify(user));
-      showMainApp(user);
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast(error.message);
+      const profile = await fetchOrCreateProfile(data.user);
+      showMainApp(profile);
     }
+
     async function handleSignup(e) {
       e.preventDefault();
       const fullName = `${document.getElementById('signupFirst').value.trim()} ${document.getElementById('signupLast').value.trim()}`.trim();
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
       const role = document.getElementById('signupRole').value;
-      if (sb) {
-        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName, role } } });
-        if (error) return showToast(error.message);
-        closeSignupModal();
-        if (data.session) showMainApp(await fetchOrCreateProfile(data.user, fullName, role));
-        return showToast('Account created!');
-      }
-      const user = { id: 'demo-user', name: fullName, email, role };
-      localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName, role } } });
+      if (error) return showToast(error.message);
       closeSignupModal();
-      showMainApp(user);
+      if (data.session) showMainApp(await fetchOrCreateProfile(data.user, fullName, role));
+      showToast('Account created!');
     }
-    function handleDemoLogin() {
-      const user = { id: 'demo-user', name: 'Emmanuel Agwaraonye', email: 'demo@leafsocial.app', role: 'Creator' };
-      localStorage.setItem(AUTH_KEY, JSON.stringify(user));
-      showMainApp(user);
-    }
+
     async function handleLogout() {
-      if (sb && currentUser?.id) {
+      if (currentUser?.id) {
         await sb.from('profiles').update({ is_online: false, last_seen: new Date().toISOString() }).eq('id', currentUser.id).catch(() => {});
         await sb.auth.signOut();
       }
-      localStorage.removeItem(AUTH_KEY);
       showAuthView();
     }
+
     async function fetchOrCreateProfile(authUser, fallbackName, fallbackRole) {
       const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
       if (data) return { id: data.id, name: data.full_name, role: data.role, bio: data.bio, avatar_url: data.avatar_url || null, cover_url: data.cover_url || null, email: authUser.email };
@@ -2018,7 +1895,7 @@
       let p = isSelf
         ? { id: currentUser.id, full_name: currentUser.name, role: currentUser.role, bio: currentUser.bio, avatar_url: currentUser.avatar_url, cover_url: currentUser.cover_url }
         : liveProfiles.find(x => x.id === targetId);
-      if (!p && sb && targetId) {
+      if (!p && targetId) {
         const { data } = await sb.from('profiles').select('*').eq('id', targetId).maybeSingle();
         if (data) { p = data; liveProfiles.push(data); }
       }
@@ -2133,7 +2010,7 @@
 
     async function loadFriendshipsFromSupabase() {
       friendshipMap = {};
-      if (!sb || !currentUser?.id) return;
+      if (!currentUser?.id) return;
       const { data: rows } = await sb.from('friendships').select('*').or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
       (rows || []).forEach(r => {
         const otherId = r.user_id === currentUser.id ? r.friend_id : r.user_id;
@@ -2142,7 +2019,7 @@
     }
 
     async function renderFriends() {
-      if (sb) await loadFriendshipsFromSupabase();
+      await loadFriendshipsFromSupabase();
       const requests = [], friends = [], suggestions = [];
       liveProfiles.forEach(p => {
         if (p.id === currentUser?.id) return;
@@ -2159,7 +2036,6 @@
     }
 
     async function addSuggestedFriend(targetId) {
-      if (!sb) { friendshipMap[targetId] = { status: 'pending', requesterId: currentUser.id }; await renderFriends(); return showToast('Friend request sent!'); }
       const { data: existing, error: lookupErr } = await sb.from('friendships').select('id, status').or(`and(user_id.eq.${currentUser.id},friend_id.eq.${targetId}),and(user_id.eq.${targetId},friend_id.eq.${currentUser.id})`).maybeSingle();
       if (lookupErr) return showToast('Friend lookup failed: ' + lookupErr.message);
       if (existing) { showToast(existing.status === 'accepted' ? 'Already friends.' : 'Friend request already pending.'); await renderFriends(); return; }
@@ -2169,75 +2045,32 @@
       showToast('Friend request sent!');
     }
     async function cancelFriendRequest(targetId) {
-      if (sb) await sb.from('friendships').delete().eq('user_id', currentUser.id).eq('friend_id', targetId);
-      else delete friendshipMap[targetId];
+      await sb.from('friendships').delete().eq('user_id', currentUser.id).eq('friend_id', targetId);
       await renderFriends(); showToast('Friend request cancelled.');
     }
     async function acceptFriend(senderId) {
-      if (sb) await sb.from('friendships').update({ status: 'accepted' }).eq('user_id', senderId).eq('friend_id', currentUser.id);
-      else friendshipMap[senderId] = { status: 'accepted', requesterId: senderId };
+      await sb.from('friendships').update({ status: 'accepted' }).eq('user_id', senderId).eq('friend_id', currentUser.id);
       await renderFriends(); showToast('Friend request accepted!');
     }
     async function declineFriend(senderId) {
-      if (sb) await sb.from('friendships').delete().eq('user_id', senderId).eq('friend_id', currentUser.id);
-      else delete friendshipMap[senderId];
+      await sb.from('friendships').delete().eq('user_id', senderId).eq('friend_id', currentUser.id);
       await renderFriends(); showToast('Request deleted.');
     }
     async function removeFriend(otherId) {
-      if (sb) await sb.from('friendships').delete().or(`and(user_id.eq.${currentUser.id},friend_id.eq.${otherId}),and(user_id.eq.${otherId},friend_id.eq.${currentUser.id})`);
-      else delete friendshipMap[otherId];
+      await sb.from('friendships').delete().or(`and(user_id.eq.${currentUser.id},friend_id.eq.${otherId}),and(user_id.eq.${otherId},friend_id.eq.${currentUser.id})`);
       await renderFriends(); showToast('Friend removed.');
     }
 
-    // ================= CHAT (PERSISTENT, SINGLE-MENU EDIT/DELETE, UNIFIED EMOJI PICKER) =================
+    // ================= CHAT (SUPABASE LIVE ONLY) =================
     let chatDraftMedia = null;
     let chatSelectedFeeling = '';
     let chatMediaRecorder = null;
     let chatVoiceChunks = [];
     let messageReactionsByMsg = {};
-    const demoSessionMediaUrls = {};
-
-    function saveDemoChatStore() {
-      const payload = {
-        messages: chatMessagesCache.map(m => {
-          const copy = { ...m };
-          if (copy.media_url && copy.media_url.startsWith('blob:')) {
-            demoSessionMediaUrls[copy.id] = copy.media_url;
-            copy.media_url = null;
-          }
-          return copy;
-        }),
-        reactions: messageReactionsByMsg
-      };
-      try {
-        localStorage.setItem(DEMO_CHAT_KEY, JSON.stringify(payload));
-      } catch {
-        try {
-          payload.messages = payload.messages.slice(-25).map(m => ({ ...m, media_url: null }));
-          localStorage.setItem(DEMO_CHAT_KEY, JSON.stringify(payload));
-        } catch {}
-      }
-    }
-
-    function loadDemoChatStore() {
-      try {
-        const raw = localStorage.getItem(DEMO_CHAT_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        chatMessagesCache = (Array.isArray(parsed.messages) ? parsed.messages : []).map(m => ({
-          ...m,
-          media_url: demoSessionMediaUrls[m.id] || m.media_url || null
-        }));
-        messageReactionsByMsg = parsed.reactions && typeof parsed.reactions === 'object' ? parsed.reactions : {};
-        return true;
-      } catch {
-        return false;
-      }
-    }
 
     async function loadMessageReactions(messageIds) {
       messageReactionsByMsg = {};
-      if (!sb || !messageIds.length) return;
+      if (!messageIds.length) return;
       const { data } = await sb
         .from('message_reactions')
         .select('message_id, user_id, emoji')
@@ -2355,25 +2188,21 @@
       }
       renderChatList(chatMessagesCache);
 
-      if (sb) {
-        if (removing) {
-          const { error } = await sb.from('message_reactions')
-            .delete()
-            .eq('message_id', msgId)
-            .eq('user_id', currentUser.id);
-          if (error) showToast('Could not remove reaction: ' + error.message);
-        } else {
-          const { error } = await sb.from('message_reactions')
-            .upsert({
-              message_id: msgId,
-              user_id: currentUser.id,
-              emoji,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'message_id,user_id' });
-          if (error) showToast('Could not save reaction: ' + error.message);
-        }
+      if (removing) {
+        const { error } = await sb.from('message_reactions')
+          .delete()
+          .eq('message_id', msgId)
+          .eq('user_id', currentUser.id);
+        if (error) showToast('Could not remove reaction: ' + error.message);
       } else {
-        saveDemoChatStore();
+        const { error } = await sb.from('message_reactions')
+          .upsert({
+            message_id: msgId,
+            user_id: currentUser.id,
+            emoji,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'message_id,user_id' });
+        if (error) showToast('Could not save reaction: ' + error.message);
       }
     }
 
@@ -2391,22 +2220,17 @@
       const cleanedFeeling = newFeeling.trim() || null;
       const editedAt = new Date().toISOString();
 
+      const { error } = await sb.from('messages')
+        .update({ body: cleanedBody, feeling: cleanedFeeling, edited_at: editedAt })
+        .eq('id', msgId)
+        .eq('sender_id', currentUser.id);
+      if (error) return showToast('Edit failed: ' + error.message);
+
       msg.body = cleanedBody;
       msg.feeling = cleanedFeeling;
       msg.edited_at = editedAt;
       renderChatList(chatMessagesCache);
-
-      if (sb) {
-        const { error } = await sb.from('messages')
-          .update({ body: cleanedBody, feeling: cleanedFeeling, edited_at: editedAt })
-          .eq('id', msgId)
-          .eq('sender_id', currentUser.id);
-        if (error) return showToast('Edit failed: ' + error.message);
-        showToast('Message updated');
-      } else {
-        saveDemoChatStore();
-        showToast('Message updated');
-      }
+      showToast('Message updated');
     }
 
     async function deleteChatMessage(msgId) {
@@ -2415,25 +2239,16 @@
       if (!msg || msg.sender_id !== currentUser?.id) return;
       if (!confirm('Delete this message permanently?')) return;
 
-      if (demoSessionMediaUrls[msgId]) {
-        URL.revokeObjectURL(demoSessionMediaUrls[msgId]);
-        delete demoSessionMediaUrls[msgId];
-      }
+      const { error } = await sb.from('messages')
+        .delete()
+        .eq('id', msgId)
+        .eq('sender_id', currentUser.id);
+      if (error) return showToast('Delete failed: ' + error.message);
+
       chatMessagesCache = chatMessagesCache.filter(m => String(m.id) !== String(msgId));
       delete messageReactionsByMsg[msgId];
       renderChatList(chatMessagesCache);
-
-      if (sb) {
-        const { error } = await sb.from('messages')
-          .delete()
-          .eq('id', msgId)
-          .eq('sender_id', currentUser.id);
-        if (error) return showToast('Delete failed: ' + error.message);
-        showToast('Message deleted');
-      } else {
-        saveDemoChatStore();
-        showToast('Message deleted');
-      }
+      showToast('Message deleted');
     }
 
     function renderChatMedia(m) {
@@ -2451,7 +2266,7 @@
       document.getElementById('chatUser').textContent = activeChatPeer.name;
       document.getElementById('chatPresenceSub').textContent = activeChatPeer.id === 'community' ? 'Public room' : (isPeerOnline(activeChatPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeChatPeer.id]));
       document.getElementById('chatPopup').classList.add('open');
-      if (sb) loadChatMessages(); else renderDemoChat();
+      loadChatMessages();
     }
     function closeChat() { document.getElementById('chatPopup').classList.remove('open'); }
     function receiptLabel(msg) {
@@ -2512,20 +2327,7 @@
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
-    function renderDemoChat() {
-      if (!loadDemoChatStore() || !chatMessagesCache.length) {
-        chatMessagesCache = [{
-          id: 'demo-1',
-          sender_id: 'other',
-          body: 'Hey! Welcome to LeafSocial.',
-          feeling: '😊 Happy',
-          delivered_at: new Date().toISOString(),
-          read_at: new Date().toISOString()
-        }];
-        saveDemoChatStore();
-      }
-      renderChatList(chatMessagesCache);
-    }
+
     async function loadChatMessages() {
       let data = [];
       if (activeChatPeer.id === 'community') {
@@ -2548,6 +2350,7 @@
         await sb.from('messages').update({ delivered_at: now, read_at: now }).in('id', incomingIds).catch(() => {});
       }
     }
+
     function subscribeRealtimeMessages() {
       sb.channel('leafsocial-chat-receipts')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async payload => {
@@ -2563,6 +2366,7 @@
           if (document.getElementById('chatPopup').classList.contains('open')) await loadChatMessages();
         }).subscribe();
     }
+
     async function sendChat() {
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
@@ -2575,56 +2379,31 @@
       if (pendingMedia?.file) {
         mediaType = pendingMedia.type;
         mediaName = pendingMedia.name;
-        if (sb) {
-          if (navigator.onLine === false) return showToast('You appear to be offline.');
-          await sb.auth.getSession().catch(() => {});
-          const ext = (mediaName.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
-          const path = `${currentUser.id}/chat-${Date.now()}.${ext}`;
-          const upErr = await uploadMediaWithRetry('leafsocial-media', path, pendingMedia.file, buildStorageUploadOptions(pendingMedia.file));
-          if (upErr) return showToast('Chat upload failed (check bucket/RLS): ' + upErr.message);
-          mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
-        } else {
-          try {
-            mediaUrl = URL.createObjectURL(pendingMedia.file);
-          } catch {
-            return showToast('Could not read attachment in low memory.');
-          }
-        }
+        if (navigator.onLine === false) return showToast('You appear to be offline.');
+        await sb.auth.getSession().catch(() => {});
+        const ext = (mediaName.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
+        const path = `${currentUser.id}/chat-${Date.now()}.${ext}`;
+        const upErr = await uploadMediaWithRetry('leafsocial-media', path, pendingMedia.file, buildStorageUploadOptions(pendingMedia.file));
+        if (upErr) return showToast('Chat upload failed (check bucket/RLS): ' + upErr.message);
+        mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
       }
 
       input.value = '';
       clearChatDraft();
 
-      if (sb) {
-        const basePayload = { sender_id: currentUser.id, recipient_name: activeChatPeer.name, body: text };
-        const fullPayload = {
-          ...basePayload,
-          ...(supportsRecipientIdColumn ? { recipient_id: activeChatPeer.id === 'community' ? null : activeChatPeer.id } : {}),
-          delivered_at: activeChatPeer.id !== 'community' && isPeerOnline(activeChatPeer.id) ? new Date().toISOString() : null,
-          feeling, media_url: mediaUrl, media_type: mediaType, media_name: mediaName
-        };
-        let { error } = await sb.from('messages').insert(fullPayload);
-        if (error && /feeling|media_|recipient_id|delivered_at/i.test(error.message || '')) {
-          error = (await sb.from('messages').insert(basePayload)).error;
-        }
-        if (error) return showToast(error.message);
-        await loadChatMessages();
-        return;
-      }
-
-      const now = new Date().toISOString();
-      const msgId = 'm-' + Date.now();
-      if (mediaUrl && mediaUrl.startsWith('blob:')) demoSessionMediaUrls[msgId] = mediaUrl;
-      const newMsg = {
-        id: msgId, sender_id: currentUser.id, body: text, feeling,
-        media_url: mediaUrl, media_type: mediaType, media_name: mediaName,
-        delivered_at: null, read_at: null, edited_at: null
+      const basePayload = { sender_id: currentUser.id, recipient_name: activeChatPeer.name, body: text };
+      const fullPayload = {
+        ...basePayload,
+        ...(supportsRecipientIdColumn ? { recipient_id: activeChatPeer.id === 'community' ? null : activeChatPeer.id } : {}),
+        delivered_at: activeChatPeer.id !== 'community' && isPeerOnline(activeChatPeer.id) ? new Date().toISOString() : null,
+        feeling, media_url: mediaUrl, media_type: mediaType, media_name: mediaName
       };
-      chatMessagesCache.push(newMsg);
-      saveDemoChatStore();
-      renderChatList(chatMessagesCache);
-      setTimeout(() => { newMsg.delivered_at = now; saveDemoChatStore(); renderChatList(chatMessagesCache); }, 500);
-      setTimeout(() => { newMsg.read_at = now; saveDemoChatStore(); renderChatList(chatMessagesCache); }, 1600);
+      let { error } = await sb.from('messages').insert(fullPayload);
+      if (error && /feeling|media_|recipient_id|delivered_at/i.test(error.message || '')) {
+        error = (await sb.from('messages').insert(basePayload)).error;
+      }
+      if (error) return showToast(error.message);
+      await loadChatMessages();
     }
 
     // ================= COMPOSER MEDIA & VOICE =================
@@ -2682,10 +2461,13 @@
       if (removing) p.userReaction = null;
       else { p.userReaction = reactionKey; p.reactions[reactionKey] = (p.reactions[reactionKey] || 0) + 1; }
       renderPosts();
-      if (sb) {
-        if (removing) { const { error } = await sb.from('post_reactions').delete().eq('post_id', postId).eq('user_id', currentUser.id); if (error) showToast('Reaction error: ' + error.message); }
-        else { const { error } = await sb.from('post_reactions').upsert({ post_id: postId, user_id: currentUser.id, reaction: reactionKey }, { onConflict: 'post_id,user_id' }); if (error) showToast('Reaction error: ' + error.message); }
-      } else { saveDemoPosts(); updateDemoBi(); }
+      if (removing) {
+        const { error } = await sb.from('post_reactions').delete().eq('post_id', postId).eq('user_id', currentUser.id);
+        if (error) showToast('Reaction error: ' + error.message);
+      } else {
+        const { error } = await sb.from('post_reactions').upsert({ post_id: postId, user_id: currentUser.id, reaction: reactionKey }, { onConflict: 'post_id,user_id' });
+        if (error) showToast('Reaction error: ' + error.message);
+      }
     }
     function insertCommentEmoji(postId, emoji) { const el = document.getElementById('comment-' + postId); if (!el) return; el.value = (el.value + ' ' + emoji).trim(); el.focus(); }
 
@@ -2710,7 +2492,7 @@
       const { url, text } = getSharePayload(activeSharePost);
       const encUrl = encodeURIComponent(url); const encText = encodeURIComponent(text);
       if (platform === 'native' && navigator.share) {
-        try { const shareData = { title: 'LeafSocial Post', text, url }; if (activeSharePost.media_file && navigator.canShare?.({ files: [activeSharePost.media_file] })) shareData.files = [activeSharePost.media_file]; await navigator.share(shareData); return showToast('Shared via device sheet!'); } catch { return; }
+        try { const shareData = { title: 'LeafSocial Post', text, url }; await navigator.share(shareData); return showToast('Shared via device sheet!'); } catch { return; }
       }
       if (platform === 'facebook') { window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, '_blank', 'noopener'); return showToast('Opening Facebook share...'); }
       if (platform === 'whatsapp') { window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener'); return showToast('Opening WhatsApp...'); }
@@ -2736,25 +2518,16 @@
 
     async function loadProfilesAndStories() {
       storiesData.length = 0;
-      if (sb) {
-        const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
-        liveProfiles = profiles || []; lastSeenMap = {};
-        liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
-        const profileMap = Object.fromEntries(liveProfiles.map(p => [p.id, p]));
-        const { data: stories } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(30);
-        const now = Date.now();
-        (stories || []).filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : new Date(s.created_at).getTime() + STORY_TTL_MS) > now).forEach(s => {
-          const ownerId = s.user_id || s.author_id; const prof = profileMap[ownerId] || {}; const author = s.author_name || prof.full_name || 'Member';
-          storiesData.push({ id: s.id, author_id: ownerId, author, initials: getInitials(author), avatar_url: prof.avatar_url || null, heading: s.heading || s.caption || '', caption: s.subheading || s.caption || '', media_url: s.media_url || s.image_url || null, media_type: s.media_type || 'image', expires_at: s.expires_at || (s.created_at ? new Date(new Date(s.created_at).getTime() + STORY_TTL_MS).toISOString() : null), bg: s.bg_gradient || 'linear-gradient(160deg, #0b4628, #40916c)' });
-        });
-      } else {
-        liveProfiles = [
-          { id: 'u-1', full_name: 'Amaka Obi', role: 'Creator', bio: 'Solar & UI builder in Lagos.' },
-          { id: 'u-2', full_name: 'Tunde Adeyemi', role: 'Analyst', bio: 'Power BI & SQL.' },
-          { id: 'u-3', full_name: 'Chidinma Eze', role: 'Member', bio: 'Community host.' }
-        ];
-        loadDemoStories();
-      }
+      const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+      liveProfiles = profiles || []; lastSeenMap = {};
+      liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
+      const profileMap = Object.fromEntries(liveProfiles.map(p => [p.id, p]));
+      const { data: stories } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(30);
+      const now = Date.now();
+      (stories || []).filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : new Date(s.created_at).getTime() + STORY_TTL_MS) > now).forEach(s => {
+        const ownerId = s.user_id || s.author_id; const prof = profileMap[ownerId] || {}; const author = s.author_name || prof.full_name || 'Member';
+        storiesData.push({ id: s.id, author_id: ownerId, author, initials: getInitials(author), avatar_url: prof.avatar_url || null, heading: s.heading || s.caption || '', caption: s.subheading || s.caption || '', media_url: s.media_url || s.image_url || null, media_type: s.media_type || 'image', expires_at: s.expires_at || (s.created_at ? new Date(new Date(s.created_at).getTime() + STORY_TTL_MS).toISOString() : null), bg: s.bg_gradient || 'linear-gradient(160deg, #0b4628, #40916c)' });
+      });
       renderRightContacts(); renderStoriesRow();
     }
 
@@ -2781,25 +2554,14 @@
       let media_url = null, media_type = 'image';
       if (file) {
         media_type = (file.type?.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv|avi)$/i.test(file.name)) ? 'video' : 'image';
-        if (sb) {
-          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase(); const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
-          const { error } = await sb.storage.from('leafsocial-media').upload(path, file, buildStorageUploadOptions(file));
-          if (error) return showToast(error.message);
-          media_url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
-        } else {
-          try { media_url = URL.createObjectURL(file); } catch {}
-        }
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase(); const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
+        const { error } = await sb.storage.from('leafsocial-media').upload(path, file, buildStorageUploadOptions(file));
+        if (error) return showToast(error.message);
+        media_url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
       }
       const expiresAt = new Date(Date.now() + STORY_TTL_MS).toISOString();
-      if (sb) {
-        const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url, media_type, image_url: media_url, expires_at: expiresAt });
-        if (error) return showToast(error.message);
-      } else {
-        const storyId = 'st-' + Date.now();
-        if (media_url && media_url.startsWith('blob:')) demoSessionStoryMedia[storyId] = media_url;
-        storiesData.unshift({ id: storyId, author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), heading, caption, media_url, media_type, expires_at: expiresAt, bg: 'linear-gradient(160deg, #0b4628, #40916c)' });
-        saveDemoStories();
-      }
+      const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url, media_type, image_url: media_url, expires_at: expiresAt });
+      if (error) return showToast(error.message);
       closeCreateStoryModal(); e.target.reset();
       const hint = document.getElementById('storyFileHint'); if (hint) hint.textContent = '';
       await loadProfilesAndStories(); showToast('Story shared (24h)!');
@@ -2845,24 +2607,20 @@
       if (error) {
         console.error('Feed load error:', error);
         showToast(`Feed error: ${error.message}`);
-        if (!posts.length) loadDemoPosts();
-        renderPosts();
         return;
       }
 
       const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
       const rows = data || [];
 
-      let reactionRows = [];
       const { data: rData } = await sb.from('post_reactions').select('post_id, user_id, reaction');
-      reactionRows = rData || [];
+      const reactionRows = rData || [];
 
-      let commentRows = [];
       const { data: cData } = await sb
         .from('post_comments')
         .select('post_id, author_id, body, created_at')
         .order('created_at', { ascending: true });
-      commentRows = cData || [];
+      const commentRows = cData || [];
 
       posts = rows.map(r => {
         const ownerId = r.author_id || r.user_id;
@@ -2902,7 +2660,6 @@
         };
       });
 
-      saveDemoPosts(); // local backup so posts stay visible even if offline
       renderPosts();
       renderBiSuite();
     }
@@ -2977,48 +2734,33 @@
 
     async function createPost() {
       const input = document.getElementById('postInput'); const text = input.value.trim(); if (!text && !draftMedia) return showToast('Add text or media first.');
-      let mediaUrl = draftMedia?.url || null, mediaType = draftMedia?.type || null, mediaName = draftMedia?.name || null, mediaFile = draftMedia?.file || null;
-      if (sb && draftMedia?.file) {
+      let mediaUrl = draftMedia?.url || null, mediaType = draftMedia?.type || null, mediaName = draftMedia?.name || null;
+      if (draftMedia?.file) {
         if (navigator.onLine === false) return showToast('You appear to be offline. Reconnect and retry.');
         await sb.auth.getSession().catch(() => {});
         const ext = (draftMedia.name.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
         const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
         const upErr = await uploadMediaWithRetry('leafsocial-media', path, draftMedia.file, buildStorageUploadOptions(draftMedia.file));
         if (upErr) return showToast('Upload failed (check 4G/CORS/bucket): ' + upErr.message);
-        mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl; mediaFile = null;
-      } else if (!sb && draftMedia?.file) {
-        try { mediaUrl = URL.createObjectURL(draftMedia.file); } catch {}
+        mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
       }
-      if (sb) {
-        const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text, media_url: mediaUrl, media_type: mediaType, media_name: mediaName });
-        if (error) return showToast('Post failed: ' + error.message);
-        input.value = ''; clearComposerMedia(); await loadFeedFromSupabase(); await loadPowerBiSummary(); return showToast('Posted!');
-      }
-      const postId = 'd-' + Date.now();
-      if (mediaUrl && mediaUrl.startsWith('blob:')) demoSessionPostMedia[postId] = mediaUrl;
-      posts.unshift({ id: postId, author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', raw_body: text, body: escapeHtml(text), edited_at: null, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, media_file: mediaFile, reactions: defaultReactionCounts(), userReaction: null, comments: [] });
-      saveDemoPosts();
-      input.value = ''; clearComposerMedia(); renderPosts(); updateDemoBi();
+      const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text, media_url: mediaUrl, media_type: mediaType, media_name: mediaName });
+      if (error) return showToast('Post failed: ' + error.message);
+      input.value = ''; clearComposerMedia(); await loadFeedFromSupabase(); await loadPowerBiSummary(); showToast('Posted!');
     }
 
     async function publishFromStudio(status) {
       const title = document.getElementById('studioTitle').value.trim(); const body = document.getElementById('studioBody').value.trim(); if (!title && !body) return;
-      if (sb) {
-        await sb.from('posts').insert({ author_id: currentUser.id, source: 'studio', status, title: title || null, body: body || title });
-        if (status === 'published') { switchView('feed'); await loadFeedFromSupabase(); }
-      } else if (status === 'published') {
-        posts.unshift({ id: 'd-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', raw_body: body || title, body: title ? `<strong>${escapeHtml(title)}</strong><br>${escapeHtml(body || '')}` : escapeHtml(title), edited_at: null, media_url: null, media_type: null, media_name: null, reactions: defaultReactionCounts(), userReaction: null, comments: [] });
-        saveDemoPosts(); switchView('feed'); renderPosts();
-      }
+      await sb.from('posts').insert({ author_id: currentUser.id, source: 'studio', status, title: title || null, body: body || title });
+      if (status === 'published') { switchView('feed'); await loadFeedFromSupabase(); }
       document.getElementById('studioTitle').value = ''; document.getElementById('studioBody').value = ''; showToast(status === 'draft' ? 'Draft saved!' : 'Published!');
     }
     async function addComment(id) {
       const el = document.getElementById('comment-' + id); const text = el?.value.trim(); if (!text) return;
-      if (sb) { await sb.from('post_comments').insert({ post_id: id, author_id: currentUser.id, body: text }); await loadFeedFromSupabase(); return; }
-      const p = posts.find(x => String(x.id) === String(id)); if (p) { p.comments.push(`<strong>${currentUser.name}:</strong> ${escapeHtml(text)}`); saveDemoPosts(); } renderPosts();
+      await sb.from('post_comments').insert({ post_id: id, author_id: currentUser.id, body: text });
+      await loadFeedFromSupabase();
     }
     async function loadPowerBiSummary() { await sb.from('powerbi_summary').select('*').maybeSingle(); renderBiSuite(); }
-    function updateDemoBi() { renderBiSuite(); }
     async function loadShieldSettings() {
       const { data } = await sb.from('shield_settings').select('*').eq('user_id', currentUser.id).maybeSingle();
       if (data) shieldState = data;
@@ -3026,25 +2768,23 @@
     }
     async function toggleShield(k) {
       shieldState[k] = !shieldState[k]; document.getElementById('toggle-' + k)?.classList.toggle('on', shieldState[k]);
-      if (sb) await sb.from('shield_settings').upsert({ user_id: currentUser.id, ...shieldState });
+      await sb.from('shield_settings').upsert({ user_id: currentUser.id, ...shieldState });
       showToast('Shield updated!');
     }
     async function uploadProfileMedia(e, type) {
       const file = e.target.files?.[0]; if (!file) return;
-      if (sb) {
-        const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'jpg';
-        const path = `${currentUser.id}/${type}-${Date.now()}.${ext}`;
-        const upErr = await uploadMediaWithRetry('leafsocial-media', path, file, buildStorageUploadOptions(file, { upsert: true }));
-        if (upErr) return showToast(upErr.message);
-        const url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
-        await sb.from('profiles').update({ [type === 'avatar' ? 'avatar_url' : 'cover_url']: url }).eq('id', currentUser.id);
-        currentUser[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
-      }
+      const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'jpg';
+      const path = `${currentUser.id}/${type}-${Date.now()}.${ext}`;
+      const upErr = await uploadMediaWithRetry('leafsocial-media', path, file, buildStorageUploadOptions(file, { upsert: true }));
+      if (upErr) return showToast(upErr.message);
+      const url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+      await sb.from('profiles').update({ [type === 'avatar' ? 'avatar_url' : 'cover_url']: url }).eq('id', currentUser.id);
+      currentUser[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
       showMainApp(currentUser); showToast('Profile photo updated!');
     }
     async function saveProfileDetails() {
       const name = document.getElementById('editFullName').value.trim(); const bio = document.getElementById('editBio').value.trim(); if (!name) return;
-      if (sb) await sb.from('profiles').update({ full_name: name, bio }).eq('id', currentUser.id);
+      await sb.from('profiles').update({ full_name: name, bio }).eq('id', currentUser.id);
       currentUser.name = name; currentUser.bio = bio; showMainApp(currentUser); showToast('Profile saved!');
     }
 
@@ -3056,7 +2796,7 @@
       document.getElementById('groupsGrid').innerHTML = groupsData.map(g => `<div class="mini-card"><div style="display:flex; justify-content:space-between;"><div><strong>${g.name}</strong><span class="meta">${g.members} members</span></div><span class="badge-tag">${g.category}</span></div><p>${g.desc}</p><div class="pill-row"><button class="btn-sm ${g.joined ? 'outline' : 'primary'}" onclick="toggleGroupJoin('${g.id}')">${g.joined ? 'Leave Group' : 'Join Group'}</button><button class="btn-sm muted" onclick="openChat({ id: 'community', name: '${g.name}' })">Group Chat</button></div></div>`).join('');
     }
     function toggleGroupJoin(id) { const g = groupsData.find(x => x.id === id); if (!g) return; g.joined = !g.joined; g.members += g.joined ? 1 : -1; renderGroups(); }
-    function createDemoGroupPrompt() { const n = prompt('New group name:'); if (!n?.trim()) return; groupsData.unshift({ id: 'g-' + Date.now(), name: n.trim(), category: 'Community', members: 1, joined: true, desc: 'New group.' }); renderGroups(); }
+    function createGroupPrompt() { const n = prompt('New group name:'); if (!n?.trim()) return; groupsData.unshift({ id: 'g-' + Date.now(), name: n.trim(), category: 'Community', members: 1, joined: true, desc: 'New group.' }); renderGroups(); }
 
     const communityPosts = [];
     function renderCommunity() {
@@ -3069,13 +2809,8 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       setBackendBadge();
-      if (sb) {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session?.user) return showMainApp(await fetchOrCreateProfile(session.user));
-      } else {
-        const saved = localStorage.getItem(AUTH_KEY);
-        if (saved) return showMainApp(JSON.parse(saved));
-      }
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) return showMainApp(await fetchOrCreateProfile(session.user));
       showAuthView();
     });
   </script>
