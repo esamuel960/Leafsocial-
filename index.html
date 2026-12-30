@@ -381,23 +381,40 @@
       border-radius: 999px; padding: 1px 6px; font-weight: 600; cursor: pointer;
     }
     .msg-reaction-pill.mine { border-color: var(--green-dark); background: var(--green-tint); color: var(--green-dark); }
-    .msg-edit-btn, .msg-del-btn {
-      border: none; background: transparent; font-size: 11px; font-weight: 600;
-      cursor: pointer; padding: 1px 4px; border-radius: 6px; color: var(--text-muted);
+
+    /* Single dropdown menu for Edit & Delete */
+    .msg-menu-wrap { position: relative; display: inline-flex; align-items: center; }
+    .msg-menu-btn {
+      border: none; background: transparent; font-size: 14px; line-height: 1; font-weight: 700;
+      cursor: pointer; padding: 2px 6px; border-radius: 6px; color: var(--text-muted);
     }
-    .msg-edit-btn:hover { background: var(--green-tint); color: var(--green-dark); }
-    .msg-del-btn:hover { background: #fee2e2; color: #b91c1c; }
+    .msg-menu-btn:hover { background: var(--green-tint); color: var(--green-dark); }
+    .msg-menu-dropdown {
+      display: none; position: absolute; bottom: 24px; right: 0; min-width: 118px;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.18); z-index: 65; overflow: hidden; flex-direction: column;
+    }
+    .msg-menu-dropdown.open { display: flex; }
+    .msg-menu-item {
+      border: none; background: #fff; text-align: left; padding: 8px 12px;
+      font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .msg-menu-item:hover { background: var(--green-soft); color: var(--green-dark); }
+    .msg-menu-item.danger { color: #b91c1c; border-top: 1px solid #f0f2f5; }
+    .msg-menu-item.danger:hover { background: #fee2e2; }
+
     .msg-edited-tag { font-size: 10px; opacity: 0.72; margin-left: 6px; font-style: italic; }
     .msg-reaction-picker {
-      display: none; position: absolute; bottom: 20px; left: 0; background: #fff;
-      border: 1px solid var(--border); border-radius: 999px; padding: 4px 6px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.18); z-index: 50; gap: 3px;
+      display: none; position: absolute; bottom: 22px; left: 0; max-width: 270px;
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 6px 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18); z-index: 50; gap: 3px; flex-wrap: wrap;
     }
     .msg-row.out .msg-reaction-picker { left: auto; right: 0; }
     .msg-reaction-picker.open { display: flex; }
     .msg-reaction-picker button {
-      border: none; background: transparent; font-size: 17px; cursor: pointer; padding: 2px 4px;
+      border: none; background: transparent; font-size: 17px; cursor: pointer; padding: 2px 4px; border-radius: 6px;
     }
+    .msg-reaction-picker button:hover { background: var(--green-soft); }
 
     @media (min-width: 768px) {
       .chat-popup { inset: auto 16px 0 auto; width: 370px; height: 530px; max-height: calc(100dvh - 32px); border-radius: 14px 14px 0 0; border: 1px solid var(--border); box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.22); }
@@ -1017,16 +1034,8 @@
       onchange="handleUnifiedChatFile(event)"
     />
 
-    <!-- Feeling / mood selector -->
-    <div class="chat-feeling-picker" id="chatFeelingPicker">
-      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('😊 Happy')">😊 Happy</button>
-      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('🔥 Motivated')">🔥 Motivated</button>
-      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('🙏 Grateful')">🙏 Grateful</button>
-      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('😎 Chill')">😎 Chill</button>
-      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('🤔 Thinking')">🤔 Thinking</button>
-      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('😢 Sad')">😢 Sad</button>
-      <button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('❤️ Loved')">❤️ Loved</button>
-    </div>
+    <!-- Full emoji feeling selector -->
+    <div class="chat-feeling-picker" id="chatFeelingPicker"></div>
 
     <!-- Pending attachment / feeling preview -->
     <div class="chat-draft-bar" id="chatDraftBar">
@@ -1034,7 +1043,7 @@
       <button type="button" class="btn-sm muted" onclick="clearChatDraft()">Remove</button>
     </div>
 
-    <!-- Clean 3-button toolbar: Feeling, Unified Attach, Gemini Live Voice -->
+    <!-- Clean 3-button toolbar: Feeling, Unified Attach, Voice -->
     <div class="chat-toolbar">
       <button type="button" class="chat-tool-btn" onclick="toggleChatFeelingPicker()">😊 Feeling</button>
       <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatAttachInput').click()">📎 Attach</button>
@@ -1163,7 +1172,20 @@
       { key: 'sad', emoji: '😢', label: 'Sad' },
       { key: 'angry', emoji: '😡', label: 'Angry' }
     ];
-    const COMMENT_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
+    const COMMENT_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂', '🙏', '💯', '🚀', '✨', '🤝', '😅'];
+
+    const CHAT_REACTIONS = [
+      '👍', '❤️', '😂', '😮', '😢', '😡', '🔥', '👏', '🙏', '💯',
+      '🥰', '😍', '🤩', '😎', '🤔', '😅', '😭', '🤯', '🎉', '✅',
+      '👀', '💪', '🫶', '💔', '🎵', '🎬', '📎', '🌟'
+    ];
+
+    const CHAT_FEELINGS = [
+      '😊 Happy', '🔥 Motivated', '🙏 Grateful', '😎 Chill', '🤔 Thinking',
+      '😢 Sad', '❤️ Loved', '🤩 Excited', '😴 Tired', '🥳 Celebrating',
+      '😅 Relieved', '😭 Emotional', '🤯 Amazed', '💪 Strong', '😇 Blessed',
+      '😤 Frustrated', '🫠 Overwhelmed', '🎶 Vibing', '💼 Focused', '🌍 Hopeful'
+    ];
 
     let currentUser = null;
     let activeChatPeer = { id: 'community', name: 'Community Chat' };
@@ -1219,7 +1241,7 @@
     const getInitials = n => (n || 'LS').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS';
     const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const buildStorageUploadOptions = (file, extra = {}) => {
-      const opts = { ...extra };
+      const opts = { cacheControl: '3600', upsert: false, ...extra };
       if (file?.type) opts.contentType = file.type;
       return opts;
     };
@@ -1227,7 +1249,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg; el.style.display = 'block';
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3600);
     };
 
     function formatLastSeen(iso) {
@@ -1333,6 +1355,8 @@
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
+
+      initChatFeelingPicker();
 
       await loadProfilesAndStories();
       if (sb) {
@@ -1627,6 +1651,9 @@
       if (!e.target.closest('.msg-meta-row')) {
         document.querySelectorAll('.msg-reaction-picker.open').forEach(el => el.classList.remove('open'));
       }
+      if (!e.target.closest('.msg-menu-wrap')) {
+        document.querySelectorAll('.msg-menu-dropdown.open').forEach(el => el.classList.remove('open'));
+      }
     });
 
     function renderUsersDrawer() {
@@ -1863,21 +1890,43 @@
       await renderFriends(); showToast('Friend removed.');
     }
 
-    // ================= CHAT (PERSISTENT, EDITABLE & DELETABLE MESSAGES, FEELINGS & REACTIONS) =================
-    const CHAT_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+    // ================= CHAT (PERSISTENT, SINGLE-MENU EDIT/DELETE, FULL EMOJI, LOW-MEMORY SAFE) =================
     let chatDraftMedia = null;
     let chatSelectedFeeling = '';
     let chatMediaRecorder = null;
     let chatVoiceChunks = [];
     let messageReactionsByMsg = {}; // { [messageId]: [{ user_id, emoji }] }
+    const demoSessionMediaUrls = {}; // { [msgId]: blobUrl }
+
+    function initChatFeelingPicker() {
+      const picker = document.getElementById('chatFeelingPicker');
+      if (!picker) return;
+      picker.innerHTML = CHAT_FEELINGS.map(f =>
+        `<button type="button" class="chat-feeling-chip" onclick="selectChatFeeling('${f}')">${f}</button>`
+      ).join('');
+    }
 
     function saveDemoChatStore() {
+      const payload = {
+        messages: chatMessagesCache.map(m => {
+          const copy = { ...m };
+          if (copy.media_url && copy.media_url.startsWith('blob:')) {
+            demoSessionMediaUrls[copy.id] = copy.media_url;
+            copy.media_url = null;
+          }
+          return copy;
+        }),
+        reactions: messageReactionsByMsg
+      };
       try {
-        localStorage.setItem(DEMO_CHAT_KEY, JSON.stringify({
-          messages: chatMessagesCache,
-          reactions: messageReactionsByMsg
-        }));
-      } catch {}
+        localStorage.setItem(DEMO_CHAT_KEY, JSON.stringify(payload));
+      } catch {
+        // Low-memory / quota fallback: keep last 25 lightweight messages in localStorage
+        try {
+          payload.messages = payload.messages.slice(-25).map(m => ({ ...m, media_url: null }));
+          localStorage.setItem(DEMO_CHAT_KEY, JSON.stringify(payload));
+        } catch {}
+      }
     }
 
     function loadDemoChatStore() {
@@ -1885,7 +1934,10 @@
         const raw = localStorage.getItem(DEMO_CHAT_KEY);
         if (!raw) return false;
         const parsed = JSON.parse(raw);
-        chatMessagesCache = Array.isArray(parsed.messages) ? parsed.messages : [];
+        chatMessagesCache = (Array.isArray(parsed.messages) ? parsed.messages : []).map(m => ({
+          ...m,
+          media_url: demoSessionMediaUrls[m.id] || m.media_url || null
+        }));
         messageReactionsByMsg = parsed.reactions && typeof parsed.reactions === 'object' ? parsed.reactions : {};
         return true;
       } catch {
@@ -1997,10 +2049,20 @@
 
     function toggleMsgReactionPicker(msgId, e) {
       e?.stopPropagation();
+      document.querySelectorAll('.msg-menu-dropdown.open').forEach(el => el.classList.remove('open'));
       document.querySelectorAll('.msg-reaction-picker.open').forEach(el => {
         if (el.id !== 'mrp-' + msgId) el.classList.remove('open');
       });
       document.getElementById('mrp-' + msgId)?.classList.toggle('open');
+    }
+
+    function toggleMsgMenu(msgId, e) {
+      e?.stopPropagation();
+      document.querySelectorAll('.msg-reaction-picker.open').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.msg-menu-dropdown.open').forEach(el => {
+        if (el.id !== 'mmenu-' + msgId) el.classList.remove('open');
+      });
+      document.getElementById('mmenu-' + msgId)?.classList.toggle('open');
     }
 
     async function reactToMessage(msgId, emoji) {
@@ -2042,6 +2104,7 @@
     }
 
     async function editChatMessage(msgId) {
+      document.getElementById('mmenu-' + msgId)?.classList.remove('open');
       const msg = chatMessagesCache.find(m => String(m.id) === String(msgId));
       if (!msg || msg.sender_id !== currentUser?.id) return;
 
@@ -2073,10 +2136,15 @@
     }
 
     async function deleteChatMessage(msgId) {
+      document.getElementById('mmenu-' + msgId)?.classList.remove('open');
       const msg = chatMessagesCache.find(m => String(m.id) === String(msgId));
       if (!msg || msg.sender_id !== currentUser?.id) return;
       if (!confirm('Delete this message permanently?')) return;
 
+      if (demoSessionMediaUrls[msgId]) {
+        URL.revokeObjectURL(demoSessionMediaUrls[msgId]);
+        delete demoSessionMediaUrls[msgId];
+      }
       chatMessagesCache = chatMessagesCache.filter(m => String(m.id) !== String(msgId));
       delete messageReactionsByMsg[msgId];
       renderChatList(chatMessagesCache);
@@ -2144,9 +2212,14 @@
           .map(([em, count]) => `<span class="msg-reaction-pill ${myEmoji === em ? 'mine' : ''}" title="${myEmoji === em ? 'Click to remove' : 'Click to react'}" onclick="reactToMessage('${m.id}', '${em}')">${em} ${count}</span>`)
           .join('');
 
-        const ownerControls = isOut
-          ? `<button type="button" class="msg-edit-btn" onclick="editChatMessage('${m.id}')">Edit</button>
-             <button type="button" class="msg-del-btn" onclick="deleteChatMessage('${m.id}')">Delete</button>`
+        const ownerMenu = isOut
+          ? `<div class="msg-menu-wrap">
+               <button type="button" class="msg-menu-btn" title="Message options" onclick="toggleMsgMenu('${m.id}', event)">⋯</button>
+               <div class="msg-menu-dropdown" id="mmenu-${m.id}">
+                 <button type="button" class="msg-menu-item" onclick="editChatMessage('${m.id}')">✏️ Edit</button>
+                 <button type="button" class="msg-menu-item danger" onclick="deleteChatMessage('${m.id}')">🗑️ Delete</button>
+               </div>
+             </div>`
           : '';
 
         return `
@@ -2157,7 +2230,7 @@
             </div>
             <div class="msg-meta-row">
               <button type="button" class="msg-react-trigger" onclick="toggleMsgReactionPicker('${m.id}', event)">☺ React</button>
-              ${ownerControls}
+              ${ownerMenu}
               <div class="msg-reactions-bar">${rxPills}</div>
               <span class="msg-receipt ${label === 'Read' ? 'read' : ''}">${label}</span>
               <div class="msg-reaction-picker" id="mrp-${m.id}">
@@ -2223,25 +2296,32 @@
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
       if (!text && !chatDraftMedia && !chatSelectedFeeling) return;
-      input.value = '';
 
       let mediaUrl = null, mediaType = null, mediaName = null;
-      if (chatDraftMedia?.file) {
-        mediaType = chatDraftMedia.type;
-        mediaName = chatDraftMedia.name;
+      const pendingMedia = chatDraftMedia;
+      const feeling = chatSelectedFeeling || null;
+
+      if (pendingMedia?.file) {
+        mediaType = pendingMedia.type;
+        mediaName = pendingMedia.name;
         if (sb) {
           if (navigator.onLine === false) return showToast('You appear to be offline.');
+          await sb.auth.getSession().catch(() => {});
           const ext = (mediaName.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
           const path = `${currentUser.id}/chat-${Date.now()}.${ext}`;
-          const upErr = await uploadMediaWithRetry('leafsocial-media', path, chatDraftMedia.file, buildStorageUploadOptions(chatDraftMedia.file));
-          if (upErr) return showToast('Chat upload failed: ' + upErr.message);
+          const upErr = await uploadMediaWithRetry('leafsocial-media', path, pendingMedia.file, buildStorageUploadOptions(pendingMedia.file));
+          if (upErr) return showToast('Chat upload failed (check bucket/RLS): ' + upErr.message);
           mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
         } else {
-          mediaUrl = URL.createObjectURL(chatDraftMedia.file);
+          try {
+            mediaUrl = URL.createObjectURL(pendingMedia.file);
+          } catch {
+            return showToast('Could not read attachment in low memory.');
+          }
         }
       }
 
-      const feeling = chatSelectedFeeling || null;
+      input.value = '';
       clearChatDraft();
 
       if (sb) {
@@ -2262,8 +2342,10 @@
       }
 
       const now = new Date().toISOString();
+      const msgId = 'm-' + Date.now();
+      if (mediaUrl && mediaUrl.startsWith('blob:')) demoSessionMediaUrls[msgId] = mediaUrl;
       const newMsg = {
-        id: 'm-' + Date.now(), sender_id: currentUser.id, body: text, feeling,
+        id: msgId, sender_id: currentUser.id, body: text, feeling,
         media_url: mediaUrl, media_type: mediaType, media_name: mediaName,
         delivered_at: null, read_at: null, edited_at: null
       };
