@@ -37,6 +37,24 @@
       stroke-linecap: round; stroke-linejoin: round;
     }
 
+    .voice-wave-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+    }
+    .chat-tool-btn.recording .voice-wave-icon,
+    .action-pill.recording .voice-wave-icon {
+      animation: voicePulse 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes voicePulse {
+      from { opacity: 0.55; transform: scaleY(0.88); }
+      to { opacity: 1; transform: scaleY(1.12); }
+    }
+
     /* ================= AUTH SCREEN ================= */
     #authScreen {
       min-height: 100vh; display: flex; align-items: center; justify-content: center;
@@ -633,7 +651,12 @@
                 <button type="button" class="action-pill" onclick="document.getElementById('composerPhotoInput').click()">Photo</button>
                 <button type="button" class="action-pill" onclick="document.getElementById('composerVideoInput').click()">Video</button>
                 <button type="button" class="action-pill" onclick="document.getElementById('composerMusicInput').click()">Music</button>
-                <button type="button" class="action-pill" id="voiceRecordBtn" onclick="toggleVoiceRecording()">Voice Note</button>
+                <button type="button" class="action-pill" id="voiceRecordBtn" onclick="toggleVoiceRecording()">
+                  <svg class="voice-wave-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 10v4M9 6v12M13 8v8M17 5v14M21 10v4" />
+                  </svg>
+                  <span>Voice Note</span>
+                </button>
                 <button type="button" class="action-pill" onclick="document.getElementById('composerVoiceInput').click()">Audio File</button>
               </div>
               <button type="button" class="btn-primary" style="width:auto; padding:7px 16px; font-size:13px;" onclick="createPost()">Post</button>
@@ -994,11 +1017,16 @@
       <button type="button" class="btn-sm muted" onclick="clearChatDraft()">Remove</button>
     </div>
 
-    <!-- Clean 3-button toolbar: Feeling, Unified Attach, Voice -->
+    <!-- Clean 3-button toolbar: Feeling, Unified Attach, Gemini-style Voice -->
     <div class="chat-toolbar">
       <button type="button" class="chat-tool-btn" onclick="toggleChatFeelingPicker()">😊 Feeling</button>
       <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatAttachInput').click()">📎 Attach</button>
-      <button type="button" class="chat-tool-btn" id="chatVoiceBtn" onclick="toggleChatVoiceRecording()">🎤 Voice</button>
+      <button type="button" class="chat-tool-btn" id="chatVoiceBtn" onclick="toggleChatVoiceRecording()">
+        <svg class="voice-wave-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 10v4M9 6v12M13 8v8M17 5v14M21 10v4" />
+        </svg>
+        <span>Voice</span>
+      </button>
     </div>
 
     <div class="chat-input">
@@ -1104,6 +1132,7 @@
     const AUTH_KEY = 'leafsocial_demo_user';
     const STORY_TTL_MS = 24 * 60 * 60 * 1000;
     const MAX_STORY_VIDEO_SECONDS = 180;
+    const VOICE_WAVE_SVG = `<svg class="voice-wave-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4M9 6v12M13 8v8M17 5v14M21 10v4"/></svg>`;
 
     const REACTIONS = [
       { key: 'like', emoji: '👍', label: 'Like' },
@@ -1859,7 +1888,7 @@
       if (chatMediaRecorder && chatMediaRecorder.state === 'recording') {
         chatMediaRecorder.stop();
         btn.classList.remove('recording');
-        btn.textContent = '🎤 Voice';
+        btn.innerHTML = `${VOICE_WAVE_SVG}<span>Voice</span>`;
         return;
       }
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -1883,7 +1912,7 @@
         };
         chatMediaRecorder.start();
         btn.classList.add('recording');
-        btn.textContent = '⏹ Stop';
+        btn.innerHTML = `${VOICE_WAVE_SVG}<span>Stop</span>`;
       } catch {
         showToast('Microphone permission denied.');
       }
@@ -2081,7 +2110,7 @@
     }
     async function toggleVoiceRecording() {
       const btn = document.getElementById('voiceRecordBtn');
-      if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.classList.remove('recording'); btn.textContent = 'Voice Note'; return; }
+      if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.classList.remove('recording'); btn.innerHTML = `${VOICE_WAVE_SVG}<span>Voice Note</span>`; return; }
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return showToast('Voice recording not supported here.');
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2097,7 +2126,7 @@
           draftMedia = { type: 'voice', file: blob, url: null, name: `voice-note-${Date.now()}.webm` };
           renderComposerDraft(); showToast('Voice note ready to post!');
         };
-        mediaRecorder.start(); btn.classList.add('recording'); btn.textContent = 'Stop Rec'; showToast('Recording voice note...');
+        mediaRecorder.start(); btn.classList.add('recording'); btn.innerHTML = `${VOICE_WAVE_SVG}<span>Stop Rec</span>`; showToast('Recording voice note...');
       } catch { showToast('Microphone permission denied.'); }
     }
     function renderComposerDraft() {
