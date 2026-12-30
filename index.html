@@ -1116,10 +1116,13 @@
         </nav>
 
         <div class="nav-right">
+          <button class="icon-btn" title="Messages" onclick="openChat('Community Chat')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          </button>
           <button class="icon-btn" title="Notifications" onclick="showToast('All caught up!')">
             <svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
           </button>
-          <div class="avatar" id="navAvatar" title="Profile" onclick="switchView('profile')">LS</div>
+          <div class="avatar" id="navAvatar" title="My Profile" onclick="openUserProfile(currentUser?.id)">LS</div>
           <button class="icon-btn" title="Sign Out" onclick="handleLogout()">
             <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
           </button>
@@ -1130,7 +1133,7 @@
     <div class="layout">
       <!-- LEFT SIDEBAR (DESKTOP) -->
       <aside class="sidebar">
-        <div class="side-item" onclick="switchView('profile')">
+        <div class="side-item" onclick="openUserProfile(currentUser?.id)">
           <div class="avatar" style="width:32px; height:32px; font-size:12px;" id="sideAvatar">LS</div>
           <span id="sideName">Member</span>
         </div>
@@ -2185,24 +2188,43 @@
     }
 
     async function openUserProfile(userId) {
-      let p = liveProfiles.find(x => x.id === userId);
-      if (!p && sb && userId) {
-        const { data } = await sb.from('profiles').select('*').eq('id', userId).maybeSingle();
+      const isSelf = !userId || userId === currentUser?.id;
+      const targetId = isSelf ? currentUser?.id : userId;
+
+      let p = isSelf
+        ? {
+            id: currentUser.id,
+            full_name: currentUser.name,
+            role: currentUser.role,
+            bio: currentUser.bio,
+            avatar_url: currentUser.avatar_url,
+            cover_url: currentUser.cover_url
+          }
+        : liveProfiles.find(x => x.id === targetId);
+
+      if (!p && sb && targetId) {
+        const { data } = await sb.from('profiles').select('*').eq('id', targetId).maybeSingle();
         if (data) { p = data; liveProfiles.push(data); }
       }
       if (!p) return showToast('Could not load this user profile.');
-      activeProfileModalUserId = userId;
+
+      activeProfileModalUserId = targetId;
       activeProfileModalTab = 'all';
       document.getElementById('upMoreMenu')?.classList.remove('open');
       document.querySelectorAll('.up-tab').forEach(b => b.classList.toggle('active', b.dataset.upTab === 'all'));
+
       const name = p.full_name || p.username || 'LeafSocial Member';
       document.getElementById('upTopName').textContent = name;
       document.getElementById('upName').textContent = name;
       document.getElementById('upFollowCounts').textContent = `${friendsList.length} friends`;
-      document.getElementById('upCover').style.backgroundImage = p.cover_url ? `url('${p.cover_url}')` : 'linear-gradient(135deg, var(--green-dark), var(--green-light))';
+      document.getElementById('upCover').style.backgroundImage = p.cover_url
+        ? `url('${p.cover_url}')`
+        : 'linear-gradient(135deg, var(--green-dark), var(--green-light))';
+
       const av = document.getElementById('upAvatar');
       av.innerHTML = p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name);
-      const storyIdx = storiesData.findIndex(s => s.author_id === userId || s.author === name);
+
+      const storyIdx = storiesData.findIndex(s => s.author_id === targetId || s.author === name);
       const storyBadge = document.getElementById('upStoryBadge');
       if (storyIdx >= 0) {
         storyBadge.style.display = 'inline-block';
@@ -2211,15 +2233,46 @@
       } else {
         storyBadge.style.display = 'none';
       }
+
       document.getElementById('upBioText').textContent = p.bio || '';
       document.getElementById('upBioText').parentElement.style.display = p.bio ? 'block' : 'none';
-      document.getElementById('upMessageBtn').onclick = () => { closeUserProfile(); openChat(name); };
-      renderUserProfileBody(userId);
+
+      const friendBtn = document.getElementById('upFriendBtn');
+      const msgBtn = document.getElementById('upMessageBtn');
+      const moreBtn = document.getElementById('upMoreBtn');
+
+      if (isSelf) {
+        friendBtn.textContent = 'Add Story';
+        friendBtn.className = 'up-btn green';
+        friendBtn.onclick = () => { closeUserProfile(); openCreateStoryModal(); };
+
+        msgBtn.textContent = 'Edit Profile';
+        msgBtn.className = 'up-btn neutral';
+        msgBtn.onclick = () => { closeUserProfile(); switchView('profile'); };
+
+        moreBtn.title = 'Share Profile';
+        moreBtn.onclick = copyProfileLink;
+      } else {
+        friendBtn.textContent = 'Add Friend';
+        friendBtn.className = 'up-btn neutral';
+        friendBtn.onclick = () => addSuggestedFriend(targetId);
+
+        msgBtn.textContent = 'Message';
+        msgBtn.className = 'up-btn green';
+        msgBtn.onclick = () => { closeUserProfile(); openChat(name); };
+
+        moreBtn.title = 'More actions';
+        moreBtn.onclick = toggleProfileMoreMenu;
+      }
+
+      renderUserProfileBody(targetId);
       document.getElementById('userProfileModal').classList.add('open');
     }
 
     function renderUserProfileBody(userId) {
-      const p = liveProfiles.find(x => x.id === userId);
+      const p = (userId === currentUser?.id)
+        ? { id: currentUser.id, full_name: currentUser.name, role: currentUser.role, bio: currentUser.bio, avatar_url: currentUser.avatar_url, cover_url: currentUser.cover_url }
+        : liveProfiles.find(x => x.id === userId);
       const body = document.getElementById('upBody');
       if (!p || !body) return;
       const name = p.full_name || p.username || 'LeafSocial Member';
