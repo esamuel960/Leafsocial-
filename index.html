@@ -735,7 +735,7 @@
 
     .story-tap-zones {
       position: absolute;
-      inset: 76px 0 70px;
+      inset: 76px 0 88px;
       display: grid;
       grid-template-columns: 1fr 2fr;
       z-index: 2;
@@ -801,8 +801,23 @@
     }
     .story-card.has-media > * { position: relative; z-index: 1; }
 
+    .story-video-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
     .story-frame-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-    .story-frame-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 45%, rgba(0,0,0,0.72) 100%); z-index: 1; pointer-events: none; }
+    video.story-frame-media { z-index: 2; background: #000; }
+    .story-frame-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.78) 100%); z-index: 1; pointer-events: none; }
 
     /* ================= FRIENDS, GROUPS & COMMUNITY ================= */
     .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
@@ -928,17 +943,6 @@
     .up-bio { font-size: 15px; line-height: 1.4; color: var(--text); max-width: 420px; margin: 0 auto 14px; }
     .up-bio-toggle { border: none; background: none; color: var(--green-mid); font-weight: 600; font-size: 13.5px; cursor: pointer; padding: 0 4px; }
 
-    .up-followed-by { display: none; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
-    .up-followed-by.has-items { display: flex; }
-    .up-stack { display: flex; }
-    .up-stack span {
-      width: 24px; height: 24px; border-radius: 50%;
-      background: var(--green-tint); color: var(--green-dark); border: 2px solid #fff;
-      font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
-      margin-left: -7px; overflow: hidden;
-    }
-    .up-stack span:first-child { margin-left: 0; }
-
     .up-actions { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 8px; position: relative; margin-bottom: 4px; }
     .up-btn { height: 40px; border-radius: 8px; border: none; font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .up-btn.neutral { background: #e4e6eb; color: var(--text); }
@@ -987,7 +991,6 @@
     .up-friend-ring { width: 100%; aspect-ratio: 1; border-radius: 50%; padding: 3px; background: var(--green-light); margin-bottom: 6px; overflow: hidden; }
     .up-friend-ring .avatar { width: 100%; height: 100%; border: 2px solid #fff; font-size: 16px; }
     .up-friend-card strong { display: block; font-size: 13px; line-height: 1.2; color: var(--text); }
-    .up-friend-card span { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
     .up-photos-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .up-photos-3 img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--green-soft); }
@@ -1431,8 +1434,9 @@
       <form onsubmit="submitNewStory(event)">
         <input type="text" id="newStoryHeading" placeholder="Story headline (e.g. Lagos Sunset)" required />
         <input type="text" id="newStoryCaption" placeholder="Short caption..." />
-        <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:6px;">Optional story photo:</label>
-        <input type="file" id="newStoryFile" accept="image/*" />
+        <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:6px;">Photo (all formats) or video (up to 3 min):</label>
+        <input type="file" id="newStoryFile" accept="image/*,video/*" onchange="validateStoryFileInput(event)" />
+        <div id="storyFileHint" style="font-size:12px; color:var(--text-muted); margin-top:-6px; margin-bottom:10px;"></div>
         <button type="submit" class="btn-primary">Share to Story Feed</button>
       </form>
     </div>
@@ -1467,11 +1471,6 @@
         <div class="up-bio">
           <span id="upBioText">No bio added yet.</span>
           <button type="button" class="up-bio-toggle" id="upBioToggle" style="display:none;" onclick="toggleProfileBio()">See more</button>
-        </div>
-
-        <div class="up-followed-by" id="upFollowedBy">
-          <div class="up-stack" id="upMutualStack"></div>
-          <span id="upMutualText"></span>
         </div>
 
         <div class="up-actions">
@@ -1515,6 +1514,7 @@
 
     const AUTH_KEY = 'leafsocial_demo_user';
     const STORY_TTL_MS = 24 * 60 * 60 * 1000;
+    const MAX_STORY_VIDEO_SECONDS = 180; // 3 minutes
     let currentUser = null;
     let activeChatName = 'Community Chat';
     let liveProfiles = [];
@@ -1524,50 +1524,31 @@
     let activeProfileModalUserId = null;
     let activeProfileModalTab = 'all';
     let upBioExpanded = false;
-    let upShowAllGlance = false;
 
-    function getPrefKey(kind) {
-      return `leafsocial_${kind}_${currentUser?.id || 'guest'}`;
-    }
+    function getPrefKey(kind) { return `leafsocial_${kind}_${currentUser?.id || 'guest'}`; }
+    function getBlockedIds() { try { return JSON.parse(localStorage.getItem(getPrefKey('blocked')) || '[]'); } catch { return []; } }
+    function setBlockedIds(arr) { localStorage.setItem(getPrefKey('blocked'), JSON.stringify([...new Set(arr)])); }
+    function getMutedIds() { try { return JSON.parse(localStorage.getItem(getPrefKey('muted')) || '[]'); } catch { return []; } }
+    function setMutedIds(arr) { localStorage.setItem(getPrefKey('muted'), JSON.stringify([...new Set(arr)])); }
 
-    function getBlockedIds() {
-      try { return JSON.parse(localStorage.getItem(getPrefKey('blocked')) || '[]'); } catch { return []; }
-    }
-    function setBlockedIds(arr) {
-      localStorage.setItem(getPrefKey('blocked'), JSON.stringify([...new Set(arr)]));
-    }
-    function getMutedIds() {
-      try { return JSON.parse(localStorage.getItem(getPrefKey('muted')) || '[]'); } catch { return []; }
-    }
-    function setMutedIds(arr) {
-      localStorage.setItem(getPrefKey('muted'), JSON.stringify([...new Set(arr)]));
-    }
-
-    function getDemoStoriesKey() {
-      return `leafsocial_demo_stories_${currentUser?.id || 'guest'}`;
-    }
+    function getDemoStoriesKey() { return `leafsocial_demo_stories_${currentUser?.id || 'guest'}`; }
     function loadDemoStories() {
       try {
         const raw = JSON.parse(localStorage.getItem(getDemoStoriesKey()) || '[]');
         const now = Date.now();
-        const valid = raw.filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : (s.created_at || now) + STORY_TTL_MS) > now);
+        const valid = raw.filter(s => (s.expires_at ? new Date(s.expires_at).getTime() : (new Date(s.created_at || now).getTime()) + STORY_TTL_MS) > now);
         localStorage.setItem(getDemoStoriesKey(), JSON.stringify(valid));
         return valid;
-      } catch {
-        return [];
-      }
+      } catch { return []; }
     }
-    function saveDemoStories(list) {
-      localStorage.setItem(getDemoStoriesKey(), JSON.stringify(list));
-    }
+    function saveDemoStories(list) { localStorage.setItem(getDemoStoriesKey(), JSON.stringify(list)); }
 
     function formatStoryAge(createdAt) {
       const diffMs = Math.max(0, Date.now() - new Date(createdAt).getTime());
       const mins = Math.floor(diffMs / 60000);
       if (mins < 1) return 'Just now';
       if (mins < 60) return `${mins}m`;
-      const hrs = Math.floor(mins / 60);
-      return `${hrs}h`;
+      return `${Math.floor(mins / 60)}h`;
     }
 
     function getInitials(name) {
@@ -1579,7 +1560,7 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
     }
 
     function setBackendBadge() {
@@ -1607,23 +1588,19 @@
 
       applyUserMediaToUI(user);
 
+      await loadStoriesFeed();
       if (sb) {
-        await loadStoriesFeed();
         await loadFeedFromSupabase();
         await loadPowerBiSummary();
         await loadShieldSettings();
         subscribeRealtimeMessages();
-        await renderFriends();
-        renderGroups();
-        renderCommunity();
       } else {
-        await loadStoriesFeed();
         renderPosts();
         updateDemoBi();
-        await renderFriends();
-        renderGroups();
-        renderCommunity();
       }
+      await renderFriends();
+      renderGroups();
+      renderCommunity();
     }
 
     // AUTH
@@ -1634,7 +1611,7 @@
 
       if (sb) {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) { console.error('Login error:', error); return showToast(`${error.status || ''} ${error.message}`.trim()); }
+        if (error) return showToast(`${error.status || ''} ${error.message}`.trim());
         const profile = await fetchOrCreateProfile(data.user);
         showMainApp(profile);
         showToast('Signed in with Supabase!');
@@ -1659,9 +1636,7 @@
 
       if (sb) {
         const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName, role } }
+          email, password, options: { data: { full_name: fullName, role } }
         });
         if (error) return showToast(error.message);
         closeSignupModal();
@@ -1697,13 +1672,8 @@
     async function fetchOrCreateProfile(authUser, fallbackName, fallbackRole) {
       const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
       if (data) return {
-        id: data.id,
-        name: data.full_name,
-        role: data.role,
-        bio: data.bio,
-        avatar_url: data.avatar_url || null,
-        cover_url: data.cover_url || null,
-        email: authUser.email
+        id: data.id, name: data.full_name, role: data.role, bio: data.bio,
+        avatar_url: data.avatar_url || null, cover_url: data.cover_url || null, email: authUser.email
       };
       const full_name = fallbackName || authUser.user_metadata?.full_name || authUser.email.split('@')[0];
       const role = fallbackRole || authUser.user_metadata?.role || 'Member';
@@ -1730,29 +1700,22 @@
         .eq('status', 'published')
         .order('created_at', { ascending: false });
       if (error) {
-        console.error('Feed load error:', error);
         posts = [];
         renderPosts();
         return showToast('Could not load feed: ' + error.message);
       }
-
       const blocked = new Set(getBlockedIds());
       const muted = new Set(getMutedIds());
-
       posts = (data || [])
         .filter(row => !blocked.has(row.author_id) && !muted.has(row.author_id))
         .map(row => {
           const author = row.profiles?.full_name || 'LeafSocial Member';
           const likesArr = row.post_likes || [];
           return {
-            id: row.id,
-            author_id: row.author_id,
-            author,
-            initials: getInitials(author),
+            id: row.id, author_id: row.author_id, author, initials: getInitials(author),
             time: new Date(row.created_at).toLocaleString(),
             body: row.title ? `<strong>${row.title}</strong><br>${row.body}` : row.body,
-            likes: likesArr.length,
-            liked: likesArr.some(l => l.user_id === currentUser.id),
+            likes: likesArr.length, liked: likesArr.some(l => l.user_id === currentUser.id),
             comments: (row.post_comments || []).map(c => `<strong>${c.profiles?.full_name || 'Member'}:</strong> ${c.body}`)
           };
         });
@@ -1776,15 +1739,9 @@
           <div class="post-body">${post.body}</div>
           <div class="post-stats"><span>${post.likes} Likes</span><span>${post.comments.length} Comments</span></div>
           <div class="post-actions">
-            <button class="post-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg> Like
-            </button>
-            <button class="post-btn" onclick="document.getElementById('comment-${post.id}')?.focus()">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Comment
-            </button>
-            <button class="post-btn" onclick="showToast('Link copied!')">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> Share
-            </button>
+            <button class="post-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">Like</button>
+            <button class="post-btn" onclick="document.getElementById('comment-${post.id}')?.focus()">Comment</button>
+            <button class="post-btn" onclick="showToast('Link copied!')">Share</button>
           </div>
           <div class="comments-box">
             ${post.comments.map(c => `<div class="comment-item">${c}</div>`).join('')}
@@ -1801,17 +1758,14 @@
       const input = document.getElementById('postInput');
       const text = input.value.trim();
       if (!text) return;
-
       if (sb) {
         const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text });
         if (error) return showToast(error.message);
         input.value = '';
         await loadFeedFromSupabase();
         await loadPowerBiSummary();
-        showToast('Post published!');
-        return;
+        return showToast('Post published!');
       }
-
       posts.unshift({ id: 'demo-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', body: text, likes: 0, liked: false, comments: [] });
       input.value = '';
       renderPosts();
@@ -1823,21 +1777,15 @@
       const title = document.getElementById('studioTitle').value.trim();
       const body = document.getElementById('studioBody').value.trim();
       if (!title && !body) return;
-
       if (sb) {
         const { error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'studio', status, title: title || null, body: body || title });
         if (error) return showToast(error.message);
         document.getElementById('studioTitle').value = '';
         document.getElementById('studioBody').value = '';
-        if (status === 'published') {
-          switchView('feed');
-          await loadFeedFromSupabase();
-        }
+        if (status === 'published') { switchView('feed'); await loadFeedFromSupabase(); }
         await loadPowerBiSummary();
-        showToast(status === 'draft' ? 'Draft saved!' : 'Published from Studio!');
-        return;
+        return showToast(status === 'draft' ? 'Draft saved!' : 'Published from Studio!');
       }
-
       document.getElementById('studioTitle').value = '';
       document.getElementById('studioBody').value = '';
       if (status === 'published') {
@@ -1853,11 +1801,8 @@
       const post = posts.find(p => String(p.id) === String(postId));
       if (!post) return;
       if (sb) {
-        if (post.liked) {
-          await sb.from('post_likes').delete().eq('post_id', postId).eq('user_id', currentUser.id);
-        } else {
-          await sb.from('post_likes').insert({ post_id: postId, user_id: currentUser.id });
-        }
+        if (post.liked) await sb.from('post_likes').delete().eq('post_id', postId).eq('user_id', currentUser.id);
+        else await sb.from('post_likes').insert({ post_id: postId, user_id: currentUser.id });
         await loadFeedFromSupabase();
         await loadPowerBiSummary();
         return;
@@ -1883,7 +1828,6 @@
       renderPosts();
     }
 
-    // POWER BI
     async function loadPowerBiSummary() {
       const { data } = await sb.from('powerbi_summary').select('*').maybeSingle();
       if (!data) return;
@@ -1898,7 +1842,6 @@
       document.getElementById('biLikes').textContent = posts.reduce((s, p) => s + p.likes, 0);
     }
 
-    // SHIELD
     async function loadShieldSettings() {
       const { data } = await sb.from('shield_settings').select('*').eq('user_id', currentUser.id).maybeSingle();
       if (data) shieldState = data;
@@ -2003,7 +1946,7 @@
       showAuthView();
     });
 
-    // ================= STORY VIEWER =================
+    // ================= STORY VIEWER (PHOTOS + 3-MIN VIDEO) =================
     const STORY_DURATION_MS = 5000;
     const storiesData = [];
 
@@ -2011,6 +1954,12 @@
     let storyProgress = 0;
     let storyPaused = false;
     let storyTimer = null;
+
+    function isVideoStory(story) {
+      if (!story) return false;
+      if (story.media_type === 'video') return true;
+      return /\.(mp4|mov|webm|m4v|3gp|ogg)(\?|$)/i.test(story.media_url || '');
+    }
 
     function openStory(index) {
       if (!storiesData[index]) return;
@@ -2023,6 +1972,9 @@
 
     function closeStory() {
       clearInterval(storyTimer);
+      const frame = document.getElementById('storyFrame');
+      const vid = frame?.querySelector('video.story-frame-media');
+      if (vid) vid.pause();
       document.getElementById('storyModal').classList.remove('open');
     }
 
@@ -2041,11 +1993,11 @@
 
       const frame = document.getElementById('storyFrame');
       frame.style.background = s.bg || 'linear-gradient(160deg, #0b4628, #40916c)';
-      const oldImg = frame.querySelector('.story-frame-media');
-      if (oldImg) oldImg.remove();
-      const oldScrim = frame.querySelector('.story-frame-scrim');
-      if (oldScrim) oldScrim.remove();
-      if (s.media_url) {
+      frame.querySelectorAll('.story-frame-media, .story-frame-scrim').forEach(el => el.remove());
+
+      const isVideo = Boolean(s.media_url) && isVideoStory(s);
+
+      if (s.media_url && !isVideo) {
         const scrim = document.createElement('div');
         scrim.className = 'story-frame-scrim';
         frame.prepend(scrim);
@@ -2053,7 +2005,19 @@
         img.src = s.media_url;
         img.className = 'story-frame-media';
         frame.prepend(img);
+      } else if (s.media_url && isVideo) {
+        const vid = document.createElement('video');
+        vid.src = s.media_url;
+        vid.className = 'story-frame-media';
+        vid.autoplay = true;
+        vid.playsInline = true;
+        vid.controls = true;
+        frame.prepend(vid);
+        const scrim = document.createElement('div');
+        scrim.className = 'story-frame-scrim';
+        frame.appendChild(scrim);
       }
+
       const storyAv = document.getElementById('storyAvatar');
       if (s.avatar_url) {
         storyAv.innerHTML = `<img src="${s.avatar_url}" alt="${s.author}" />`;
@@ -2072,14 +2036,32 @@
         </div>
       `).join('');
 
-      const stepMs = 50;
-      storyTimer = setInterval(() => {
-        if (storyPaused) return;
-        storyProgress += (stepMs / STORY_DURATION_MS) * 100;
-        const fill = document.getElementById('story-fill-' + activeStoryIndex);
-        if (fill) fill.style.width = Math.min(storyProgress, 100) + '%';
-        if (storyProgress >= 100) nextStory();
-      }, stepMs);
+      const activeFill = document.getElementById('story-fill-' + activeStoryIndex);
+      const vidEl = frame.querySelector('video.story-frame-media');
+
+      if (vidEl) {
+        vidEl.addEventListener('timeupdate', () => {
+          const capDuration = Math.min(vidEl.duration || MAX_STORY_VIDEO_SECONDS, MAX_STORY_VIDEO_SECONDS);
+          if (capDuration > 0) {
+            const pct = Math.min((vidEl.currentTime / capDuration) * 100, 100);
+            if (activeFill) activeFill.style.width = pct + '%';
+            if (vidEl.currentTime >= MAX_STORY_VIDEO_SECONDS) {
+              vidEl.pause();
+              nextStory();
+            }
+          }
+        });
+        vidEl.addEventListener('ended', () => nextStory());
+        vidEl.play().catch(() => {});
+      } else {
+        const stepMs = 50;
+        storyTimer = setInterval(() => {
+          if (storyPaused) return;
+          storyProgress += (stepMs / STORY_DURATION_MS) * 100;
+          if (activeFill) activeFill.style.width = Math.min(storyProgress, 100) + '%';
+          if (storyProgress >= 100) nextStory();
+        }, stepMs);
+      }
     }
 
     function nextStory() {
@@ -2100,17 +2082,19 @@
 
     function toggleStoryPause() {
       storyPaused = !storyPaused;
+      const vid = document.querySelector('#storyFrame video.story-frame-media');
+      if (vid) {
+        if (storyPaused) vid.pause();
+        else vid.play().catch(() => {});
+      }
       document.getElementById('storyPauseBtn').textContent = storyPaused ? 'Resume' : 'Pause';
     }
 
-    // ================= REAL PROFILE MEDIA & BIO =================
+    // ================= PROFILE MEDIA & BIO =================
     function applyAvatarElement(el, user) {
       if (!el) return;
-      if (user.avatar_url) {
-        el.innerHTML = `<img src="${user.avatar_url}" alt="${user.name || 'User'}" />`;
-      } else {
-        el.textContent = getInitials(user.name);
-      }
+      if (user.avatar_url) el.innerHTML = `<img src="${user.avatar_url}" alt="${user.name || 'User'}" />`;
+      else el.textContent = getInitials(user.name);
     }
 
     function applyUserMediaToUI(user) {
@@ -2118,9 +2102,7 @@
         applyAvatarElement(document.getElementById(id), user);
       });
       const coverBox = document.getElementById('profileCoverBox');
-      if (coverBox && user.cover_url) {
-        coverBox.style.backgroundImage = `url('${user.cover_url}')`;
-      }
+      if (coverBox && user.cover_url) coverBox.style.backgroundImage = `url('${user.cover_url}')`;
       const nameInput = document.getElementById('editFullName');
       const bioInput = document.getElementById('editBio');
       if (nameInput) nameInput.value = user.name || '';
@@ -2130,7 +2112,6 @@
     async function uploadProfileMedia(event, type) {
       const file = event.target.files?.[0];
       if (!file || !currentUser) return;
-
       if (!sb) {
         const reader = new FileReader();
         reader.onload = () => {
@@ -2143,17 +2124,14 @@
         reader.readAsDataURL(file);
         return;
       }
-
-      const ext = file.name.split('.').pop();
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
       const filePath = `${currentUser.id}/${type}-${Date.now()}.${ext}`;
-      const { error: uploadErr } = await sb.storage.from('leafsocial-media').upload(filePath, file, { upsert: true });
+      const { error: uploadErr } = await sb.storage.from('leafsocial-media').upload(filePath, file, { upsert: true, contentType: file.type || undefined });
       if (uploadErr) return showToast('Upload failed: ' + uploadErr.message);
-
       const { data: pub } = sb.storage.from('leafsocial-media').getPublicUrl(filePath);
       const column = type === 'avatar' ? 'avatar_url' : 'cover_url';
       const { error: dbErr } = await sb.from('profiles').update({ [column]: pub.publicUrl }).eq('id', currentUser.id);
       if (dbErr) return showToast('Could not save URL: ' + dbErr.message);
-
       currentUser[column] = pub.publicUrl;
       applyUserMediaToUI(currentUser);
       showToast(type === 'avatar' ? 'Profile picture updated!' : 'Cover photo updated!');
@@ -2163,14 +2141,12 @@
       const newName = document.getElementById('editFullName').value.trim();
       const newBio = document.getElementById('editBio').value.trim();
       if (!newName) return showToast('Name cannot be empty.');
-
       if (sb) {
         const { error } = await sb.from('profiles').update({ full_name: newName, bio: newBio }).eq('id', currentUser.id);
         if (error) return showToast(error.message);
       } else {
         localStorage.setItem(AUTH_KEY, JSON.stringify({ ...currentUser, name: newName, bio: newBio }));
       }
-
       currentUser.name = newName;
       currentUser.bio = newBio;
       document.getElementById('sideName').textContent = newName;
@@ -2215,25 +2191,17 @@
         if (data) { p = data; liveProfiles.push(data); }
       }
       if (!p) return showToast('Could not load this user profile.');
-
       activeProfileModalUserId = userId;
       activeProfileModalTab = 'all';
       document.getElementById('upMoreMenu')?.classList.remove('open');
       document.querySelectorAll('.up-tab').forEach(b => b.classList.toggle('active', b.dataset.upTab === 'all'));
-
       const name = p.full_name || p.username || 'LeafSocial Member';
       document.getElementById('upTopName').textContent = name;
       document.getElementById('upName').textContent = name;
       document.getElementById('upFollowCounts').textContent = `${friendsList.length} friends`;
-
-      const cover = document.getElementById('upCover');
-      cover.style.backgroundImage = p.cover_url
-        ? `url('${p.cover_url}')`
-        : 'linear-gradient(135deg, var(--green-dark), var(--green-light))';
-
+      document.getElementById('upCover').style.backgroundImage = p.cover_url ? `url('${p.cover_url}')` : 'linear-gradient(135deg, var(--green-dark), var(--green-light))';
       const av = document.getElementById('upAvatar');
       av.innerHTML = p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name);
-
       const storyIdx = storiesData.findIndex(s => s.author_id === userId || s.author === name);
       const storyBadge = document.getElementById('upStoryBadge');
       if (storyIdx >= 0) {
@@ -2243,12 +2211,9 @@
       } else {
         storyBadge.style.display = 'none';
       }
-
       document.getElementById('upBioText').textContent = p.bio || '';
       document.getElementById('upBioText').parentElement.style.display = p.bio ? 'block' : 'none';
-
       document.getElementById('upMessageBtn').onclick = () => { closeUserProfile(); openChat(name); };
-
       renderUserProfileBody(userId);
       document.getElementById('userProfileModal').classList.add('open');
     }
@@ -2257,75 +2222,39 @@
       const p = liveProfiles.find(x => x.id === userId);
       const body = document.getElementById('upBody');
       if (!p || !body) return;
-
       const name = p.full_name || p.username || 'LeafSocial Member';
       const userStories = storiesData.filter(s => s.media_url && (s.author_id === userId || s.author === name));
       const userPosts = posts.filter(post => post.author_id === userId);
-      const photos = [p.avatar_url, p.cover_url, ...userStories.map(s => s.media_url)].filter(Boolean);
+      const photos = [p.avatar_url, p.cover_url, ...userStories.filter(s => !isVideoStory(s)).map(s => s.media_url)].filter(Boolean);
 
       if (activeProfileModalTab === 'photos') {
-        body.innerHTML = `
-          <div class="up-section">
-            <div class="up-section-head"><h3>Photos</h3></div>
-            ${photos.length
-              ? `<div class="up-photos-3">${photos.map(url => `<img src="${url}" alt="Photo" />`).join('')}</div>`
-              : '<p style="font-size:13.5px; color:var(--text-muted);">No uploaded photos yet.</p>'}
-          </div>`;
+        body.innerHTML = `<div class="up-section"><div class="up-section-head"><h3>Photos</h3></div>${
+          photos.length ? `<div class="up-photos-3">${photos.map(url => `<img src="${url}" alt="Photo" />`).join('')}</div>`
+          : '<p style="font-size:13.5px; color:var(--text-muted);">No uploaded photos yet.</p>'
+        }</div>`;
         return;
       }
-
       if (activeProfileModalTab === 'reels') {
-        body.innerHTML = `
-          <div class="up-section">
-            <div class="up-section-head"><h3>Reels &amp; Stories</h3></div>
-            ${userStories.length
-              ? userStories.map(s => `<div class="card" style="margin-bottom:8px;"><strong>${s.heading || 'Story'}</strong><p style="font-size:13px; color:var(--text-muted);">${s.caption || ''}</p></div>`).join('')
-              : '<p style="font-size:13.5px; color:var(--text-muted);">No recent reels or stories.</p>'}
-          </div>`;
+        body.innerHTML = `<div class="up-section"><div class="up-section-head"><h3>Reels &amp; Stories</h3></div>${
+          userStories.length ? userStories.map(s => `<div class="card" style="margin-bottom:8px;"><strong>${s.heading || 'Story'}</strong><p style="font-size:13px; color:var(--text-muted);">${s.caption || ''}</p></div>`).join('')
+          : '<p style="font-size:13.5px; color:var(--text-muted);">No recent reels or stories.</p>'
+        }</div>`;
         return;
       }
-
-      const glanceRows = [
-        p.location ? { icon: '📍', text: `Lives in <strong>${p.location}</strong>` } : null,
-        p.hometown ? { icon: '🏠', text: `From <strong>${p.hometown}</strong>` } : null,
-        p.birthday ? { icon: '🎂', text: `Born <strong>${p.birthday}</strong>` } : null,
-        p.education ? { icon: '🎓', text: `Studied at <strong>${p.education}</strong>` } : null,
-        p.role ? { icon: '💼', text: `<strong>${p.role}</strong>` } : null
-      ].filter(Boolean);
-
       const friendTiles = liveProfiles.filter(x => x.id !== userId).slice(0, 4);
-
       body.innerHTML = `
-        ${glanceRows.length ? `
-          <div class="up-section">
-            <div class="up-section-head"><h3>At a glance</h3></div>
-            ${glanceRows.map(r => `<div class="up-glance-row"><span class="up-glance-icon">${r.icon}</span><span>${r.text}</span></div>`).join('')}
-          </div>` : ''}
-
         <div class="up-section">
-          <div class="up-section-head">
-            <h3>Friends</h3>
-            <button type="button" class="up-link" onclick="closeUserProfile(); switchView('friends');">See all</button>
-          </div>
+          <div class="up-section-head"><h3>Friends</h3><button type="button" class="up-link" onclick="closeUserProfile(); switchView('friends');">See all</button></div>
           <div class="up-friends-4">
             ${friendTiles.map(f => {
               const fname = f.full_name || f.username || 'Member';
-              return `
-                <div class="up-friend-card" onclick="openUserProfile('${f.id}')">
-                  <div class="up-friend-ring">
-                    <div class="avatar">${f.avatar_url ? `<img src="${f.avatar_url}" alt="${fname}" />` : getInitials(fname)}</div>
-                  </div>
-                  <strong>${fname}</strong>
-                </div>`;
+              return `<div class="up-friend-card" onclick="openUserProfile('${f.id}')"><div class="up-friend-ring"><div class="avatar">${f.avatar_url ? `<img src="${f.avatar_url}" alt="${fname}" />` : getInitials(fname)}</div></div><strong>${fname}</strong></div>`;
             }).join('')}
           </div>
         </div>
-
         <div class="up-section">
           <div class="up-section-head"><h3>All posts</h3></div>
-          ${userPosts.length
-            ? userPosts.map(post => `<div class="card" style="margin-bottom:8px;"><div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">${post.time}</div><div class="post-body" style="margin-bottom:0;">${post.body}</div></div>`).join('')
-            : '<p style="font-size:13.5px; color:var(--text-muted);">No posts yet.</p>'}
+          ${userPosts.length ? userPosts.map(post => `<div class="card" style="margin-bottom:8px;"><div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">${post.time}</div><div class="post-body" style="margin-bottom:0;">${post.body}</div></div>`).join('') : '<p style="font-size:13.5px; color:var(--text-muted);">No posts yet.</p>'}
         </div>`;
     }
 
@@ -2334,9 +2263,59 @@
       document.getElementById('userProfileModal').classList.remove('open');
     }
 
-    // ================= REAL STORY FEED & LIVE PROFILES =================
-    function openCreateStoryModal() { document.getElementById('createStoryModal').classList.add('open'); }
+    // ================= STORY UPLOAD (ALL PHOTOS + 3-MIN VIDEO) =================
+    function openCreateStoryModal() {
+      document.getElementById('storyFileHint').textContent = 'Photos: JPG, PNG, WebP, HEIC/HEIF, GIF • Videos: up to 3 minutes';
+      document.getElementById('createStoryModal').classList.add('open');
+    }
     function closeCreateStoryModal() { document.getElementById('createStoryModal').classList.remove('open'); }
+
+    function getVideoDurationSeconds(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const vid = document.createElement('video');
+        vid.preload = 'metadata';
+        vid.onloadedmetadata = () => {
+          const dur = vid.duration;
+          URL.revokeObjectURL(url);
+          resolve(Number.isFinite(dur) ? dur : 0);
+        };
+        vid.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Could not read video metadata.'));
+        };
+        vid.src = url;
+      });
+    }
+
+    async function validateStoryFileInput(event) {
+      const file = event.target.files?.[0];
+      const hint = document.getElementById('storyFileHint');
+      if (!file) {
+        hint.textContent = 'Photos: JPG, PNG, WebP, HEIC/HEIF, GIF • Videos: up to 3 minutes';
+        return;
+      }
+      const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|ogg)$/i.test(file.name);
+      if (isVideo) {
+        try {
+          const dur = await getVideoDurationSeconds(file);
+          if (dur > MAX_STORY_VIDEO_SECONDS) {
+            hint.style.color = '#b91c1c';
+            hint.textContent = `Video is ${Math.ceil(dur)}s — max allowed is 180s (3 minutes).`;
+            event.target.value = '';
+            return;
+          }
+          hint.style.color = 'var(--green-dark)';
+          hint.textContent = `Video ready (${Math.round(dur)}s / 180s max).`;
+        } catch {
+          hint.style.color = 'var(--text-muted)';
+          hint.textContent = `Video selected (${file.name}).`;
+        }
+      } else {
+        hint.style.color = 'var(--green-dark)';
+        hint.textContent = `Photo selected (${file.name}).`;
+      }
+    }
 
     function renderRightContacts() {
       const box = document.getElementById('rightContactsList');
@@ -2345,14 +2324,7 @@
       const peers = liveProfiles.filter(p => p.id !== currentUser?.id && !blocked.has(p.id)).slice(0, 6);
       box.innerHTML = peers.map(p => {
         const name = p.full_name || p.username || 'LeafSocial Member';
-        return `
-          <div class="contact-item" onclick="openUserProfile('${p.id}')">
-            <div class="avatar" style="width:32px; height:32px; font-size:12px; background:var(--green-mid);">
-              ${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}
-            </div>
-            <span>${name}</span><span class="dot-online"></span>
-          </div>
-        `;
+        return `<div class="contact-item" onclick="openUserProfile('${p.id}')"><div class="avatar" style="width:32px; height:32px; font-size:12px; background:var(--green-mid);">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}</div><span>${name}</span><span class="dot-online"></span></div>`;
       }).join('');
     }
 
@@ -2362,107 +2334,67 @@
       const now = Date.now();
 
       if (sb) {
-        const { data: profiles, error: profilesError } = await sb
-          .from('profiles')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (profilesError) {
-          console.error('Profiles load error:', profilesError);
-          liveProfiles = [];
-        } else {
-          liveProfiles = (profiles || []).filter(p => !blocked.has(p.id));
-          renderRightContacts();
-        }
-
+        const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+        liveProfiles = (profiles || []).filter(p => !blocked.has(p.id));
+        renderRightContacts();
         const profileMap = {};
         liveProfiles.forEach(p => { profileMap[p.id] = p; });
 
-        const { data: stories, error: storiesError } = await sb
-          .from('stories')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(30);
-
+        const { data: stories, error: storiesError } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(30);
         if (storiesError) {
-          console.error('Stories load error:', storiesError);
           showToast('Stories could not load: ' + storiesError.message);
-        } else if (stories && stories.length) {
-          const active = stories.filter(s => {
-            const ownerId = s.user_id || s.author_id;
-            if (ownerId && blocked.has(ownerId)) return false;
-            const expiryMs = s.expires_at
-              ? new Date(s.expires_at).getTime()
-              : (s.created_at ? new Date(s.created_at).getTime() + STORY_TTL_MS : now + STORY_TTL_MS);
-            return expiryMs > now;
-          });
-          active.forEach(s => {
-            const ownerId = s.user_id || s.author_id;
-            const profile = profileMap[ownerId] || {};
-            const author = s.author_name || profile.full_name || profile.username || 'LeafSocial Member';
-            const mediaUrl = s.media_url || s.image_url || null;
-            const createdAt = s.created_at || new Date().toISOString();
-            const expiresAt = s.expires_at || new Date(new Date(createdAt).getTime() + STORY_TTL_MS).toISOString();
-            storiesData.push({
-              id: s.id,
-              author_id: ownerId,
-              author,
-              initials: getInitials(author),
-              avatar_url: profile.avatar_url || null,
-              created_at: createdAt,
-              expires_at: expiresAt,
-              time: formatStoryAge(createdAt),
-              heading: s.heading || s.title || s.caption || '',
-              caption: s.subheading || s.caption || '',
-              media_url: mediaUrl,
-              bg: s.bg_gradient || 'linear-gradient(160deg, #1b4332, #52b788)'
+        } else if (stories?.length) {
+          stories
+            .filter(s => {
+              const ownerId = s.user_id || s.author_id;
+              if (ownerId && blocked.has(ownerId)) return false;
+              const expiryMs = s.expires_at ? new Date(s.expires_at).getTime() : (new Date(s.created_at || now).getTime() + STORY_TTL_MS);
+              return expiryMs > now;
+            })
+            .forEach(s => {
+              const ownerId = s.user_id || s.author_id;
+              const profile = profileMap[ownerId] || {};
+              const author = s.author_name || profile.full_name || profile.username || 'LeafSocial Member';
+              const mediaUrl = s.media_url || s.image_url || null;
+              const createdAt = s.created_at || new Date().toISOString();
+              storiesData.push({
+                id: s.id, author_id: ownerId, author, initials: getInitials(author),
+                avatar_url: profile.avatar_url || null, created_at: createdAt,
+                expires_at: s.expires_at || new Date(new Date(createdAt).getTime() + STORY_TTL_MS).toISOString(),
+                time: formatStoryAge(createdAt), heading: s.heading || s.title || s.caption || '',
+                caption: s.subheading || s.caption || '', media_url: mediaUrl,
+                media_type: s.media_type || (/\.(mp4|mov|webm|m4v|3gp|ogg)(\?|$)/i.test(mediaUrl || '') ? 'video' : 'image'),
+                bg: s.bg_gradient || 'linear-gradient(160deg, #1b4332, #52b788)'
+              });
             });
-          });
         }
       } else {
-        const demoStories = loadDemoStories().filter(s => !blocked.has(s.author_id));
-        demoStories.forEach(s => {
-          storiesData.push({
-            ...s,
-            time: formatStoryAge(s.created_at)
-          });
+        loadDemoStories().filter(s => !blocked.has(s.author_id)).forEach(s => {
+          storiesData.push({ ...s, time: formatStoryAge(s.created_at) });
         });
       }
-
       renderStoriesRow();
     }
 
     function renderStoriesRow() {
       const row = document.getElementById('storiesRow');
       if (!row) return;
-      const createCard = `
-        <div class="story-card create" onclick="openCreateStoryModal()">
-          <div class="story-plus"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
-          <span>Create Story</span>
-        </div>
-      `;
-
+      const createCard = `<div class="story-card create" onclick="openCreateStoryModal()"><div class="story-plus"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><span>Create Story</span></div>`;
       const storyCards = storiesData.map((s, idx) => `
         <div class="story-card ${s.media_url ? 'has-media' : ''}"
-             style="${s.media_url ? `background-image:url('${s.media_url}')` : `background:${s.bg}`}"
+             style="${s.media_url && !isVideoStory(s) ? `background-image:url('${s.media_url}')` : `background:${s.bg}`}"
              onclick="openStory(${idx})">
+          ${isVideoStory(s) ? '<span class="story-video-badge">VIDEO</span>' : ''}
           <div class="story-badge">${s.avatar_url ? `<img src="${s.avatar_url}" alt="${s.author}" />` : s.initials}</div>
           <span>${s.author}</span>
         </div>
       `);
-
       const profileCards = !storyCards.length && liveProfiles.length
         ? liveProfiles.map(p => {
             const name = p.full_name || p.username || 'LeafSocial Member';
-            return `
-              <div class="story-card" onclick="openUserProfile('${p.id}')">
-                <div class="story-badge">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}</div>
-                <span>${name}</span>
-              </div>
-            `;
+            return `<div class="story-card" onclick="openUserProfile('${p.id}')"><div class="story-badge">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${name}" />` : getInitials(name)}</div><span>${name}</span></div>`;
           })
         : [];
-
       row.innerHTML = createCard + [...storyCards, ...profileCards].join('');
     }
 
@@ -2472,13 +2404,32 @@
       const caption = document.getElementById('newStoryCaption').value.trim();
       const file = document.getElementById('newStoryFile').files?.[0];
       let media_url = null;
+      let media_type = 'image';
 
       if (file) {
+        const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|ogg)$/i.test(file.name);
+        media_type = isVideo ? 'video' : 'image';
+        if (isVideo) {
+          try {
+            const dur = await getVideoDurationSeconds(file);
+            if (dur > MAX_STORY_VIDEO_SECONDS) {
+              return showToast(`Video must be 3 minutes (180s) or shorter. Yours is ${Math.ceil(dur)}s.`);
+            }
+          } catch {}
+        }
+
         if (sb) {
-          const ext = file.name.split('.').pop();
+          const ext = (file.name.split('.').pop() || (isVideo ? 'mp4' : 'jpg')).toLowerCase();
           const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
-          const { error: upErr } = await sb.storage.from('leafsocial-media').upload(path, file);
-          if (upErr) return showToast('Story photo upload failed: ' + upErr.message);
+          const { error: upErr } = await sb.storage
+            .from('leafsocial-media')
+            .upload(path, file, { contentType: file.type || (isVideo ? 'video/mp4' : 'image/jpeg') });
+          if (upErr) {
+            if (/heic|heif/i.test(file.type + file.name) || /mime type/i.test(upErr.message)) {
+              return showToast('Allow HEIC/HEIF & video/* in Supabase Storage → leafsocial-media bucket settings.');
+            }
+            return showToast('Story upload failed: ' + upErr.message);
+          }
           media_url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
         } else {
           media_url = await new Promise(resolve => {
@@ -2494,45 +2445,26 @@
 
       if (sb) {
         const { error } = await sb.from('stories').insert({
-          user_id: currentUser.id,
-          author_id: currentUser.id,
-          author_name: currentUser.name,
-          heading,
-          subheading: caption,
-          caption,
-          image_url: media_url,
-          media_url,
+          user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name,
+          heading, subheading: caption, caption, image_url: media_url, media_url,
           bg_gradient: 'linear-gradient(160deg, #0b4628, #40916c)',
-          created_at: createdAt,
-          expires_at: expiresAt
+          created_at: createdAt, expires_at: expiresAt
         });
-        if (error) {
-          console.error('Story insert error:', error);
-          return showToast('Story failed: ' + error.message);
-        }
+        if (error) return showToast('Story failed: ' + error.message);
         closeCreateStoryModal();
         e.target.reset();
         await loadStoriesFeed();
-        showToast('Story shared (lasts 24h)!');
-        return;
+        return showToast('Story shared (lasts 24h)!');
       }
 
-      const newDemoStory = {
-        id: 'story-' + Date.now(),
-        author_id: currentUser.id,
-        author: currentUser.name,
-        initials: getInitials(currentUser.name),
-        avatar_url: currentUser.avatar_url || null,
-        created_at: createdAt,
-        expires_at: expiresAt,
-        time: 'Just now',
-        heading,
-        caption,
-        media_url,
-        bg: 'linear-gradient(160deg, #0b4628, #40916c)'
-      };
       const existing = loadDemoStories();
-      existing.unshift(newDemoStory);
+      existing.unshift({
+        id: 'story-' + Date.now(), author_id: currentUser.id, author: currentUser.name,
+        initials: getInitials(currentUser.name), avatar_url: currentUser.avatar_url || null,
+        created_at: createdAt, expires_at: expiresAt, time: 'Just now',
+        heading, caption, media_url, media_type,
+        bg: 'linear-gradient(160deg, #0b4628, #40916c)'
+      });
       saveDemoStories(existing);
       closeCreateStoryModal();
       e.target.reset();
@@ -2540,325 +2472,102 @@
       showToast('Story shared (lasts 24h)!');
     }
 
-    // ================= PERSISTENT FRIENDS (SUPABASE) =================
+    // ================= FRIENDS, GROUPS & COMMUNITY =================
     const friendRequests = [];
     const friendsList = [];
     const friendSuggestions = [];
-
     const groupsData = [
       { id: 'g-1', name: 'LeafSocial Builders', category: 'Tech & Web', members: 128, joined: true, desc: 'Shipping HTML/CSS/JS, Supabase, and Vercel features together.' },
       { id: 'g-2', name: 'Solar & Electrical Lagos', category: 'Trades & Ops', members: 84, joined: true, desc: 'Field tips on solar installs, inverter sizing, and inventory audits.' },
       { id: 'g-3', name: 'Power BI & Data Club', category: 'Analytics', members: 63, joined: false, desc: 'DAX formulas, dashboards, and PostgreSQL reporting.' },
       { id: 'g-4', name: 'Campus & Business Talk', category: 'Education', members: 97, joined: false, desc: 'Study notes, capstone ideas, and career growth.' }
     ];
-
     const communityPosts = [];
 
     async function loadFriendshipsFromSupabase() {
       if (!sb || !currentUser?.id) return;
-
-      const { data: rows, error } = await sb
-        .from('friendships')
-        .select('*')
-        .or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
-
-      if (error) {
-        console.error('Friendships load error:', error);
-        return;
-      }
-
+      const { data: rows } = await sb.from('friendships').select('*').or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
       const blocked = new Set(getBlockedIds());
       const profileMap = {};
       liveProfiles.forEach(p => { profileMap[p.id] = p; });
-
-      friendRequests.length = 0;
-      friendsList.length = 0;
-      sentRequests = [];
+      friendRequests.length = 0; friendsList.length = 0; sentRequests = [];
       const connectedIds = new Set([currentUser.id, ...blocked]);
-
       (rows || []).forEach(r => {
         const otherId = r.user_id === currentUser.id ? r.friend_id : r.user_id;
         if (blocked.has(otherId)) return;
         const p = profileMap[otherId];
         if (!p) return;
         connectedIds.add(otherId);
-        const entry = {
-          friendshipId: r.id ?? `${r.user_id}-${r.friend_id}`,
-          id: p.id,
-          name: p.full_name || p.username || 'LeafSocial Member',
-          initials: getInitials(p.full_name || p.username),
-          role: p.role || 'Member',
-          avatar_url: p.avatar_url || null
-        };
-        const status = r.status || 'accepted';
-        if (status === 'accepted') {
-          friendsList.push(entry);
-        } else if (r.friend_id === currentUser.id) {
-          friendRequests.push(entry);
-        } else {
-          sentRequests.push(otherId);
-        }
+        const entry = { id: p.id, name: p.full_name || p.username || 'LeafSocial Member', initials: getInitials(p.full_name || p.username), role: p.role || 'Member', avatar_url: p.avatar_url || null };
+        if ((r.status || 'accepted') === 'accepted') friendsList.push(entry);
+        else if (r.friend_id === currentUser.id) friendRequests.push(entry);
+        else sentRequests.push(otherId);
       });
-
       friendSuggestions.length = 0;
       liveProfiles.forEach(p => {
-        if (!connectedIds.has(p.id)) {
-          friendSuggestions.push({
-            id: p.id,
-            name: p.full_name || p.username || 'LeafSocial Member',
-            initials: getInitials(p.full_name || p.username),
-            role: p.role || 'Member',
-            avatar_url: p.avatar_url || null
-          });
-        }
+        if (!connectedIds.has(p.id)) friendSuggestions.push({ id: p.id, name: p.full_name || p.username || 'LeafSocial Member', initials: getInitials(p.full_name || p.username), role: p.role || 'Member', avatar_url: p.avatar_url || null });
       });
     }
 
     async function renderFriends() {
       if (sb) await loadFriendshipsFromSupabase();
-
+      const badge = document.getElementById('friendsCountBadge');
+      if (badge) badge.textContent = friendsList.length + ' Friends';
       const reqEl = document.getElementById('friendRequestsGrid');
       const listEl = document.getElementById('friendsListGrid');
       const sugEl = document.getElementById('friendSuggestionsGrid');
-      const blockedCard = document.getElementById('blockedUsersCard');
-      const blockedGrid = document.getElementById('blockedUsersGrid');
-      const badge = document.getElementById('friendsCountBadge');
-      if (badge) badge.textContent = friendsList.length + ' Friends';
-
-      if (reqEl) {
-        reqEl.innerHTML = friendRequests.length ? friendRequests.map(p => `
-          <div class="mini-card">
-            <div class="mini-card-top" style="cursor:pointer;" onclick="openUserProfile('${p.id}')">
-              <div class="avatar">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${p.name}" />` : p.initials}</div>
-              <div><strong>${p.name}</strong><span class="meta">${p.role}</span></div>
-            </div>
-            <div class="pill-row">
-              <button class="btn-sm primary" onclick="acceptFriend('${p.id}')">Confirm</button>
-              <button class="btn-sm muted" onclick="declineFriend('${p.id}')">Delete</button>
-            </div>
-          </div>
-        `).join('') : '<p style="font-size:13px; color:var(--text-muted);">No pending friend requests.</p>';
-      }
-
-      if (listEl) {
-        listEl.innerHTML = friendsList.length ? friendsList.map(p => `
-          <div class="mini-card">
-            <div class="mini-card-top" style="cursor:pointer;" onclick="openUserProfile('${p.id}')">
-              <div class="avatar" style="background:var(--green-mid);">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${p.name}" />` : p.initials}</div>
-              <div><strong>${p.name}</strong><span class="meta">${p.role}</span></div>
-            </div>
-            <div class="pill-row">
-              <button class="btn-sm primary" onclick="openChat('${p.name.replace(/'/g, "\\'")}')">Message</button>
-              <button class="btn-sm outline" onclick="removeFriend('${p.id}')">Remove</button>
-            </div>
-          </div>
-        `).join('') : '<p style="font-size:13px; color:var(--text-muted);">No friends yet. Add someone below.</p>';
-      }
-
-      if (sugEl) {
-        sugEl.innerHTML = friendSuggestions.length ? friendSuggestions.map(p => {
-          const isSent = sentRequests.includes(p.id);
-          return `
-            <div class="mini-card">
-              <div class="mini-card-top" style="cursor:pointer;" onclick="openUserProfile('${p.id}')">
-                <div class="avatar" style="background:var(--green-light);">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${p.name}" />` : p.initials}</div>
-                <div><strong>${p.name}</strong><span class="meta">${p.role}</span></div>
-              </div>
-              <div class="pill-row">
-                <button class="btn-sm ${isSent ? 'muted' : 'primary'}" onclick="${isSent ? `declineFriend('${p.id}')` : `addSuggestedFriend('${p.id}')`}">${isSent ? 'Cancel Request' : 'Add Friend'}</button>
-                <button class="btn-sm outline" onclick="openUserProfile('${p.id}')">View Profile</button>
-              </div>
-            </div>
-          `;
-        }).join('') : '<p style="font-size:13px; color:var(--text-muted);">You are all caught up on suggestions!</p>';
-      }
-
-      const blockedIds = getBlockedIds();
-      if (blockedCard && blockedGrid) {
-        if (!blockedIds.length) {
-          blockedCard.style.display = 'none';
-        } else {
-          blockedCard.style.display = 'block';
-          blockedGrid.innerHTML = blockedIds.map(id => {
-            const p = liveProfiles.find(x => x.id === id);
-            const name = p?.full_name || p?.username || 'Blocked Member';
-            return `
-              <div class="mini-card">
-                <div class="mini-card-top">
-                  <div class="avatar" style="background:#6b7280;">${getInitials(name)}</div>
-                  <div><strong>${name}</strong><span class="meta">Blocked</span></div>
-                </div>
-                <div class="pill-row">
-                  <button class="btn-sm outline" onclick="unblockUserFromList('${id}')">Unblock</button>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-      }
-    }
-
-    async function unblockUserFromList(id) {
-      setBlockedIds(getBlockedIds().filter(x => x !== id));
-      await renderFriends();
-      renderRightContacts();
-      if (sb) { await loadStoriesFeed(); await loadFeedFromSupabase(); }
-      showToast('User unblocked.');
+      if (reqEl) reqEl.innerHTML = friendRequests.length ? friendRequests.map(p => `<div class="mini-card"><div class="mini-card-top" onclick="openUserProfile('${p.id}')"><div class="avatar">${p.initials}</div><div><strong>${p.name}</strong><span class="meta">${p.role}</span></div></div><div class="pill-row"><button class="btn-sm primary" onclick="acceptFriend('${p.id}')">Confirm</button><button class="btn-sm muted" onclick="declineFriend('${p.id}')">Delete</button></div></div>`).join('') : '<p style="font-size:13px; color:var(--text-muted);">No pending friend requests.</p>';
+      if (listEl) listEl.innerHTML = friendsList.length ? friendsList.map(p => `<div class="mini-card"><div class="mini-card-top" onclick="openUserProfile('${p.id}')"><div class="avatar">${p.initials}</div><div><strong>${p.name}</strong><span class="meta">${p.role}</span></div></div><div class="pill-row"><button class="btn-sm primary" onclick="openChat('${p.name.replace(/'/g, "\\'")}')">Message</button><button class="btn-sm outline" onclick="removeFriend('${p.id}')">Remove</button></div></div>`).join('') : '<p style="font-size:13px; color:var(--text-muted);">No friends yet.</p>';
+      if (sugEl) sugEl.innerHTML = friendSuggestions.length ? friendSuggestions.map(p => `<div class="mini-card"><div class="mini-card-top" onclick="openUserProfile('${p.id}')"><div class="avatar">${p.initials}</div><div><strong>${p.name}</strong><span class="meta">${p.role}</span></div></div><div class="pill-row"><button class="btn-sm primary" onclick="addSuggestedFriend('${p.id}')">Add Friend</button><button class="btn-sm outline" onclick="openUserProfile('${p.id}')">View Profile</button></div></div>`).join('') : '<p style="font-size:13px; color:var(--text-muted);">All caught up!</p>';
     }
 
     async function addSuggestedFriend(targetId) {
-      if (sb) {
-        const { error } = await sb.from('friendships').insert({
-          user_id: currentUser.id,
-          friend_id: targetId,
-          requester_key: `${currentUser.id}:${targetId}`
-        });
-        if (error) return showToast('Could not send request: ' + error.message);
-      }
-      await renderFriends();
-      showToast('Friend request sent!');
+      if (sb) await sb.from('friendships').insert({ user_id: currentUser.id, friend_id: targetId, requester_key: `${currentUser.id}:${targetId}` });
+      await renderFriends(); showToast('Friend request sent!');
     }
-
     async function acceptFriend(senderId) {
-      if (sb) {
-        const { error } = await sb
-          .from('friendships')
-          .update({ status: 'accepted' })
-          .eq('user_id', senderId)
-          .eq('friend_id', currentUser.id);
-        if (error) return showToast('Could not confirm: ' + error.message);
-      }
-      await renderFriends();
-      showToast('Friend request accepted!');
+      if (sb) await sb.from('friendships').update({ status: 'accepted' }).eq('user_id', senderId).eq('friend_id', currentUser.id);
+      await renderFriends(); showToast('Friend request accepted!');
     }
-
     async function declineFriend(senderId) {
-      if (sb) {
-        const { error } = await sb
-          .from('friendships')
-          .delete()
-          .eq('user_id', senderId)
-          .eq('friend_id', currentUser.id);
-        if (error) return showToast('Could not delete: ' + error.message);
-      }
-      await renderFriends();
-      showToast('Request removed.');
+      if (sb) await sb.from('friendships').delete().eq('user_id', senderId).eq('friend_id', currentUser.id);
+      await renderFriends(); showToast('Request removed.');
     }
-
     async function removeFriend(otherId) {
-      if (sb) {
-        const { error } = await sb
-          .from('friendships')
-          .delete()
-          .or(`and(user_id.eq.${currentUser.id},friend_id.eq.${otherId}),and(user_id.eq.${otherId},friend_id.eq.${currentUser.id})`);
-        if (error) return showToast('Could not remove: ' + error.message);
-      }
-      await renderFriends();
-      showToast('Friend removed.');
+      if (sb) await sb.from('friendships').delete().or(`and(user_id.eq.${currentUser.id},friend_id.eq.${otherId}),and(user_id.eq.${otherId},friend_id.eq.${currentUser.id})`);
+      await renderFriends(); showToast('Friend removed.');
     }
 
     function renderGroups() {
       const grid = document.getElementById('groupsGrid');
       if (!grid) return;
-      grid.innerHTML = groupsData.map(g => `
-        <div class="mini-card">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-            <div>
-              <strong>${g.name}</strong>
-              <span class="meta">${g.members} members</span>
-            </div>
-            <span class="badge-tag">${g.category}</span>
-          </div>
-          <p>${g.desc}</p>
-          <div class="pill-row">
-            <button class="btn-sm ${g.joined ? 'outline' : 'primary'}" onclick="toggleGroupJoin('${g.id}')">
-              ${g.joined ? 'Leave Group' : 'Join Group'}
-            </button>
-            <button class="btn-sm muted" onclick="openChat('${g.name.replace(/'/g, "\\'")}')">Group Chat</button>
-          </div>
-        </div>
-      `).join('');
+      grid.innerHTML = groupsData.map(g => `<div class="mini-card"><div style="display:flex; justify-content:space-between;"><div><strong>${g.name}</strong><span class="meta">${g.members} members</span></div><span class="badge-tag">${g.category}</span></div><p>${g.desc}</p><div class="pill-row"><button class="btn-sm ${g.joined ? 'outline' : 'primary'}" onclick="toggleGroupJoin('${g.id}')">${g.joined ? 'Leave Group' : 'Join Group'}</button><button class="btn-sm muted" onclick="openChat('${g.name.replace(/'/g, "\\'")}')">Group Chat</button></div></div>`).join('');
     }
-
     function toggleGroupJoin(id) {
       const g = groupsData.find(x => x.id === id);
       if (!g) return;
-      g.joined = !g.joined;
-      g.members += g.joined ? 1 : -1;
-      renderGroups();
-      showToast(g.joined ? `Joined ${g.name}!` : `Left ${g.name}.`);
+      g.joined = !g.joined; g.members += g.joined ? 1 : -1;
+      renderGroups(); showToast(g.joined ? `Joined ${g.name}!` : `Left ${g.name}.`);
     }
-
     function createDemoGroupPrompt() {
       const name = prompt('New group name:');
-      if (!name || !name.trim()) return;
-      groupsData.unshift({
-        id: 'g-' + Date.now(),
-        name: name.trim(),
-        category: 'Community',
-        members: 1,
-        joined: true,
-        desc: 'New member-created group on LeafSocial.'
-      });
-      renderGroups();
-      showToast(`Created "${name.trim()}"!`);
+      if (!name?.trim()) return;
+      groupsData.unshift({ id: 'g-' + Date.now(), name: name.trim(), category: 'Community', members: 1, joined: true, desc: 'New member-created group on LeafSocial.' });
+      renderGroups(); showToast(`Created "${name.trim()}"!`);
     }
 
     function renderCommunity() {
       const el = document.getElementById('communityPostsList');
       if (!el) return;
-      if (!communityPosts.length) {
-        el.innerHTML = '<div class="card"><p style="color:var(--text-muted); font-size:13px;">No community posts yet. Share the first update above.</p></div>';
-        return;
-      }
-      el.innerHTML = communityPosts.map(p => `
-        <article class="card">
-          <div class="post-header">
-            <div class="post-author">
-              <div class="avatar">${p.initials}</div>
-              <div><strong>${p.author}</strong><span>${p.time}</span></div>
-            </div>
-            <span class="badge-tag">${p.tag}</span>
-          </div>
-          <div class="post-body">${p.body}</div>
-          <div class="post-stats"><span>${p.likes} Likes</span></div>
-          <div class="post-actions" style="grid-template-columns: repeat(2, 1fr);">
-            <button class="post-btn ${p.liked ? 'liked' : ''}" onclick="toggleCommunityLike('${p.id}')">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg> Like
-            </button>
-            <button class="post-btn" onclick="openChat('Community Chat')">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Discuss in Chat
-            </button>
-          </div>
-        </article>
-      `).join('');
+      if (!communityPosts.length) { el.innerHTML = '<div class="card"><p style="color:var(--text-muted); font-size:13px;">No community posts yet.</p></div>'; return; }
+      el.innerHTML = communityPosts.map(p => `<article class="card"><div class="post-header"><div class="post-author"><div class="avatar">${p.initials}</div><div><strong>${p.author}</strong><span>${p.time}</span></div></div><span class="badge-tag">${p.tag}</span></div><div class="post-body">${p.body}</div><div class="post-stats"><span>${p.likes} Likes</span></div></article>`).join('');
     }
-
-    function toggleCommunityLike(id) {
-      const p = communityPosts.find(x => x.id === id);
-      if (!p) return;
-      p.liked = !p.liked;
-      p.likes += p.liked ? 1 : -1;
-      renderCommunity();
-    }
-
     function postToCommunity() {
       const input = document.getElementById('communityInput');
       const text = input?.value.trim();
       if (!text) return;
-      communityPosts.unshift({
-        id: 'c-' + Date.now(),
-        author: currentUser?.name || 'Member',
-        initials: getInitials(currentUser?.name || 'LS'),
-        tag: 'Update',
-        time: 'Just now',
-        body: text,
-        likes: 0,
-        liked: false
-      });
-      input.value = '';
-      renderCommunity();
-      showToast('Posted to Community Hub!');
+      communityPosts.unshift({ id: 'c-' + Date.now(), author: currentUser?.name || 'Member', initials: getInitials(currentUser?.name || 'LS'), tag: 'Update', time: 'Just now', body: text, likes: 0, liked: false });
+      input.value = ''; renderCommunity(); showToast('Posted to Community Hub!');
     }
   </script>
 </body>
