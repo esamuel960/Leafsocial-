@@ -1875,14 +1875,17 @@
     async function loadFeedFromSupabase() {
       const { data, error } = await sb
         .from('posts')
-        .select('id, author_id, title, body, media_url, media_type, media_name, created_at, profiles(full_name), post_likes(user_id), post_comments(body, profiles(full_name))')
-        .eq('status', 'published')
-        .order('created_at', { ascending: false });
+        .select('id, author_id, user_id, title, body, status, media_url, media_type, media_name, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50);
 
       if (error) {
         showToast('Feed load error: ' + error.message);
         return;
       }
+
+      const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
+      const rows = (data || []).filter(r => !r.status || r.status === 'published');
 
       let reactionRows = [];
       const { data: rData, error: rErr } = await sb
@@ -1890,34 +1893,45 @@
         .select('post_id, user_id, reaction');
       if (!rErr && rData) reactionRows = rData;
 
-      posts = (data || []).map(r => {
+      let commentRows = [];
+      const { data: cData, error: cErr } = await sb
+        .from('post_comments')
+        .select('post_id, author_id, body, created_at')
+        .order('created_at', { ascending: true });
+      if (!cErr && cData) commentRows = cData;
+
+      posts = rows.map(r => {
+        const ownerId = r.author_id || r.user_id;
+        const authorName = profileMap[ownerId]?.full_name || (ownerId === currentUser?.id ? currentUser.name : 'Member');
+
         const rxCounts = defaultReactionCounts();
         let userReaction = null;
-
         const postRx = reactionRows.filter(x => x.post_id === r.id);
-        if (postRx.length) {
-          postRx.forEach(x => {
-            if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
-            if (x.user_id === currentUser.id) userReaction = x.reaction;
+        postRx.forEach(x => {
+          if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
+          if (x.user_id === currentUser?.id) userReaction = x.reaction;
+        });
+
+        const postComments = commentRows
+          .filter(c => c.post_id === r.id)
+          .map(c => {
+            const cName = profileMap[c.author_id]?.full_name || (c.author_id === currentUser?.id ? currentUser.name : 'Member');
+            return `<strong>${escapeHtml(cName)}:</strong> ${escapeHtml(c.body)}`;
           });
-        } else {
-          rxCounts.like = (r.post_likes || []).length;
-          if ((r.post_likes || []).some(l => l.user_id === currentUser.id)) userReaction = 'like';
-        }
 
         return {
           id: r.id,
-          author_id: r.author_id,
-          author: r.profiles?.full_name || 'Member',
-          initials: getInitials(r.profiles?.full_name),
+          author_id: ownerId,
+          author: authorName,
+          initials: getInitials(authorName),
           time: new Date(r.created_at).toLocaleString(),
-          body: r.title ? `<strong>${r.title}</strong><br>${r.body || ''}` : (r.body || ''),
+          body: r.title ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}` : escapeHtml(r.body || ''),
           media_url: r.media_url || null,
           media_type: r.media_type || null,
           media_name: r.media_name || null,
           reactions: rxCounts,
           userReaction,
-          comments: (r.post_comments || []).map(c => `<strong>${c.profiles?.full_name || 'Member'}:</strong> ${c.body}`)
+          comments: postComments
         };
       });
 
