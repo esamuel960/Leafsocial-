@@ -181,6 +181,7 @@
     .post-audio-box { margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: var(--green-soft); border: 1px solid #cce7d8; display: flex; flex-direction: column; gap: 6px; }
     .post-audio-box .audio-label { font-size: 12px; font-weight: 700; color: var(--green-dark); }
     .post-audio-box audio { width: 100%; height: 36px; }
+    .media-fallback-link { font-size: 12.5px; font-weight: 600; color: var(--green-dark); text-decoration: underline; }
 
     .post-stats { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--text-muted); padding-bottom: 8px; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; }
     .reaction-summary { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -545,10 +546,10 @@
               <div class="avatar" id="composerAvatar">LS</div>
               <input type="text" id="postInput" placeholder="What's on your mind?" />
             </div>
-            <input type="file" id="composerPhotoInput" accept="image/*" hidden onchange="handleComposerFile(event, 'photo')" />
-            <input type="file" id="composerVideoInput" accept="video/*" hidden onchange="handleComposerFile(event, 'video')" />
-            <input type="file" id="composerMusicInput" accept="audio/*" hidden onchange="handleComposerFile(event, 'music')" />
-            <input type="file" id="composerVoiceInput" accept="audio/*" hidden onchange="handleComposerFile(event, 'voice')" />
+            <input type="file" id="composerPhotoInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.avif,.bmp,.svg,.tiff" hidden onchange="handleComposerFile(event, 'photo')" />
+            <input type="file" id="composerVideoInput" accept="video/*,.mp4,.mov,.webm,.m4v,.3gp,.3g2,.mkv,.avi,.flv,.ogv,.ts" hidden onchange="handleComposerFile(event, 'video')" />
+            <input type="file" id="composerMusicInput" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.opus,.wav,.wma,.amr,.3gp,.aiff,.alac,.mid,.midi" hidden onchange="handleComposerFile(event, 'music')" />
+            <input type="file" id="composerVoiceInput" accept="audio/*,.webm,.ogg,.opus,.m4a,.aac,.wav,.mp3,.3gp,.amr" hidden onchange="handleComposerFile(event, 'voice')" />
             <div class="draft-attachment" id="composerDraftAttachment">
               <span id="composerDraftLabel">No media attached</span>
               <button type="button" class="btn-sm muted" onclick="clearComposerMedia()">Remove</button>
@@ -665,13 +666,13 @@
           <div class="card" style="padding:0; overflow:hidden;">
             <div class="profile-cover" id="profileCoverBox">
               <button type="button" class="edit-cover-btn" onclick="document.getElementById('coverFileInput').click()">Change Cover</button>
-              <input type="file" id="coverFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'cover')" />
+              <input type="file" id="coverFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.avif" hidden onchange="uploadProfileMedia(event, 'cover')" />
             </div>
             <div class="profile-info">
               <div class="profile-avatar-wrap">
                 <div class="profile-avatar" id="profileAvatar">LS</div>
                 <button type="button" class="edit-avatar-btn" onclick="document.getElementById('avatarFileInput').click()">✎</button>
-                <input type="file" id="avatarFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'avatar')" />
+                <input type="file" id="avatarFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.avif" hidden onchange="uploadProfileMedia(event, 'avatar')" />
               </div>
               <div style="padding-bottom:6px; flex:1;">
                 <h2 id="profileName" style="font-size:20px;">Member</h2>
@@ -795,7 +796,7 @@
       <form onsubmit="submitNewStory(event)">
         <input type="text" id="newStoryHeading" placeholder="Story headline" required />
         <input type="text" id="newStoryCaption" placeholder="Short caption..." />
-        <input type="file" id="newStoryFile" accept="image/*,video/*" onchange="validateStoryFileInput(event)" />
+        <input type="file" id="newStoryFile" accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.avif,.mp4,.mov,.webm,.m4v,.3gp,.mkv" onchange="validateStoryFileInput(event)" />
         <div id="storyFileHint" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"></div>
         <button type="submit" class="btn-primary">Share to Story Feed</button>
       </form>
@@ -893,6 +894,12 @@
     let voiceChunks = [];
 
     const getInitials = n => (n || 'LS').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS';
+    const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const buildStorageUploadOptions = (file, extra = {}) => {
+      const opts = { ...extra };
+      if (file?.type) opts.contentType = file.type;
+      return opts;
+    };
     const showToast = msg => {
       const el = document.getElementById('toast');
       el.textContent = msg; el.style.display = 'block';
@@ -1439,7 +1446,7 @@
           .limit(60);
         data = (res.data || []).filter(m =>
           (m.sender_id === currentUser.id && m.recipient_name === activeChatPeer.name) ||
-          (m.sender_id === activeChatPeer.id && m.recipient_name === currentUser.name)
+          (m.sender_id === activeChatPeer.id && m.recipient_name === activeChatPeer.name)
         );
       }
 
@@ -1510,7 +1517,7 @@
       if (!file) return;
 
       // Hard size guard to stop low-memory crashes on mobile browsers
-      const maxMB = type === 'video' ? 25 : (type === 'photo' ? 10 : 15);
+      const maxMB = type === 'video' ? 100 : (type === 'photo' ? 25 : 50);
       if (file.size > maxMB * 1024 * 1024) {
         e.target.value = '';
         return showToast(`File too large (${(file.size / 1048576).toFixed(1)} MB). Max for ${type} is ${maxMB} MB.`);
@@ -1793,13 +1800,15 @@
     async function validateStoryFileInput(e) {
       const f = e.target.files?.[0];
       if (!f) return;
-      if (f.type.startsWith('video/')) {
+      const hint = document.getElementById('storyFileHint');
+      if (hint) hint.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
+      if (f.type?.startsWith('video/')) {
         const url = URL.createObjectURL(f);
         const v = document.createElement('video');
         v.preload = 'metadata';
         v.onloadedmetadata = () => {
           URL.revokeObjectURL(url);
-          if (v.duration > MAX_STORY_VIDEO_SECONDS) { showToast('Max story video length is 3 minutes.'); e.target.value = ''; }
+          if (v.duration > MAX_STORY_VIDEO_SECONDS) { showToast('Max story video length is 3 minutes.'); e.target.value = ''; if (hint) hint.textContent = ''; }
         };
         v.src = url;
       }
@@ -1810,21 +1819,25 @@
       const caption = document.getElementById('newStoryCaption').value.trim();
       const file = document.getElementById('newStoryFile').files?.[0];
       let media_url = null;
+      let media_type = 'image';
       if (file && sb) {
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
         const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
-        const { error } = await sb.storage.from('leafsocial-media').upload(path, file);
+        const { error } = await sb.storage.from('leafsocial-media').upload(path, file, buildStorageUploadOptions(file));
         if (error) return showToast(error.message);
         media_url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+        media_type = (file.type?.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv|avi)$/i.test(file.name)) ? 'video' : 'image';
       }
       if (sb) {
-        const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url, image_url: media_url, expires_at: new Date(Date.now() + STORY_TTL_MS).toISOString() });
+        const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url, media_type, image_url: media_url, expires_at: new Date(Date.now() + STORY_TTL_MS).toISOString() });
         if (error) return showToast(error.message);
       } else {
-        storiesData.unshift({ author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), heading, caption, media_url, bg: 'linear-gradient(160deg, #0b4628, #40916c)' });
+        storiesData.unshift({ author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), heading, caption, media_url, media_type, bg: 'linear-gradient(160deg, #0b4628, #40916c)' });
       }
       closeCreateStoryModal();
       e.target.reset();
+      const hint = document.getElementById('storyFileHint');
+      if (hint) hint.textContent = '';
       await loadProfilesAndStories();
       showToast('Story shared!');
     }
@@ -1913,17 +1926,19 @@
 
     function renderPostMedia(post) {
       if (!post.media_url) return '';
+      const safeUrl = escapeHtml(post.media_url);
+      const safeName = escapeHtml(post.media_name || post.media_type || 'media file');
       if (post.media_type === 'photo') {
-        return `<div class="post-media"><img src="${post.media_url}" alt="${post.media_name || 'Photo'}" /></div>`;
+        return `<div class="post-media"><img src="${safeUrl}" alt="${safeName}" onerror="this.outerHTML='<div style=\\'padding:12px;color:#fff;\\'><a class=\\'media-fallback-link\\' style=\\'color:#86efac;\\' href=\\'${safeUrl}\\' target=\\'_blank\\' rel=\\'noopener\\'>Open photo: ${safeName}</a></div>'" /></div>`;
       }
       if (post.media_type === 'video') {
-        return `<div class="post-media"><video src="${post.media_url}" controls playsinline></video></div>`;
+        return `<div class="post-media"><video src="${safeUrl}" controls playsinline preload="metadata"></video><div style="padding:6px 10px;background:#0f172a;"><a class="media-fallback-link" style="color:#86efac;" href="${safeUrl}" target="_blank" rel="noopener">Open / download video (${safeName})</a></div></div>`;
       }
       if (post.media_type === 'music' || post.media_type === 'voice') {
-        const title = post.media_type === 'voice' ? 'Voice Note' : `Music • ${post.media_name || 'Audio Track'}`;
-        return `<div class="post-audio-box"><span class="audio-label">${title}</span><audio src="${post.media_url}" controls></audio></div>`;
+        const title = post.media_type === 'voice' ? `Voice Note • ${safeName}` : `Music • ${safeName}`;
+        return `<div class="post-audio-box"><span class="audio-label">${title}</span><audio src="${safeUrl}" controls preload="metadata"></audio><a class="media-fallback-link" href="${safeUrl}" target="_blank" rel="noopener" download="${safeName}">Open / download audio file</a></div>`;
       }
-      return '';
+      return `<div class="post-audio-box"><a class="media-fallback-link" href="${safeUrl}" target="_blank" rel="noopener" download="${safeName}">Download attachment: ${safeName}</a></div>`;
     }
 
     function renderPosts() {
@@ -1989,11 +2004,9 @@
       let mediaFile = draftMedia?.file || null;
 
       if (sb && draftMedia?.file) {
-        const ext = (draftMedia.name.split('.').pop() || 'bin').toLowerCase();
+        const ext = (draftMedia.name.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
         const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
-        const { error: upErr } = await sb.storage.from('leafsocial-media').upload(path, draftMedia.file, {
-          contentType: draftMedia.file.type || undefined
-        });
+        const { error: upErr } = await sb.storage.from('leafsocial-media').upload(path, draftMedia.file, buildStorageUploadOptions(draftMedia.file));
         if (upErr) return showToast('Upload failed: ' + upErr.message);
         mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
         mediaFile = null; // Free file from RAM after upload
@@ -2076,9 +2089,9 @@
     async function uploadProfileMedia(e, type) {
       const file = e.target.files?.[0]; if (!file) return;
       if (sb) {
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'jpg';
         const path = `${currentUser.id}/${type}-${Date.now()}.${ext}`;
-        const { error } = await sb.storage.from('leafsocial-media').upload(path, file, { upsert: true });
+        const { error } = await sb.storage.from('leafsocial-media').upload(path, file, buildStorageUploadOptions(file, { upsert: true }));
         if (error) return showToast(error.message);
         const url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
         await sb.from('profiles').update({ [type === 'avatar' ? 'avatar_url' : 'cover_url']: url }).eq('id', currentUser.id);
