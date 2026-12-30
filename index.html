@@ -55,7 +55,7 @@
     /* ================= MODAL ================= */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 12px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); }
+    .modal { background: #fff; width: 100%; max-width: 460px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); max-height: 90dvh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .modal-header h2 { font-size: 19px; color: var(--green-dark); }
     .close-btn { background: var(--border); border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; cursor: pointer; }
@@ -146,26 +146,71 @@
     .story-card.has-media > * { position: relative; z-index: 1; }
     .story-video-badge { position: absolute; top: 8px; right: 8px; z-index: 2; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; }
 
-    /* ================= COMPOSER & POSTS ================= */
+    /* ================= COMPOSER, MEDIA & POSTS ================= */
     .composer-top { display: flex; gap: 10px; align-items: center; }
     .composer-top input { flex: 1; border: none; background: var(--bg); padding: 11px 15px; border-radius: 999px; font-size: 14px; outline: none; }
-    .composer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); gap: 6px; }
+    .composer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); gap: 6px; flex-wrap: wrap; }
     .composer-pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .action-pill { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: none; padding: 7px 10px; border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
-    .action-pill:hover { background: var(--bg); color: var(--green-dark); }
+    .action-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--green-soft); border: none; padding: 6px 10px; border-radius: 8px; font-weight: 600; font-size: 12.5px; color: var(--green-dark); cursor: pointer; }
+    .action-pill:hover { background: var(--green-tint); }
+    .action-pill.recording { background: #fee2e2; color: #b91c1c; }
+    .draft-attachment { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--green-soft); border: 1px dashed var(--green-light); display: none; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+    .draft-attachment.show { display: flex; }
+
     .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .post-author { display: flex; align-items: center; gap: 10px; }
     .post-author strong { display: block; font-size: 14px; }
     .post-author span { font-size: 12px; color: var(--text-muted); }
     .post-body { font-size: 14.5px; line-height: 1.5; margin-bottom: 10px; }
-    .post-stats { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-muted); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .post-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding-top: 6px; }
+    .post-media { margin-bottom: 10px; border-radius: 10px; overflow: hidden; background: #0f172a; }
+    .post-media img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
+    .post-media video { width: 100%; max-height: 440px; display: block; background: #000; }
+    .post-audio-box { margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: var(--green-soft); border: 1px solid #cce7d8; display: flex; flex-direction: column; gap: 6px; }
+    .post-audio-box .audio-label { font-size: 12px; font-weight: 700; color: var(--green-dark); }
+    .post-audio-box audio { width: 100%; height: 36px; }
+
+    .post-stats { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--text-muted); padding-bottom: 8px; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; }
+    .reaction-summary { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .reaction-pill { display: inline-flex; align-items: center; gap: 3px; background: var(--bg); padding: 2px 7px; border-radius: 999px; font-size: 12px; color: var(--text); font-weight: 600; }
+
+    .post-actions-wrap { position: relative; padding-top: 6px; }
+    .post-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .post-btn { display: flex; align-items: center; justify-content: center; gap: 6px; border: none; background: transparent; padding: 8px; border-radius: 6px; font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
-    .post-btn:hover, .post-btn.liked { background: var(--green-soft); color: var(--green-dark); }
+    .post-btn:hover, .post-btn.reacted { background: var(--green-soft); color: var(--green-dark); }
+
+    /* Facebook-style reaction bar */
+    .reaction-picker {
+      position: absolute; bottom: 44px; left: 4px; background: #fff; border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 8px; display: none; gap: 4px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2); z-index: 60;
+    }
+    .post-actions-wrap.picker-open .reaction-picker,
+    .post-actions-wrap:hover .reaction-picker { display: flex; }
+    .reaction-choice {
+      width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+      font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .reaction-choice:hover { transform: scale(1.28) translateY(-4px); background: var(--green-soft); }
+
     .comments-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
     .comment-item { background: var(--bg); padding: 8px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 6px; }
-    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
+    .comment-emoji-bar { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
+    .comment-emoji-bar::-webkit-scrollbar { display: none; }
+    .comment-emoji-btn { border: none; background: var(--bg); border-radius: 999px; padding: 3px 8px; font-size: 15px; cursor: pointer; }
+    .comment-emoji-btn:hover { background: var(--green-tint); }
+    .comment-form { display: flex; gap: 8px; margin-top: 6px; }
     .comment-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-size: 13px; outline: none; }
+
+    /* ================= SHARE MODAL (FACEBOOK, WHATSAPP, INSTAGRAM, X, TIKTOK) ================= */
+    .share-preview { padding: 10px 12px; border-radius: 10px; background: var(--green-soft); border: 1px solid var(--border); margin-bottom: 14px; font-size: 13px; }
+    .share-targets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .share-target-btn {
+      display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; color: var(--text);
+    }
+    .share-target-btn:hover { background: var(--green-soft); border-color: var(--green-light); }
+    .share-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
 
     /* ================= POWER BI / STUDIO / SHIELD / PROFILE ================= */
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -346,10 +391,9 @@
     .up-friend-card { text-align: center; cursor: pointer; }
     .up-friend-ring { width: 100%; aspect-ratio: 1; border-radius: 50%; padding: 3px; background: #1877f2; margin-bottom: 6px; overflow: hidden; }
     .up-friend-ring .avatar { width: 100%; height: 100%; border: 2px solid #fff; font-size: 16px; }
-    .up-friend-card strong { display: block; font-size: 12.5px; line-height: 1.2; color: var(--text); }
     .up-photos-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .up-photos-3 img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--green-soft); }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .share-targets-grid { grid-template-columns: 1fr; } }
     @media (max-width: 480px) { .up-friends-4 { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
@@ -366,7 +410,7 @@
           </div>
         </div>
         <h1>Connect, share, analyze, and create with LeafSocial.</h1>
-        <p>Facebook-style mobile feed with Power BI Analytics, Creator Studio, LeafSocial Shield, live presence, and message receipts.</p>
+        <p>Facebook-style mobile feed with reactions, media &amp; voice notes, cross-platform sharing, Power BI Analytics, Creator Studio, LeafSocial Shield, live presence, and message receipts.</p>
         <div class="status-pill"><span class="status-dot"></span> <span id="backendStatus">Demo Mode</span></div>
       </div>
 
@@ -488,13 +532,23 @@
               <div class="avatar" id="composerAvatar">LS</div>
               <input type="text" id="postInput" placeholder="What's on your mind?" />
             </div>
+            <input type="file" id="composerPhotoInput" accept="image/*" hidden onchange="handleComposerFile(event, 'photo')" />
+            <input type="file" id="composerVideoInput" accept="video/*" hidden onchange="handleComposerFile(event, 'video')" />
+            <input type="file" id="composerMusicInput" accept="audio/*" hidden onchange="handleComposerFile(event, 'music')" />
+            <input type="file" id="composerVoiceInput" accept="audio/*" hidden onchange="handleComposerFile(event, 'voice')" />
+            <div class="draft-attachment" id="composerDraftAttachment">
+              <span id="composerDraftLabel">No media attached</span>
+              <button type="button" class="btn-sm muted" onclick="clearComposerMedia()">Remove</button>
+            </div>
             <div class="composer-actions">
               <div class="composer-pills">
-                <button class="action-pill photo" onclick="showToast('Photo uploads use Supabase Storage')">Photo</button>
-                <button class="action-pill live" onclick="showToast('Live video coming soon')">Live</button>
-                <button class="action-pill draft" onclick="switchView('studio')">Studio Draft</button>
+                <button type="button" class="action-pill" onclick="document.getElementById('composerPhotoInput').click()">Photo</button>
+                <button type="button" class="action-pill" onclick="document.getElementById('composerVideoInput').click()">Video</button>
+                <button type="button" class="action-pill" onclick="document.getElementById('composerMusicInput').click()">Music</button>
+                <button type="button" class="action-pill" id="voiceRecordBtn" onclick="toggleVoiceRecording()">Voice Note</button>
+                <button type="button" class="action-pill" onclick="document.getElementById('composerVoiceInput').click()">Audio File</button>
               </div>
-              <button class="btn-primary" style="width:auto; padding:7px 16px; font-size:13px;" onclick="createPost()">Post</button>
+              <button type="button" class="btn-primary" style="width:auto; padding:7px 16px; font-size:13px;" onclick="createPost()">Post</button>
             </div>
           </div>
           <div id="feedContainer"></div>
@@ -554,7 +608,7 @@
           <div class="kpi-grid">
             <div class="kpi-card"><div class="label">Members</div><div class="value" id="biMembers">0</div></div>
             <div class="kpi-card"><div class="label">Posts</div><div class="value" id="biPosts">0</div></div>
-            <div class="kpi-card"><div class="label">Likes</div><div class="value" id="biLikes">0</div></div>
+            <div class="kpi-card"><div class="label">Reactions</div><div class="value" id="biLikes">0</div></div>
           </div>
           <div class="card">
             <div class="bar-chart">
@@ -638,6 +692,41 @@
         <svg class="icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
       </div>
       <div><strong>Messages</strong><span id="fabOnlineCount">0 online</span></div>
+    </div>
+  </div>
+
+  <!-- SHARE MODAL (FACEBOOK, WHATSAPP, INSTAGRAM, X, TIKTOK) -->
+  <div class="modal-backdrop" id="shareModal" onclick="if(event.target.id==='shareModal') closeShareModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Share Post &amp; Media</h2>
+        <button class="close-btn" onclick="closeShareModal()">&times;</button>
+      </div>
+      <div class="share-preview" id="sharePreviewBox">Preparing share...</div>
+      <div class="share-targets-grid">
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('facebook')">
+          <span class="share-dot" style="background:#1877f2;"></span>Facebook
+        </button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('whatsapp')">
+          <span class="share-dot" style="background:#25d366;"></span>WhatsApp
+        </button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('instagram')">
+          <span class="share-dot" style="background:#e1306c;"></span>Instagram
+        </button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('x')">
+          <span class="share-dot" style="background:#111827;"></span>X (Twitter)
+        </button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('tiktok')">
+          <span class="share-dot" style="background:#00f2ea;"></span>TikTok
+        </button>
+        <button type="button" class="share-target-btn" onclick="shareToPlatform('native')">
+          <span class="share-dot" style="background:#0b4628;"></span>Device Share
+        </button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-outline" style="margin-top:0;" onclick="copyShareLink()">Copy Link &amp; Caption</button>
+        <button type="button" class="btn-secondary" id="downloadShareMediaBtn" style="margin-top:0; display:none;" onclick="downloadShareMedia()">Download Media</button>
+      </div>
     </div>
   </div>
 
@@ -758,12 +847,23 @@
     const STORY_TTL_MS = 24 * 60 * 60 * 1000;
     const MAX_STORY_VIDEO_SECONDS = 180;
 
+    const REACTIONS = [
+      { key: 'like', emoji: '👍', label: 'Like' },
+      { key: 'love', emoji: '❤️', label: 'Love' },
+      { key: 'care', emoji: '🥰', label: 'Care' },
+      { key: 'haha', emoji: '😂', label: 'Haha' },
+      { key: 'wow', emoji: '😮', label: 'Wow' },
+      { key: 'sad', emoji: '😢', label: 'Sad' },
+      { key: 'angry', emoji: '😡', label: 'Angry' }
+    ];
+    const COMMENT_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
+
     let currentUser = null;
     let activeChatPeer = { id: 'community', name: 'Community Chat' };
     let liveProfiles = [];
     let onlineUserIds = new Set();
     let lastSeenMap = {};
-    let friendshipMap = {}; // peerId -> { status: 'accepted'|'pending', requesterId }
+    let friendshipMap = {};
     let posts = [];
     let chatMessagesCache = [];
     let shieldState = { two_fa_enabled: true, encrypted_chat: true, anti_spam: true, public_discovery: false };
@@ -772,6 +872,12 @@
     let presenceChannel = null;
     let heartbeatTimer = null;
     let supportsRecipientIdColumn = true;
+    let activeSharePost = null;
+
+    // Composer media + voice note state
+    let draftMedia = null; // { type: 'photo'|'video'|'music'|'voice', file: File|Blob, url: string, name: string }
+    let mediaRecorder = null;
+    let voiceChunks = [];
 
     const getInitials = n => (n || 'LS').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS';
     const showToast = msg => {
@@ -987,6 +1093,9 @@
       if (!e.target.closest('#upMoreMenu') && !e.target.closest('#upMoreBtn') && !e.target.closest('.up-topbar-actions')) {
         document.getElementById('upMoreMenu')?.classList.remove('open');
       }
+      if (!e.target.closest('.post-actions-wrap')) {
+        document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
+      }
     });
 
     function renderUsersDrawer() {
@@ -1132,14 +1241,15 @@
       const body = document.getElementById('upBody');
       if (!p || !body) return;
       const userPosts = posts.filter(post => post.author_id === userId);
-      const photos = [p.avatar_url, p.cover_url].filter(Boolean);
+      const photos = [p.avatar_url, p.cover_url, ...userPosts.filter(post => post.media_type === 'photo' && post.media_url).map(post => post.media_url)].filter(Boolean);
 
       if (activeProfileModalTab === 'photos') {
         body.innerHTML = `<div class="up-section"><div class="up-section-head"><h3>Photos</h3></div>${photos.length ? `<div class="up-photos-3">${photos.map(u => `<img src="${u}" alt="Photo" />`).join('')}</div>` : '<p style="font-size:13.5px; color:var(--text-muted);">No photos yet.</p>'}</div>`;
         return;
       }
       if (activeProfileModalTab === 'reels') {
-        body.innerHTML = `<div class="up-section"><div class="up-section-head"><h3>Reels</h3></div><p style="font-size:13.5px; color:var(--text-muted);">No reels yet.</p></div>`;
+        const reels = userPosts.filter(post => post.media_type === 'video' && post.media_url);
+        body.innerHTML = `<div class="up-section"><div class="up-section-head"><h3>Reels</h3></div>${reels.length ? reels.map(r => `<div class="post-media"><video src="${r.media_url}" controls playsinline></video></div>`).join('') : '<p style="font-size:13.5px; color:var(--text-muted);">No reels yet.</p>'}</div>`;
         return;
       }
       const friendTiles = liveProfiles.filter(x => x.id !== userId).slice(0, 4);
@@ -1167,7 +1277,7 @@
       document.getElementById('userProfileModal').classList.remove('open');
     }
 
-    // ================= FRIENDSHIPS (LOOKUP-THEN-INSERT + DEMO) =================
+    // ================= FRIENDSHIPS =================
     async function loadFriendshipsFromSupabase() {
       friendshipMap = {};
       if (!sb || !currentUser?.id) return;
@@ -1201,21 +1311,17 @@
         await renderFriends();
         return showToast('Friend request sent!');
       }
-
       const { data: existing, error: lookupErr } = await sb
         .from('friendships')
         .select('id, status')
         .or(`and(user_id.eq.${currentUser.id},friend_id.eq.${targetId}),and(user_id.eq.${targetId},friend_id.eq.${currentUser.id})`)
         .maybeSingle();
-
       if (lookupErr) return showToast('Friend lookup failed: ' + lookupErr.message);
-
       if (existing) {
         showToast(existing.status === 'accepted' ? 'Already friends.' : 'Friend request already pending.');
         await renderFriends();
         return;
       }
-
       const { error } = await sb.from('friendships').insert({
         user_id: currentUser.id,
         friend_id: targetId,
@@ -1223,7 +1329,6 @@
         requester_key: `${currentUser.id}:${targetId}`
       });
       if (error) return showToast('Friend request failed: ' + error.message);
-
       await renderFriends();
       showToast('Friend request sent!');
     }
@@ -1359,11 +1464,7 @@
       input.value = '';
 
       if (sb) {
-        const basePayload = {
-          sender_id: currentUser.id,
-          recipient_name: activeChatPeer.name,
-          body: text
-        };
+        const basePayload = { sender_id: currentUser.id, recipient_name: activeChatPeer.name, body: text };
         const fullPayload = supportsRecipientIdColumn
           ? {
               ...basePayload,
@@ -1375,8 +1476,7 @@
         let { error } = await sb.from('messages').insert(fullPayload);
         if (error && /recipient_id|delivered_at/i.test(error.message || '')) {
           supportsRecipientIdColumn = false;
-          const fallback = await sb.from('messages').insert(basePayload);
-          error = fallback.error;
+          error = (await sb.from('messages').insert(basePayload)).error;
         }
         if (error) return showToast(error.message);
         await loadChatMessages();
@@ -1389,6 +1489,196 @@
       renderChatList(chatMessagesCache);
       setTimeout(() => { newMsg.delivered_at = now; renderChatList(chatMessagesCache); }, 500);
       setTimeout(() => { newMsg.read_at = now; renderChatList(chatMessagesCache); }, 1600);
+    }
+
+    // ================= COMPOSER MEDIA & VOICE RECORDING =================
+    function handleComposerFile(e, type) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      draftMedia = { type, file, url, name: file.name };
+      renderComposerDraft();
+    }
+
+    async function toggleVoiceRecording() {
+      const btn = document.getElementById('voiceRecordBtn');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        btn.classList.remove('recording');
+        btn.textContent = 'Voice Note';
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        return showToast('Voice recording not supported here; use Audio File.');
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        voiceChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = ev => { if (ev.data.size) voiceChunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          draftMedia = { type: 'voice', file: blob, url, name: `voice-note-${Date.now()}.webm` };
+          renderComposerDraft();
+          showToast('Voice note ready to post!');
+        };
+        mediaRecorder.start();
+        btn.classList.add('recording');
+        btn.textContent = 'Stop Rec';
+        showToast('Recording voice note...');
+      } catch {
+        showToast('Microphone permission denied.');
+      }
+    }
+
+    function renderComposerDraft() {
+      const box = document.getElementById('composerDraftAttachment');
+      const label = document.getElementById('composerDraftLabel');
+      if (!draftMedia) { box.classList.remove('show'); return; }
+      const tagMap = { photo: 'Photo', video: 'Video', music: 'Music', voice: 'Voice Note' };
+      label.textContent = `${tagMap[draftMedia.type] || 'Media'}: ${draftMedia.name}`;
+      box.classList.add('show');
+    }
+
+    function clearComposerMedia() {
+      draftMedia = null;
+      ['composerPhotoInput', 'composerVideoInput', 'composerMusicInput', 'composerVoiceInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      renderComposerDraft();
+    }
+
+    // ================= POSTS, REACTIONS & COMMENTS =================
+    function defaultReactionCounts() {
+      return { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 };
+    }
+
+    function totalReactionsCount(post) {
+      return Object.values(post.reactions || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+
+    function toggleReactionPicker(postId, e) {
+      e?.stopPropagation();
+      const wrap = document.getElementById('actions-' + postId);
+      if (!wrap) return;
+      const wasOpen = wrap.classList.contains('picker-open');
+      document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
+      if (!wasOpen) wrap.classList.add('picker-open');
+    }
+
+    async function setPostReaction(postId, reactionKey) {
+      const p = posts.find(x => String(x.id) === String(postId));
+      if (!p) return;
+      p.reactions = { ...defaultReactionCounts(), ...(p.reactions || {}) };
+
+      const prev = p.userReaction;
+      if (prev && p.reactions[prev] > 0) p.reactions[prev] -= 1;
+
+      if (prev === reactionKey) {
+        p.userReaction = null;
+      } else {
+        p.userReaction = reactionKey;
+        p.reactions[reactionKey] = (p.reactions[reactionKey] || 0) + 1;
+      }
+
+      document.querySelectorAll('.post-actions-wrap.picker-open').forEach(el => el.classList.remove('picker-open'));
+      renderPosts();
+      if (!sb) updateDemoBi();
+    }
+
+    function insertCommentEmoji(postId, emoji) {
+      const el = document.getElementById('comment-' + postId);
+      if (!el) return;
+      el.value = (el.value + ' ' + emoji).trim();
+      el.focus();
+    }
+
+    // ================= SHARE MODAL (FACEBOOK, WHATSAPP, INSTAGRAM, X, TIKTOK) =================
+    function openShareModal(postId) {
+      const post = posts.find(p => String(p.id) === String(postId));
+      if (!post) return;
+      activeSharePost = post;
+      const plainText = (post.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const mediaText = post.media_type ? ` • Attached ${post.media_type.toUpperCase()}` : '';
+      document.getElementById('sharePreviewBox').innerHTML = `<strong>${post.author}</strong>${mediaText}<div style="margin-top:4px; color:var(--text-muted);">${plainText || 'Media post'}</div>`;
+      const dlBtn = document.getElementById('downloadShareMediaBtn');
+      dlBtn.style.display = post.media_url ? 'block' : 'none';
+      document.getElementById('shareModal').classList.add('open');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.remove('open');
+      activeSharePost = null;
+    }
+
+    function getSharePayload(post) {
+      const url = `${location.origin}${location.pathname}?post=${encodeURIComponent(post.id)}`;
+      const plainText = (post.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const mediaLabel = post.media_type ? ` [${post.media_type.toUpperCase()}]` : '';
+      const text = `${post.author}${mediaLabel}: ${plainText}`.trim();
+      return { url, text };
+    }
+
+    async function shareToPlatform(platform) {
+      if (!activeSharePost) return;
+      const { url, text } = getSharePayload(activeSharePost);
+      const encUrl = encodeURIComponent(url);
+      const encText = encodeURIComponent(text);
+
+      if (platform === 'native' && navigator.share) {
+        try {
+          const shareData = { title: 'LeafSocial Post', text, url };
+          if (activeSharePost.media_file && navigator.canShare?.({ files: [activeSharePost.media_file] })) {
+            shareData.files = [activeSharePost.media_file];
+          }
+          await navigator.share(shareData);
+          return showToast('Shared via device sheet!');
+        } catch {
+          return;
+        }
+      }
+
+      if (platform === 'facebook') {
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, '_blank', 'noopener');
+        return showToast('Opening Facebook share...');
+      }
+      if (platform === 'whatsapp') {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener');
+        return showToast('Opening WhatsApp...');
+      }
+      if (platform === 'x') {
+        window.open(`https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`, '_blank', 'noopener');
+        return showToast('Opening X composer...');
+      }
+      if (platform === 'instagram') {
+        await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
+        window.open('https://www.instagram.com/', '_blank', 'noopener');
+        return showToast('Caption & link copied — paste into Instagram!');
+      }
+      if (platform === 'tiktok') {
+        await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
+        window.open('https://www.tiktok.com/upload', '_blank', 'noopener');
+        return showToast('Caption & link copied — attach media on TikTok!');
+      }
+    }
+
+    async function copyShareLink() {
+      if (!activeSharePost) return;
+      const { url, text } = getSharePayload(activeSharePost);
+      await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
+      showToast('Post & link copied!');
+    }
+
+    function downloadShareMedia() {
+      if (!activeSharePost?.media_url) return;
+      const a = document.createElement('a');
+      a.href = activeSharePost.media_url;
+      a.download = activeSharePost.media_name || `leafsocial-${activeSharePost.media_type || 'media'}`;
+      a.click();
+      showToast('Downloading media...');
     }
 
     // ================= PROFILES, STORIES, FEED, GROUPS, COMMUNITY =================
@@ -1515,30 +1805,140 @@
 
     async function loadFeedFromSupabase() {
       const { data } = await sb.from('posts').select('id, author_id, title, body, created_at, profiles(full_name), post_likes(user_id), post_comments(body, profiles(full_name))').eq('status', 'published').order('created_at', { ascending: false });
-      posts = (data || []).map(r => ({ id: r.id, author_id: r.author_id, author: r.profiles?.full_name || 'Member', initials: getInitials(r.profiles?.full_name), time: new Date(r.created_at).toLocaleString(), body: r.title ? `<strong>${r.title}</strong><br>${r.body}` : r.body, likes: (r.post_likes || []).length, liked: (r.post_likes || []).some(l => l.user_id === currentUser.id), comments: (r.post_comments || []).map(c => `<strong>${c.profiles?.full_name || 'Member'}:</strong> ${c.body}`) }));
+      posts = (data || []).map(r => ({
+        id: r.id,
+        author_id: r.author_id,
+        author: r.profiles?.full_name || 'Member',
+        initials: getInitials(r.profiles?.full_name),
+        time: new Date(r.created_at).toLocaleString(),
+        body: r.title ? `<strong>${r.title}</strong><br>${r.body}` : r.body,
+        reactions: { ...defaultReactionCounts(), like: (r.post_likes || []).length },
+        userReaction: (r.post_likes || []).some(l => l.user_id === currentUser.id) ? 'like' : null,
+        comments: (r.post_comments || []).map(c => `<strong>${c.profiles?.full_name || 'Member'}:</strong> ${c.body}`)
+      }));
       renderPosts();
     }
+
+    function renderPostMedia(post) {
+      if (!post.media_url) return '';
+      if (post.media_type === 'photo') {
+        return `<div class="post-media"><img src="${post.media_url}" alt="${post.media_name || 'Photo'}" /></div>`;
+      }
+      if (post.media_type === 'video') {
+        return `<div class="post-media"><video src="${post.media_url}" controls playsinline></video></div>`;
+      }
+      if (post.media_type === 'music' || post.media_type === 'voice') {
+        const title = post.media_type === 'voice' ? 'Voice Note' : `Music • ${post.media_name || 'Audio Track'}`;
+        return `<div class="post-audio-box"><span class="audio-label">${title}</span><audio src="${post.media_url}" controls></audio></div>`;
+      }
+      return '';
+    }
+
     function renderPosts() {
       const el = document.getElementById('feedContainer');
       if (!posts.length) return el.innerHTML = '<div class="card"><p style="color:var(--text-muted);">No posts yet.</p></div>';
-      el.innerHTML = posts.map(p => `<article class="card"><div class="post-header"><div class="post-author" style="cursor:pointer;" onclick="openUserProfile('${p.author_id}')"><div class="avatar">${p.initials}</div><div><strong>${p.author}</strong><span>${p.time}</span></div></div></div><div class="post-body">${p.body}</div><div class="post-stats"><span>${p.likes} Likes</span><span>${p.comments.length} Comments</span></div><div class="post-actions"><button class="post-btn ${p.liked ? 'liked' : ''}" onclick="toggleLike('${p.id}')">Like</button><button class="post-btn" onclick="document.getElementById('comment-${p.id}')?.focus()">Comment</button><button class="post-btn" onclick="showToast('Link copied!')">Share</button></div><div class="comments-box">${p.comments.map(c => `<div class="comment-item">${c}</div>`).join('')}<div class="comment-form"><input type="text" id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment('${p.id}')" /><button class="btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="addComment('${p.id}')">Send</button></div></div></article>`).join('');
+      el.innerHTML = posts.map(p => {
+        const rx = { ...defaultReactionCounts(), ...(p.reactions || {}) };
+        const totalRx = totalReactionsCount(p);
+        const activeRx = REACTIONS.find(r => r.key === p.userReaction);
+        const summaryChips = REACTIONS
+          .filter(r => (rx[r.key] || 0) > 0)
+          .map(r => `<span class="reaction-pill">${r.emoji} ${rx[r.key]}</span>`)
+          .join('');
+
+        return `
+          <article class="card">
+            <div class="post-header">
+              <div class="post-author" style="cursor:pointer;" onclick="openUserProfile('${p.author_id}')">
+                <div class="avatar">${p.initials}</div>
+                <div><strong>${p.author}</strong><span>${p.time}</span></div>
+              </div>
+            </div>
+            ${p.body ? `<div class="post-body">${p.body}</div>` : ''}
+            ${renderPostMedia(p)}
+            <div class="post-stats">
+              <div class="reaction-summary">${summaryChips || `${totalRx} Reactions`}</div>
+              <span>${p.comments.length} Comments</span>
+            </div>
+            <div class="post-actions-wrap" id="actions-${p.id}">
+              <div class="reaction-picker">
+                ${REACTIONS.map(r => `<button type="button" class="reaction-choice" title="${r.label}" onclick="setPostReaction('${p.id}', '${r.key}')">${r.emoji}</button>`).join('')}
+              </div>
+              <div class="post-actions">
+                <button type="button" class="post-btn ${activeRx ? 'reacted' : ''}" onclick="toggleReactionPicker('${p.id}', event)">
+                  ${activeRx ? `${activeRx.emoji} ${activeRx.label}` : '👍 React'}
+                </button>
+                <button type="button" class="post-btn" onclick="document.getElementById('comment-${p.id}')?.focus()">Comment</button>
+                <button type="button" class="post-btn" onclick="openShareModal('${p.id}')">Share</button>
+              </div>
+            </div>
+            <div class="comments-box">
+              ${p.comments.map(c => `<div class="comment-item">${c}</div>`).join('')}
+              <div class="comment-emoji-bar">
+                ${COMMENT_EMOJIS.map(em => `<button type="button" class="comment-emoji-btn" onclick="insertCommentEmoji('${p.id}', '${em}')">${em}</button>`).join('')}
+              </div>
+              <div class="comment-form">
+                <input type="text" id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment('${p.id}')" />
+                <button type="button" class="btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="addComment('${p.id}')">Send</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
     }
+
     async function createPost() {
-      const input = document.getElementById('postInput'); const text = input.value.trim(); if (!text) return;
-      if (sb) { await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text }); input.value = ''; await loadFeedFromSupabase(); await loadPowerBiSummary(); return; }
-      posts.unshift({ id: 'd-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), time: 'Just now', body: text, likes: 0, liked: false, comments: [] });
-      input.value = ''; renderPosts(); updateDemoBi();
+      const input = document.getElementById('postInput');
+      const text = input.value.trim();
+      if (!text && !draftMedia) return showToast('Add text or media first.');
+
+      let mediaUrl = draftMedia?.url || null;
+      let mediaType = draftMedia?.type || null;
+      let mediaName = draftMedia?.name || null;
+      let mediaFile = draftMedia?.file || null;
+
+      if (sb && draftMedia?.file) {
+        const ext = (draftMedia.name.split('.').pop() || 'bin').toLowerCase();
+        const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
+        const { error } = await sb.storage.from('leafsocial-media').upload(path, draftMedia.file);
+        if (!error) mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+      }
+
+      if (sb) {
+        await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text || `[${mediaType}]` });
+        input.value = '';
+        clearComposerMedia();
+        await loadFeedFromSupabase();
+        await loadPowerBiSummary();
+        return;
+      }
+
+      posts.unshift({
+        id: 'd-' + Date.now(),
+        author_id: currentUser.id,
+        author: currentUser.name,
+        initials: getInitials(currentUser.name),
+        time: 'Just now',
+        body: text,
+        media_url: mediaUrl,
+        media_type: mediaType,
+        media_name: mediaName,
+        media_file: mediaFile,
+        reactions: defaultReactionCounts(),
+        userReaction: null,
+        comments: []
+      });
+      input.value = '';
+      clearComposerMedia();
+      renderPosts();
+      updateDemoBi();
     }
+
     async function publishFromStudio(status) {
       const title = document.getElementById('studioTitle').value.trim(); const body = document.getElementById('studioBody').value.trim(); if (!title && !body) return;
       if (sb) { await sb.from('posts').insert({ author_id: currentUser.id, source: 'studio', status, title: title || null, body: body || title }); if (status === 'published') { switchView('feed'); await loadFeedFromSupabase(); } }
       document.getElementById('studioTitle').value = ''; document.getElementById('studioBody').value = ''; showToast(status === 'draft' ? 'Draft saved!' : 'Published!');
     }
-    async function toggleLike(id) {
-      const p = posts.find(x => String(x.id) === String(id)); if (!p) return;
-      if (sb) { if (p.liked) await sb.from('post_likes').delete().eq('post_id', id).eq('user_id', currentUser.id); else await sb.from('post_likes').insert({ post_id: id, user_id: currentUser.id }); await loadFeedFromSupabase(); await loadPowerBiSummary(); return; }
-      p.liked = !p.liked; p.likes += p.liked ? 1 : -1; renderPosts(); updateDemoBi();
-    }
+
     async function addComment(id) {
       const el = document.getElementById('comment-' + id); const text = el?.value.trim(); if (!text) return;
       if (sb) { await sb.from('post_comments').insert({ post_id: id, author_id: currentUser.id, body: text }); await loadFeedFromSupabase(); return; }
@@ -1551,7 +1951,11 @@
       document.getElementById('biPosts').textContent = data.published_posts ?? 0;
       document.getElementById('biLikes').textContent = data.total_likes ?? 0;
     }
-    function updateDemoBi() { document.getElementById('biMembers').textContent = liveProfiles.length; document.getElementById('biPosts').textContent = posts.length; document.getElementById('biLikes').textContent = posts.reduce((s, p) => s + p.likes, 0); }
+    function updateDemoBi() {
+      document.getElementById('biMembers').textContent = liveProfiles.length;
+      document.getElementById('biPosts').textContent = posts.length;
+      document.getElementById('biLikes').textContent = posts.reduce((s, p) => s + totalReactionsCount(p), 0);
+    }
     async function loadShieldSettings() {
       const { data } = await sb.from('shield_settings').select('*').eq('user_id', currentUser.id).maybeSingle();
       if (data) shieldState = data;
