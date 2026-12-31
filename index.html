@@ -2461,37 +2461,37 @@
       const feedEl = document.getElementById('feedContainer');
 
       try {
-        const { data, error } = await sb
+        const { data, error, status } = await sb
           .from('posts')
           .select('*')
           .order('created_at', { ascending: false })
           .limit(100);
 
+        console.log('[Feed]', { status, rows: Array.isArray(data) ? data.length : 0, error });
+
         if (error) {
-          console.error('Posts load error:', error);
-          if (feedEl) {
-            feedEl.innerHTML = `<div class="card"><p style="color:#991b1b;font-weight:600;">Could not load feed: ${escapeHtml(error.message)}</p></div>`;
+          showToast(`Feed error (${status}): ${error.message}`);
+          if (!preserveOnError || !posts.length) {
+            if (feedEl) feedEl.innerHTML = `<div class="card"><p style="color:#991b1b;font-weight:600;">Could not load feed (${status}): ${escapeHtml(error.message)}</p></div>`;
           }
-          showToast('Feed error: ' + error.message);
           return;
         }
 
         const rows = Array.isArray(data) ? data : [];
         const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
+        const postIds = rows.map(r => r.id).filter(Boolean);
 
         let reactionRows = [];
         let commentRows = [];
-        const postIds = rows.map(r => r.id).filter(Boolean);
-
         if (postIds.length) {
           const [rRes, cRes] = await Promise.all([
             sb.from('post_reactions').select('post_id, user_id, reaction').in('post_id', postIds),
             sb.from('post_comments').select('post_id, author_id, body, created_at').in('post_id', postIds).order('created_at', { ascending: true })
           ]);
           if (!rRes.error) reactionRows = rRes.data || [];
-          else console.warn('Reactions load warning:', rRes.error);
+          else console.warn('[Feed] Reactions warning:', rRes.error);
           if (!cRes.error) commentRows = cRes.data || [];
-          else console.warn('Comments load warning:', cRes.error);
+          else console.warn('[Feed] Comments warning:', cRes.error);
         }
 
         const reactionsByPost = new Map();
@@ -2545,11 +2545,11 @@
         renderPosts();
         if (typeof renderBiSuite === 'function') renderBiSuite();
       } catch (err) {
-        console.error('Feed exception:', err);
-        if (feedEl) {
-          feedEl.innerHTML = `<div class="card"><p style="color:#991b1b;font-weight:600;">Feed crashed: ${escapeHtml(err?.message || String(err))}</p></div>`;
-        }
+        console.error('[Feed] Exception:', err);
         showToast('Feed error: ' + (err?.message || err));
+        if (!preserveOnError || !posts.length) {
+          if (feedEl) feedEl.innerHTML = `<div class="card"><p style="color:#991b1b;font-weight:600;">Feed crashed: ${escapeHtml(err?.message || String(err))}</p></div>`;
+        }
       } finally {
         feedLoading = false;
       }
