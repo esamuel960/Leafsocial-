@@ -1347,8 +1347,9 @@
     const getInitials = n => (n || 'LS').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS';
     const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const buildStorageUploadOptions = (file, extra = {}) => {
+      const cleanMime = (file?.type || '').split(';')[0].trim();
       const opts = { cacheControl: '3600', upsert: false, ...extra };
-      if (file?.type) opts.contentType = file.type;
+      if (cleanMime) opts.contentType = cleanMime;
       return opts;
     };
     const showToast = msg => {
@@ -2134,7 +2135,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const type = detectChatMediaType(file);
-      const maxMB = type === 'video' ? 100 : (type === 'photo' ? 25 : 50);
+      const maxMB = type === 'video' ? 1024 : (type === 'photo' ? 25 : 200);
       if (file.size > maxMB * 1024 * 1024) {
         e.target.value = '';
         return showToast(`File too large. Max for ${type} is ${maxMB} MB.`);
@@ -2466,7 +2467,7 @@
     // ================= COMPOSER MEDIA & VOICE =================
     function handleComposerFile(e, type) {
       const file = e.target.files?.[0]; if (!file) return;
-      const maxMB = type === 'video' ? 100 : (type === 'photo' ? 25 : 50);
+      const maxMB = type === 'video' ? 1024 : (type === 'photo' ? 25 : 200);
       if (file.size > maxMB * 1024 * 1024) { e.target.value = ''; return showToast(`File too large. Max for ${type} is ${maxMB} MB.`); }
       if (draftMedia?.url?.startsWith('blob:')) URL.revokeObjectURL(draftMedia.url);
       draftMedia = { type, file, url: null, name: file.name || `${type}-${Date.now()}` };
