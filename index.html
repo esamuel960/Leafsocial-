@@ -1946,6 +1946,7 @@
       await loadProfilesAndStories();
       await setupRealtimePresence();
       await loadFeedFromSupabase();
+      await loadCommunityPosts();
       await loadPowerBiSummary();
       await loadShieldSettings();
       subscribeRealtimeMessages();
@@ -2629,8 +2630,72 @@
     function createGroupPrompt() { const n = prompt('New group name:'); if (!n?.trim()) return; groupsData.unshift({ id: 'g-' + Date.now(), name: n.trim(), category: 'Community', members: 1, joined: true, desc: 'New group.' }); renderGroups(); }
 
     const communityPosts = [];
-    function renderCommunity() { document.getElementById('communityPostsList').innerHTML = communityPosts.length ? communityPosts.map(p => `<article class="card"><strong>${p.author}</strong><p>${p.body}</p></article>`).join('') : '<div class="card"><p style="color:var(--text-muted);">No community posts yet.</p></div>'; }
-    function postToCommunity() { const i = document.getElementById('communityInput'), t = i.value.trim(); if (!t) return; communityPosts.unshift({ author: currentUser.name, body: t }); i.value = ''; renderCommunity(); }
+    const COMMUNITY_POSTS_LOCAL_KEY = 'leafsocial-community-posts';
+
+    function saveCommunityPostsLocal() {
+      try { localStorage.setItem(COMMUNITY_POSTS_LOCAL_KEY, JSON.stringify(communityPosts.slice(0, 100))); } catch (_) {}
+    }
+
+    function loadCommunityPostsLocal() {
+      try {
+        const raw = localStorage.getItem(COMMUNITY_POSTS_LOCAL_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter(p => p && p.body) : [];
+      } catch (_) { return []; }
+    }
+
+    async function loadCommunityPosts() {
+      try {
+        const { data, error } = await sb.from('community_posts').select('*').order('created_at', { ascending: false }).limit(100);
+        if (!error && Array.isArray(data) && data.length) {
+          communityPosts.length = 0;
+          data.forEach(row => {
+            communityPosts.push({
+              author: row.author_name || row.author || 'Member',
+              body: row.body || row.text || row.content || '',
+              created_at: row.created_at || null
+            });
+          });
+          saveCommunityPostsLocal();
+        } else {
+          const local = loadCommunityPostsLocal();
+          communityPosts.length = 0;
+          local.forEach(p => communityPosts.push({ author: p.author || 'Member', body: p.body, created_at: p.created_at || null }));
+        }
+      } catch (_) {
+        const local = loadCommunityPostsLocal();
+        communityPosts.length = 0;
+        local.forEach(p => communityPosts.push({ author: p.author || 'Member', body: p.body, created_at: p.created_at || null }));
+      }
+      renderCommunity();
+    }
+
+    function renderCommunity() {
+      document.getElementById('communityPostsList').innerHTML = communityPosts.length
+        ? communityPosts.map(p => `<article class="card"><strong>${escapeHtml(p.author)}</strong><p>${escapeHtml(p.body)}</p></article>`).join('')
+        : '<div class="card"><p style="color:var(--text-muted);">No community posts yet.</p></div>';
+    }
+
+    async function postToCommunity() {
+      const i = document.getElementById('communityInput'), t = i.value.trim();
+      if (!t) return;
+      const newPost = { author: currentUser?.name || 'Member', body: t, created_at: new Date().toISOString() };
+      communityPosts.unshift(newPost);
+      saveCommunityPostsLocal();
+      i.value = '';
+      renderCommunity();
+      try {
+        let { error } = await sb.from('community_posts').insert({ author_id: currentUser?.id || null, author_name: currentUser?.name || 'Member', body: t });
+        if (error && /author_name/i.test(error.message || '')) {
+          const retry = await sb.from('community_posts').insert({ author_id: currentUser?.id || null, author: currentUser?.name || 'Member', body: t });
+          error = retry.error;
+        }
+        if (error) console.warn('[Community] Supabase insert failed, kept locally:', error.message);
+      } catch (err) {
+        console.warn('[Community] Supabase insert failed, kept locally:', err?.message || err);
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', async () => {
       setBackendBadge();
