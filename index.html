@@ -1228,6 +1228,7 @@
     let friendshipMap = {};
     let posts = [];
     let feedLoading = false;
+    let postsLiveChannel = null;
     let chatMessagesCache = [];
     let unreadMessageCount = 0;
     let shieldState = { two_fa_enabled: true, encrypted_chat: true, anti_spam: true, public_discovery: false };
@@ -1566,7 +1567,8 @@
       await loadPowerBiSummary();
       await loadShieldSettings();
       subscribeRealtimeMessages();
-      sb.channel('leafsocial-posts-live')
+      if (postsLiveChannel) await sb.removeChannel(postsLiveChannel);
+      postsLiveChannel = sb.channel('leafsocial-posts-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => {
           loadFeedFromSupabase(true);
         })
@@ -2698,6 +2700,8 @@
           .order('created_at', { ascending: false })
           .limit(100);
 
+        console.log('Fetched posts from Supabase:', data?.length, error);
+
         if (error) {
           alert('POSTS ERROR: ' + error.message);
           showToast('Feed error: ' + error.message);
@@ -2705,7 +2709,6 @@
         }
 
         const rows = data || [];
-        // Safeguard: never wipe existing local posts if SELECT returns empty
         if (!rows.length && posts.length > 0 && preserveOnError) {
           console.warn('Supabase returned 0 posts; keeping existing feed.');
           return;
@@ -2762,7 +2765,6 @@
           };
         });
 
-        // Keep any post you just created if SELECT didn't include it yet
         const fetchedIds = new Set(mapped.map(p => String(p.id)));
         const keepLocal = posts.filter(p => !fetchedIds.has(String(p.id)) && p.author_id === currentUser?.id);
         posts = [...keepLocal, ...mapped];
@@ -2869,7 +2871,6 @@
         const ext = (draftMedia.name.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
         const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
 
-        // Normalize tricky Android audio MIME types before uploading
         const uploadOpts = buildStorageUploadOptions(draftMedia.file);
         if (draftMedia.type === 'music' && (!uploadOpts.contentType || uploadOpts.contentType === 'audio/mp3')) {
           uploadOpts.contentType = ext === 'm4a' ? 'audio/mp4' : 'audio/mpeg';
