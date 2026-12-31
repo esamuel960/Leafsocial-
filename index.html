@@ -2456,6 +2456,20 @@
     function prevStory() { if (activeStoryIndex > 0) { activeStoryIndex--; renderStorySlide(); } }
     function toggleStoryPause() { storyPaused = !storyPaused; document.getElementById('storyPauseBtn').textContent = storyPaused ? 'Resume' : 'Pause'; }
 
+    const POSTS_LOCAL_KEY = 'leafsocial-posts-cache';
+
+    function savePostsLocal() {
+      try { localStorage.setItem(POSTS_LOCAL_KEY, JSON.stringify(posts.slice(0, 100))); } catch (_) {}
+    }
+
+    function loadPostsLocal() {
+      try {
+        const raw = localStorage.getItem(POSTS_LOCAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) { return []; }
+    }
+
     async function loadFeedFromSupabase(preserveOnError = true) {
       if (feedLoading || !currentUser?.id) return;
       feedLoading = true;
@@ -2468,17 +2482,24 @@
           .order('created_at', { ascending: false })
           .limit(100);
 
-        console.log('[Feed]', { status, rows: Array.isArray(data) ? data.length : 0, error });
-
         if (error) {
+          console.error('[Feed] Supabase SELECT error:', status, error);
           showToast(`Feed error (${status}): ${error.message}`);
-          if (!preserveOnError || !posts.length) {
-            if (feedEl) feedEl.innerHTML = `<div class="card"><p style="color:#991b1b;font-weight:600;">Could not load feed (${status}): ${escapeHtml(error.message)}</p></div>`;
+          if (!posts.length) {
+            posts = loadPostsLocal();
+            renderPosts();
           }
           return;
         }
 
         const rows = Array.isArray(data) ? data : [];
+
+        // SAFETY: Do not wipe existing posts if Supabase suddenly returns [] (common RLS SELECT bug)
+        if (!rows.length && posts.length > 0 && preserveOnError) {
+          console.warn('[Feed] Supabase returned 0 rows; preserving existing posts in UI.');
+          return;
+        }
+
         const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
         const postIds = rows.map(r => r.id).filter(Boolean);
 
@@ -2490,9 +2511,7 @@
             sb.from('post_comments').select('post_id, author_id, body, created_at').in('post_id', postIds).order('created_at', { ascending: true })
           ]);
           if (!rRes.error) reactionRows = rRes.data || [];
-          else console.warn('[Feed] Reactions warning:', rRes.error);
           if (!cRes.error) commentRows = cRes.data || [];
-          else console.warn('[Feed] Comments warning:', cRes.error);
         }
 
         const reactionsByPost = new Map();
@@ -2507,7 +2526,7 @@
           commentsByPost.get(c.post_id).push(c);
         });
 
-        posts = rows.map(r => {
+        const mapped = rows.map(r => {
           const ownerId = r.author_id || r.user_id;
           const authorName = profileMap[ownerId]?.full_name || (ownerId === currentUser?.id ? currentUser.name : 'Member');
           const rxCounts = defaultReactionCounts();
@@ -2523,14 +2542,12 @@
           );
 
           const parsedTime = r.created_at ? new Date(r.created_at) : null;
-          const timeLabel = parsedTime && !Number.isNaN(parsedTime.getTime()) ? parsedTime.toLocaleString() : 'Just now';
-
           return {
             id: r.id,
             author_id: ownerId,
             author: authorName,
             initials: getInitials(authorName),
-            time: timeLabel,
+            time: parsedTime && !Number.isNaN(parsedTime.getTime()) ? parsedTime.toLocaleString() : 'Just now',
             raw_body: r.body || '',
             body: r.title ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}` : escapeHtml(r.body || ''),
             edited_at: r.updated_at && r.updated_at !== r.created_at ? r.updated_at : null,
@@ -2543,14 +2560,23 @@
           };
         });
 
+        // If Supabase returned fewer rows or missed a just-created post, merge instead of wiping
+        const remoteIds = new Set(mapped.map(p => String(p.id)));
+        const localOnly = posts.filter(p => !remoteIds.has(String(p.id)) && p._pending);
+        posts = [...localOnly, ...mapped];
+
+        if (!posts.length) {
+          posts = loadPostsLocal();
+        } else {
+          savePostsLocal();
+        }
+
         renderPosts();
         if (typeof renderBiSuite === 'function') renderBiSuite();
       } catch (err) {
         console.error('[Feed] Exception:', err);
-        showToast('Feed error: ' + (err?.message || err));
-        if (!preserveOnError || !posts.length) {
-          if (feedEl) feedEl.innerHTML = `<div class="card"><p style="color:#991b1b;font-weight:600;">Feed crashed: ${escapeHtml(err?.message || String(err))}</p></div>`;
-        }
+        if (!posts.length) posts = loadPostsLocal();
+        renderPosts();
       } finally {
         feedLoading = false;
       }
@@ -2607,7 +2633,24 @@
       }
       const { data: inserted, error } = await sb.from('posts').insert({ author_id: currentUser.id, source: 'feed', status: 'published', body: text, media_url: mediaUrl, media_type: mediaType, media_name: mediaName }).select('*').single();
       if (error) return showToast('Post failed: ' + error.message);
-      posts.unshift({ id: inserted.id, author_id: inserted.author_id, author: currentUser.name, initials: getInitials(currentUser.name), time: new Date(inserted.created_at).toLocaleString(), raw_body: inserted.body || '', body: escapeHtml(inserted.body || ''), edited_at: null, media_url: inserted.media_url || null, media_type: inserted.media_type || null, media_name: inserted.media_name || null, reactions: defaultReactionCounts(), userReaction: null, comments: [] });
+      posts.unshift({
+        id: inserted.id,
+        author_id: inserted.author_id,
+        author: currentUser.name,
+        initials: getInitials(currentUser.name),
+        time: new Date(inserted.created_at).toLocaleString(),
+        raw_body: inserted.body || '',
+        body: escapeHtml(inserted.body || ''),
+        edited_at: null,
+        media_url: inserted.media_url || null,
+        media_type: inserted.media_type || null,
+        media_name: inserted.media_name || null,
+        reactions: defaultReactionCounts(),
+        userReaction: null,
+        comments: [],
+        _pending: false
+      });
+      savePostsLocal();
       input.value = ''; clearComposerMedia(); renderPosts();
       if (typeof renderBiSuite === 'function') renderBiSuite();
       showToast('Posted!');
