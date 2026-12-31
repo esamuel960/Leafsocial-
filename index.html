@@ -2458,6 +2458,8 @@
     async function loadFeedFromSupabase(preserveOnError = true) {
       if (feedLoading || !currentUser?.id) return;
       feedLoading = true;
+      const feedEl = document.getElementById('feedContainer');
+
       try {
         const { data, error } = await sb
           .from('posts')
@@ -2467,46 +2469,67 @@
 
         if (error) {
           console.error('Posts load error:', error);
+          if (feedEl) {
+            feedEl.innerHTML = `<div class="card"><p style="color:#991b1b;font-weight:600;">Could not load feed: ${escapeHtml(error.message)}</p></div>`;
+          }
           showToast('Feed error: ' + error.message);
           return;
         }
 
-        const rows = data || [];
+        const rows = Array.isArray(data) ? data : [];
         const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
 
         let reactionRows = [];
         let commentRows = [];
-        const postIds = rows.map(r => r.id);
+        const postIds = rows.map(r => r.id).filter(Boolean);
 
         if (postIds.length) {
-          const rRes = await sb.from('post_reactions').select('post_id, user_id, reaction').in('post_id', postIds);
+          const [rRes, cRes] = await Promise.all([
+            sb.from('post_reactions').select('post_id, user_id, reaction').in('post_id', postIds),
+            sb.from('post_comments').select('post_id, author_id, body, created_at').in('post_id', postIds).order('created_at', { ascending: true })
+          ]);
           if (!rRes.error) reactionRows = rRes.data || [];
-
-          const cRes = await sb.from('post_comments').select('post_id, author_id, body, created_at').in('post_id', postIds).order('created_at', { ascending: true });
+          else console.warn('Reactions load warning:', rRes.error);
           if (!cRes.error) commentRows = cRes.data || [];
+          else console.warn('Comments load warning:', cRes.error);
         }
 
-        const mapped = rows.map(r => {
+        const reactionsByPost = new Map();
+        reactionRows.forEach(x => {
+          if (!reactionsByPost.has(x.post_id)) reactionsByPost.set(x.post_id, []);
+          reactionsByPost.get(x.post_id).push(x);
+        });
+
+        const commentsByPost = new Map();
+        commentRows.forEach(c => {
+          if (!commentsByPost.has(c.post_id)) commentsByPost.set(c.post_id, []);
+          commentsByPost.get(c.post_id).push(c);
+        });
+
+        posts = rows.map(r => {
           const ownerId = r.author_id || r.user_id;
           const authorName = profileMap[ownerId]?.full_name || (ownerId === currentUser?.id ? currentUser.name : 'Member');
           const rxCounts = defaultReactionCounts();
           let userReaction = null;
 
-          reactionRows.filter(x => x.post_id === r.id).forEach(x => {
+          (reactionsByPost.get(r.id) || []).forEach(x => {
             if (rxCounts[x.reaction] !== undefined) rxCounts[x.reaction] += 1;
             if (x.user_id === currentUser?.id) userReaction = x.reaction;
           });
 
-          const postComments = commentRows
-            .filter(c => c.post_id === r.id)
-            .map(c => `<strong>${escapeHtml(profileMap[c.author_id]?.full_name || 'Member')}:</strong> ${escapeHtml(c.body || '')}`);
+          const postComments = (commentsByPost.get(r.id) || []).map(c =>
+            `<strong>${escapeHtml(profileMap[c.author_id]?.full_name || 'Member')}:</strong> ${escapeHtml(c.body || '')}`
+          );
+
+          const parsedTime = r.created_at ? new Date(r.created_at) : null;
+          const timeLabel = parsedTime && !Number.isNaN(parsedTime.getTime()) ? parsedTime.toLocaleString() : 'Just now';
 
           return {
             id: r.id,
             author_id: ownerId,
             author: authorName,
             initials: getInitials(authorName),
-            time: r.created_at ? new Date(r.created_at).toLocaleString() : 'Just now',
+            time: timeLabel,
             raw_body: r.body || '',
             body: r.title ? `<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.body || '')}` : escapeHtml(r.body || ''),
             edited_at: r.updated_at && r.updated_at !== r.created_at ? r.updated_at : null,
@@ -2519,11 +2542,13 @@
           };
         });
 
-        posts = mapped;
         renderPosts();
         if (typeof renderBiSuite === 'function') renderBiSuite();
       } catch (err) {
         console.error('Feed exception:', err);
+        if (feedEl) {
+          feedEl.innerHTML = `<div class="card"><p style="color:#991b1b;font-weight:600;">Feed crashed: ${escapeHtml(err?.message || String(err))}</p></div>`;
+        }
         showToast('Feed error: ' + (err?.message || err));
       } finally {
         feedLoading = false;
