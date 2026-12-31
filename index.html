@@ -2699,23 +2699,30 @@
           .limit(100);
 
         if (error) {
-          console.error('Feed load error:', error);
-          if (!preserveOnError || !posts.length) showToast(`Feed error: ${error.message}`);
+          alert('POSTS ERROR: ' + error.message);
+          showToast('Feed error: ' + error.message);
           return;
         }
 
         const rows = data || [];
-        if (!rows.length && posts.some(p => String(p.id).startsWith('temp-'))) {
+        // Safeguard: never wipe existing local posts if SELECT returns empty
+        if (!rows.length && posts.length > 0 && preserveOnError) {
+          console.warn('Supabase returned 0 posts; keeping existing feed.');
           return;
         }
 
         const profileMap = Object.fromEntries((liveProfiles || []).map(p => [p.id, p]));
-        const [{ data: rData }, { data: cData }] = await Promise.all([
-          sb.from('post_reactions').select('post_id, user_id, reaction'),
-          sb.from('post_comments').select('post_id, author_id, body, created_at').order('created_at', { ascending: true })
-        ]);
-        const reactionRows = rData || [];
-        const commentRows = cData || [];
+
+        let reactionRows = [];
+        let commentRows = [];
+        try {
+          const rRes = await sb.from('post_reactions').select('post_id, user_id, reaction');
+          if (!rRes.error) reactionRows = rRes.data || [];
+        } catch (_) {}
+        try {
+          const cRes = await sb.from('post_comments').select('post_id, author_id, body, created_at').order('created_at', { ascending: true });
+          if (!cRes.error) commentRows = cRes.data || [];
+        } catch (_) {}
 
         const mapped = rows.map(r => {
           const ownerId = r.author_id || r.user_id;
@@ -2734,7 +2741,7 @@
             .filter(c => c.post_id === r.id)
             .map(c => {
               const cName = profileMap[c.author_id]?.full_name || (c.author_id === currentUser?.id ? currentUser.name : 'Member');
-              return `<strong>${escapeHtml(cName)}:</strong> ${escapeHtml(c.body)}`;
+              return `<strong>${escapeHtml(cName)}:</strong> ${escapeHtml(c.body || '')}`;
             });
 
           return {
@@ -2755,17 +2762,15 @@
           };
         });
 
-        if (mapped.length === 0 && posts.length > 0) {
-          console.warn('Supabase returned 0 posts; keeping existing feed.');
-          return;
-        }
-
+        // Keep any post you just created if SELECT didn't include it yet
         const fetchedIds = new Set(mapped.map(p => String(p.id)));
         const keepLocal = posts.filter(p => !fetchedIds.has(String(p.id)) && p.author_id === currentUser?.id);
         posts = [...keepLocal, ...mapped];
 
         renderPosts();
-        renderBiSuite();
+        if (typeof renderBiSuite === 'function') renderBiSuite();
+      } catch (err) {
+        alert('FEED JS ERROR: ' + (err?.message || err));
       } finally {
         feedLoading = false;
       }
@@ -2863,8 +2868,18 @@
         await sb.auth.getSession().catch(() => {});
         const ext = (draftMedia.name.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
         const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
-        const upErr = await uploadMediaWithRetry('leafsocial-media', path, draftMedia.file, buildStorageUploadOptions(draftMedia.file));
-        if (upErr) return showToast('Upload failed: ' + upErr.message);
+
+        // Normalize tricky Android audio MIME types before uploading
+        const uploadOpts = buildStorageUploadOptions(draftMedia.file);
+        if (draftMedia.type === 'music' && (!uploadOpts.contentType || uploadOpts.contentType === 'audio/mp3')) {
+          uploadOpts.contentType = ext === 'm4a' ? 'audio/mp4' : 'audio/mpeg';
+        }
+
+        const upErr = await uploadMediaWithRetry('leafsocial-media', path, draftMedia.file, uploadOpts);
+        if (upErr) {
+          alert('MEDIA UPLOAD ERROR: ' + upErr.message);
+          return showToast('Upload failed: ' + upErr.message);
+        }
         mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
       }
 
@@ -2882,7 +2897,10 @@
         .select('*')
         .single();
 
-      if (error) return showToast('Post failed: ' + error.message);
+      if (error) {
+        alert('POST INSERT ERROR: ' + error.message);
+        return showToast('Post failed: ' + error.message);
+      }
 
       posts.unshift({
         id: inserted.id,
@@ -2904,7 +2922,7 @@
       input.value = '';
       clearComposerMedia();
       renderPosts();
-      renderBiSuite();
+      if (typeof renderBiSuite === 'function') renderBiSuite();
       showToast('Posted!');
     }
 
