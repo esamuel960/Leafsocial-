@@ -686,7 +686,7 @@
             <svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
           </button>
           <div class="avatar" id="navAvatar" title="My Profile" onclick="openUserProfile(currentUser?.id)">LS</div>
-          <button type="button" class="logout-pill-btn" title="Logout" onclick="handleLogout()">
+          <button type="button" class="logout-pill-btn" title="Logout" onclick="handleLogout(event)">
             <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
             <span class="logout-label">Logout</span>
           </button>
@@ -721,7 +721,7 @@
         <div class="side-item" data-side="shield" onclick="switchView('shield')">LeafSocial Shield</div>
         <div class="side-title">Shortcuts</div>
         <div class="side-item" onclick="openChat({ id: 'community', name: 'Community Chat' })">Community Chat</div>
-        <div class="side-item logout-item" onclick="handleLogout()">
+        <div class="side-item logout-item" onclick="handleLogout(event)">
           <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
           <span>Logout</span>
         </div>
@@ -956,7 +956,7 @@
             <div class="shield-row"><div><strong>Profile Discovery</strong></div><button class="toggle" id="toggle-public_discovery" onclick="toggleShield('public_discovery')"></button></div>
             <div class="shield-row" style="border-bottom:none; padding-top:16px;">
               <div><strong>Account Session</strong><div style="font-size:12.5px; color:var(--text-muted);">Sign out of your LeafSocial account on this device.</div></div>
-              <button type="button" class="logout-pill-btn" onclick="handleLogout()">Logout</button>
+              <button type="button" class="logout-pill-btn" onclick="handleLogout(event)">Logout</button>
             </div>
           </div>
         </section>
@@ -987,7 +987,7 @@
             <textarea id="editBio" rows="3" placeholder="Write your bio..." style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px;"></textarea>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <button type="button" class="btn-primary" style="width:auto; padding:8px 16px;" onclick="saveProfileDetails()">Save Profile</button>
-              <button type="button" class="logout-pill-btn" onclick="handleLogout()">Logout</button>
+              <button type="button" class="logout-pill-btn" onclick="handleLogout(event)">Logout</button>
             </div>
           </div>
         </section>
@@ -1154,7 +1154,7 @@
             <button type="button" id="upDeclineMenuBtn" style="display:none;">Decline Request</button>
             <button type="button" id="upMuteMenuBtn">Mute Updates</button>
             <button type="button" id="upBlockMenuBtn">Block User</button>
-            <button type="button" class="danger" onclick="closeUserProfile(); handleLogout();">Logout Account</button>
+            <button type="button" class="danger" onclick="closeUserProfile(); handleLogout(event);">Logout Account</button>
           </div>
         </div>
       </div>
@@ -1222,6 +1222,7 @@
     let draftMedia = null;
     let mediaRecorder = null;
     let voiceChunks = [];
+    let isLoggingOut = false;
 
     // ================= AUTH UI & HANDLERS =================
     function setAuthMode(mode) {
@@ -1306,7 +1307,7 @@
           bio: location ? `Lives in ${location}` : ''
         }).catch(() => {});
         const profile = await fetchOrCreateProfile(data.user, fullName, 'Member', location);
-        showMainApp(profile);
+        await showMainApp(profile);
         showToast('Account created!');
       } else {
         showAuthFeedback('success', 'Account created! Check your email or messages to verify, then Sign In.');
@@ -1328,7 +1329,7 @@
       if (error) return showAuthFeedback('error', error.message);
 
       const profile = await fetchOrCreateProfile(data.user);
-      showMainApp(profile);
+      await showMainApp(profile);
     }
 
     // ================= UNIFIED EMOJI / FEELING / REACTION CONTROLLER =================
@@ -1561,22 +1562,97 @@
       renderGroups(); renderCommunity(); renderBiSuite(); renderUsersDrawer(); renderPresenceCounts();
     }
 
-    async function handleLogout() {
-      clearInterval(heartbeatTimer);
-      if (presenceChannel) { await sb.removeChannel(presenceChannel).catch(() => {}); presenceChannel = null; }
-      if (postsLiveChannel) { await sb.removeChannel(postsLiveChannel).catch(() => {}); postsLiveChannel = null; }
-      if (currentUser?.id) {
-        await sb.from('profiles').update({ is_online: false, last_seen: new Date().toISOString() }).eq('id', currentUser.id).catch(() => {});
-      }
-      await sb.auth.signOut().catch(() => {});
+    function resetClientSessionUi() {
       currentUser = null;
       posts = [];
+      chatMessagesCache = [];
+      unreadMessageCount = 0;
+      onlineUserIds = new Set();
+      updateUnreadBadge();
       closeChat();
       closeUsersDrawer();
+      closeUserProfile();
+      closeStory();
+      closeShareModal();
+      closeBiIssueModal();
+      closeCreateStoryModal();
+      closeUnifiedEmojiPicker();
       setAuthMode('signin');
+      clearAuthFeedback();
       showAuthView();
-      showToast('Logged out.');
     }
+
+    function clearSupabaseLocalTokens() {
+      try {
+        Object.keys(localStorage).forEach((key) => {
+          if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+            localStorage.removeItem(key);
+          }
+        });
+        Object.keys(sessionStorage).forEach((key) => {
+          if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+            sessionStorage.removeItem(key);
+          }
+        });
+      } catch (_) {}
+    }
+
+    async function handleLogout(e) {
+      e?.preventDefault?.();
+      e?.stopPropagation?.();
+      if (isLoggingOut) return;
+      isLoggingOut = true;
+
+      const logoutBtns = document.querySelectorAll('.logout-pill-btn, .side-item.logout-item');
+      logoutBtns.forEach((el) => {
+        el.disabled = true;
+        el.style.opacity = '0.6';
+      });
+
+      const userId = currentUser?.id;
+
+      try {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+
+        const channels = [presenceChannel, postsLiveChannel].filter(Boolean);
+        presenceChannel = null;
+        postsLiveChannel = null;
+        await Promise.allSettled(channels.map((ch) => sb.removeChannel(ch)));
+
+        if (userId) {
+          await Promise.race([
+            sb.from('profiles')
+              .update({ is_online: false, last_seen: new Date().toISOString() })
+              .eq('id', userId),
+            new Promise((resolve) => setTimeout(resolve, 1500))
+          ]).catch(() => {});
+        }
+
+        const { error } = await sb.auth.signOut();
+        if (error) {
+          await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+          clearSupabaseLocalTokens();
+        }
+      } catch (_) {
+        await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+        clearSupabaseLocalTokens();
+      } finally {
+        resetClientSessionUi();
+        logoutBtns.forEach((el) => {
+          el.disabled = false;
+          el.style.opacity = '';
+        });
+        isLoggingOut = false;
+        showToast('Logged out.');
+      }
+    }
+
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || (!session && !isLoggingOut && currentUser)) {
+        resetClientSessionUi();
+      }
+    });
 
     async function fetchOrCreateProfile(authUser, fallbackName, fallbackRole, fallbackLocation) {
       const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
@@ -2104,8 +2180,12 @@
     window.addEventListener('DOMContentLoaded', async () => {
       setBackendBadge();
       const { data: { session } } = await sb.auth.getSession();
-      if (session?.user) return showMainApp(await fetchOrCreateProfile(session.user));
-      showAuthView();
+      if (session?.user) {
+        const profile = await fetchOrCreateProfile(session.user);
+        await showMainApp(profile);
+        return;
+      }
+      resetClientSessionUi();
     });
   </script>
 </body>
