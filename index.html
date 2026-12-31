@@ -2770,6 +2770,7 @@
         const keepLocal = posts.filter(p => !fetchedIds.has(String(p.id)) && p.author_id === currentUser?.id);
         posts = [...keepLocal, ...mapped];
 
+        console.log('Mapped media posts:', mapped.filter(p => p.media_url).map(p => ({ id: p.id, media_type: p.media_type })));
         renderPosts();
         if (typeof renderBiSuite === 'function') renderBiSuite();
       } catch (err) {
@@ -2783,18 +2784,23 @@
       if (!post.media_url) return '';
       const safeUrl = escapeHtml(post.media_url);
       const safeName = escapeHtml(post.media_name || post.media_type || 'media file');
+      const rawType = String(post.media_type || '').toLowerCase().trim();
+      const isPhoto = rawType === 'photo' || rawType.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|heic|avif)(\?|$)/i.test(post.media_url);
+      const isVideo = rawType === 'video' || rawType.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv)(\?|$)/i.test(post.media_url);
+      const isAudio = rawType === 'music' || rawType === 'voice' || rawType.startsWith('audio/') || /\.(mp3|m4a|aac|flac|ogg|opus|wav)(\?|$)/i.test(post.media_url);
+
       const captionHtml = post.raw_body
         ? `<div style="padding:8px 12px; font-size:13px; color:var(--text); background:#fff; border-top:1px solid var(--border);">${escapeHtml(post.raw_body)}</div>`
         : '';
 
-      if (post.media_type === 'photo') {
+      if (isPhoto) {
         return `<div class="post-media"><img src="${safeUrl}" alt="${safeName}" onerror="this.outerHTML='<div style=\\'padding:12px;color:#fff;\\'><a class=\\'media-fallback-link\\' style=\\'color:#86efac;\\' href=\\'${safeUrl}\\' target=\\'_blank\\' rel=\\'noopener\\'>Open photo: ${safeName}</a></div>'" />${captionHtml}</div>`;
       }
-      if (post.media_type === 'video') {
+      if (isVideo) {
         return `<div class="post-media"><video src="${safeUrl}" controls playsinline preload="metadata"></video><div style="padding:6px 10px;background:#0f172a;"><a class="media-fallback-link" style="color:#86efac;" href="${safeUrl}" target="_blank" rel="noopener">Open / download video (${safeName})</a></div>${captionHtml}</div>`;
       }
-      if (post.media_type === 'music' || post.media_type === 'voice') {
-        const title = post.media_type === 'voice' ? `Voice Note • ${safeName}` : `Music • ${safeName}`;
+      if (isAudio) {
+        const title = rawType === 'voice' ? `Voice Note • ${safeName}` : `Audio • ${safeName}`;
         return `<div class="post-audio-box"><span class="audio-label">${title}</span><audio src="${safeUrl}" controls preload="metadata"></audio>${captionHtml}<a class="media-fallback-link" href="${safeUrl}" target="_blank" rel="noopener" download="${safeName}">Open / download audio file</a></div>`;
       }
       return `<div class="post-audio-box">${captionHtml}<a class="media-fallback-link" href="${safeUrl}" target="_blank" rel="noopener" download="${safeName}">Download attachment: ${safeName}</a></div>`;
