@@ -2821,6 +2821,8 @@
               </label>
               <button type="button" class="btn btn-outline btn-xs" onclick="exportBiCsv()">Export CSV</button>
               <button type="button" class="btn btn-soft btn-xs" onclick="openBiIssueModal()">Report Issue</button>
+              <a class="btn btn-primary btn-xs" href="./traffic.html" style="text-decoration:none;">Traffic Monitor</a>
+              <a class="btn btn-outline btn-xs" href="./invite.html" style="text-decoration:none;">Invite Link</a>
             </div>
           </div>
 
@@ -4098,9 +4100,11 @@
           }
           const profile = await fetchOrCreateProfile(data.user, fullName, 'Member', location);
           isDemoMode = false;
+          logInviteConversion('signup_complete');
           await showMainApp(profile);
           showToast('Welcome to LeafSocial!');
         } else {
+          logInviteConversion('signup_complete');
           showAuthFeedback('success', 'Account created! Verify your email or SMS, then Sign In.');
         }
       } catch (err) {
@@ -8430,6 +8434,37 @@
       await loadChatMessages(); renderInboxList();
     }
 
+    // ================= INVITE ATTRIBUTION & CONVERSION TRACKING =================
+    async function logInviteConversion(eventType) {
+      try {
+        const src = sessionStorage.getItem('ls_invite_src') || 'direct';
+        const ref = sessionStorage.getItem('ls_invite_ref') || null;
+        if (eventType === 'signup_complete' && sessionStorage.getItem('ls_signup_logged') === '1') return;
+        if (eventType === 'signup_complete') sessionStorage.setItem('ls_signup_logged', '1');
+        const payload = {
+          path: eventType === 'signup_complete' ? '/signup-complete' : '/invite-landing',
+          metadata: {
+            event_type: eventType,
+            platform: src,
+            utm_source: src,
+            ref,
+            referrer: document.referrer || 'direct',
+            device: /ipad|tablet/i.test(navigator.userAgent || '') ? 'Tablet' : (/android|iphone|ipod|mobile/i.test(navigator.userAgent || '') ? 'Mobile' : 'Desktop'),
+            target_url: 'https://leafsocial-lilac.vercel.app/',
+            is_invite: Boolean(src && src !== 'direct') || Boolean(ref)
+          }
+        };
+        try {
+          const cur = JSON.parse(localStorage.getItem('leafsocial_traffic_visits') || '[]');
+          cur.unshift({ id: 'loc-' + Date.now(), created_at: new Date().toISOString(), ...payload });
+          localStorage.setItem('leafsocial_traffic_visits', JSON.stringify(cur.slice(0, 500)));
+        } catch (_) {}
+        if (sb) {
+          try { await sb.from('traffic_visits').insert([payload]); } catch (_) {}
+        }
+      } catch (_) {}
+    }
+
     // ================= INIT =================
     window.addEventListener('DOMContentLoaded', async () => {
       try { applyTheme(localStorage.getItem('leafsocial-theme') || 'light'); } catch (_) { applyTheme('light'); }
@@ -8437,6 +8472,9 @@
       try {
         const params = new URLSearchParams(window.location.search || '');
         const refRaw = (params.get('ref') || '').replace(/[^a-zA-Z0-9 ._\-]/g, '').trim().slice(0, 40);
+        const srcRaw = (params.get('utm_source') || params.get('src') || params.get('source') || '').toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 24);
+        if (srcRaw) sessionStorage.setItem('ls_invite_src', srcRaw);
+        if (refRaw) sessionStorage.setItem('ls_invite_ref', refRaw);
         if (params.get('signin') === '1') setAuthMode('signin');
         else if (params.get('signup') === '1' || refRaw) setAuthMode('signup');
         if (refRaw) {
