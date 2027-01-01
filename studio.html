@@ -210,26 +210,39 @@
     .slider-wrap { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); font-weight: 700; }
     .slider-wrap input[type="range"] { width: 100%; accent-color: var(--brand); }
     .wave-audio { width: 100%; height: 32px; display: block; }
+    .wave-canvas { width: 100%; height: 36px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border); display: block; }
+    .tanpura-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 106, 56, 0.1), rgba(217, 119, 6, 0.08));
+      border: 1px solid var(--border);
+    }
+    .eq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 8px; border-top: 1px solid var(--border); margin-top: 8px; }
+    .raga-meta { font-size: 11.5px; font-weight: 700; color: var(--brand-text); background: var(--brand-soft); padding: 4px 9px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px; }
 
-    /* Drum Sequencer */
+    /* Drum & Tala Sequencer */
     .seq-grid { display: flex; flex-direction: column; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    .seq-row { display: grid; grid-template-columns: 62px repeat(8, minmax(28px, 1fr)); gap: 5px; align-items: center; min-width: 320px; }
-    .seq-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+    .seq-row { display: grid; gap: 5px; align-items: center; min-width: max-content; }
+    .seq-bol-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-align: center; letter-spacing: 0.02em; }
+    .seq-bol-lbl.sam { color: #d97706; }
+    .seq-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
     .seq-step {
-      height: 30px; border-radius: 7px; border: 1px solid var(--border); background: var(--subtle);
+      height: 30px; min-width: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--subtle);
       transition: transform 0.08s, background 0.1s;
     }
     .seq-step.on { background: var(--brand); border-color: var(--brand); }
+    .seq-step.sam { border-color: #d97706; }
     .seq-step.playing { outline: 2px solid #f59e0b; transform: scale(1.06); }
 
-    /* Piano / Pitch Guide */
+    /* Piano / Sargam Pitch Guide */
     .chord-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .piano-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
     .pkey {
-      height: 62px; border-radius: 0 0 8px 8px; border: 1px solid var(--border);
+      height: 68px; border-radius: 0 0 8px 8px; border: 1px solid var(--border);
       background: #fff; color: #111; font-size: 11px; font-weight: 800;
-      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding-bottom: 6px;
     }
+    .pkey .psub { font-size: 9.5px; font-weight: 700; color: #475569; }
     [data-theme="dark"] .pkey { background: #e5e7eb; }
     .pkey:active, .pkey.hit { background: #bbf7d0; border-color: var(--brand); }
 
@@ -383,8 +396,8 @@
     <section class="pane active" id="pane-music">
       <div class="card hero-strip">
         <div>
-          <h1>4-Part Harmony Music Studio (SATB)</h1>
-          <p>Record or synthesize <strong>Soprano, Alto, Tenor &amp; Bass</strong>, layer drums, add hall reverb, export WAV mixdown &amp; publish to LeafSocial.</p>
+          <h1>4-Part Harmony &amp; Bangla Music Studio</h1>
+          <p>Record or synthesize <strong>Soprano, Alto, Tenor &amp; Bass</strong> with <strong>Harmonium, Bansuri, Dotara, Tabla Talas, Tanpura drone &amp; Ragas</strong> — export WAV &amp; publish.</p>
         </div>
         <div class="row">
           <button type="button" class="btn" style="background:#fff; color:#0c4124;" onclick="generateDemoSatb()">▶ Play 4-Part Demo</button>
@@ -392,28 +405,42 @@
         </div>
       </div>
 
-      <!-- Master Transport -->
+      <!-- Master Transport + Voice + 3-Band EQ -->
       <div class="card">
         <div class="transport">
           <button type="button" class="btn btn-primary" id="masterPlayBtn" onclick="toggleMasterPlay()">▶ Play All Parts</button>
           <button type="button" class="btn btn-outline" onclick="stopAllAudio()">■ Stop</button>
           <button type="button" class="btn btn-outline btn-toggle" id="metroBtn" onclick="toggleMetronome()">Metronome</button>
-          <button type="button" class="btn btn-outline btn-toggle on" id="countInBtn" onclick="toggleCountIn()">3-2-1 Count-In</button>
+          <button type="button" class="btn btn-outline btn-toggle on" id="countInBtn" onclick="toggleCountIn()">3-2-1</button>
           <button type="button" class="btn btn-outline btn-toggle" id="loopBtn" onclick="toggleLoop()">Loop</button>
           <div class="row" style="margin-left:auto;">
             <label class="row" style="font-size:12px; font-weight:700; color:var(--muted);">BPM
-              <input type="number" class="input" id="bpmInput" value="104" min="50" max="200" style="width:68px; height:32px;" onchange="updateBpm(this.value)" />
+              <input type="number" class="input" id="bpmInput" value="104" min="45" max="220" style="width:66px; height:32px;" onchange="updateBpm(this.value)" />
             </label>
-            <select class="select" id="keySelect" style="width:82px; height:32px;" onchange="renderPitchGuide()">
-              <option value="C">Key C</option><option value="D">Key D</option><option value="Eb">Key Eb</option>
-              <option value="E">Key E</option><option value="F">Key F</option><option value="G" selected>Key G</option>
-              <option value="A">Key A</option><option value="Bb">Key Bb</option><option value="B">Key B</option>
+            <select class="select" id="voiceSelect" style="width:142px; height:32px;" aria-label="Synth instrument voice" onchange="onVoiceChange()">
+              <option value="choir">Choir / SATB</option>
+              <option value="harmonium">Harmonium</option>
+              <option value="bansuri">Bansuri Flute</option>
+              <option value="dotara">Dotara / Ektara</option>
             </select>
-            <select class="select" id="scaleSelect" style="width:94px; height:32px;" onchange="renderPitchGuide()">
-              <option value="major">Major</option><option value="minor">Minor</option>
+            <select class="select" id="keySelect" style="width:82px; height:32px;" aria-label="Root key or Sa" onchange="onKeyOrScaleChange()">
+              <option value="C">Sa / C</option><option value="C#">Sa / C#</option><option value="D">Sa / D</option>
+              <option value="Eb">Sa / Eb</option><option value="E">Sa / E</option><option value="F">Sa / F</option>
+              <option value="F#">Sa / F#</option><option value="G" selected>Sa / G</option><option value="Ab">Sa / Ab</option>
+              <option value="A">Sa / A</option><option value="Bb">Sa / Bb</option><option value="B">Sa / B</option>
             </select>
-            <select class="select" id="sigSelect" style="width:70px; height:32px;">
-              <option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option>
+            <select class="select" id="scaleSelect" style="width:162px; height:32px;" aria-label="Scale or Raga" onchange="onKeyOrScaleChange()">
+              <option value="major">Major / Bilawal (বিলাবল)</option>
+              <option value="minor">Minor / Asavari (আশাবরী)</option>
+              <option value="yaman">Raga Yaman (ইমন)</option>
+              <option value="bhairav">Raga Bhairav (ভৈরব)</option>
+              <option value="bhairavi">Raga Bhairavi (ভৈরবী)</option>
+              <option value="khamaj">Raga Khamaj (খামাজ)</option>
+              <option value="bhatiali">Bhatiali Folk (ভাটিয়ালি)</option>
+              <option value="baul">Baul / Lalon (বাউল)</option>
+            </select>
+            <select class="select" id="sigSelect" style="width:68px; height:32px;" aria-label="Time signature">
+              <option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option><option value="8">Kaharwa</option>
             </select>
             <span class="transport-stat" id="transportClock">00:00.0</span>
           </div>
@@ -421,11 +448,11 @@
         <div class="row" style="margin-top:10px; justify-content:space-between;">
           <div class="row" style="flex:1; min-width:220px;">
             <div class="slider-wrap" style="min-width:130px; flex:1;">
-              <span>Master Volume: <strong id="masterVolLbl">100%</strong></span>
+              <span>Master Vol: <strong id="masterVolLbl">100%</strong></span>
               <input type="range" id="masterVol" min="0" max="150" value="100" oninput="setMasterVol(this.value)" />
             </div>
             <div class="slider-wrap" style="min-width:130px; flex:1;">
-              <span>Hall Reverb / Echo: <strong id="reverbLbl">22%</strong></span>
+              <span>Hall Reverb: <strong id="reverbLbl">22%</strong></span>
               <input type="range" id="reverbMix" min="0" max="100" value="22" oninput="setReverbMix(this.value)" />
             </div>
           </div>
@@ -435,25 +462,65 @@
             <button type="button" class="btn btn-primary btn-sm" onclick="publishSatbToFeed()">Publish Mix</button>
           </div>
         </div>
+        <div class="eq-grid">
+          <div class="slider-wrap">
+            <span>Bass: <strong id="eqLowLbl">0 dB</strong></span>
+            <input type="range" id="eqLow" min="-12" max="12" value="0" oninput="setEqBand('low', this.value)" />
+          </div>
+          <div class="slider-wrap">
+            <span>Mid: <strong id="eqMidLbl">0 dB</strong></span>
+            <input type="range" id="eqMid" min="-12" max="12" value="0" oninput="setEqBand('mid', this.value)" />
+          </div>
+          <div class="slider-wrap">
+            <span>Air: <strong id="eqHighLbl">0 dB</strong></span>
+            <input type="range" id="eqHigh" min="-12" max="12" value="0" oninput="setEqBand('high', this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tanpura / Shruti Drone Strip -->
+      <div class="tanpura-bar">
+        <div class="row">
+          <button type="button" class="btn btn-outline btn-toggle btn-sm" id="tanpuraBtn" onclick="toggleTanpura()">🪷 Tanpura Drone: Off</button>
+          <select class="select" id="tanpuraMode" style="width:128px; height:32px;" aria-label="Tanpura tuning" onchange="restartTanpuraIfOn()">
+            <option value="pa">Sa – Pa – Sa</option>
+            <option value="ma">Sa – Ma – Sa</option>
+            <option value="ni">Sa – Ni – Sa</option>
+          </select>
+          <span class="raga-meta" id="ragaMoodBadge">Bilawal • Bright &amp; Uplifting • Kaharwa / 4/4</span>
+        </div>
+        <div class="slider-wrap" style="min-width:150px; flex:0 1 200px;">
+          <span>Drone Vol: <strong id="tanpuraVolLbl">32%</strong></span>
+          <input type="range" id="tanpuraVol" min="0" max="100" value="32" oninput="setTanpuraVol(this.value)" />
+        </div>
       </div>
 
       <!-- 4 Musical Parts (SATB) -->
       <div class="grid-2" id="satbTracksGrid"></div>
 
-      <!-- Drum / Groove Sequencer + Pitch Guide -->
+      <!-- Tala / Drum Sequencer + Raga / Sargam Pitch Guide -->
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
             <div>
-              <h3>Beat &amp; Groove Sequencer</h3>
-              <span class="sub">Synthesized drums synced to BPM — Afrobeats, Gospel, Pop.</span>
+              <h3>Tala &amp; Beat Sequencer (তাল ও বিট)</h3>
+              <span class="sub" id="talaInfoLbl">Kaharwa (8-beat) • Switch between Bangla Tabla/Dhol &amp; Modern Drums.</span>
             </div>
             <div class="row">
-              <button type="button" class="btn btn-soft btn-sm" onclick="loadBeatPreset('afro')">Afrobeats</button>
-              <button type="button" class="btn btn-soft btn-sm" onclick="loadBeatPreset('gospel')">Gospel</button>
+              <button type="button" class="btn btn-outline btn-toggle on btn-sm" id="kitDesiBtn" onclick="setDrumKit('desi')">Tabla &amp; Folk</button>
+              <button type="button" class="btn btn-outline btn-toggle btn-sm" id="kitWestBtn" onclick="setDrumKit('western')">Modern Kit</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="clearBeat()">Clear</button>
-              <button type="button" class="btn btn-primary btn-sm" id="beatPlayBtn" onclick="toggleBeat()">▶ Beat</button>
+              <button type="button" class="btn btn-primary btn-sm" id="beatPlayBtn" onclick="toggleBeat()">▶ Tala</button>
             </div>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadBeatPreset('kaharwa')">Kaharwa (8)</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadBeatPreset('dadra')">Dadra (6)</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadBeatPreset('teental')">Teental (16)</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadBeatPreset('baul')">Baul / Bhatiali</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadBeatPreset('jhumur')">Jhumur (6)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadBeatPreset('afro')">Afrobeats</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadBeatPreset('gospel')">Gospel</button>
           </div>
           <div class="seq-grid" id="seqGrid"></div>
         </div>
@@ -461,13 +528,42 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h3>SATB Chord &amp; Pitch Guide</h3>
-              <span class="sub">Tap a chord to hear S-A-T-B harmony notes or test individual pitches.</span>
+              <h3>Raga, Chord &amp; Sargam Guide (স্বরলিপি)</h3>
+              <span class="sub">Play 4-part chords or notes using your selected instrument voice.</span>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="clearPitchNote()">Release</button>
+            <div class="row">
+              <select class="select" id="notationMode" style="width:106px; height:30px; font-size:12px;" aria-label="Note label format" onchange="renderPitchGuide()">
+                <option value="sargam">Sargam</option>
+                <option value="bangla">বাংলা স্বর</option>
+                <option value="western">Western</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearPitchNote()">Release</button>
+            </div>
           </div>
           <div class="chord-row" id="chordButtons"></div>
           <div class="piano-keys" id="pianoKeys"></div>
+        </div>
+      </div>
+
+      <!-- Bangla Lyrics & Sworolipi Pad -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Bangla Lyrics &amp; Sworolipi Pad (গানের কথা ও স্বরলিপি)</h3>
+            <span class="sub">Write Bangla or English lyrics with Sargam cues — auto-saved on this device.</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadLyricTemplate('bhatiali')">Bhatiali</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadLyricTemplate('baul')">Baul</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadLyricTemplate('rabindra')">Rabindra</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadLyricTemplate('pop')">Bangla Pop</button>
+          </div>
+        </div>
+        <textarea class="textarea" id="lyricsPad" rows="4" placeholder="Write lyrics or Sargam notation (e.g. সা - রে - গা - মা | পা - ধা - নি - সা')..." oninput="saveLyricsPad()"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyLyricsPad()">Copy Lyrics</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="sendLyricsToTeleprompter()">Send to Video Teleprompter</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="sendLyricsToContent()">Send to Content Post</button>
         </div>
       </div>
     </section>
@@ -968,21 +1064,52 @@
       } catch (_) {}
     }
 
-    // ================= WEB AUDIO ENGINE =================
+    // ================= WEB AUDIO ENGINE (EQ + REVERB + TANPURA + VOICES) =================
+    let eqLowNode = null, eqMidNode = null, eqHighNode = null, masterComp = null;
+    let tanpuraOn = false, tanpuraTimer = null, tanpuraGain = null, tanpuraStep = 0;
+
     function ensureAudioCtx() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AC();
         masterGain = audioCtx.createGain();
         masterGain.gain.value = (Number(document.getElementById("masterVol")?.value || 100)) / 100;
+
+        eqLowNode = audioCtx.createBiquadFilter();
+        eqLowNode.type = "lowshelf"; eqLowNode.frequency.value = 180;
+        eqLowNode.gain.value = Number(document.getElementById("eqLow")?.value || 0);
+
+        eqMidNode = audioCtx.createBiquadFilter();
+        eqMidNode.type = "peaking"; eqMidNode.frequency.value = 1200; eqMidNode.Q.value = 1.1;
+        eqMidNode.gain.value = Number(document.getElementById("eqMid")?.value || 0);
+
+        eqHighNode = audioCtx.createBiquadFilter();
+        eqHighNode.type = "highshelf"; eqHighNode.frequency.value = 6500;
+        eqHighNode.gain.value = Number(document.getElementById("eqHigh")?.value || 0);
+
+        masterComp = audioCtx.createDynamicsCompressor();
+        masterComp.threshold.value = -16; masterComp.knee.value = 18;
+        masterComp.ratio.value = 3.2; masterComp.attack.value = 0.008; masterComp.release.value = 0.16;
+
         reverbWet = audioCtx.createGain();
         reverbWet.gain.value = (Number(document.getElementById("reverbMix")?.value || 22)) / 100;
         reverbNode = audioCtx.createConvolver();
         reverbNode.buffer = buildImpulseBuffer(audioCtx, 1.8, 2.5);
-        masterGain.connect(audioCtx.destination);
-        masterGain.connect(reverbNode);
+
+        tanpuraGain = audioCtx.createGain();
+        tanpuraGain.gain.value = ((Number(document.getElementById("tanpuraVol")?.value || 32)) / 100) * 0.28;
+
+        masterGain.connect(eqLowNode);
+        eqLowNode.connect(eqMidNode);
+        eqMidNode.connect(eqHighNode);
+        eqHighNode.connect(masterComp);
+        masterComp.connect(audioCtx.destination);
+
+        eqHighNode.connect(reverbNode);
         reverbNode.connect(reverbWet);
         reverbWet.connect(audioCtx.destination);
+
+        tanpuraGain.connect(eqLowNode);
       }
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
@@ -1004,13 +1131,66 @@
       document.getElementById("reverbLbl").textContent = v + "%";
       if (reverbWet) reverbWet.gain.value = v / 100;
     }
+    function setEqBand(band, v) {
+      const lbl = band === "low" ? "eqLowLbl" : (band === "mid" ? "eqMidLbl" : "eqHighLbl");
+      document.getElementById(lbl).textContent = (Number(v) > 0 ? "+" : "") + v + " dB";
+      const node = band === "low" ? eqLowNode : (band === "mid" ? eqMidNode : eqHighNode);
+      if (node) node.gain.value = Number(v);
+    }
 
-    // ================= TAB 1: SATB 4-PART HARMONY STUDIO =================
+    // Tanpura / Shruti Drone (তানপুরা)
+    function setTanpuraVol(v) {
+      document.getElementById("tanpuraVolLbl").textContent = v + "%";
+      if (tanpuraGain) tanpuraGain.gain.value = (Number(v) / 100) * 0.28;
+    }
+    function pluckTanpuraString(hz) {
+      const ctx = ensureAudioCtx();
+      const t = ctx.currentTime;
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter(), g = ctx.createGain();
+      o1.type = "sawtooth"; o1.frequency.value = hz;
+      o2.type = "triangle"; o2.frequency.value = hz * 1.003;
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(1450, t);
+      flt.frequency.exponentialRampToValueAtTime(420, t + 2.4);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.32, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 2.9);
+      o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(tanpuraGain);
+      o1.start(t); o2.start(t); o1.stop(t + 3.0); o2.stop(t + 3.0);
+    }
+    function toggleTanpura(forceState) {
+      tanpuraOn = forceState === undefined ? !tanpuraOn : Boolean(forceState);
+      const btn = document.getElementById("tanpuraBtn");
+      if (btn) {
+        btn.classList.toggle("on", tanpuraOn);
+        btn.textContent = tanpuraOn ? "🪷 Tanpura Drone: On" : "🪷 Tanpura Drone: Off";
+      }
+      clearInterval(tanpuraTimer);
+      if (!tanpuraOn) return;
+      ensureAudioCtx();
+      tanpuraStep = 0;
+      const fire = () => {
+        if (!tanpuraOn) return;
+        const root = KEY_SEMITONES[document.getElementById("keySelect").value] ?? 7;
+        const mode = document.getElementById("tanpuraMode")?.value || "pa";
+        const firstOffset = mode === "ma" ? 5 : (mode === "ni" ? 11 : 7);
+        const midis = [36 + root + firstOffset, 48 + root, 48 + root, 36 + root];
+        pluckTanpuraString(midiToHz(midis[tanpuraStep % midis.length]));
+        tanpuraStep += 1;
+      };
+      fire();
+      tanpuraTimer = setInterval(fire, 880);
+      showToast("Tanpura drone synced to Sa (" + document.getElementById("keySelect").value + ")");
+    }
+    function restartTanpuraIfOn() { if (tanpuraOn) toggleTanpura(true); }
+
+    // ================= TAB 1: SATB 4-PART HARMONY & BANGLA MUSIC STUDIO =================
     const PARTS = [
-      { key: "soprano", code: "S", name: "Soprano", range: "C4 – A5 • Melody", baseHz: 523.25 },
-      { key: "alto", code: "A", name: "Alto", range: "G3 – D5 • Harmony", baseHz: 392.00 },
-      { key: "tenor", code: "T", name: "Tenor", range: "C3 – G4 • Warm Mid", baseHz: 293.66 },
-      { key: "bass", code: "B", name: "Bass", range: "E2 – C4 • Foundation", baseHz: 196.00 }
+      { key: "soprano", code: "S", name: "Soprano", range: "C4 – A5 • Melody", baseHz: 523.25, color: "#e11d48" },
+      { key: "alto", code: "A", name: "Alto", range: "G3 – D5 • Harmony", baseHz: 392.00, color: "#d97706" },
+      { key: "tenor", code: "T", name: "Tenor", range: "C3 – G4 • Warm Mid", baseHz: 293.66, color: "#2563eb" },
+      { key: "bass", code: "B", name: "Bass", range: "E2 – C4 • Foundation", baseHz: 196.00, color: "#15803d" }
     ];
     const partState = Object.fromEntries(PARTS.map(p => [p.key, {
       vol: 1.0, pan: p.key === "soprano" ? -0.25 : (p.key === "alto" ? 0.25 : (p.key === "tenor" ? -0.15 : 0.15)),
@@ -1021,6 +1201,27 @@
     let isPlayingAll = false, playSources = [], clockTimer = null, playStartAt = 0;
     let beatTimer = null, beatPlaying = false, beatStep = 0;
     const activeOscs = [];
+
+    function drawPartWaveform(key) {
+      const cv = document.getElementById("wcv-" + key);
+      const buf = partState[key]?.buffer;
+      if (!cv || !buf) return;
+      const ctx = cv.getContext("2d");
+      const w = cv.width = Math.max(240, cv.clientWidth || 300);
+      const h = cv.height = 36;
+      const partMeta = PARTS.find(x => x.key === key);
+      const data = buf.getChannelData(0);
+      const step = Math.max(1, Math.floor(data.length / w));
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = partMeta?.color || "#16a34a";
+      for (let x = 0; x < w; x += 2) {
+        let max = 0;
+        const start = x * step;
+        for (let i = 0; i < step && start + i < data.length; i++) max = Math.max(max, Math.abs(data[start + i]));
+        const bh = Math.max(2, max * (h - 6));
+        ctx.fillRect(x, (h - bh) / 2, 1.5, bh);
+      }
+    }
 
     function renderSatbTracks() {
       const box = document.getElementById("satbTracksGrid");
@@ -1042,6 +1243,7 @@
             </div>
           </div>
           <div class="meter-bar"><div class="meter-fill" id="meter-${p.key}"></div></div>
+          ${st.buffer ? `<canvas class="wave-canvas" id="wcv-${p.key}" height="36"></canvas>` : ""}
           <div class="part-controls">
             <div class="slider-wrap">
               <span>Vol <strong id="pvol-${p.key}">${Math.round(st.vol * 100)}%</strong></span>
@@ -1061,6 +1263,7 @@
           </div>
         </div>`;
       }).join("");
+      PARTS.forEach(p => { if (partState[p.key].buffer) drawPartWaveform(p.key); });
     }
     function setPartVol(k, v) { partState[k].vol = v / 100; document.getElementById("pvol-" + k).textContent = v + "%"; }
     function setPartPan(k, v) {
@@ -1113,7 +1316,6 @@
         st.recording = true;
         renderSatbTracks();
 
-        // Live meter
         const src = audioCtx.createMediaStreamSource(stream);
         const analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
         src.connect(analyser);
@@ -1142,7 +1344,6 @@
           renderSatbTracks();
           showToast(`${key.toUpperCase()} recorded!`);
         };
-        // Play existing parts softly as guide
         playAllPartsInternal(key);
         st.recorder.start();
       } catch (_) {
@@ -1218,23 +1419,117 @@
       if (beatPlaying) toggleBeat();
     }
 
-    // Key & Pitch Guide
-    const KEY_SEMITONES = { C: 0, D: 2, Eb: 3, E: 4, F: 5, G: 7, A: 9, Bb: 10, B: 11 };
+    // ================= RAGAS, SARGAM, BANGLA VOICES & CHORD GUIDE =================
+    const KEY_SEMITONES = { C: 0, "C#": 1, D: 2, Eb: 3, E: 4, F: 5, "F#": 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
     const NOTE_NAMES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+    const SARGAM_REL = ["Sa","r","Re","g","Ga","Ma","M'","Pa","d","Dha","n","Ni"];
+    const BANGLA_REL = ["সা","রে♭","রে","গা♭","গা","মা","মা♯","পা","ধা♭","ধা","নি♭","নি"];
+    const RAGAS = {
+      major:    { name: "Bilawal",  ints: [0,2,4,5,7,9,11], minor: false, mood: "Bilawal • Bright & Uplifting • Kaharwa / 4/4" },
+      minor:    { name: "Asavari",  ints: [0,2,3,5,7,8,10], minor: true,  mood: "Asavari • Deep & Emotional • Dadra / 4/4" },
+      yaman:    { name: "Yaman",    ints: [0,2,4,6,7,9,11], minor: false, mood: "Yaman • Evening Romantic (Teevra Ma) • Teental / Kaharwa" },
+      bhairav:  { name: "Bhairav",  ints: [0,1,4,5,7,8,11], minor: false, mood: "Bhairav • Dawn Devotional • Teental / Dadra" },
+      bhairavi: { name: "Bhairavi", ints: [0,1,3,5,7,8,10], minor: true,  mood: "Bhairavi • Soulful Classical • Dadra / Kaharwa" },
+      khamaj:   { name: "Khamaj",   ints: [0,2,4,5,7,9,10], minor: false, mood: "Khamaj • Semi-Classical / Thumri • Kaharwa" },
+      bhatiali: { name: "Bhatiali", ints: [0,2,4,5,7,9,10], minor: false, mood: "Bhatiali • Riverboat Bengal Folk • Kaharwa / Dadra" },
+      baul:     { name: "Baul",     ints: [0,2,4,5,7,9,10], minor: false, mood: "Baul / Lalon • Mystic Folk • Ektara & Dhol Groove" }
+    };
     const midiToHz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+    function getActiveRaga() {
+      return RAGAS[document.getElementById("scaleSelect")?.value] || RAGAS.major;
+    }
+    function onVoiceChange() {
+      const v = document.getElementById("voiceSelect")?.value || "choir";
+      const labels = { choir: "Choir / SATB", harmonium: "Harmonium (হারমোনিয়াম)", bansuri: "Bansuri Flute (বাঁশি)", dotara: "Dotara / Ektara (দোতারা)" };
+      showToast("Voice: " + (labels[v] || v));
+    }
+    function onKeyOrScaleChange() {
+      const raga = getActiveRaga();
+      const badge = document.getElementById("ragaMoodBadge");
+      if (badge) badge.textContent = raga.mood;
+      renderPitchGuide();
+      restartTanpuraIfOn();
+    }
+    function formatNoteLabel(midi, relSemi, mode) {
+      if (mode === "sargam") return { main: SARGAM_REL[relSemi % 12] + (relSemi >= 12 ? "'" : ""), sub: NOTE_NAMES[midi % 12] };
+      if (mode === "bangla") return { main: BANGLA_REL[relSemi % 12] + (relSemi >= 12 ? "̇" : ""), sub: NOTE_NAMES[midi % 12] };
+      return { main: NOTE_NAMES[midi % 12], sub: SARGAM_REL[relSemi % 12] };
+    }
 
     function getChordVoicings() {
       const root = KEY_SEMITONES[document.getElementById("keySelect").value] ?? 7;
-      const minor = document.getElementById("scaleSelect").value === "minor";
-      const scale = minor ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11];
+      const raga = getActiveRaga();
+      const scale = raga.ints;
+      const minor = raga.minor;
       const deg = (d, oct) => (oct + 1) * 12 + root + scale[d % 7] + (d >= 7 ? 12 : 0);
       return [
-        { lbl: minor ? "i" : "I",   s: deg(4,4), a: deg(2,4), t: deg(0,4), b: deg(0,2) },
-        { lbl: minor ? "VI" : "V",  s: deg(6,4), a: deg(4,4), t: deg(1,4), b: deg(4,2) },
-        { lbl: minor ? "III" : "vi",s: deg(2,5), a: deg(0,4), t: deg(5,3), b: deg(5,2) },
-        { lbl: minor ? "iv" : "IV", s: deg(3,4), a: deg(0,4), t: deg(5,3), b: deg(3,2) }
+        { lbl: minor ? "i (Sa)" : "I (Sa)",   s: deg(4,4), a: deg(2,4), t: deg(0,4), b: deg(0,2) },
+        { lbl: minor ? "VI (dha)" : "V (Pa)", s: deg(6,4), a: deg(4,4), t: deg(1,4), b: deg(4,2) },
+        { lbl: minor ? "III (ga)" : "vi (Dha)",s: deg(2,5), a: deg(0,4), t: deg(5,3), b: deg(5,2) },
+        { lbl: minor ? "iv (Ma)" : "IV (Ma)", s: deg(3,4), a: deg(0,4), t: deg(5,3), b: deg(3,2) }
       ];
     }
+
+    // Unified voice synth (works for BOTH real-time playback and OfflineAudioContext WAV rendering!)
+    function triggerVoiceNote(ctx, dest, hz, startT, dur, vol, partHint = "tenor") {
+      const voice = document.getElementById("voiceSelect")?.value || "choir";
+      const g = ctx.createGain();
+      const flt = ctx.createBiquadFilter();
+      flt.type = "lowpass";
+
+      if (voice === "harmonium") {
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        o1.type = "sawtooth"; o1.frequency.setValueAtTime(hz, startT);
+        o2.type = "triangle"; o2.frequency.setValueAtTime(hz * 1.004, startT);
+        flt.frequency.setValueAtTime(partHint === "bass" ? 720 : 1750, startT);
+        g.gain.setValueAtTime(0.001, startT);
+        g.gain.linearRampToValueAtTime(vol * 0.95, startT + 0.055);
+        g.gain.setValueAtTime(vol * 0.85, Math.max(startT + 0.07, startT + dur - 0.09));
+        g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+        o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(dest);
+        o1.start(startT); o2.start(startT); o1.stop(startT + dur + 0.04); o2.stop(startT + dur + 0.04);
+        if (ctx === audioCtx) { activeOscs.push(o1, o2); }
+      } else if (voice === "bansuri") {
+        const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(hz, startT);
+        lfo.type = "sine"; lfo.frequency.value = 5.2; lfoG.gain.value = Math.max(1.5, hz * 0.012);
+        lfo.connect(lfoG); lfoG.connect(o.frequency);
+        flt.frequency.setValueAtTime(2400, startT);
+        g.gain.setValueAtTime(0.001, startT);
+        g.gain.linearRampToValueAtTime(vol * 1.15, startT + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+        o.connect(flt); flt.connect(g); g.connect(dest);
+        o.start(startT); lfo.start(startT); o.stop(startT + dur + 0.04); lfo.stop(startT + dur + 0.04);
+        if (ctx === audioCtx) { activeOscs.push(o, lfo); }
+      } else if (voice === "dotara") {
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        o1.type = "triangle"; o2.type = "sawtooth";
+        o1.frequency.setValueAtTime(hz * 1.02, startT);
+        o1.frequency.exponentialRampToValueAtTime(hz, startT + 0.045);
+        o2.frequency.setValueAtTime(hz * 2, startT);
+        flt.frequency.setValueAtTime(2900, startT);
+        flt.frequency.exponentialRampToValueAtTime(680, startT + Math.min(0.45, dur));
+        g.gain.setValueAtTime(0.001, startT);
+        g.gain.linearRampToValueAtTime(vol * 1.25, startT + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, startT + Math.min(dur, 0.72));
+        o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(dest);
+        o1.start(startT); o2.start(startT); o1.stop(startT + Math.min(dur, 0.76) + 0.04); o2.stop(startT + Math.min(dur, 0.76) + 0.04);
+        if (ctx === audioCtx) { activeOscs.push(o1, o2); }
+      } else {
+        const waveMap = { soprano: "sine", alto: "triangle", tenor: "triangle", bass: "sawtooth" };
+        const o = ctx.createOscillator();
+        o.type = waveMap[partHint] || "triangle"; o.frequency.setValueAtTime(hz, startT);
+        flt.frequency.setValueAtTime(partHint === "bass" ? 650 : 2400, startT);
+        g.gain.setValueAtTime(0.001, startT);
+        g.gain.exponentialRampToValueAtTime(vol, startT + 0.035);
+        g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+        o.connect(flt); flt.connect(g); g.connect(dest);
+        o.start(startT); o.stop(startT + dur + 0.04);
+        if (ctx === audioCtx) { activeOscs.push(o); }
+      }
+    }
+
     function playTone(hz, dur = 0.85, vol = 0.16, type = "triangle", dest = null) {
       const ctx = ensureAudioCtx();
       const osc = ctx.createOscillator(), g = ctx.createGain();
@@ -1246,57 +1541,59 @@
       osc.start(); osc.stop(ctx.currentTime + dur + 0.05);
       activeOscs.push(osc);
     }
+    function playVoiceTone(hz, dur = 0.85, vol = 0.18, partHint = "soprano") {
+      const ctx = ensureAudioCtx();
+      triggerVoiceNote(ctx, masterGain, hz, ctx.currentTime, dur, vol, partHint);
+    }
     function renderPitchGuide() {
       const chords = getChordVoicings();
       document.getElementById("chordButtons").innerHTML = chords.map((c, i) =>
-        `<button type="button" class="btn btn-soft btn-sm" onclick="playChord(${i})">${c.lbl} (${NOTE_NAMES[c.b % 12]})</button>`
+        `<button type="button" class="btn btn-soft btn-sm" onclick="playChord(${i})">${c.lbl} • ${NOTE_NAMES[c.b % 12]}</button>`
       ).join("");
       const root = KEY_SEMITONES[document.getElementById("keySelect").value] ?? 7;
-      const minor = document.getElementById("scaleSelect").value === "minor";
-      const ints = minor ? [0,2,3,5,7,8,10,12] : [0,2,4,5,7,9,11,12];
+      const raga = getActiveRaga();
+      const mode = document.getElementById("notationMode")?.value || "sargam";
+      const badge = document.getElementById("ragaMoodBadge");
+      if (badge) badge.textContent = raga.mood;
+      const ints = [...raga.ints, 12];
       document.getElementById("pianoKeys").innerHTML = ints.map(i => {
         const midi = 60 + root + i;
-        return `<button type="button" class="pkey" onclick="playTone(${midiToHz(midi).toFixed(2)}, 0.7, 0.2, 'triangle')">${NOTE_NAMES[midi % 12]}</button>`;
+        const lbl = formatNoteLabel(midi, i, mode);
+        return `<button type="button" class="pkey" onclick="playVoiceTone(${midiToHz(midi).toFixed(2)}, 0.85, 0.2, 'soprano')"><span>${lbl.main}</span><span class="psub">${lbl.sub}</span></button>`;
       }).join("");
     }
     function playChord(idx) {
       const c = getChordVoicings()[idx]; if (!c) return;
-      playTone(midiToHz(c.s), 1.1, 0.14, "sine");
-      playTone(midiToHz(c.a), 1.1, 0.14, "triangle");
-      playTone(midiToHz(c.t), 1.1, 0.14, "triangle");
-      playTone(midiToHz(c.b), 1.1, 0.20, "sawtooth");
+      const ctx = ensureAudioCtx(), t = ctx.currentTime;
+      triggerVoiceNote(ctx, masterGain, midiToHz(c.s), t, 1.15, 0.14, "soprano");
+      triggerVoiceNote(ctx, masterGain, midiToHz(c.a), t, 1.15, 0.13, "alto");
+      triggerVoiceNote(ctx, masterGain, midiToHz(c.t), t, 1.15, 0.13, "tenor");
+      triggerVoiceNote(ctx, masterGain, midiToHz(c.b), t, 1.15, 0.18, "bass");
     }
     function clearPitchNote() { activeOscs.forEach(o => { try { o.stop(); } catch (_) {} }); activeOscs.length = 0; }
 
-    // Synthesize real AudioBuffer for any SATB part (so users hear 4-part harmonies immediately!)
     async function renderSynthPartBuffer(partKey) {
       const ctx = ensureAudioCtx();
       const chords = getChordVoicings();
+      const voice = document.getElementById("voiceSelect")?.value || "choir";
       const beatSec = 60 / bpm;
       const chordSec = beatSec * 4;
       const totalSec = chordSec * chords.length;
       const off = new OfflineAudioContext(2, Math.floor(ctx.sampleRate * totalSec), ctx.sampleRate);
-      const waveMap = { soprano: "sine", alto: "triangle", tenor: "triangle", bass: "sawtooth" };
       const fieldMap = { soprano: "s", alto: "a", tenor: "t", bass: "b" };
       const gainVal = partKey === "bass" ? 0.18 : 0.22;
 
       chords.forEach((ch, ci) => {
         const start = ci * chordSec;
         const midi = ch[fieldMap[partKey]];
-        // Add subtle melodic movement per part
-        const steps = partKey === "soprano" ? [0, 2, 0, -2] : (partKey === "bass" ? [0, 0, 7, 0] : [0, 0]);
+        const steps = voice === "dotara"
+          ? [0, 0, 2, 0, 0, 0, -2, 0]
+          : (partKey === "soprano" ? [0, 2, 0, -2] : (partKey === "bass" ? [0, 0, 7, 0] : [0, 0]));
         const seg = chordSec / steps.length;
         steps.forEach((semi, si) => {
           const t0 = start + si * seg;
-          const osc = off.createOscillator(), flt = off.createBiquadFilter(), g = off.createGain();
-          osc.type = waveMap[partKey];
-          osc.frequency.value = midiToHz(midi + (partKey === "bass" && si === 2 ? -5 : semi));
-          flt.type = "lowpass"; flt.frequency.value = partKey === "bass" ? 650 : 2400;
-          g.gain.setValueAtTime(0.001, t0);
-          g.gain.exponentialRampToValueAtTime(gainVal, t0 + 0.04);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + seg - 0.04);
-          osc.connect(flt); flt.connect(g); g.connect(off.destination);
-          osc.start(t0); osc.stop(t0 + seg);
+          const hz = midiToHz(midi + (partKey === "bass" && semi === 7 ? -5 : semi));
+          triggerVoiceNote(off, off.destination, hz, t0, seg - 0.03, gainVal, partKey);
         });
       });
       return await off.startRendering();
@@ -1308,14 +1605,15 @@
       partState[key].buffer = buf;
       partState[key].blob = wavBlob;
       partState[key].url = URL.createObjectURL(wavBlob);
-      partState[key].name = `Synth ${key.toUpperCase()} (${document.getElementById("keySelect").value} ${document.getElementById("scaleSelect").value})`;
+      const vName = document.getElementById("voiceSelect")?.value || "choir";
+      partState[key].name = `${vName.toUpperCase()} ${key.toUpperCase()} (${document.getElementById("keySelect").value} ${getActiveRaga().name})`;
       renderSatbTracks();
-      showToast(`Generated ${key.toUpperCase()} harmony demo!`);
+      showToast(`Generated ${key.toUpperCase()} (${vName}) track!`);
     }
     async function generateDemoSatb() {
       for (const p of PARTS) await synthSinglePart(p.key);
       playAllPartsInternal(null);
-      showToast("Playing 4-part SATB harmony demo!");
+      showToast(`Playing 4-part ${getActiveRaga().name} demo!`);
     }
 
     function audioBufferToWav(buffer) {
@@ -1347,12 +1645,16 @@
       if (!loaded.length) { showToast("No active SATB tracks to mix yet."); return null; }
       const maxDur = Math.max(...loaded.map(p => partState[p.key].buffer.duration));
       const off = new OfflineAudioContext(2, Math.floor(ctx.sampleRate * maxDur), ctx.sampleRate);
+      const oLow = off.createBiquadFilter(); oLow.type = "lowshelf"; oLow.frequency.value = 180; oLow.gain.value = Number(document.getElementById("eqLow")?.value || 0);
+      const oMid = off.createBiquadFilter(); oMid.type = "peaking"; oMid.frequency.value = 1200; oMid.Q.value = 1.1; oMid.gain.value = Number(document.getElementById("eqMid")?.value || 0);
+      const oHigh = off.createBiquadFilter(); oHigh.type = "highshelf"; oHigh.frequency.value = 6500; oHigh.gain.value = Number(document.getElementById("eqHigh")?.value || 0);
+      oLow.connect(oMid); oMid.connect(oHigh); oHigh.connect(off.destination);
       loaded.forEach(p => {
         const st = partState[p.key];
         const s = off.createBufferSource(); s.buffer = st.buffer;
         const g = off.createGain(); g.gain.value = st.vol * 0.85;
         const pan = off.createStereoPanner(); pan.pan.value = st.pan;
-        s.connect(g); g.connect(pan); pan.connect(off.destination);
+        s.connect(g); g.connect(pan); pan.connect(oLow);
         s.start(0);
       });
       const mixed = await off.startRendering();
@@ -1366,8 +1668,8 @@
     async function publishSatbToFeed() {
       const blob = await mixSatbToWavBlob(); if (!blob) return;
       await publishPostToLeafSocial({
-        title: `4-Part SATB Harmony (${document.getElementById("keySelect").value} ${document.getElementById("scaleSelect").value})`,
-        body: `Mixed at ${bpm} BPM in LeafSocial Studio. Who wants to duet or add a verse? #LeafSocial #SATB #4PartHarmony #OpenVerse`,
+        title: `4-Part Harmony — ${getActiveRaga().name} (Sa: ${document.getElementById("keySelect").value})`,
+        body: `Mixed at ${bpm} BPM in LeafSocial Studio (${document.getElementById("voiceSelect").value}). Who wants to duet or add a verse? #LeafSocial #SATB #BanglaMusic #OpenVerse`,
         mediaBlob: blob, mediaType: "music", mediaName: "leafsocial-satb-mix.wav"
       });
     }
@@ -1382,58 +1684,159 @@
     }
     async function sendSatbToVideo() {
       const blob = await mixSatbToWavBlob(); if (!blob) return;
-      vidBgAudioUrl = URL.createObjectURL(blob);
-      document.getElementById("vidAudioLbl").textContent = "SATB 4-Part Mix attached";
+      setVideoBgAudio(URL.createObjectURL(blob), "SATB 4-Part Mix attached");
       switchTab("video");
       showToast("SATB harmony attached to Video Studio!");
     }
 
-    // Metronome & Beat Sequencer
-    function updateBpm(v) { bpm = Math.max(50, Math.min(200, Number(v) || 104)); }
+    // ================= BANGLA TALA & TABLA / DRUM SEQUENCER =================
+    function updateBpm(v) {
+      bpm = Math.max(45, Math.min(220, Number(v) || 104));
+      if (beatPlaying) { toggleBeat(); toggleBeat(); }
+    }
     function toggleCountIn() { countInOn = !countInOn; document.getElementById("countInBtn").classList.toggle("on", countInOn); }
     function toggleLoop() { loopOn = !loopOn; document.getElementById("loopBtn").classList.toggle("on", loopOn); }
     function toggleMetronome() { metronomeOn = !metronomeOn; document.getElementById("metroBtn").classList.toggle("on", metronomeOn); if (metronomeOn && !beatPlaying) toggleBeat(); }
-    function playClick(accent) {
-      playTone(accent ? 1200 : 880, 0.05, accent ? 0.14 : 0.08, "square");
-    }
+    function playClick(accent) { playTone(accent ? 1200 : 880, 0.05, accent ? 0.14 : 0.08, "square"); }
 
+    let drumKit = "desi";
+    let seqLen = 8;
+    let currentBols = ["Dha", "Ge", "Na", "Ti", "Na", "Ka", "Dhi", "Na"];
+    const DESI_LABELS = { kick: "Bayan (বায়া)", snare: "Dayan (ডায়া)", hat: "Dhol / Khol", shaker: "Kartal/Ektara" };
+    const WEST_LABELS = { kick: "Kick", snare: "Snare", hat: "Hi-Hat", shaker: "Shaker" };
     const DRUMS = [
-      { key: "kick", label: "Kick", steps: [1,0,0,1,0,0,1,0] },
-      { key: "snare", label: "Snare", steps: [0,0,1,0,0,0,1,0] },
-      { key: "hat", label: "Hi-Hat", steps: [1,1,1,1,1,1,1,1] },
-      { key: "shaker", label: "Shaker", steps: [0,1,0,1,0,1,0,1] }
+      { key: "kick",   steps: [1,0,0,0,1,0,1,0] },
+      { key: "snare",  steps: [1,0,1,1,1,0,1,1] },
+      { key: "hat",    steps: [1,0,0,1,0,1,0,0] },
+      { key: "shaker", steps: [1,0,1,0,1,0,1,0] }
     ];
+    const TALA_PRESETS = {
+      kaharwa: {
+        len: 8, kit: "desi", info: "Kaharwa (কাহারবা • 8-beat) — Folk, Rabindra Sangeet & Bangla Pop",
+        bols: ["Dha","Ge","Na","Ti","Na","Ka","Dhi","Na"],
+        rows: [[1,0,0,0,0,0,1,0], [1,0,1,1,1,0,1,1], [0,1,0,0,0,1,0,0], [1,0,1,0,1,0,1,0]]
+      },
+      dadra: {
+        len: 6, kit: "desi", info: "Dadra (দাদরা • 6-beat) — Romantic, Ghazal & Light Classical",
+        bols: ["Dha","Dhi","Na","Dha","Tu","Na"],
+        rows: [[1,1,0,1,0,0], [1,1,1,1,1,1], [0,0,1,0,1,0], [1,0,0,1,0,0]]
+      },
+      teental: {
+        len: 16, kit: "desi", info: "Teental (তিনতাল • 16-beat) — Classical & Raga Improvisation (Sam on 1)",
+        bols: ["Dha","Dhin","Dhin","Dha","Dha","Dhin","Dhin","Dha","Dha","Tin","Tin","Ta","Ta","Dhin","Dhin","Dha"],
+        rows: [
+          [1,1,1,1,1,1,1,1,1,0,0,0,0,1,1,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+          [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0]
+        ]
+      },
+      baul: {
+        len: 8, kit: "desi", info: "Baul / Bhatiali (বাউল • 8-beat) — Ektara pluck + driving Dhol & Kartal",
+        bols: ["Dha","—","Ta","Dha","Ge","—","Na","Ti"],
+        rows: [[1,0,0,1,1,0,0,0], [0,0,1,0,0,0,1,1], [1,0,1,1,0,1,1,0], [1,1,0,1,1,0,1,0]]
+      },
+      jhumur: {
+        len: 6, kit: "desi", info: "Jhumur (ঝুমুর • 6-beat) — Joyful upbeat Bengal folk dance rhythm",
+        bols: ["Dha","Tin","Na","Ge","Dhin","Na"],
+        rows: [[1,0,0,1,1,0], [1,1,1,0,1,1], [1,0,1,1,0,1], [1,0,1,0,1,0]]
+      },
+      afro: {
+        len: 8, kit: "western", info: "Afrobeats (8-step) — Syncopated West African club groove",
+        bols: ["1","&","2","&","3","&","4","&"],
+        rows: [[1,0,0,1,0,1,0,0], [0,0,1,0,0,0,1,0], [1,1,1,1,1,1,1,1], [0,1,1,0,1,1,0,1]]
+      },
+      gospel: {
+        len: 8, kit: "western", info: "Gospel / Choir (8-step) — Warm upbeat backbeat",
+        bols: ["1","&","2","&","3","&","4","&"],
+        rows: [[1,0,0,0,1,0,1,0], [0,0,1,0,0,0,1,0], [1,0,1,0,1,0,1,1], [0,1,0,1,0,1,0,1]]
+      }
+    };
+
+    function setDrumKit(kit) {
+      drumKit = kit;
+      document.getElementById("kitDesiBtn")?.classList.toggle("on", kit === "desi");
+      document.getElementById("kitWestBtn")?.classList.toggle("on", kit === "western");
+      renderSeqGrid();
+      showToast(kit === "desi" ? "Switched to Tabla, Dhol & Kartal/Ektara!" : "Switched to Modern Drum Kit!");
+    }
     function renderSeqGrid() {
-      document.getElementById("seqGrid").innerHTML = DRUMS.map((d, di) =>
-        `<div class="seq-row"><span class="seq-lbl">${d.label}</span>${d.steps.map((v, si) =>
-          `<button type="button" class="seq-step ${v ? "on" : ""}" id="sq-${di}-${si}" onclick="DRUMS[${di}].steps[${si}]^=1; renderSeqGrid();" aria-label="${d.label} step ${si+1}"></button>`
-        ).join("")}</div>`
+      const labels = drumKit === "desi" ? DESI_LABELS : WEST_LABELS;
+      const is16 = seqLen > 8;
+      const cols = `${is16 ? "84px" : "96px"} repeat(${seqLen}, minmax(${is16 ? "22px" : "28px"}, 1fr))`;
+      const bolRow = `<div class="seq-row" style="grid-template-columns:${cols}; gap:${is16 ? "3px" : "5px"};"><span class="seq-lbl">Bol</span>${
+        Array.from({ length: seqLen }, (_, si) => `<span class="seq-bol-lbl ${si === 0 ? "sam" : ""}" style="${is16 ? "font-size:9px;" : ""}">${escapeHtml(currentBols[si] || String(si + 1))}</span>`).join("")
+      }</div>`;
+      const body = DRUMS.map((d, di) =>
+        `<div class="seq-row" style="grid-template-columns:${cols}; gap:${is16 ? "3px" : "5px"};"><span class="seq-lbl">${labels[d.key] || d.key}</span>${
+          Array.from({ length: seqLen }, (_, si) =>
+            `<button type="button" class="seq-step ${d.steps[si] ? "on" : ""} ${si === 0 ? "sam" : ""}" style="${is16 ? "min-width:22px;" : ""}" id="sq-${di}-${si}" onclick="DRUMS[${di}].steps[${si}]^=1; renderSeqGrid();" aria-label="${labels[d.key]} step ${si+1}"></button>`
+          ).join("")
+        }</div>`
       ).join("");
+      document.getElementById("seqGrid").innerHTML = bolRow + body;
     }
     function loadBeatPreset(name) {
-      if (name === "afro") {
-        DRUMS[0].steps = [1,0,0,1,0,1,0,0];
-        DRUMS[1].steps = [0,0,1,0,0,0,1,0];
-        DRUMS[2].steps = [1,1,1,1,1,1,1,1];
-        DRUMS[3].steps = [0,1,1,0,1,1,0,1];
-      } else {
-        DRUMS[0].steps = [1,0,0,0,1,0,1,0];
-        DRUMS[1].steps = [0,0,1,0,0,0,1,0];
-        DRUMS[2].steps = [1,0,1,0,1,0,1,1];
-        DRUMS[3].steps = [0,1,0,1,0,1,0,1];
-      }
-      renderSeqGrid(); showToast(`Loaded ${name} groove!`);
+      const p = TALA_PRESETS[name]; if (!p) return;
+      seqLen = p.len; currentBols = [...p.bols];
+      DRUMS.forEach((d, i) => { d.steps = [...p.rows[i]]; });
+      drumKit = p.kit;
+      document.getElementById("kitDesiBtn")?.classList.toggle("on", drumKit === "desi");
+      document.getElementById("kitWestBtn")?.classList.toggle("on", drumKit === "western");
+      document.getElementById("talaInfoLbl").textContent = p.info;
+      beatStep = 0;
+      renderSeqGrid();
+      showToast(`Loaded ${name.toUpperCase()} (${seqLen}-beat)!`);
     }
-    function clearBeat() { DRUMS.forEach(d => d.steps = [0,0,0,0,0,0,0,0]); renderSeqGrid(); }
+    function clearBeat() { DRUMS.forEach(d => d.steps = Array(seqLen).fill(0)); renderSeqGrid(); }
     function playDrum(key) {
-      const ctx = ensureAudioCtx();
+      const ctx = ensureAudioCtx(), t = ctx.currentTime;
+      if (drumKit === "desi") {
+        const root = KEY_SEMITONES[document.getElementById("keySelect")?.value] ?? 7;
+        if (key === "kick") {
+          // Bayan (bass tabla) with signature pitch-bend curve
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(92, t);
+          o.frequency.exponentialRampToValueAtTime(132, t + 0.055);
+          o.frequency.exponentialRampToValueAtTime(66, t + 0.24);
+          g.gain.setValueAtTime(0.46, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.3);
+        } else if (key === "snare") {
+          // Dayan (tuned to Sa!)
+          const saHz = midiToHz(48 + root);
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(saHz * 1.18, t);
+          o.frequency.exponentialRampToValueAtTime(saHz, t + 0.035);
+          g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.22);
+        } else if (key === "hat") {
+          // Dhol / Khol mid-woody punch
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(125, t + 0.09);
+          g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.13);
+        } else {
+          // Kartal / Manjira shimmer + Ektara pluck tuned to Sa
+          const oBell = ctx.createOscillator(), gBell = ctx.createGain();
+          oBell.type = "sine"; oBell.frequency.value = 3420;
+          gBell.gain.setValueAtTime(0.06, t); gBell.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          oBell.connect(gBell); gBell.connect(masterGain); oBell.start(t); oBell.stop(t + 0.19);
+          const oEk = ctx.createOscillator(), gEk = ctx.createGain();
+          oEk.type = "sawtooth"; oEk.frequency.value = midiToHz(48 + root);
+          const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1200;
+          gEk.gain.setValueAtTime(0.11, t); gEk.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          oEk.connect(f); f.connect(gEk); gEk.connect(masterGain); oEk.start(t); oEk.stop(t + 0.24);
+        }
+        return;
+      }
       if (key === "kick") {
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.setValueAtTime(140, ctx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.14);
-        g.gain.setValueAtTime(0.45, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
-        o.connect(g); g.connect(masterGain); o.start(); o.stop(ctx.currentTime + 0.22);
+        o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.14);
+        g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.22);
       } else {
         const len = Math.floor(ctx.sampleRate * (key === "snare" ? 0.12 : 0.05));
         const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
@@ -1442,13 +1845,13 @@
         s.buffer = buf; f.type = key === "snare" ? "bandpass" : "highpass";
         f.frequency.value = key === "snare" ? 1800 : (key === "hat" ? 7500 : 5200);
         g.gain.value = key === "snare" ? 0.26 : 0.12;
-        s.connect(f); f.connect(g); g.connect(masterGain); s.start();
+        s.connect(f); f.connect(g); g.connect(masterGain); s.start(t);
       }
     }
     function toggleBeat() {
       if (beatPlaying) {
         clearInterval(beatTimer); beatPlaying = false;
-        document.getElementById("beatPlayBtn").textContent = "▶ Beat";
+        document.getElementById("beatPlayBtn").textContent = "▶ Tala";
         document.querySelectorAll(".seq-step.playing").forEach(el => el.classList.remove("playing"));
         return;
       }
@@ -1462,10 +1865,44 @@
           if (d.steps[beatStep]) playDrum(d.key);
         });
         if (metronomeOn && beatStep % 2 === 0) playClick(beatStep === 0);
-        beatStep = (beatStep + 1) % 8;
+        beatStep = (beatStep + 1) % seqLen;
       };
       tick();
-      beatTimer = setInterval(tick, Math.max(120, Math.round((60000 / bpm) / 2)));
+      beatTimer = setInterval(tick, Math.max(115, Math.round((60000 / bpm) / 2)));
+    }
+
+    // Bangla Lyrics & Sworolipi Pad
+    const LYRIC_TEMPLATES = {
+      bhatiali: "ও মাঝি রে, ধীর বেগে নাও চালাও,\nনদীর ঢেউয়ে সুরের ভেলা ভাসাও।\n[সুর / Sworolipi]: সা - রে - গা - পা | পা - ধা - পা - গা | রে - সা\n(Style: Bhatiali Folk • Kaharwa • Voice: Bansuri / Choir)",
+      baul: "মন রে আমার, খুঁজে বেড়াও কোন বনে,\nএকতারার তারে বাজে সুর অচেনা মনে।\n[সুর / Sworolipi]: সা - গা - পা - নি | সা' - নি - পা - গা | সা\n(Style: Baul / Lalon • Dotara + Tabla)",
+      rabindra: "ভোরের আলোয় মন ভরে যায় আজ,\nসবুজ পাতায় নাচে নতুন সাজ।\n[সুর / Sworolipi]: সা - রে - গা - মা | পা - ধা - নি - সা'\n(Style: Rabindra-inspired • Dadra / Harmonium)",
+      pop: "ঢাকার রাতের আকাশ জুড়ে গান,\nচারটি সুরে বেঁধে নেবো প্রাণ!\n[Sworolipi / Chorus]: I (Sa) → V (Pa) → vi (Dha) → IV (Ma)\n(Style: Bangla Pop + SATB Harmony • 104 BPM)"
+    };
+    function loadLyricTemplate(k) {
+      const el = document.getElementById("lyricsPad"); if (!el) return;
+      el.value = LYRIC_TEMPLATES[k] || "";
+      saveLyricsPad();
+      showToast("Loaded " + k + " Bangla template!");
+    }
+    function saveLyricsPad() { try { localStorage.setItem("leafsocial-studio-lyrics", document.getElementById("lyricsPad")?.value || ""); } catch (_) {} }
+    function copyLyricsPad() {
+      const txt = document.getElementById("lyricsPad")?.value || "";
+      if (!txt) return showToast("Write lyrics first.");
+      navigator.clipboard?.writeText(txt).catch(() => {}); showToast("Lyrics copied!");
+    }
+    function sendLyricsToTeleprompter() {
+      const txt = document.getElementById("lyricsPad")?.value || "";
+      if (!txt) return showToast("Write lyrics first.");
+      document.getElementById("tpText").value = txt;
+      vidTpOn = true; document.getElementById("tpLbl").textContent = "On";
+      switchTab("video"); showToast("Lyrics loaded into Video Teleprompter!");
+    }
+    function sendLyricsToContent() {
+      const txt = document.getElementById("lyricsPad")?.value || "";
+      if (!txt) return showToast("Write lyrics first.");
+      document.getElementById("contentBody").value = txt;
+      document.getElementById("contentTags").value = "#BanglaMusic #LeafSocial #SATB #Sworolipi";
+      renderContentPreview(); switchTab("content"); showToast("Lyrics sent to Content Composer!");
     }
 
     // ================= TAB 2: DUET & CHALLENGES =================
@@ -1473,12 +1910,18 @@
     const DEFAULT_CHALLENGES = [
       { id: "c1", title: "4-Part SATB Harmony Challenge", type: "music", tag: "#4PartChallenge", desc: "Layer Soprano, Alto, Tenor & Bass on any chorus in 60 seconds and share your mix!", entries: 42 },
       { id: "c2", title: "16-Bar Afrobeats Open Verse", type: "duet", tag: "#AfroOpenVerse", desc: "Duet beside our beat or partner track and drop your best hook or freestyle.", entries: 68 },
+      { id: "c5", title: "Baul & Bhatiali Folk Duet", type: "music", tag: "#BanglaFolk", desc: "Sing over Kaharwa or Baul Tabla groove with Tanpura drone & Dotara/Bansuri voice.", entries: 37 },
+      { id: "c6", title: "Harmonium + 4-Part Harmony Fusion", type: "music", tag: "#BanglaHarmony", desc: "Blend Raga Yaman or Bhairavi on Harmonium with Soprano, Alto, Tenor & Bass!", entries: 24 },
       { id: "c3", title: "30-Second Skit Punchline", type: "skit", tag: "#LeafSkit30", desc: "Write a tight 3-line comedy skit with a surprise soundboard punchline!", entries: 54 },
       { id: "c4", title: "Skittles Color-Pop Transition", type: "video", tag: "#ColorPopFX", desc: "Use the colorful punchline flash inside Video Studio for a crisp reel transition.", entries: 29 }
     ];
     let challenges = (() => {
-      try { const s = JSON.parse(localStorage.getItem("leafsocial-studio-challenges") || "null"); return Array.isArray(s) && s.length ? s : DEFAULT_CHALLENGES; }
-      catch (_) { return DEFAULT_CHALLENGES; }
+      try {
+        const s = JSON.parse(localStorage.getItem("leafsocial-studio-challenges") || "null");
+        if (!Array.isArray(s) || !s.length) return [...DEFAULT_CHALLENGES];
+        const ids = new Set(s.map(c => c.id));
+        return [...s, ...DEFAULT_CHALLENGES.filter(c => !ids.has(c.id))];
+      } catch (_) { return [...DEFAULT_CHALLENGES]; }
     })();
 
     function setDuetLayout(mode) {
@@ -1808,6 +2251,7 @@
     // ================= TAB 4: CONTENT, HOOKS & CAROUSEL =================
     const TAG_PACKS = [
       { lbl: "Music / SATB", tags: "#SATB #4PartHarmony #Choir #AfroChoir #LeafSocial" },
+      { lbl: "Bangla / Desi", tags: "#BanglaMusic #BaulSong #RabindraSangeet #Bhatiali #Tabla #Harmonium #LeafSocial" },
       { lbl: "Comedy Skits", tags: "#NaijaComedy #SkitMaker #PlotTwist #FunnyReels #LeafSocial" },
       { lbl: "Reels / TikTok", tags: "#Trending #CreatorStudio #ViralHook #FYP #LeafSocial" },
       { lbl: "Tech & BI", tags: "#WebDev #PowerBI #Builders #LagosTech #LeafSocial" }
@@ -2089,9 +2533,17 @@
       renderCarouselSlide();
       renderSoundboard();
       renderSkit();
+      try {
+        const savedLyrics = localStorage.getItem("leafsocial-studio-lyrics");
+        if (savedLyrics) document.getElementById("lyricsPad").value = savedLyrics;
+      } catch (_) {}
       const params = new URLSearchParams(window.location.search || "");
-      if (params.get("bpm")) { bpm = Number(params.get("bpm")) || 104; document.getElementById("bpmInput").value = bpm; }
-      if (params.get("key")) { document.getElementById("keySelect").value = params.get("key"); renderPitchGuide(); }
+      if (params.get("bpm")) { bpm = Math.max(45, Math.min(220, Number(params.get("bpm")) || 104)); document.getElementById("bpmInput").value = bpm; }
+      if (params.get("raga") && RAGAS[params.get("raga")]) document.getElementById("scaleSelect").value = params.get("raga");
+      if (params.get("voice")) { const vs = document.getElementById("voiceSelect"); if ([...vs.options].some(o => o.value === params.get("voice"))) vs.value = params.get("voice"); }
+      if (params.get("key") && KEY_SEMITONES[params.get("key")] !== undefined) document.getElementById("keySelect").value = params.get("key");
+      if (params.get("tala") && TALA_PRESETS[params.get("tala")]) loadBeatPreset(params.get("tala"));
+      onKeyOrScaleChange();
       if (params.get("challenge")) { document.getElementById("duetTagInput").value = params.get("challenge"); }
       if (params.get("tab") && document.getElementById("pane-" + params.get("tab"))) switchTab(params.get("tab"));
     })();
