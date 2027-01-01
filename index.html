@@ -918,10 +918,297 @@
     .lightbox img { max-width: 94vw; max-height: 82dvh; border-radius: 12px; object-fit: contain; }
 
     /* Profile Sheet */
-    .profile-sheet { max-width: 640px; padding: 0; overflow: hidden; }
+    .profile-sheet { max-width: 680px; padding: 0; overflow: hidden; }
     .profile-sheet-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 5; }
+    .profile-cover-hero {
+      height: 158px; background: linear-gradient(135deg, #0c4124 0%, #1c8046 58%, #2fa866 100%);
+      background-size: cover; background-position: center; position: relative;
+    }
+    .profile-cover-hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(6,24,13,0.16) 0%, rgba(6,24,13,0.42) 100%);
+      pointer-events: none;
+    }
+    .profile-cover-badge {
+      position: absolute; top: 12px; left: 14px; z-index: 2;
+      background: rgba(8, 43, 24, 0.72); color: #f2fbf6;
+      backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.22);
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill);
+    }
+    .profile-sheet-head {
+      padding: 0 22px 18px; margin-top: -48px; position: relative; z-index: 3;
+      border-bottom: 1px solid var(--border);
+    }
+    .profile-sheet-avatar-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .presence-dot.lg { width: 18px; height: 18px; right: 4px; bottom: 4px; border-width: 3px; }
+    .profile-sheet-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; }
+    .profile-identity { margin-top: 10px; }
+    .profile-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .profile-name-row h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .profile-handle-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+    .status-dot-inline { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .status-dot-inline i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); display: inline-block; }
+    .status-dot-inline.online { color: var(--ok); }
+    .status-dot-inline.online i { background: #16a34a; }
+    .profile-bio-lead { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin-top: 10px; max-width: 60ch; }
+    .profile-stats-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .profile-stat-btn {
+      border: 1px solid var(--border); background: var(--surface-subtle); border-radius: 10px;
+      padding: 8px 10px; text-align: left; transition: all 0.14s var(--ease);
+    }
+    .profile-stat-btn:hover { background: var(--green-soft); border-color: var(--green-600); }
+    .profile-stat-btn strong { display: block; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .profile-stat-btn span { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .about-tile { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .about-tile span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .about-tile strong { display: block; font-size: 13.5px; font-weight: 700; margin-top: 3px; }
     .photos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .photos-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; cursor: zoom-in; }
+    .editor-preview-note { font-size: 11.5px; font-weight: 700; color: var(--accent-text); background: var(--green-soft); padding: 4px 10px; border-radius: var(--radius-pill); }
+
+    /* Cover Theme Swatch Picker */
+    .swatch-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cover-swatch {
+      width: 34px; height: 26px; border-radius: 8px; border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); transition: transform 0.14s var(--ease), border-color 0.14s var(--ease);
+    }
+    .cover-swatch:hover { transform: translateY(-1px); }
+    .cover-swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--green-600); }
+
+    /* ================= FULL SPLIT-PANE INBOX ================= */
+    #mainApp.in-inbox { padding-bottom: 12px; }
+    #mainApp.in-inbox .app-shell { grid-template-columns: 240px minmax(0, 1fr); padding-top: 14px; padding-bottom: 12px; }
+    #mainApp.in-inbox .rail-right { display: none; }
+    #mainApp.in-inbox .chat-fab { display: none; }
+    #mainApp.in-inbox .demo-banner.show { padding: 7px 12px; font-size: 12px; }
+    .inbox-shell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); display: grid; grid-template-columns: 300px minmax(0, 1fr);
+      height: calc(100dvh - var(--nav-h) - 36px); min-height: 460px; max-height: 760px;
+      width: 100%; max-width: 100%; min-width: 0; overflow: hidden;
+    }
+    .main-col:has(.demo-banner.show) .inbox-shell { height: calc(100dvh - var(--nav-h) - 96px); }
+    .inbox-sidebar {
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      min-height: 0; min-width: 0; background: var(--surface);
+    }
+    .inbox-sidebar-head {
+      padding: 14px 14px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .inbox-sidebar-head h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .inbox-sidebar-controls { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--border); }
+    .inbox-filter-pills { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+    .inbox-filter-pills::-webkit-scrollbar { display: none; }
+    .inbox-filter-pill {
+      border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-secondary);
+      border-radius: var(--radius-pill); padding: 4px 11px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .inbox-filter-pill.active { background: var(--green-900); border-color: var(--green-900); color: #fff; }
+    .inbox-thread-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .inbox-thread-row {
+      width: 100%; border: none; background: transparent; text-align: left;
+      display: flex; align-items: center; gap: 11px; padding: 10px 10px; border-radius: 12px;
+      transition: background 0.14s var(--ease); min-width: 0;
+    }
+    .inbox-thread-row:hover { background: var(--surface-hover); }
+    .inbox-thread-row.active { background: var(--green-soft); }
+    .inbox-thread-meta { flex: 1; min-width: 0; }
+    .inbox-thread-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .inbox-thread-top strong { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inbox-thread-top time { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .inbox-thread-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+    .inbox-thread-preview { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inbox-thread-row.unread .inbox-thread-preview { color: var(--text); font-weight: 600; }
+    .inbox-unread-pill {
+      min-width: 19px; height: 19px; padding: 0 6px; border-radius: var(--radius-pill);
+      background: var(--green-600); color: #fff; font-size: 10.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .inbox-kind-tag {
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px;
+      background: var(--surface-subtle); color: var(--text-muted); margin-left: 5px; vertical-align: middle;
+    }
+
+    .inbox-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; max-width: 100%; overflow: hidden; background: var(--bg); }
+    .inbox-pane-head {
+      padding: 11px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; min-width: 0;
+    }
+    .inbox-pane-peer { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .inbox-back-btn { display: none; background: var(--surface-hover); border: 1px solid var(--border); color: var(--text); flex-shrink: 0; }
+    .inbox-pane-peer strong { display: block; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inbox-pane-peer span { display: block; font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inbox-pane-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .inbox-stream {
+      flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+    .date-divider {
+      align-self: center; font-size: 11px; font-weight: 700; color: var(--text-muted);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill);
+      padding: 3px 12px; margin: 4px 0;
+    }
+    .inbox-msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 82%; min-width: 0; }
+    .inbox-msg-row.in { align-self: flex-start; }
+    .inbox-msg-row.out { align-self: flex-end; flex-direction: row-reverse; }
+    .inbox-msg-stack { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
+    .inbox-msg-row.out .inbox-msg-stack { align-items: flex-end; }
+    .inbox-sender-label { font-size: 11px; font-weight: 700; color: var(--accent-text); padding-left: 4px; }
+    .inbox-bubble {
+      padding: 10px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.48;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; box-shadow: var(--shadow-xs); max-width: 100%;
+    }
+    .inbox-msg-row.in .inbox-bubble { border-bottom-left-radius: 5px; }
+    .inbox-msg-row.out .inbox-bubble {
+      background: var(--green-900); border-color: var(--green-900); color: #fff; border-bottom-right-radius: 5px;
+    }
+    .inbox-bubble img, .inbox-bubble video { max-width: min(260px, 100%); width: 100%; border-radius: 10px; margin-top: 6px; }
+    .inbox-bubble audio { width: min(220px, 100%); height: 34px; margin-top: 6px; }
+    .inbox-reply-quote {
+      font-size: 11.5px; padding: 5px 9px; margin-bottom: 5px; border-radius: 8px;
+      background: rgba(12, 65, 36, 0.08); border-left: 3px solid var(--green-600); opacity: 0.92;
+    }
+    .inbox-msg-row.out .inbox-reply-quote { background: rgba(255,255,255,0.16); border-left-color: #a7f3d0; }
+    .inbox-msg-stack .msg-meta { flex-wrap: wrap; max-width: 100%; }
+    .inbox-composer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0; max-width: 100%;
+    }
+    .inbox-composer-row { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+    .inbox-composer-row .icon-btn { flex-shrink: 0; }
+    .inbox-composer-row input {
+      flex: 1; min-width: 0; width: 0; height: 40px; padding: 0 14px; border-radius: var(--radius-pill);
+      border: 1px solid var(--border); background: var(--surface-subtle); font-size: 13.5px; outline: none;
+    }
+    .inbox-composer-row input:focus { border-color: var(--green-600); background: var(--surface); }
+
+    /* ================= GROUP PROFILES ================= */
+    .group-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+    }
+    .group-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .group-cover {
+      height: 88px; position: relative; padding: 10px 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
+      background: linear-gradient(135deg, #0c4124, #22a057);
+    }
+    .group-cover-pill {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill);
+      background: rgba(6, 24, 13, 0.62); color: #f2fbf6; backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .group-card-body { padding: 0 15px 15px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .group-emblem {
+      width: 48px; height: 48px; border-radius: 14px; margin-top: -24px; position: relative; z-index: 2;
+      background: var(--surface); border: 3px solid var(--surface); box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800; color: var(--green-900); background-clip: padding-box;
+    }
+    .group-emblem-inner {
+      width: 100%; height: 100%; border-radius: 11px; background: var(--green-soft);
+      color: var(--accent-text); display: flex; align-items: center; justify-content: center;
+    }
+    .group-emblem.lg { width: 72px; height: 72px; border-radius: 18px; margin-top: -36px; font-size: 24px; border-width: 4px; }
+    .group-emblem.lg .group-emblem-inner { border-radius: 14px; }
+    .group-card-title { font-size: 15.5px; font-weight: 800; line-height: 1.25; cursor: pointer; }
+    .group-card-title:hover { color: var(--accent-text); }
+    .group-card-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.48; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .avatar-stack-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+    .avatar-stack { display: inline-flex; align-items: center; }
+    .avatar-stack .avatar { width: 24px; height: 24px; font-size: 9.5px; border: 2px solid var(--surface); margin-left: -7px; }
+    .avatar-stack .avatar:first-child { margin-left: 0; }
+    .group-card-foot { display: flex; gap: 7px; margin-top: auto; padding-top: 6px; }
+
+    .group-hero-card { padding: 0; overflow: hidden; }
+    .group-hero-cover { height: 148px; position: relative; padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; }
+    .group-hero-content { padding: 0 22px 20px; }
+    .group-hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .group-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 4px; }
+    .group-stats-bar { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-muted); }
+    .group-stats-bar strong { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; margin-right: 4px; }
+    .rule-item { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+    .rule-item:last-child { border-bottom: none; }
+    .rule-num { width: 26px; height: 26px; border-radius: 50%; background: var(--green-soft); color: var(--accent-text); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* ================= COMMUNITY PROFILES ================= */
+    .community-hero { padding: 0; overflow: hidden; }
+    .community-hero-cover {
+      height: 138px; padding: 16px 20px; position: relative;
+      background:
+        radial-gradient(circle at 86% 24%, rgba(167, 243, 208, 0.24), transparent 46%),
+        linear-gradient(135deg, #09351d 0%, #146337 58%, #229959 100%);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .community-hero-body { padding: 0 22px 20px; }
+    .community-hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .community-emblem {
+      width: 68px; height: 68px; border-radius: 18px; margin-top: -34px; position: relative; z-index: 2;
+      background: var(--surface); border: 4px solid var(--surface); box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .community-emblem-inner {
+      width: 100%; height: 100%; border-radius: 14px; background: var(--green-soft);
+      color: var(--accent-text); display: flex; align-items: center; justify-content: center;
+    }
+    .community-stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .community-stats-grid div { background: var(--surface-subtle); border-radius: 10px; padding: 9px 12px; }
+    .community-stats-grid strong { display: block; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .community-stats-grid span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .guidelines-drawer { display: none; padding: 14px 22px 18px; border-top: 1px solid var(--border); background: var(--surface-subtle); }
+    .guidelines-drawer.open { display: block; }
+
+    .space-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding: 2px 18px 6px 2px; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    }
+    .space-strip::-webkit-scrollbar { display: none; }
+    .space-pill-card {
+      flex: 0 0 184px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px 13px; text-align: left;
+      display: flex; flex-direction: column; gap: 7px; cursor: pointer;
+      transition: transform 0.14s var(--ease), border-color 0.14s var(--ease), box-shadow 0.14s var(--ease);
+    }
+    .space-pill-card:hover { transform: translateY(-1px); border-color: var(--border-strong); box-shadow: var(--shadow-xs); }
+    .space-pill-card.active { border-color: var(--green-600); background: var(--green-soft); box-shadow: var(--shadow-xs); }
+    .space-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .space-badge {
+      width: 32px; height: 32px; border-radius: 9px; font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0;
+    }
+    .space-pill-card strong { font-size: 13.5px; font-weight: 800; display: block; line-height: 1.2; }
+    .space-pill-card span.meta { font-size: 11.5px; color: var(--text-muted); }
+
+    .space-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 13px 16px; border-radius: var(--radius-md); background: var(--surface);
+      border: 1px solid var(--border); border-left: 4px solid var(--green-600);
+    }
+    .comm-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .comm-author-row { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
+    .comm-author-meta { min-width: 0; }
+    .comm-author-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .comm-author-line strong { font-size: 14px; font-weight: 800; }
+    .comm-card-actions {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border);
+    }
+    .comm-replies-drawer {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .comm-replies-drawer.open { display: flex; }
+    .comm-reply-item { display: flex; gap: 8px; align-items: flex-start; background: var(--surface-subtle); padding: 8px 11px; border-radius: 10px; font-size: 13px; }
 
     /* Toast stack */
     .toast-stack { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2500; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
@@ -951,7 +1238,7 @@
 
     /* ================= RESPONSIVE ================= */
     @media (max-width: 1120px) {
-      .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
+      .app-shell, #mainApp.in-inbox .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
       .rail-right { display: none; }
       .topbar-inner { grid-template-columns: minmax(180px, 260px) 1fr auto; }
       .nav-tab span.lbl { display: none; }
@@ -962,9 +1249,11 @@
       .auth-showcase { min-height: auto; padding: 28px 24px; }
       .auth-hero-copy { margin: 20px 0; }
       .auth-feature-list { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .inbox-shell { grid-template-columns: 260px minmax(0, 1fr); }
     }
     @media (max-width: 768px) {
-      .app-shell { grid-template-columns: 1fr; padding: 12px 12px calc(var(--bottom-nav-h) + 24px); }
+      .app-shell, #mainApp.in-inbox .app-shell { grid-template-columns: 1fr; padding: 12px 12px calc(var(--bottom-nav-h) + 20px); }
+      #mainApp.in-inbox { padding-bottom: 0; }
       .rail-left { display: none; }
       .top-nav { display: none; }
       .topbar-inner { grid-template-columns: 1fr auto; padding: 0 12px; gap: 10px; }
@@ -973,15 +1262,37 @@
       .bottom-nav { display: block; }
       .chat-fab { bottom: calc(var(--bottom-nav-h) + 12px); right: 12px; padding: 8px; }
       .chat-fab-text { display: none; }
-      .grid-2, .kpi-grid, .bi-split, .studio-grid { grid-template-columns: 1fr; }
+      .grid-2, .kpi-grid, .bi-split, .studio-grid, .about-grid { grid-template-columns: 1fr; }
+      .profile-stats-strip, .community-stats-grid { grid-template-columns: repeat(2, 1fr); }
       .post-actions { grid-template-columns: repeat(4, 1fr); }
       .post-act-btn span { display: none; }
       .toast-stack { bottom: calc(var(--bottom-nav-h) + 14px); }
+      .inbox-shell {
+        grid-template-columns: minmax(0, 1fr);
+        height: calc(100dvh - var(--nav-h) - var(--bottom-nav-h) - 26px);
+        min-height: 360px; max-height: none;
+      }
+      .main-col:has(.demo-banner.show) .inbox-shell {
+        height: calc(100dvh - var(--nav-h) - var(--bottom-nav-h) - 104px);
+      }
+      .inbox-shell .inbox-main { display: none; }
+      .inbox-shell.thread-open .inbox-sidebar { display: none; }
+      .inbox-shell.thread-open .inbox-main { display: flex; }
+      .inbox-back-btn { display: inline-flex; }
+      .inbox-stream { padding: 12px; }
+      .inbox-msg-row { max-width: 92%; }
+      .inbox-composer { padding: 8px 10px; }
+      .inbox-composer-row { gap: 4px; }
+      .inbox-composer-row .icon-btn { width: 32px !important; height: 32px !important; }
+      .inbox-composer-row input { height: 38px; padding: 0 12px; font-size: 13px; }
+      .inbox-composer-row .btn { padding: 0 12px; height: 38px; }
     }
     @media (max-width: 520px) {
       .auth-card { padding: 24px 18px; }
       .form-grid, .auth-feature-list, .share-grid { grid-template-columns: 1fr; }
       .social-row { grid-template-columns: 1fr; }
+      .space-pill-card { flex: 0 0 172px; }
+      .inbox-pane-actions .hide-xs { display: none; }
     }
   </style>
 </head>
@@ -1215,7 +1526,10 @@
     <div class="dropdown" id="usersDrawer" onclick="event.stopPropagation()">
       <div class="dropdown-head">
         <h3>Chats &amp; People</h3>
-        <button type="button" class="icon-btn" style="width:30px;height:30px;" onclick="closeAllDropdowns()" aria-label="Close">&times;</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="btn btn-soft btn-xs" onclick="closeAllDropdowns(); switchView('inbox');">Full Inbox</button>
+          <button type="button" class="icon-btn" style="width:30px;height:30px;" onclick="closeAllDropdowns()" aria-label="Close">&times;</button>
+        </div>
       </div>
       <div style="padding:8px 12px; border-bottom:1px solid var(--border);">
         <input class="input" style="height:36px; border-radius:99px;" id="drawerSearchInput" placeholder="Find someone..." oninput="renderUsersDrawer()" />
@@ -1278,6 +1592,10 @@
             <button type="button" class="side-link active" data-side="feed" onclick="switchView('feed')">
               <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg> News Feed</span>
               <span class="count-pill" id="sideCountPosts">0</span>
+            </button>
+            <button type="button" class="side-link" data-side="inbox" onclick="switchView('inbox')">
+              <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg> Inbox</span>
+              <span class="count-pill" id="sideCountInbox" style="display:none;">0</span>
             </button>
             <button type="button" class="side-link" data-side="saved" onclick="switchView('saved')">
               <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg> Saved Posts</span>
@@ -1444,53 +1762,179 @@
           <div id="friendsPanels" style="display:flex; flex-direction:column; gap:14px;"></div>
         </section>
 
-        <!-- GROUPS -->
-        <section id="view-groups" class="view-section">
-          <div class="card">
-            <div class="view-header">
-              <div>
-                <h2>Groups</h2>
-                <p>Topic-focused communities across engineering, ops, and trades.</p>
+        <!-- INBOX -->
+        <section id="view-inbox" class="view-section">
+          <div class="inbox-shell" id="inboxShell">
+            <aside class="inbox-sidebar" aria-label="Conversations">
+              <div class="inbox-sidebar-head">
+                <h2>Inbox <span class="count-pill" id="inboxUnreadTotal" style="display:none;">0</span></h2>
+                <button type="button" class="btn btn-soft btn-xs" onclick="openInboxThread({ id: 'community', name: 'Community Chat', kind: 'community' })">Public</button>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openCreateGroupModal()">+ New Group</button>
-            </div>
-            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
-              <div class="pill-tabs" id="groupFilterTabs">
-                <button type="button" class="pill-tab active" data-gcat="All" onclick="setGroupCategory('All')">All</button>
-                <button type="button" class="pill-tab" data-gcat="Joined" onclick="setGroupCategory('Joined')">Joined</button>
-                <button type="button" class="pill-tab" data-gcat="Tech & Web" onclick="setGroupCategory('Tech & Web')">Tech &amp; Web</button>
-                <button type="button" class="pill-tab" data-gcat="Trades & Ops" onclick="setGroupCategory('Trades & Ops')">Trades &amp; Ops</button>
-                <button type="button" class="pill-tab" data-gcat="Community" onclick="setGroupCategory('Community')">Community</button>
+              <div class="inbox-sidebar-controls">
+                <input class="input" style="height:36px; border-radius:99px;" id="inboxSearchInput" placeholder="Search conversations..." oninput="renderInboxList()" />
+                <div class="inbox-filter-pills" role="tablist">
+                  <button type="button" class="inbox-filter-pill active" data-ifilter="all" onclick="setInboxFilter('all')">All</button>
+                  <button type="button" class="inbox-filter-pill" data-ifilter="unread" onclick="setInboxFilter('unread')">Unread</button>
+                  <button type="button" class="inbox-filter-pill" data-ifilter="online" onclick="setInboxFilter('online')">Online</button>
+                  <button type="button" class="inbox-filter-pill" data-ifilter="groups" onclick="setInboxFilter('groups')">Groups</button>
+                </div>
               </div>
-              <input class="input" style="max-width:210px; height:36px; border-radius:99px;" id="groupSearchInput" placeholder="Search groups..." oninput="renderGroups()" />
+              <div class="inbox-thread-list" id="inboxThreadList"></div>
+            </aside>
+
+            <div class="inbox-main">
+              <div class="inbox-pane-head">
+                <div class="inbox-pane-peer">
+                  <button type="button" class="icon-btn inbox-back-btn" style="width:34px;height:34px;" onclick="closeInboxMobileThread()" aria-label="Back to conversations">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                  </button>
+                  <div class="presence-wrap">
+                    <div class="avatar sm" id="inboxPeerAvatar">CC</div>
+                    <span class="presence-dot online" id="inboxPeerDot"></span>
+                  </div>
+                  <div style="min-width:0;">
+                    <strong id="inboxPeerName">Community Chat</strong>
+                    <span id="inboxPeerSub">Public room • Active</span>
+                  </div>
+                </div>
+                <div class="inbox-pane-actions">
+                  <button type="button" class="btn btn-soft btn-xs" id="inboxPeerActionBtn" onclick="openActiveInboxEntity()">Info</button>
+                  <button type="button" class="btn btn-outline btn-xs hide-xs" onclick="popOutInboxToDock()" title="Open in floating dock">Pop out</button>
+                </div>
+              </div>
+
+              <div class="inbox-stream" id="inboxMessagesStream"></div>
+              <div class="typing-note" id="inboxTypingNote" style="background:var(--bg);"></div>
+
+              <div class="inbox-composer">
+                <input type="file" id="inboxAttachInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.csv,.zip" hidden onchange="handleInboxFile(event)" />
+                <div class="chat-draft" id="inboxDraftBar" style="border-top:none; border-radius:8px;">
+                  <span id="inboxDraftLabel"></span>
+                  <button type="button" class="btn btn-ghost btn-xs" onclick="clearInboxDraft()">Remove</button>
+                </div>
+                <div class="inbox-composer-row">
+                  <button type="button" class="icon-btn" style="width:36px;height:36px;" onclick="document.getElementById('inboxAttachInput').click()" title="Attach file" aria-label="Attach file">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn" style="width:36px;height:36px;" id="inboxVoiceBtn" onclick="toggleInboxVoiceRecording()" title="Record voice note" aria-label="Record voice note">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn" style="width:36px;height:36px;" onclick="openEmojiPicker('inbox', null, event)" title="Insert emoji" aria-label="Insert emoji">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+                  </button>
+                  <input type="text" id="inboxInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); inboxSend(); }" />
+                  <button type="button" class="btn btn-primary btn-sm" id="inboxSendBtn" onclick="inboxSend()">Send</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="grid-2" id="groupsGrid"></div>
+        </section>
+
+        <!-- GROUPS -->
+        <section id="view-groups" class="view-section">
+          <div id="groupsDirectoryView" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card">
+              <div class="view-header">
+                <div>
+                  <h2>Groups</h2>
+                  <p>Topic-focused communities across engineering, ops, and trades.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openCreateGroupModal()">+ New Group</button>
+              </div>
+              <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
+                <div class="pill-tabs" id="groupFilterTabs">
+                  <button type="button" class="pill-tab active" data-gcat="All" onclick="setGroupCategory('All')">All</button>
+                  <button type="button" class="pill-tab" data-gcat="Joined" onclick="setGroupCategory('Joined')">Joined</button>
+                  <button type="button" class="pill-tab" data-gcat="Tech & Web" onclick="setGroupCategory('Tech & Web')">Tech &amp; Web</button>
+                  <button type="button" class="pill-tab" data-gcat="Trades & Ops" onclick="setGroupCategory('Trades & Ops')">Trades &amp; Ops</button>
+                  <button type="button" class="pill-tab" data-gcat="Community" onclick="setGroupCategory('Community')">Community</button>
+                </div>
+                <input class="input" style="max-width:176px; height:36px; border-radius:99px;" id="groupSearchInput" placeholder="Search groups..." oninput="renderGroups()" />
+              </div>
+            </div>
+            <div class="grid-2" id="groupsGrid"></div>
+          </div>
+          <div id="groupProfileView" style="display:none; flex-direction:column; gap:14px;"></div>
         </section>
 
         <!-- COMMUNITY -->
         <section id="view-community" class="view-section">
-          <div class="card">
-            <div class="view-header">
-              <div>
-                <h2>Community Hub</h2>
-                <p>Share quick wins, questions, and announcements with everyone.</p>
-              </div>
-              <span class="chip ok">Live</span>
+          <div class="card community-hero">
+            <div class="community-hero-cover">
+              <span class="group-cover-pill">Open Community</span>
+              <span class="group-cover-pill" id="commHeroStatus">Live Hub</span>
             </div>
-            <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
-              <textarea class="textarea" id="communityInput" rows="2" placeholder="Post an update or question to the Community Hub..."></textarea>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <select class="select" style="width:auto; height:36px;" id="communityCategory">
-                  <option value="General">General</option>
-                  <option value="Showcase">Showcase</option>
-                  <option value="Question">Question</option>
-                  <option value="Trades">Trades &amp; Ops</option>
-                </select>
-                <button type="button" class="btn btn-primary btn-sm" onclick="postToCommunity()">Share to Hub</button>
+            <div class="community-hero-body">
+              <div class="community-hero-row">
+                <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;">
+                  <div class="community-emblem">
+                    <div class="community-emblem-inner">
+                      <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 000 18M12 3a13 13 0 010 18"/></svg>
+                    </div>
+                  </div>
+                  <div style="padding-bottom:2px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <h2 style="font-size:21px; font-weight:800; letter-spacing:-0.02em;">LeafSocial Community</h2>
+                      <span class="chip ok">Verified</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Calm topic spaces for builders, field trades, designers, and analysts.</p>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; padding-bottom:4px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openInboxThread({ id: 'community', name: 'Community Chat', kind: 'community' })">Community Chat</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleCommunityGuidelines()">Guidelines</button>
+                </div>
+              </div>
+              <div class="community-stats-grid">
+                <div><strong id="commStatMembers">0</strong><span>Members</span></div>
+                <div><strong id="commStatPosts">0</strong><span>Discussions</span></div>
+                <div><strong id="commStatVotes">0</strong><span>Upvotes</span></div>
+                <div><strong id="commStatSpaces">5</strong><span>Spaces</span></div>
+              </div>
+            </div>
+            <div class="guidelines-drawer" id="communityGuidelinesBox">
+              <strong style="font-size:13.5px; display:block; margin-bottom:8px;">Community Guidelines</strong>
+              <div class="rule-item"><span class="rule-num">1</span><div style="font-size:13px; color:var(--text-secondary);"><strong>Lead with respect.</strong> Debate ideas constructively and welcome newcomers across skill levels.</div></div>
+              <div class="rule-item"><span class="rule-num">2</span><div style="font-size:13px; color:var(--text-secondary);"><strong>Share real context.</strong> Include specs, screenshots, or steps so others can help faster.</div></div>
+              <div class="rule-item"><span class="rule-num">3</span><div style="font-size:13px; color:var(--text-secondary);"><strong>Keep spaces focused.</strong> Tag discussions under the matching space so threads stay easy to browse.</div></div>
+              <div class="rule-item"><span class="rule-num">4</span><div style="font-size:13px; color:var(--text-secondary);"><strong>Zero spam or self-promo dumps.</strong> Share projects in Showcase with what you learned.</div></div>
+            </div>
+          </div>
+
+          <div class="space-strip" id="communitySpacesStrip" aria-label="Community spaces"></div>
+
+          <div id="activeSpaceBannerWrap"></div>
+
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <div class="avatar sm" id="commComposerAvatar">LS</div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+                <textarea class="textarea" id="communityInput" rows="2" placeholder="Start a discussion, share a quick win, or ask the community..."></textarea>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <select class="select" style="width:auto; height:36px;" id="communitySpaceSelect" aria-label="Select space"></select>
+                    <select class="select" style="width:auto; height:36px;" id="communityCategory" aria-label="Select category">
+                      <option value="General">General</option>
+                      <option value="Showcase">Showcase</option>
+                      <option value="Question">Question</option>
+                      <option value="Trades & Ops">Trades &amp; Ops</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="postToCommunity()">Post Discussion</button>
+                </div>
               </div>
             </div>
           </div>
+
+          <div class="filter-bar">
+            <div class="pill-tabs" id="communitySortTabs">
+              <button type="button" class="pill-tab active" data-csort="recent" onclick="setCommunitySort('recent')">Recent</button>
+              <button type="button" class="pill-tab" data-csort="top" onclick="setCommunitySort('top')">Top Voted</button>
+              <button type="button" class="pill-tab" data-csort="pinned" onclick="setCommunitySort('pinned')">Pinned</button>
+            </div>
+            <span style="font-size:12px; color:var(--text-muted); font-weight:600;" id="commFilteredCount">0 discussions</span>
+          </div>
+
           <div id="communityPostsList" style="display:flex; flex-direction:column; gap:12px;"></div>
         </section>
 
@@ -1665,30 +2109,65 @@
         <!-- PROFILE EDITOR -->
         <section id="view-profile" class="view-section">
           <div class="card" style="padding:0; overflow:hidden;">
-            <div class="cover-banner" id="profileCoverBox">
-              <button type="button" class="btn btn-sm cover-edit-btn" onclick="document.getElementById('coverFileInput').click()">Change Cover</button>
+            <div class="profile-cover-hero" id="profileCoverBox" style="height:178px;">
+              <span class="profile-cover-badge" id="profileCoverRoleBadge">Member</span>
+              <button type="button" class="btn btn-sm cover-edit-btn" style="z-index:2;" onclick="document.getElementById('coverFileInput').click()">Change Cover</button>
               <input type="file" id="coverFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'cover')" />
             </div>
-            <div class="profile-hero-bar">
-              <div class="avatar-edit-wrap">
-                <div class="avatar xl" id="profileAvatar">LS</div>
-                <button type="button" class="avatar-edit-btn" onclick="document.getElementById('avatarFileInput').click()" aria-label="Change avatar">
-                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
-                </button>
-                <input type="file" id="avatarFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'avatar')" />
+            <div class="profile-sheet-head" style="border-bottom:none; padding-bottom:20px;">
+              <div class="profile-sheet-avatar-row">
+                <div class="avatar-edit-wrap">
+                  <div class="avatar xl" id="profileAvatar" style="border:4px solid var(--surface); box-shadow:var(--shadow-sm);">LS</div>
+                  <button type="button" class="avatar-edit-btn" onclick="document.getElementById('avatarFileInput').click()" aria-label="Change avatar">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
+                  </button>
+                  <input type="file" id="avatarFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'avatar')" />
+                </div>
+                <span class="editor-preview-note">Live Preview</span>
               </div>
-              <div style="padding-bottom:6px; flex:1;">
-                <h2 id="profileName" style="font-size:22px; font-weight:800;">Member</h2>
-                <p id="profileRole" style="font-size:13px; color:var(--text-muted);">Member • LeafSocial</p>
+              <div class="profile-identity">
+                <div class="profile-name-row">
+                  <h2 id="profileName">Member</h2>
+                  <span class="chip" id="profileRoleChip">Member</span>
+                </div>
+                <div class="profile-handle-row">
+                  <span id="profileHandle">@member</span>
+                  <span>•</span>
+                  <span id="profileRole">Member • LeafSocial</span>
+                </div>
+                <p class="profile-bio-lead" id="profileBioPreview"></p>
               </div>
             </div>
           </div>
-          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-            <h3 style="font-size:16px; font-weight:800;">Edit Profile Details</h3>
+
+          <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="view-header">
+              <div>
+                <h3 style="font-size:16px; font-weight:800;">Edit Profile Details</h3>
+                <p style="font-size:12.5px; color:var(--text-muted);">Changes preview above and persist across refreshes.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label>Cover Gradient Theme</label>
+              <div class="swatch-picker" id="profileCoverSwatches">
+                <button type="button" class="cover-swatch active" data-pcover="0" style="background:linear-gradient(135deg,#0c4124,#22a057);" onclick="applyProfileCoverPreset(0)" aria-label="Forest Green"></button>
+                <button type="button" class="cover-swatch" data-pcover="1" style="background:linear-gradient(135deg,#134e4a,#0d9488);" onclick="applyProfileCoverPreset(1)" aria-label="Deep Teal"></button>
+                <button type="button" class="cover-swatch" data-pcover="2" style="background:linear-gradient(135deg,#1e3a2f,#4d7c5f);" onclick="applyProfileCoverPreset(2)" aria-label="Sage Moss"></button>
+                <button type="button" class="cover-swatch" data-pcover="3" style="background:linear-gradient(135deg,#14532d,#65a30d);" onclick="applyProfileCoverPreset(3)" aria-label="Olive Canopy"></button>
+                <button type="button" class="cover-swatch" data-pcover="4" style="background:linear-gradient(135deg,#1e293b,#0f766e);" onclick="applyProfileCoverPreset(4)" aria-label="Slate Pine"></button>
+              </div>
+            </div>
             <div class="form-grid">
-              <div class="field"><label for="editFullName">Full Name</label><input class="input" id="editFullName" /></div>
-              <div class="field"><label for="editLocation">Location</label><input class="input" id="editLocation" placeholder="Lagos, Nigeria" /></div>
-              <div class="field full"><label for="editBio">Bio</label><textarea class="textarea" id="editBio" rows="3" placeholder="Tell the community about yourself..."></textarea></div>
+              <div class="field"><label for="editFullName">Full Name</label><input class="input" id="editFullName" maxlength="60" oninput="updateProfileEditorPreview()" /></div>
+              <div class="field"><label for="editRole">Headline / Role</label><input class="input" id="editRole" placeholder="e.g. Builder &amp; Designer" maxlength="40" oninput="updateProfileEditorPreview()" /></div>
+              <div class="field full"><label for="editLocation">Location</label><input class="input" id="editLocation" placeholder="Lagos, Nigeria" maxlength="60" oninput="updateProfileEditorPreview()" /></div>
+              <div class="field full">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <label for="editBio">Bio</label>
+                  <span class="char-count" id="editBioCount">0/240</span>
+                </div>
+                <textarea class="textarea" id="editBio" rows="3" maxlength="240" placeholder="Tell the community about yourself..." oninput="updateProfileEditorPreview()"></textarea>
+              </div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
               <button type="button" class="btn btn-primary btn-sm" onclick="saveProfileDetails()">Save Changes</button>
@@ -1713,9 +2192,9 @@
         <div class="panel">
           <div class="panel-title">
             <span>Contacts</span>
-            <button type="button" class="btn btn-ghost btn-xs" onclick="toggleDropdown('usersDrawer', event)">See all</button>
+            <button type="button" class="btn btn-ghost btn-xs" onclick="switchView('inbox')">See all</button>
           </div>
-          <div class="contact-row" onclick="openChat({ id: 'community', name: 'Community Chat' })">
+          <div class="contact-row" onclick="openInboxThread({ id: 'community', name: 'Community Chat', kind: 'community' })">
             <div class="contact-left">
               <div class="presence-wrap"><div class="avatar sm">CC</div><span class="presence-dot online"></span></div>
               <div><strong>Community Chat</strong><span>Public room</span></div>
@@ -1821,12 +2300,28 @@
   <div class="modal-backdrop" id="createGroupModal" onclick="if(event.target.id==='createGroupModal') closeModal('createGroupModal')">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head"><h2>Create a Group</h2><button type="button" class="icon-btn" onclick="closeModal('createGroupModal')">&times;</button></div>
-      <form onsubmit="submitNewGroup(event)" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="field"><label for="groupNameInput">Group Name</label><input class="input" id="groupNameInput" placeholder="e.g. Abuja Creators" required /></div>
-        <div class="field"><label for="groupCatInput">Category</label>
-          <select class="select" id="groupCatInput"><option>Tech & Web</option><option>Trades & Ops</option><option>Community</option></select>
+      <form onsubmit="submitNewGroup(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field"><label for="groupNameInput">Group Name</label><input class="input" id="groupNameInput" placeholder="e.g. Abuja Solar Builders" maxlength="60" required /></div>
+        <div class="form-grid">
+          <div class="field"><label for="groupCatInput">Category</label>
+            <select class="select" id="groupCatInput"><option>Tech & Web</option><option>Trades & Ops</option><option>Community</option></select>
+          </div>
+          <div class="field"><label for="groupPrivacyInput">Privacy</label>
+            <select class="select" id="groupPrivacyInput"><option value="Public">Public</option><option value="Private">Private</option></select>
+          </div>
         </div>
-        <div class="field"><label for="groupDescInput">Description</label><textarea class="textarea" id="groupDescInput" rows="3" placeholder="What is this group about?" required></textarea></div>
+        <div class="field">
+          <label>Cover Theme</label>
+          <div class="swatch-picker" id="groupCoverSwatches">
+            <button type="button" class="cover-swatch active" data-theme-idx="0" style="background:linear-gradient(135deg,#0c4124,#22a057);" onclick="selectGroupCoverTheme(0)" aria-label="Forest Green"></button>
+            <button type="button" class="cover-swatch" data-theme-idx="1" style="background:linear-gradient(135deg,#134e4a,#0d9488);" onclick="selectGroupCoverTheme(1)" aria-label="Deep Teal"></button>
+            <button type="button" class="cover-swatch" data-theme-idx="2" style="background:linear-gradient(135deg,#1e3a2f,#4d7c5f);" onclick="selectGroupCoverTheme(2)" aria-label="Sage Moss"></button>
+            <button type="button" class="cover-swatch" data-theme-idx="3" style="background:linear-gradient(135deg,#14532d,#65a30d);" onclick="selectGroupCoverTheme(3)" aria-label="Olive Canopy"></button>
+            <button type="button" class="cover-swatch" data-theme-idx="4" style="background:linear-gradient(135deg,#1e293b,#0f766e);" onclick="selectGroupCoverTheme(4)" aria-label="Slate Pine"></button>
+          </div>
+        </div>
+        <div class="field"><label for="groupDescInput">Description</label><textarea class="textarea" id="groupDescInput" rows="3" placeholder="What is this group about?" maxlength="280" required></textarea></div>
+        <div class="field"><label for="groupRuleInput">First Guideline <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" id="groupRuleInput" placeholder="e.g. Share real schematics and keep feedback constructive." maxlength="140" /></div>
         <button type="submit" class="btn btn-primary btn-block">Create Group</button>
       </form>
     </div>
@@ -1863,29 +2358,54 @@
   <div class="modal-backdrop" id="userProfileModal" onclick="if(event.target.id==='userProfileModal') closeModal('userProfileModal')">
     <div class="modal profile-sheet" role="dialog" aria-modal="true">
       <div class="profile-sheet-top">
-        <strong id="upTopName" style="font-size:15px;">Profile</strong>
+        <strong id="upTopName" style="font-size:15px; font-weight:800;">Profile</strong>
         <button type="button" class="icon-btn" onclick="closeModal('userProfileModal')" aria-label="Close">&times;</button>
       </div>
-      <div class="cover-banner" id="upCover" style="border-radius:0; height:150px;"></div>
-      <div style="padding:0 20px 18px; margin-top:-44px; text-align:center; border-bottom:1px solid var(--border);">
-        <div class="avatar xl" id="upAvatar" style="margin:0 auto 10px;">LS</div>
-        <h2 id="upName" style="font-size:21px; font-weight:800;">Member</h2>
-        <p id="upPresence" style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">Offline</p>
-        <p id="upBioText" style="font-size:13.5px; color:var(--text-secondary); max-width:46ch; margin:8px auto 12px;"></p>
-        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" id="upFriendBtn">Add Friend</button>
-          <button type="button" class="btn btn-soft btn-sm" id="upMessageBtn">Message</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="copyProfileLink()">Share Link</button>
+      <div class="profile-cover-hero" id="upCover">
+        <span class="profile-cover-badge" id="upCoverRoleBadge">Member</span>
+      </div>
+      <div class="profile-sheet-head">
+        <div class="profile-sheet-avatar-row">
+          <div class="presence-wrap">
+            <div class="avatar xl" id="upAvatar" style="border:4px solid var(--surface); box-shadow:var(--shadow-sm);">LS</div>
+            <span class="presence-dot lg" id="upPresenceDot"></span>
+          </div>
+          <div class="profile-sheet-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="upFriendBtn">Add Friend</button>
+            <button type="button" class="btn btn-soft btn-sm" id="upMessageBtn">Message</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyProfileLink()">Share</button>
+          </div>
+        </div>
+        <div class="profile-identity">
+          <div class="profile-name-row">
+            <h2 id="upName">Member</h2>
+            <span class="chip" id="upRoleChip">Member</span>
+          </div>
+          <div class="profile-handle-row">
+            <span id="upHandle">@member</span>
+            <span>•</span>
+            <span class="status-dot-inline" id="upPresence"><i></i>Offline</span>
+            <span id="upLocationWrap" style="display:none;">• <span id="upLocation"></span></span>
+          </div>
+          <p class="profile-bio-lead" id="upBioText"></p>
+        </div>
+        <div class="profile-stats-strip">
+          <button type="button" class="profile-stat-btn" onclick="switchUserProfileTab('posts')"><strong id="upStatPosts">0</strong><span>Posts</span></button>
+          <button type="button" class="profile-stat-btn" onclick="switchUserProfileTab('friends')"><strong id="upStatFriends">0</strong><span>Friends</span></button>
+          <button type="button" class="profile-stat-btn" onclick="switchUserProfileTab('photos')"><strong id="upStatPhotos">0</strong><span>Photos</span></button>
+          <button type="button" class="profile-stat-btn" onclick="switchUserProfileTab('videos')"><strong id="upStatVideos">0</strong><span>Videos</span></button>
         </div>
       </div>
-      <div style="padding:12px 18px 0;">
-        <div class="pill-tabs">
+      <div style="padding:12px 20px 0;">
+        <div class="pill-tabs" style="overflow-x:auto;">
           <button type="button" class="pill-tab active" data-up-tab="posts" onclick="switchUserProfileTab('posts')">Posts</button>
+          <button type="button" class="pill-tab" data-up-tab="about" onclick="switchUserProfileTab('about')">About</button>
           <button type="button" class="pill-tab" data-up-tab="photos" onclick="switchUserProfileTab('photos')">Photos</button>
           <button type="button" class="pill-tab" data-up-tab="videos" onclick="switchUserProfileTab('videos')">Videos</button>
+          <button type="button" class="pill-tab" data-up-tab="friends" onclick="switchUserProfileTab('friends')">Friends</button>
         </div>
       </div>
-      <div id="upBody" style="padding:14px 18px 22px;"></div>
+      <div id="upBody" style="padding:14px 20px 24px;"></div>
     </div>
   </div>
 
@@ -1998,6 +2518,23 @@
     let supportsRecipientIdColumn = true;
     let activeProfileUserId = null;
     let activeProfileTab = 'posts';
+    let inboxThreads = {};
+    let activeInboxPeer = { id: 'community', name: 'Community Chat', kind: 'community', groupId: null };
+    let inboxFilter = 'all';
+    let inboxDraftMedia = null;
+    let inboxReplyTo = null;
+    let inboxRecorder = null;
+    let inboxChunks = [];
+    let inboxVoiceTimer = null;
+    let inboxVoiceSecs = 0;
+    let groupPostsMap = {};
+    let activeGroupId = null;
+    let activeGroupTab = 'feed';
+    let selectedGroupCoverTheme = 0;
+    let activeCommunitySpace = 'all';
+    let communitySort = 'recent';
+    let followedSpaces = new Set(['general', 'builders']);
+    let openReplyDrawers = new Set();
     let activeSharePost = null;
     let draftMedia = null;
     let draftMood = '';
@@ -2020,7 +2557,7 @@
     let isLoggingOut = false;
 
     // ================= UTILITIES =================
-    const getInitials = n => (String(n || 'LS').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS');
+    const getInitials = n => (String(n || 'LS').split(/\s+/).map(w => w.replace(/[^a-zA-Z0-9]/g, '')).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LS');
     const escapeHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const safeUrl = u => {
       if (!u) return '';
@@ -2302,27 +2839,28 @@
     }
 
     async function fetchOrCreateProfile(authUser, fallbackName, fallbackRole, fallbackLoc) {
+      const extras = readJson(`leafsocial-profile-extra:${authUser.id}`, {})[authUser.id] || {};
       try {
         const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
-        const metaLoc = authUser.user_metadata?.location || fallbackLoc || '';
+        const metaLoc = extras.location || authUser.user_metadata?.location || fallbackLoc || '';
         if (data) {
           return {
-            id: data.id, name: data.full_name || 'Member', role: data.role || 'Member',
+            id: data.id, name: data.full_name || 'Member', role: extras.role || data.role || 'Member',
             bio: data.bio || '', location: metaLoc, avatar_url: data.avatar_url || null,
-            cover_url: data.cover_url || null, email: authUser.email
+            cover_url: data.cover_url || null, coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email
           };
         }
         const full_name = fallbackName || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Member';
-        const role = fallbackRole || authUser.user_metadata?.role || 'Member';
+        const role = extras.role || fallbackRole || authUser.user_metadata?.role || 'Member';
         try { await sb.from('profiles').upsert({ id: authUser.id, full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '' }); } catch (_) {}
-        return { id: authUser.id, name: full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '', location: metaLoc, avatar_url: null, cover_url: null, email: authUser.email };
+        return { id: authUser.id, name: full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '', location: metaLoc, avatar_url: null, cover_url: null, coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email };
       } catch (_) {
         return {
           id: authUser.id,
           name: fallbackName || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Member',
-          role: fallbackRole || 'Member',
+          role: extras.role || fallbackRole || 'Member',
           bio: fallbackLoc ? `Lives in ${fallbackLoc}` : '',
-          location: fallbackLoc || '', avatar_url: null, cover_url: null, email: authUser.email
+          location: extras.location || fallbackLoc || '', avatar_url: null, cover_url: null, coverTheme: 0, email: authUser.email
         };
       }
     }
@@ -2338,7 +2876,8 @@
         bio: 'Designing calm digital spaces, solar analytics, and community tools in Lagos.',
         location: 'Festac Town, Lagos',
         avatar_url: null,
-        cover_url: null
+        cover_url: null,
+        coverTheme: 0
       });
       await showMainApp(demoProfile);
       showToast('Demo workspace loaded!');
@@ -2346,10 +2885,10 @@
 
     function seedDemoDataIfEmpty() {
       liveProfiles = [
-        { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, bio: currentUser.bio, last_seen: new Date().toISOString() },
-        { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', bio: 'Systems thinker & coffee fan.', last_seen: new Date().toISOString() },
-        { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', bio: 'Sizing inverters & hybrid grids across Lagos.', last_seen: new Date(Date.now() - 180000).toISOString() },
-        { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', bio: 'DAX, semantic models & data storytelling.', last_seen: new Date().toISOString() }
+        { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, coverTheme: currentUser.coverTheme || 0, last_seen: new Date().toISOString() },
+        { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', location: 'Lekki, Lagos', bio: 'Systems thinker, typography nerd & coffee fan. Building calm interfaces.', coverTheme: 2, last_seen: new Date().toISOString() },
+        { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', location: 'Ikeja, Lagos', bio: 'Sizing inverters, lithium storage & hybrid grids across Nigeria.', coverTheme: 1, last_seen: new Date(Date.now() - 180000).toISOString() },
+        { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', location: 'Abuja, FCT', bio: 'DAX, semantic models & clear executive data storytelling.', coverTheme: 4, last_seen: new Date().toISOString() }
       ];
       onlineUserIds = new Set(['demo-user', 'demo-ada', 'demo-chidi']);
       friendshipMap = { 'demo-ada': { status: 'accepted', requesterId: 'demo-user' }, 'demo-tunde': { status: 'pending', requesterId: 'demo-tunde' } };
@@ -2364,7 +2903,7 @@
             id: 'demo-p1', author_id: 'demo-user', author: currentUser.name, initials: getInitials(currentUser.name),
             created_at_iso: new Date(Date.now() - 12 * 60000).toISOString(),
             title: 'Welcome to the new LeafSocial',
-            raw_body: 'Posts now stay saved across refreshes until you explicitly choose to delete them. Try creating a poll, recording a voice note, saving a post, or toggling Dark Mode! #LeafSocial #Design #Builders',
+            raw_body: 'Posts now stay saved across refreshes until you explicitly choose to delete them. Try creating a poll, exploring the new split-pane Inbox, or toggling Dark Mode! #LeafSocial #Design #Builders',
             edited_at: null, media_url: null, media_type: null, media_name: null,
             reactions: { like: 14, love: 6, care: 2, haha: 0, wow: 3, sad: 0, angry: 0 }, userReaction: 'like',
             comments: [{ id: 'c1', author_id: 'demo-ada', author: 'Adaeze Okafor', body: 'This feels so much cleaner and calmer!' }],
@@ -2399,20 +2938,88 @@
       }
       if (!communityPosts.length) {
         communityPosts = [
-          { id: 'demo-comm-1', author_id: 'demo-ada', author: 'Adaeze Okafor', category: 'Showcase', body: 'Drop your favorite UI improvement or workflow shortcut below!', created_at: new Date(Date.now() - 3600000).toISOString(), likes: 5, liked: false, _localOnly: true }
+          {
+            id: 'demo-comm-1', author_id: 'demo-ada', author: 'Adaeze Okafor', space: 'builders', category: 'Showcase', pinned: true,
+            body: 'Just rolled out the redesigned profile sheets, split-pane Inbox, and topic spaces! Drop your favorite UI detail or shortcut below. #Design',
+            created_at: new Date(Date.now() - 28 * 60000).toISOString(), likes: 12, liked: false,
+            replies: [{ id: 'cr-1', author_id: 'demo-chidi', author: 'Chidi Nwosu', body: 'The split-pane Inbox feels super crisp on desktop and mobile.', created_at: new Date(Date.now() - 18 * 60000).toISOString() }],
+            _localOnly: true
+          },
+          {
+            id: 'demo-comm-2', author_id: 'demo-tunde', author: 'Tunde Balogun', space: 'solar', category: 'Trades & Ops', pinned: false,
+            body: 'Quick question for #SolarLagos crews: which 48V LiFePO4 BMS brands have given you the fewest cold-start hiccups this quarter?',
+            created_at: new Date(Date.now() - 2.5 * 3600000).toISOString(), likes: 7, liked: false, replies: [], _localOnly: true
+          },
+          {
+            id: 'demo-comm-3', author_id: 'demo-chidi', author: 'Chidi Nwosu', space: 'data', category: 'General', pinned: false,
+            body: 'Sharing a clean RLS pattern: mask unit margin columns via OLS for field roles while letting ops leads keep shipment KPIs visible. #PowerBI',
+            created_at: new Date(Date.now() - 6 * 3600000).toISOString(), likes: 9, liked: false, replies: [], _localOnly: true
+          },
+          {
+            id: 'demo-comm-4', author_id: 'demo-user', author: currentUser.name, space: 'announcements', category: 'General', pinned: false,
+            body: 'Reminder: all posts, group discussions, replies, and demo inbox messages stay cached per user across browser refreshes until deleted.',
+            created_at: new Date(Date.now() - 20 * 3600000).toISOString(), likes: 15, liked: true, replies: [], _localOnly: true
+          }
         ];
         saveCommunityLocal();
       }
-      if (!chatMessagesCache.length) {
-        chatMessagesCache = [
-          { id: 'dm-1', sender_id: 'demo-ada', body: 'Hey! Love the redesigned LeafSocial workspace.', created_at: new Date(Date.now() - 600000).toISOString(), read_at: new Date().toISOString() },
-          { id: 'dm-2', sender_id: 'demo-user', body: 'Thanks! And posts finally stay put after refresh.', created_at: new Date(Date.now() - 300000).toISOString(), delivered_at: new Date().toISOString() }
-        ];
+      if (!Object.keys(groupPostsMap).length) {
+        groupPostsMap = {
+          'g-1': [
+            {
+              id: 'gp-seed-1', author_id: 'demo-user', author: currentUser.name, pinned: true,
+              body: 'Welcome to LeafSocial Builders! Use this space for architecture reviews, UI polish notes, and #Supabase schema tips.',
+              created_at: new Date(Date.now() - 4 * 3600000).toISOString(), likes: 8, liked: false,
+              replies: [{ id: 'gr-seed-1', author_id: 'demo-ada', author: 'Adaeze Okafor', body: 'Happy to review any responsive grid or spacing tweaks here!', created_at: new Date(Date.now() - 3 * 3600000).toISOString() }]
+            }
+          ],
+          'g-2': [
+            {
+              id: 'gp-seed-2', author_id: 'demo-tunde', author: 'Tunde Balogun', pinned: true,
+              body: 'Commissioning checklist reminder for #SolarLagos installs: verify earth continuity, torque battery lugs, and snap thermal photos of the breaker panel.',
+              created_at: new Date(Date.now() - 5 * 3600000).toISOString(), likes: 11, liked: false, replies: []
+            }
+          ]
+        };
+        saveGroupPostsLocal();
+      }
+      if (!Object.keys(inboxThreads).length) {
+        inboxThreads = {
+          'demo-ada': {
+            unread: 1,
+            messages: [
+              { id: 'dm-a1', sender_id: 'demo-ada', sender_name: 'Adaeze Okafor', body: 'Hey! Love the redesigned LeafSocial workspace.', created_at: new Date(Date.now() - 18 * 60000).toISOString(), read_at: new Date().toISOString() },
+              { id: 'dm-a2', sender_id: currentUser.id, sender_name: currentUser.name, body: 'Thanks! And posts finally stay put after refresh.', created_at: new Date(Date.now() - 14 * 60000).toISOString(), read_at: new Date().toISOString() },
+              { id: 'dm-a3', sender_id: 'demo-ada', sender_name: 'Adaeze Okafor', body: 'Check out the new Group Profile tabs when you get a minute — super clean!', created_at: new Date(Date.now() - 4 * 60000).toISOString(), delivered_at: new Date().toISOString() }
+            ]
+          },
+          'community': {
+            unread: 0,
+            messages: [
+              { id: 'dm-c1', sender_id: 'demo-chidi', sender_name: 'Chidi Nwosu', body: 'Morning everyone! Pushed the updated Power BI overview metrics.', created_at: new Date(Date.now() - 45 * 60000).toISOString() },
+              { id: 'dm-c2', sender_id: 'demo-tunde', sender_name: 'Tunde Balogun', body: 'Nice one Chidi — solar uptime looks solid this week.', created_at: new Date(Date.now() - 32 * 60000).toISOString() }
+            ]
+          },
+          'group:g-1': {
+            unread: 0,
+            messages: [
+              { id: 'dm-g1', sender_id: 'demo-ada', sender_name: 'Adaeze Okafor', body: 'Cover gradient swatches are live in the Create Group modal.', created_at: new Date(Date.now() - 2 * 3600000).toISOString() }
+            ]
+          },
+          'demo-tunde': {
+            unread: 0,
+            messages: [
+              { id: 'dm-t1', sender_id: 'demo-tunde', sender_name: 'Tunde Balogun', body: 'Sent you the inverter load sheet for Festac site #14.', created_at: new Date(Date.now() - 26 * 3600000).toISOString(), read_at: new Date().toISOString() }
+            ]
+          },
+          'demo-chidi': { unread: 0, messages: [] }
+        };
+        saveInboxThreadsLocal();
       }
       if (!notifications.length) {
         notifications = [
-          { id: 'n1', text: 'Tunde Balogun sent you a friend request.', time: '10m ago', unread: true, action: () => switchView('friends') },
-          { id: 'n2', text: 'Adaeze Okafor commented on your pinned post.', time: '25m ago', unread: true, action: () => switchView('feed') },
+          { id: 'n1', text: 'Adaeze Okafor sent you a new message in Inbox.', time: '4m ago', unread: true, action: () => switchView('inbox') },
+          { id: 'n2', text: 'Tunde Balogun sent you a friend request.', time: '10m ago', unread: true, action: () => switchView('friends') },
           { id: 'n3', text: 'LeafSocial Shield: local persistence enabled.', time: '1h ago', unread: false, action: () => switchView('shield') }
         ];
       }
@@ -2427,20 +3034,16 @@
       currentUser = user;
       const initials = getInitials(user.name);
       const avatarHtml = safeUrl(user.avatar_url) ? `<img src="${escapeHtml(safeUrl(user.avatar_url))}" alt="${escapeHtml(user.name)}" />` : initials;
-      ['navAvatar', 'sideAvatar', 'composerAvatar', 'profileAvatar'].forEach(id => {
+      ['navAvatar', 'sideAvatar', 'composerAvatar', 'profileAvatar', 'commComposerAvatar'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = avatarHtml;
       });
       document.getElementById('navUserShort').textContent = (user.name || 'Member').split(' ')[0];
       document.getElementById('sideName').textContent = user.name || 'Member';
       document.getElementById('sideRole').textContent = user.role || 'LeafSocial Member';
-      document.getElementById('profileName').textContent = user.name || 'Member';
-      document.getElementById('profileRole').textContent = `${user.role || 'Member'}${user.location ? ' • ' + user.location : ''}`;
       const coverBox = document.getElementById('profileCoverBox');
-      if (coverBox) coverBox.style.backgroundImage = safeUrl(user.cover_url) ? `url('${safeUrl(user.cover_url)}')` : 'linear-gradient(135deg, #0c4124, #22a057)';
-      document.getElementById('editFullName').value = user.name || '';
-      document.getElementById('editLocation').value = user.location || '';
-      document.getElementById('editBio').value = user.bio || '';
+      if (coverBox) coverBox.style.backgroundImage = getUserCoverStyle(user);
+      syncProfileEditorFields();
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
@@ -2451,6 +3054,9 @@
       posts = sortPosts(loadPostsLocal());
       communityPosts = loadCommunityLocal();
       groupsData = loadGroupsLocal();
+      groupPostsMap = loadGroupPostsLocal();
+      followedSpaces = loadFollowedSpaces();
+      inboxThreads = loadInboxThreadsLocal();
       studioDrafts = loadDraftsLocal();
       notifications = readJson(userKey('leafsocial-notifs'), []);
       const savedShield = readJson(userKey('leafsocial-shield'), null);
@@ -2466,7 +3072,7 @@
       // Render skeleton briefly only when nothing cached
       if (!posts.length) renderFeedSkeleton();
       else renderPosts();
-      renderCommunity(); renderGroups(); renderDrafts(); renderNotifications();
+      renderCommunity(); renderGroups(); renderDrafts(); renderNotifications(); renderInboxList();
 
       requestNotificationPermission();
       await safeStep('loadProfilesAndStories', loadProfilesAndStories);
@@ -2491,6 +3097,9 @@
       renderBiSuite();
       renderUsersDrawer();
       renderRightContacts();
+      renderInboxList();
+      updateInboxHeader();
+      renderInboxMessages();
       renderTrendingTags();
       renderNotifications();
       updateSidebarStats();
@@ -2523,9 +3132,14 @@
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
       document.querySelectorAll('.side-link').forEach(s => s.classList.toggle('active', s.dataset.side === view));
       document.querySelectorAll('[data-bnav]').forEach(b => b.classList.toggle('active', b.dataset.bnav === view));
+      document.getElementById('mainApp')?.classList.toggle('in-inbox', view === 'inbox');
       if (view === 'saved') renderSavedView();
       if (view === 'powerbi') renderBiSuite();
       if (view === 'friends') renderFriends();
+      if (view === 'inbox') { updateInboxHeader(); renderInboxList(); renderInboxMessages(); }
+      if (view === 'profile') syncProfileEditorFields();
+      if (view === 'groups') renderGroups();
+      if (view === 'community') renderCommunity();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function toggleDropdown(id, e) {
@@ -2594,7 +3208,7 @@
       }
       if (matchedGroups.length) {
         html += `<div class="search-group-label">Groups</div>` + matchedGroups.map(g =>
-          `<button type="button" class="search-row" onclick="switchView('groups'); closeAllDropdowns();"><strong>${escapeHtml(g.name)}</strong></button>`
+          `<button type="button" class="search-row" onclick="switchView('groups'); openGroupProfile('${escapeHtml(g.id)}'); closeAllDropdowns();"><strong>${escapeHtml(g.name)}</strong></button>`
         ).join('');
       }
       box.innerHTML = html;
@@ -2644,6 +3258,11 @@
       posts = [];
       communityPosts = [];
       chatMessagesCache = [];
+      inboxThreads = {};
+      groupPostsMap = {};
+      activeGroupId = null;
+      activeCommunitySpace = 'all';
+      openReplyDrawers = new Set();
       unreadMessageCount = 0;
       onlineUserIds = new Set();
       activeTagFilter = '';
@@ -2655,6 +3274,7 @@
       closeStory();
       closeLightbox();
       document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      document.getElementById('mainApp')?.classList.remove('in-inbox');
       document.getElementById('authScreen').style.display = 'flex';
       document.getElementById('mainApp').style.display = 'none';
       setAuthMode('signin');
@@ -2713,7 +3333,8 @@
       if (activeChatPeer.id !== 'community') {
         setText('chatPresenceSub', isPeerOnline(activeChatPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeChatPeer.id]));
       }
-      renderUsersDrawer(); renderRightContacts();
+      renderUsersDrawer(); renderRightContacts(); renderInboxList();
+      if (document.getElementById('view-inbox')?.classList.contains('active')) updateInboxHeader();
     }
     async function setupRealtimePresence() {
       if (!sb || !currentUser?.id || isDemoMode) return;
@@ -2765,10 +3386,18 @@
           const row = payload.new || payload.old;
           if (!row || !currentUser?.id) return;
           if (payload.eventType === 'INSERT' && row.recipient_id === currentUser.id && row.sender_id !== currentUser.id) {
-            unreadMessageCount += 1; updateUnreadBadge();
-            pushNotification(`New message from ${row.recipient_name || 'a member'}`);
+            const isViewingSender = document.getElementById('view-inbox')?.classList.contains('active') && activeInboxPeer.id === row.sender_id;
+            if (!isViewingSender) {
+              const t = ensureInboxThread(row.sender_id);
+              t.unread = (t.unread || 0) + 1;
+              saveInboxThreadsLocal();
+              updateUnreadBadge();
+              pushNotification(`New message from ${resolveSenderName(row.sender_id, 'a member')}`);
+            }
           }
           if (document.getElementById('chatPopup').classList.contains('open')) await loadChatMessages();
+          if (document.getElementById('view-inbox')?.classList.contains('active')) await loadInboxMessages();
+          renderInboxList();
         }).subscribe();
     }
 
@@ -3404,8 +4033,12 @@
         const inp = document.getElementById('comment-' + emojiCtx.targetId); if (inp) { inp.value += val; inp.focus(); }
       } else if (emojiCtx.mode === 'msg') {
         reactToMessage(emojiCtx.targetId, val);
+      } else if (emojiCtx.mode === 'inboxMsg') {
+        reactToInboxMessage(emojiCtx.targetId, val);
       } else if (emojiCtx.mode === 'chat') {
         const ci = document.getElementById('chatInput'); if (ci) { ci.value += (kind === 'mood' ? `Feeling ${val} ` : val); ci.focus(); }
+      } else if (emojiCtx.mode === 'inbox') {
+        const ii = document.getElementById('inboxInput'); if (ii) { ii.value += (kind === 'mood' ? `Feeling ${val} ` : val); ii.focus(); }
       }
       document.getElementById('emojiPopover').classList.remove('open');
     }
@@ -3518,28 +4151,70 @@
     }
 
     // ================= PUBLIC PROFILE SHEET & EDITOR =================
+    function deriveHandle(name, id) {
+      const slug = String(name || id || 'member').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 28);
+      return '@' + (slug || 'member');
+    }
+    function getProfileExtrasMap() { return readJson(userKey('leafsocial-profile-extra'), {}); }
+    function saveProfileExtra(uid, patch) {
+      const map = getProfileExtrasMap();
+      map[uid] = { ...(map[uid] || {}), ...patch };
+      writeJson(userKey('leafsocial-profile-extra'), map);
+    }
+    function getUserCoverStyle(p) {
+      const img = safeUrl(p?.cover_url);
+      if (img) return `url('${img}')`;
+      const idx = Number.isInteger(p?.coverTheme) ? p.coverTheme : 0;
+      return COVER_THEMES[idx % COVER_THEMES.length] || COVER_THEMES[0];
+    }
     function openUserProfile(userId) {
       const targetId = userId || currentUser?.id;
       const isSelf = targetId === currentUser?.id;
-      const p = isSelf
-        ? { id: currentUser.id, full_name: currentUser.name, bio: currentUser.bio, role: currentUser.role, avatar_url: currentUser.avatar_url, cover_url: currentUser.cover_url }
+      const extras = getProfileExtrasMap()[targetId] || {};
+      const base = isSelf
+        ? { id: currentUser.id, full_name: currentUser.name, bio: currentUser.bio, role: currentUser.role, location: currentUser.location, avatar_url: currentUser.avatar_url, cover_url: currentUser.cover_url, coverTheme: currentUser.coverTheme || 0 }
         : liveProfiles.find(x => x.id === targetId);
-      if (!p) return showToast('Profile not found.', true);
+      if (!base) return showToast('Profile not found.', true);
+      const p = { ...base, ...extras, full_name: base.full_name || 'Member' };
       activeProfileUserId = targetId; activeProfileTab = 'posts';
-      setText('upTopName', p.full_name || 'Member');
-      setText('upName', p.full_name || 'Member');
+
+      const userPosts = posts.filter(x => x.author_id === targetId);
+      const photoCount = userPosts.filter(x => x.media_url && (x.media_type === 'photo' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(x.media_url))).length;
+      const videoCount = userPosts.filter(x => x.media_url && x.media_type === 'video').length;
+      const friendCount = isSelf
+        ? Object.values(friendshipMap).filter(r => r.status === 'accepted').length
+        : Math.max(1, liveProfiles.filter(x => x.id !== targetId).length - 1);
+      const online = isPeerOnline(targetId);
+
+      setText('upTopName', p.full_name);
+      setText('upName', p.full_name);
+      setText('upRoleChip', p.role || 'Member');
+      setText('upCoverRoleBadge', isSelf ? 'Your Profile' : 'Public Profile');
+      setText('upHandle', deriveHandle(p.full_name, targetId));
       setText('upBioText', p.bio || 'No bio added yet.');
-      setText('upPresence', isPeerOnline(targetId) ? 'Online now' : formatLastSeen(lastSeenMap[targetId]));
-      document.getElementById('upCover').style.backgroundImage = safeUrl(p.cover_url) ? `url('${safeUrl(p.cover_url)}')` : 'linear-gradient(135deg, #0c4124, #22a057)';
+      const presEl = document.getElementById('upPresence');
+      if (presEl) {
+        presEl.classList.toggle('online', online);
+        presEl.innerHTML = `<i></i>${escapeHtml(online ? 'Online now' : formatLastSeen(lastSeenMap[targetId]))}`;
+      }
+      document.getElementById('upPresenceDot')?.classList.toggle('online', online);
+      const locWrap = document.getElementById('upLocationWrap');
+      if (locWrap) locWrap.style.display = p.location ? 'inline' : 'none';
+      setText('upLocation', p.location || '');
+      setText('upStatPosts', userPosts.length);
+      setText('upStatFriends', friendCount);
+      setText('upStatPhotos', photoCount);
+      setText('upStatVideos', videoCount);
+      document.getElementById('upCover').style.backgroundImage = getUserCoverStyle(p);
       document.getElementById('upAvatar').innerHTML = safeUrl(p.avatar_url) ? `<img src="${escapeHtml(safeUrl(p.avatar_url))}" alt="${escapeHtml(p.full_name)}" />` : getInitials(p.full_name);
 
       const fBtn = document.getElementById('upFriendBtn'), mBtn = document.getElementById('upMessageBtn');
       if (isSelf) {
-        fBtn.textContent = 'Add Story'; fBtn.onclick = () => { closeModal('userProfileModal'); openModal('createStoryModal'); };
-        mBtn.textContent = 'Edit Profile'; mBtn.onclick = () => { closeModal('userProfileModal'); switchView('profile'); };
+        fBtn.textContent = 'Edit Profile'; fBtn.onclick = () => { closeModal('userProfileModal'); switchView('profile'); };
+        mBtn.textContent = 'Add Story'; mBtn.onclick = () => { closeModal('userProfileModal'); openModal('createStoryModal'); };
       } else {
         const st = getFriendState(targetId);
-        fBtn.textContent = st === 'friends' ? 'Friends' : (st === 'pending_sent' ? 'Request Sent' : (st === 'pending_received' ? 'Accept Request' : 'Add Friend'));
+        fBtn.textContent = st === 'friends' ? 'Friends ✓' : (st === 'pending_sent' ? 'Request Sent' : (st === 'pending_received' ? 'Accept Request' : 'Add Friend'));
         fBtn.onclick = async () => {
           if (st === 'friends') await removeFriend(targetId);
           else if (st === 'pending_sent') await cancelFriendRequest(targetId);
@@ -3547,9 +4222,10 @@
           else await addSuggestedFriend(targetId);
           openUserProfile(targetId);
         };
-        mBtn.textContent = 'Message'; mBtn.onclick = () => { closeModal('userProfileModal'); openChat({ id: targetId, name: p.full_name || 'Member' }); };
+        mBtn.textContent = 'Message'; mBtn.onclick = () => { closeModal('userProfileModal'); openInboxThread({ id: targetId, name: p.full_name, kind: 'dm' }); };
       }
-      renderUserProfileBody();
+      document.querySelectorAll('[data-up-tab]').forEach(b => b.classList.toggle('active', b.dataset.upTab === 'posts'));
+      renderUserProfileBody(p);
       openModal('userProfileModal');
     }
     function switchUserProfileTab(tab) {
@@ -3557,23 +4233,100 @@
       document.querySelectorAll('[data-up-tab]').forEach(b => b.classList.toggle('active', b.dataset.upTab === tab));
       renderUserProfileBody();
     }
-    function renderUserProfileBody() {
-      const box = document.getElementById('upBody');
-      const userPosts = posts.filter(p => p.author_id === activeProfileUserId);
+    function renderUserProfileBody(prefetchedProfile) {
+      const box = document.getElementById('upBody'); if (!box) return;
+      const isSelf = activeProfileUserId === currentUser?.id;
+      const extras = getProfileExtrasMap()[activeProfileUserId] || {};
+      const base = prefetchedProfile || (isSelf
+        ? { id: currentUser.id, full_name: currentUser.name, bio: currentUser.bio, role: currentUser.role, location: currentUser.location }
+        : liveProfiles.find(x => x.id === activeProfileUserId) || {});
+      const p = { ...base, ...extras };
+      const userPosts = posts.filter(x => x.author_id === activeProfileUserId);
+
       if (activeProfileTab === 'photos') {
-        const imgs = userPosts.filter(p => p.media_url && (p.media_type === 'photo' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(p.media_url))).map(p => safeUrl(p.media_url)).filter(Boolean);
-        box.innerHTML = imgs.length ? `<div class="photos-grid">${imgs.map(u => `<img src="${escapeHtml(u)}" onclick="openLightbox('${escapeHtml(u)}')" alt="Photo" />`).join('')}</div>` : '<p style="font-size:13px; color:var(--text-muted);">No photos yet.</p>';
+        const imgs = userPosts.filter(x => x.media_url && (x.media_type === 'photo' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(x.media_url))).map(x => safeUrl(x.media_url)).filter(Boolean);
+        box.innerHTML = imgs.length ? `<div class="photos-grid">${imgs.map(u => `<img src="${escapeHtml(u)}" onclick="openLightbox('${escapeHtml(u)}')" alt="Photo" />`).join('')}</div>` : '<div class="empty-state" style="padding:26px 12px;"><h3>No photos yet</h3><p>Photos shared on the feed will appear here.</p></div>';
       } else if (activeProfileTab === 'videos') {
-        const vids = userPosts.filter(p => p.media_url && p.media_type === 'video');
-        box.innerHTML = vids.length ? vids.map(v => `<div class="post-media"><video src="${escapeHtml(safeUrl(v.media_url))}" controls playsinline></video></div>`).join('') : '<p style="font-size:13px; color:var(--text-muted);">No videos yet.</p>';
+        const vids = userPosts.filter(x => x.media_url && x.media_type === 'video');
+        box.innerHTML = vids.length ? vids.map(v => `<div class="post-media" style="margin-bottom:10px;"><video src="${escapeHtml(safeUrl(v.media_url))}" controls playsinline></video></div>`).join('') : '<div class="empty-state" style="padding:26px 12px;"><h3>No videos yet</h3><p>Videos posted by this member will show up here.</p></div>';
+      } else if (activeProfileTab === 'about') {
+        const tags = [...new Set(userPosts.flatMap(x => (x.raw_body || '').match(/#[a-zA-Z0-9_]{2,32}/g) || []))].slice(0, 6);
+        box.innerHTML = `<div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="about-grid">
+            <div class="about-tile"><span>Role / Headline</span><strong>${escapeHtml(p.role || 'Member')}</strong></div>
+            <div class="about-tile"><span>Location</span><strong>${escapeHtml(p.location || 'LeafSocial Community')}</strong></div>
+            <div class="about-tile"><span>Handle</span><strong>${escapeHtml(deriveHandle(p.full_name, activeProfileUserId))}</strong></div>
+            <div class="about-tile"><span>Status</span><strong>${isPeerOnline(activeProfileUserId) ? 'Online now' : formatLastSeen(lastSeenMap[activeProfileUserId])}</strong></div>
+          </div>
+          <div class="about-tile"><span>Bio</span><p style="font-size:13.5px; color:var(--text-secondary); margin-top:4px; line-height:1.55;">${escapeHtml(p.bio || 'No bio added yet.')}</p></div>
+          ${tags.length ? `<div><span style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">Recent Topics</span><div class="tag-cloud">${tags.map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div></div>` : ''}
+        </div>`;
+      } else if (activeProfileTab === 'friends') {
+        const friends = liveProfiles.filter(x => x.id !== activeProfileUserId && (!isSelf || friendshipMap[x.id]?.status === 'accepted'));
+        box.innerHTML = friends.length ? `<div class="grid-2">${friends.map(f => {
+          const n = f.full_name || 'Member';
+          return `<div class="mini-card" style="cursor:pointer;" onclick="openUserProfile('${escapeHtml(f.id)}')">
+            <div class="mini-card-top">
+              <div class="presence-wrap"><div class="avatar sm">${safeUrl(f.avatar_url) ? `<img src="${escapeHtml(safeUrl(f.avatar_url))}" alt="" />` : getInitials(n)}</div><span class="presence-dot ${isPeerOnline(f.id) ? 'online' : ''}"></span></div>
+              <div><strong>${escapeHtml(n)}</strong><span class="meta">${escapeHtml(f.role || 'Member')}</span></div>
+            </div>
+          </div>`;
+        }).join('')}</div>` : '<div class="empty-state" style="padding:26px 12px;"><h3>No connections listed</h3><p>Connect with members from the Friends tab.</p></div>';
       } else {
-        box.innerHTML = userPosts.length ? userPosts.map(p => `<div class="card" style="margin-bottom:10px;"><div style="font-size:11.5px; color:var(--text-muted); margin-bottom:4px;">${formatRelativeTime(p.created_at_iso)}</div>${p.title ? `<strong style="display:block; margin-bottom:4px;">${escapeHtml(p.title)}</strong>` : ''}<div style="font-size:13.5px; line-height:1.5;">${escapeHtml(p.raw_body)}</div></div>`).join('') : '<p style="font-size:13px; color:var(--text-muted);">No posts yet.</p>';
+        box.innerHTML = userPosts.length ? userPosts.map(x => `<div class="card" style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">
+            <span>${formatRelativeTime(x.created_at_iso)}${x.mood ? ' • Feeling ' + escapeHtml(x.mood) : ''}</span>
+            ${x.pinned ? '<span class="chip ok">Pinned</span>' : ''}
+          </div>
+          ${x.title ? `<strong style="display:block; margin-bottom:4px; font-size:15px;">${escapeHtml(x.title)}</strong>` : ''}
+          <div style="font-size:13.5px; line-height:1.55;">${formatRichText(x.raw_body)}</div>
+          <div style="display:flex; gap:12px; margin-top:8px; font-size:12px; color:var(--text-muted); font-weight:600;">
+            <span>${totalRxCount(x)} reactions</span>
+            <span>${(x.comments || []).length} comments</span>
+          </div>
+        </div>`).join('') : '<div class="empty-state" style="padding:26px 12px;"><h3>No posts yet</h3><p>Updates shared on the feed will appear here.</p></div>';
       }
     }
     function copyProfileLink() {
       const url = `${location.origin}${location.pathname}?profile=${encodeURIComponent(activeProfileUserId || '')}`;
       try { navigator.clipboard?.writeText(url); } catch (_) {}
       showToast('Profile link copied.');
+    }
+    function syncProfileEditorFields() {
+      if (!currentUser) return;
+      document.getElementById('editFullName').value = currentUser.name || '';
+      const roleEl = document.getElementById('editRole');
+      if (roleEl) roleEl.value = currentUser.role || '';
+      document.getElementById('editLocation').value = currentUser.location || '';
+      document.getElementById('editBio').value = currentUser.bio || '';
+      const themeIdx = Number.isInteger(currentUser.coverTheme) ? currentUser.coverTheme : 0;
+      document.querySelectorAll('#profileCoverSwatches .cover-swatch').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.pcover) === themeIdx);
+      });
+      updateProfileEditorPreview();
+    }
+    function applyProfileCoverPreset(idx) {
+      if (!currentUser) return;
+      currentUser.coverTheme = idx;
+      currentUser.cover_url = null;
+      document.querySelectorAll('#profileCoverSwatches .cover-swatch').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.pcover) === idx);
+      });
+      const box = document.getElementById('profileCoverBox');
+      if (box) box.style.backgroundImage = COVER_THEMES[idx % COVER_THEMES.length];
+    }
+    function updateProfileEditorPreview() {
+      const name = (document.getElementById('editFullName')?.value || currentUser?.name || 'Member').trim() || 'Member';
+      const role = (document.getElementById('editRole')?.value || currentUser?.role || 'Member').trim() || 'Member';
+      const loc = (document.getElementById('editLocation')?.value || '').trim();
+      const bio = (document.getElementById('editBio')?.value || '');
+      setText('profileName', name);
+      setText('profileRoleChip', role);
+      setText('profileCoverRoleBadge', 'Profile Preview');
+      setText('profileHandle', deriveHandle(name, currentUser?.id));
+      setText('profileRole', `${role}${loc ? ' • ' + loc : ' • LeafSocial'}`);
+      setText('profileBioPreview', bio || 'Add a short bio so people know what you build and care about.');
+      setText('editBioCount', `${bio.length}/240`);
     }
     async function uploadProfileMedia(e, type) {
       const file = e.target.files?.[0]; if (!file) return;
@@ -3592,6 +4345,7 @@
     }
     async function saveProfileDetails() {
       const name = document.getElementById('editFullName').value.trim();
+      const role = (document.getElementById('editRole')?.value || 'Member').trim() || 'Member';
       const loc = document.getElementById('editLocation').value.trim();
       const bio = document.getElementById('editBio').value.trim();
       if (!name) return showToast('Name is required.', true);
@@ -3599,7 +4353,10 @@
         const { error } = await sb.from('profiles').update({ full_name: name, bio }).eq('id', currentUser.id);
         if (error) return showToast(error.message, true);
       }
-      currentUser.name = name; currentUser.location = loc; currentUser.bio = bio;
+      currentUser.name = name; currentUser.role = role; currentUser.location = loc; currentUser.bio = bio;
+      saveProfileExtra(currentUser.id, { role, location: loc, coverTheme: currentUser.coverTheme || 0 });
+      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
+      if (selfProf) { selfProf.full_name = name; selfProf.role = role; selfProf.bio = bio; }
       if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
       await showMainApp(currentUser); showToast('Profile saved.');
     }
@@ -3636,7 +4393,8 @@
         else if (st === 'pending_received') req.push(item);
         else sug.push(item);
       });
-      setText('friendsCountBadge', `${Object.values(friendshipMap).filter(r => r.status === 'accepted').length} Friends`);
+      const acceptedFriendCount = Object.values(friendshipMap).filter(r => r.status === 'accepted').length;
+      setText('friendsCountBadge', `${acceptedFriendCount} ${acceptedFriendCount === 1 ? 'Friend' : 'Friends'}`);
       const cardHtml = (p, actions) => `<div class="mini-card">
         <div class="mini-card-top" onclick="openUserProfile('${p.id}')">
           <div class="presence-wrap"><div class="avatar">${safeUrl(p.avatar_url) ? `<img src="${escapeHtml(safeUrl(p.avatar_url))}" alt="" />` : getInitials(p.name)}</div><span class="presence-dot ${isPeerOnline(p.id) ? 'online' : ''}"></span></div>
@@ -3679,24 +4437,88 @@
       delete friendshipMap[id]; renderFriends();
     }
 
-    // ================= GROUPS =================
-    const DEFAULT_GROUPS = [
-      { id: 'g-1', name: 'LeafSocial Builders', category: 'Tech & Web', members: 128, joined: true, desc: 'Shipping crisp web apps, Supabase schemas, and resilient frontends.' },
-      { id: 'g-2', name: 'Solar & Electrical Lagos', category: 'Trades & Ops', members: 84, joined: true, desc: 'Field tips on inverter sizing, lithium storage, and grid commissioning.' },
-      { id: 'g-3', name: 'BI & Data Craft', category: 'Tech & Web', members: 63, joined: false, desc: 'Semantic models, DAX tuning, RLS design, and clear executive dashboards.' },
-      { id: 'g-4', name: 'Weekend Community Walk', category: 'Community', members: 41, joined: false, desc: 'Meetups and local neighborhood updates across Lagos.' }
+    // ================= GROUP PROFILES =================
+    const COVER_THEMES = [
+      'linear-gradient(135deg, #0c4124 0%, #1c8046 58%, #2fa866 100%)',
+      'linear-gradient(135deg, #134e4a 0%, #0f766e 58%, #14b8a6 100%)',
+      'linear-gradient(135deg, #1e3a2f 0%, #3d634d 58%, #5b8c6d 100%)',
+      'linear-gradient(135deg, #14532d 0%, #3f6212 58%, #65a30d 100%)',
+      'linear-gradient(135deg, #1e293b 0%, #1e4240 58%, #0f766e 100%)'
     ];
+    const DEFAULT_GROUPS = [
+      {
+        id: 'g-1', name: 'LeafSocial Builders', category: 'Tech & Web', privacy: 'Public', coverTheme: 0,
+        members: 128, joined: true, owner_id: 'demo-user',
+        desc: 'Shipping crisp web apps, Supabase schemas, and resilient frontends.',
+        rules: ['Share working snippets or clear repro steps.', 'Keep design feedback specific and actionable.', 'Document RLS policies when sharing Supabase tips.']
+      },
+      {
+        id: 'g-2', name: 'Solar & Electrical Lagos', category: 'Trades & Ops', privacy: 'Public', coverTheme: 1,
+        members: 84, joined: true, owner_id: 'demo-tunde',
+        desc: 'Field tips on inverter sizing, lithium storage, and grid commissioning.',
+        rules: ['Prioritize safety certifications and earthing standards.', 'Include load calculations when asking for sizing advice.', 'No unverified counterfeit hardware promos.']
+      },
+      {
+        id: 'g-3', name: 'BI & Data Craft', category: 'Tech & Web', privacy: 'Private', coverTheme: 4,
+        members: 63, joined: false, owner_id: 'demo-chidi',
+        desc: 'Semantic models, DAX tuning, RLS design, and clear executive dashboards.',
+        rules: ['Anonymize sensitive client or financial rows before posting.', 'Cite dataset grain when sharing DAX snippets.']
+      },
+      {
+        id: 'g-4', name: 'Weekend Community Walk', category: 'Community', privacy: 'Public', coverTheme: 3,
+        members: 41, joined: false, owner_id: 'demo-ada',
+        desc: 'Meetups, coffee stops, and local neighborhood updates across Lagos.',
+        rules: ['Confirm meetup times and safe parking locations.', 'Welcome first-time walkers!']
+      }
+    ];
+    function normalizeGroup(g) {
+      return {
+        ...g,
+        privacy: g.privacy || 'Public',
+        coverTheme: Number.isInteger(g.coverTheme) ? g.coverTheme : 0,
+        rules: Array.isArray(g.rules) && g.rules.length ? g.rules : ['Be respectful and stay on topic.', 'Share practical context with fellow members.'],
+        owner_id: g.owner_id || currentUser?.id || 'demo-user'
+      };
+    }
     function loadGroupsLocal() {
       const saved = readJson(userKey('leafsocial-groups'), null);
-      return Array.isArray(saved) && saved.length ? saved : DEFAULT_GROUPS.map(g => ({ ...g }));
+      const base = Array.isArray(saved) && saved.length ? saved : DEFAULT_GROUPS;
+      return base.map(normalizeGroup);
     }
     function saveGroupsLocal() { writeJson(userKey('leafsocial-groups'), groupsData); }
+    function loadGroupPostsLocal() {
+      const saved = readJson(userKey('leafsocial-group-posts'), null);
+      return (saved && typeof saved === 'object') ? saved : {};
+    }
+    function saveGroupPostsLocal() { writeJson(userKey('leafsocial-group-posts'), groupPostsMap); }
+    function ensureGroupPosts(groupId) {
+      if (!Array.isArray(groupPostsMap[groupId])) groupPostsMap[groupId] = [];
+      return groupPostsMap[groupId];
+    }
     function setGroupCategory(cat) {
       groupCategory = cat;
       document.querySelectorAll('[data-gcat]').forEach(b => b.classList.toggle('active', b.dataset.gcat === cat));
       renderGroups();
     }
+    function selectGroupCoverTheme(idx) {
+      selectedGroupCoverTheme = idx;
+      document.querySelectorAll('#groupCoverSwatches .cover-swatch').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.themeIdx) === idx);
+      });
+    }
     function renderGroups() {
+      const dirView = document.getElementById('groupsDirectoryView');
+      const detView = document.getElementById('groupProfileView');
+      if (activeGroupId && groupsData.some(g => g.id === activeGroupId)) {
+        if (dirView) dirView.style.display = 'none';
+        if (detView) detView.style.display = 'flex';
+        renderGroupProfile();
+        updateSidebarStats();
+        return;
+      }
+      activeGroupId = null;
+      if (dirView) dirView.style.display = 'flex';
+      if (detView) detView.style.display = 'none';
       const q = (document.getElementById('groupSearchInput')?.value || '').trim().toLowerCase();
       const list = groupsData.filter(g => {
         if (groupCategory === 'Joined' && !g.joined) return false;
@@ -3706,39 +4528,296 @@
       });
       const grid = document.getElementById('groupsGrid');
       if (!grid) return;
-      grid.innerHTML = list.length ? list.map(g => `
-        <div class="mini-card">
-          <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
-            <div><strong>${escapeHtml(g.name)}</strong><span class="meta">${g.members} members</span></div>
-            <span class="chip">${escapeHtml(g.category)}</span>
+      const sampleMembers = liveProfiles.slice(0, 3);
+      grid.innerHTML = list.length ? list.map(g => {
+        const bg = COVER_THEMES[g.coverTheme % COVER_THEMES.length] || COVER_THEMES[0];
+        const postCount = (groupPostsMap[g.id] || []).length;
+        const stackHtml = sampleMembers.map(m => `<span class="avatar">${safeUrl(m.avatar_url) ? `<img src="${escapeHtml(safeUrl(m.avatar_url))}" alt="" />` : getInitials(m.full_name)}</span>`).join('');
+        return `<article class="group-card">
+          <div class="group-cover" style="background:${bg}; cursor:pointer;" onclick="openGroupProfile('${escapeHtml(g.id)}')">
+            <span class="group-cover-pill">${escapeHtml(g.privacy)}</span>
+            <span class="group-cover-pill">${escapeHtml(g.category)}</span>
           </div>
-          <p>${escapeHtml(g.desc)}</p>
-          <div style="display:flex; gap:6px; margin-top:auto;">
-            <button type="button" class="btn ${g.joined ? 'btn-outline' : 'btn-primary'} btn-xs" onclick="toggleGroupJoin('${g.id}')">${g.joined ? 'Joined ✓' : 'Join Group'}</button>
-            <button type="button" class="btn btn-soft btn-xs" onclick="openChat({ id: 'community', name: '${escapeHtml(g.name).replace(/'/g, "\\'")}' })">Group Chat</button>
+          <div class="group-card-body">
+            <div class="group-emblem"><div class="group-emblem-inner">${getInitials(g.name)}</div></div>
+            <div>
+              <h3 class="group-card-title" onclick="openGroupProfile('${escapeHtml(g.id)}')">${escapeHtml(g.name)}</h3>
+              <span class="meta">${g.members} members • ${postCount} ${postCount === 1 ? 'post' : 'posts'}</span>
+            </div>
+            <p class="group-card-desc">${escapeHtml(g.desc)}</p>
+            <div class="avatar-stack-row">
+              <div class="avatar-stack">${stackHtml}</div>
+              <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Active community</span>
+            </div>
+            <div class="group-card-foot">
+              <button type="button" class="btn btn-soft btn-xs" style="flex:1;" onclick="openGroupProfile('${escapeHtml(g.id)}')">Open Group</button>
+              <button type="button" class="btn ${g.joined ? 'btn-outline' : 'btn-primary'} btn-xs" onclick="toggleGroupJoin('${escapeHtml(g.id)}')">${g.joined ? 'Joined ✓' : 'Join'}</button>
+            </div>
           </div>
-        </div>`).join('') : '<div class="card empty-state" style="grid-column:1/-1;"><h3>No groups match</h3><p>Try another category or create a new group.</p></div>';
+        </article>`;
+      }).join('') : '<div class="card empty-state" style="grid-column:1/-1;"><h3>No groups match</h3><p>Try another category or create a new group.</p></div>';
       updateSidebarStats();
+    }
+    function openGroupProfile(id) {
+      if (!groupsData.some(g => g.id === id)) return;
+      activeGroupId = id;
+      activeGroupTab = 'feed';
+      renderGroups();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function closeGroupProfile() {
+      activeGroupId = null;
+      renderGroups();
+    }
+    function switchGroupTab(tab) {
+      activeGroupTab = tab;
+      renderGroupProfile();
+    }
+    function copyGroupLink(id) {
+      const url = `${location.origin}${location.pathname}?group=${encodeURIComponent(id)}`;
+      try { navigator.clipboard?.writeText(url); } catch (_) {}
+      showToast('Group link copied.');
+    }
+    function renderGroupProfile() {
+      const box = document.getElementById('groupProfileView');
+      const g = groupsData.find(x => x.id === activeGroupId);
+      if (!box || !g) return;
+      const bg = COVER_THEMES[g.coverTheme % COVER_THEMES.length] || COVER_THEMES[0];
+      const gPosts = ensureGroupPosts(g.id);
+      const onlineCount = liveProfiles.filter(p => isPeerOnline(p.id)).length;
+      let tabBody = '';
+      if (activeGroupTab === 'members') {
+        const members = liveProfiles.map(p => ({
+          ...p,
+          groupRole: p.id === g.owner_id ? 'Owner' : (p.id === currentUser?.id ? 'Member' : (p.id === 'demo-ada' ? 'Moderator' : 'Member'))
+        }));
+        tabBody = `<div class="grid-2">${members.map(m => {
+          const n = m.full_name || 'Member';
+          const isMe = m.id === currentUser?.id;
+          return `<div class="mini-card">
+            <div class="mini-card-top" onclick="openUserProfile('${escapeHtml(m.id)}')">
+              <div class="presence-wrap"><div class="avatar">${safeUrl(m.avatar_url) ? `<img src="${escapeHtml(safeUrl(m.avatar_url))}" alt="" />` : getInitials(n)}</div><span class="presence-dot ${isPeerOnline(m.id) ? 'online' : ''}"></span></div>
+              <div style="min-width:0;">
+                <strong>${escapeHtml(n)}</strong>
+                <span class="meta">${escapeHtml(m.role || 'Member')}</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+              <span class="chip ${m.groupRole === 'Owner' ? 'ok' : ''}">${m.groupRole}</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-soft btn-xs" onclick="openUserProfile('${escapeHtml(m.id)}')">Profile</button>
+                ${!isMe ? `<button type="button" class="btn btn-outline btn-xs" onclick="openInboxThread({id:'${escapeHtml(m.id)}', name:'${escapeHtml(n).replace(/'/g, "\\'")}', kind:'dm'})">Message</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (activeGroupTab === 'about') {
+        tabBody = `<div class="card" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <h3 style="font-size:15.5px; font-weight:800; margin-bottom:6px;">About this group</h3>
+            <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.6;">${escapeHtml(g.desc)}</p>
+          </div>
+          <div class="about-grid">
+            <div class="about-tile"><span>Privacy</span><strong>${escapeHtml(g.privacy)}</strong></div>
+            <div class="about-tile"><span>Category</span><strong>${escapeHtml(g.category)}</strong></div>
+            <div class="about-tile"><span>Total Members</span><strong>${g.members}</strong></div>
+            <div class="about-tile"><span>Discussions</span><strong>${gPosts.length}</strong></div>
+          </div>
+          <div>
+            <h3 style="font-size:15px; font-weight:800; margin-bottom:4px;">Group Rules</h3>
+            ${g.rules.map((r, i) => `<div class="rule-item"><span class="rule-num">${i + 1}</span><div style="font-size:13.5px; color:var(--text-secondary);">${escapeHtml(r)}</div></div>`).join('')}
+          </div>
+        </div>`;
+      } else {
+        const sortedPosts = [...gPosts].sort((a, b) => {
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          return (new Date(b.created_at || 0).getTime() || 0) - (new Date(a.created_at || 0).getTime() || 0);
+        });
+        const composerHtml = `<div class="card">
+          <div style="display:flex; gap:10px; align-items:flex-start;">
+            <div class="avatar sm">${safeUrl(currentUser?.avatar_url) ? `<img src="${escapeHtml(safeUrl(currentUser.avatar_url))}" alt="" />` : getInitials(currentUser?.name)}</div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+              <textarea class="textarea" id="groupPostInput" rows="2" placeholder="Share an update, schematic, or question with ${escapeHtml(g.name)}..."></textarea>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="postToGroup('${escapeHtml(g.id)}')">Post to Group</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+        const postsHtml = sortedPosts.length ? sortedPosts.map(p => {
+          const canDel = p.author_id === currentUser?.id;
+          const aProf = liveProfiles.find(x => x.id === p.author_id);
+          const avHtml = safeUrl(aProf?.avatar_url) ? `<img src="${escapeHtml(safeUrl(aProf.avatar_url))}" alt="" />` : getInitials(p.author);
+          const replies = Array.isArray(p.replies) ? p.replies : [];
+          return `<article class="card">
+            <div class="comm-card-head">
+              <div class="comm-author-row" onclick="openUserProfile('${escapeHtml(p.author_id || '')}')">
+                <div class="presence-wrap"><div class="avatar sm">${avHtml}</div><span class="presence-dot ${isPeerOnline(p.author_id) ? 'online' : ''}"></span></div>
+                <div class="comm-author-meta">
+                  <div class="comm-author-line"><strong>${escapeHtml(p.author)}</strong>${p.pinned ? '<span class="chip ok">Pinned</span>' : ''}</div>
+                  <span style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(formatRelativeTime(p.created_at))}</span>
+                </div>
+              </div>
+              ${canDel ? `<button type="button" class="btn btn-ghost btn-xs" style="color:var(--danger);" onclick="deleteGroupPost('${escapeHtml(g.id)}', '${escapeHtml(String(p.id))}')">Delete</button>` : ''}
+            </div>
+            <p style="font-size:14px; line-height:1.58; white-space:pre-wrap;">${formatRichText(p.body)}</p>
+            <div class="comm-card-actions">
+              <button type="button" class="btn ${p.liked ? 'btn-soft' : 'btn-outline'} btn-xs" onclick="toggleGroupPostLike('${escapeHtml(g.id)}', '${escapeHtml(String(p.id))}')">▲ Upvote (${p.likes || 0})</button>
+              <button type="button" class="btn btn-ghost btn-xs" onclick="toggleGroupReplyDrawer('${escapeHtml(String(p.id))}')">Replies (${replies.length})</button>
+              <button type="button" class="btn btn-ghost btn-xs" onclick="toggleGroupPostPin('${escapeHtml(g.id)}', '${escapeHtml(String(p.id))}')">${p.pinned ? 'Unpin' : 'Pin'}</button>
+            </div>
+            <div class="comm-replies-drawer ${openReplyDrawers.has('gp:' + p.id) ? 'open' : ''}" id="greplies-${escapeHtml(String(p.id))}">
+              ${replies.map(r => `<div class="comm-reply-item"><div class="avatar xs">${getInitials(r.author)}</div><div><strong>${escapeHtml(r.author)}</strong> <span style="font-size:11px;color:var(--text-muted);">${escapeHtml(formatRelativeTime(r.created_at))}</span><div style="margin-top:2px;">${escapeHtml(r.body)}</div></div></div>`).join('')}
+              <div class="comment-compose">
+                <input type="text" id="greply-in-${escapeHtml(String(p.id))}" placeholder="Write a reply..." onkeydown="if(event.key==='Enter') addGroupPostReply('${escapeHtml(g.id)}', '${escapeHtml(String(p.id))}')" />
+                <button type="button" class="btn btn-primary btn-xs" onclick="addGroupPostReply('${escapeHtml(g.id)}', '${escapeHtml(String(p.id))}')">Reply</button>
+              </div>
+            </div>
+          </article>`;
+        }).join('') : '<div class="card empty-state"><h3>No group posts yet</h3><p>Start the first thread for this group above.</p></div>';
+        tabBody = composerHtml + postsHtml;
+      }
+
+      box.innerHTML = `
+        <button type="button" class="btn btn-ghost btn-sm" style="width:fit-content;" onclick="closeGroupProfile()">&larr; Back to Groups</button>
+        <div class="card group-hero-card">
+          <div class="group-hero-cover" style="background:${bg};">
+            <span class="group-cover-pill">${escapeHtml(g.privacy)} Group</span>
+            <span class="group-cover-pill">${escapeHtml(g.category)}</span>
+          </div>
+          <div class="group-hero-content">
+            <div class="group-hero-top">
+              <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;">
+                <div class="group-emblem lg"><div class="group-emblem-inner">${getInitials(g.name)}</div></div>
+                <div style="padding-bottom:4px;">
+                  <h2 style="font-size:22px; font-weight:800; letter-spacing:-0.02em;">${escapeHtml(g.name)}</h2>
+                  <p style="font-size:13px; color:var(--text-muted); max-width:54ch; margin-top:2px;">${escapeHtml(g.desc)}</p>
+                </div>
+              </div>
+              <div class="group-hero-actions">
+                <button type="button" class="btn ${g.joined ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="toggleGroupJoin('${escapeHtml(g.id)}')">${g.joined ? 'Joined ✓' : 'Join Group'}</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="openInboxThread({ id: 'group:${escapeHtml(g.id)}', groupId: '${escapeHtml(g.id)}', name: '${escapeHtml(g.name).replace(/'/g, "\\'")}', kind: 'group' })">Group Chat</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyGroupLink('${escapeHtml(g.id)}')">Share</button>
+              </div>
+            </div>
+            <div class="group-stats-bar">
+              <span><strong>${g.members}</strong>members</span>
+              <span><strong>${gPosts.length}</strong>${gPosts.length === 1 ? 'post' : 'posts'}</span>
+              <span><strong>${onlineCount}</strong>online now</span>
+              <span><strong>${escapeHtml(g.privacy)}</strong>access</span>
+            </div>
+          </div>
+        </div>
+        <div class="pill-tabs">
+          <button type="button" class="pill-tab ${activeGroupTab === 'feed' ? 'active' : ''}" onclick="switchGroupTab('feed')">Feed</button>
+          <button type="button" class="pill-tab ${activeGroupTab === 'members' ? 'active' : ''}" onclick="switchGroupTab('members')">Members</button>
+          <button type="button" class="pill-tab ${activeGroupTab === 'about' ? 'active' : ''}" onclick="switchGroupTab('about')">About &amp; Rules</button>
+        </div>
+        ${tabBody}`;
     }
     function toggleGroupJoin(id) {
       const g = groupsData.find(x => x.id === id); if (!g) return;
       g.joined = !g.joined; g.members += g.joined ? 1 : -1;
-      saveGroupsLocal(); renderGroups();
+      saveGroupsLocal(); renderGroups(); renderInboxList();
       showToast(g.joined ? `Joined ${g.name}.` : `Left ${g.name}.`);
     }
-    function openCreateGroupModal() { openModal('createGroupModal'); }
+    function postToGroup(groupId) {
+      const inp = document.getElementById('groupPostInput');
+      const body = (inp?.value || '').trim();
+      if (!body) return;
+      const list = ensureGroupPosts(groupId);
+      list.unshift({ id: 'gp-' + Date.now(), author_id: currentUser.id, author: currentUser.name, body, created_at: new Date().toISOString(), likes: 0, liked: false, pinned: false, replies: [] });
+      saveGroupPostsLocal();
+      if (inp) inp.value = '';
+      renderGroupProfile();
+      showToast('Posted to group.');
+    }
+    function toggleGroupPostLike(groupId, postId) {
+      const p = ensureGroupPosts(groupId).find(x => String(x.id) === String(postId)); if (!p) return;
+      p.liked = !p.liked; p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1));
+      saveGroupPostsLocal(); renderGroupProfile();
+    }
+    function toggleGroupPostPin(groupId, postId) {
+      const p = ensureGroupPosts(groupId).find(x => String(x.id) === String(postId)); if (!p) return;
+      p.pinned = !p.pinned; saveGroupPostsLocal(); renderGroupProfile();
+      showToast(p.pinned ? 'Post pinned.' : 'Post unpinned.');
+    }
+    function deleteGroupPost(groupId, postId) {
+      if (!confirm('Delete this group post?')) return;
+      groupPostsMap[groupId] = ensureGroupPosts(groupId).filter(x => String(x.id) !== String(postId));
+      saveGroupPostsLocal(); renderGroupProfile(); showToast('Group post deleted.');
+    }
+    function toggleGroupReplyDrawer(postId) {
+      const k = 'gp:' + postId;
+      if (openReplyDrawers.has(k)) openReplyDrawers.delete(k); else openReplyDrawers.add(k);
+      document.getElementById('greplies-' + postId)?.classList.toggle('open', openReplyDrawers.has(k));
+    }
+    function addGroupPostReply(groupId, postId) {
+      const inp = document.getElementById('greply-in-' + postId);
+      const body = (inp?.value || '').trim(); if (!body) return;
+      const p = ensureGroupPosts(groupId).find(x => String(x.id) === String(postId)); if (!p) return;
+      if (!Array.isArray(p.replies)) p.replies = [];
+      p.replies.push({ id: 'gr-' + Date.now(), author_id: currentUser.id, author: currentUser.name, body, created_at: new Date().toISOString() });
+      openReplyDrawers.add('gp:' + postId);
+      saveGroupPostsLocal(); renderGroupProfile();
+    }
+    function openCreateGroupModal() { selectGroupCoverTheme(0); openModal('createGroupModal'); }
     function submitNewGroup(e) {
       e.preventDefault();
       const name = document.getElementById('groupNameInput').value.trim();
       const category = document.getElementById('groupCatInput').value;
+      const privacy = document.getElementById('groupPrivacyInput')?.value || 'Public';
       const desc = document.getElementById('groupDescInput').value.trim();
+      const rule = (document.getElementById('groupRuleInput')?.value || '').trim();
       if (!name) return;
-      groupsData.unshift({ id: 'g-' + Date.now(), name, category, members: 1, joined: true, desc });
-      saveGroupsLocal(); closeModal('createGroupModal'); e.target.reset(); renderGroups();
+      const rules = rule ? [rule, 'Keep discussions constructive and on topic.'] : ['Keep discussions constructive and on topic.', 'Share context so members can help.'];
+      const newGroup = { id: 'g-' + Date.now(), name, category, privacy, coverTheme: selectedGroupCoverTheme, members: 1, joined: true, owner_id: currentUser.id, desc, rules };
+      groupsData.unshift(newGroup);
+      saveGroupsLocal(); closeModal('createGroupModal'); e.target.reset();
+      activeGroupId = newGroup.id; activeGroupTab = 'feed';
+      renderGroups(); renderInboxList();
       showToast(`Created ${name}.`);
     }
 
-    // ================= COMMUNITY HUB =================
+    // ================= COMMUNITY PROFILES =================
+    const COMMUNITY_SPACES = [
+      { id: 'general', name: 'General Lounge', monogram: 'GL', color: '#115430', members: 342, mod: 'Adaeze Okafor', desc: 'Introductions, daily updates, and open community conversation.' },
+      { id: 'builders', name: 'Builders & Design', monogram: 'BD', color: '#0f766e', members: 214, mod: 'Emmanuel Agwaraonye', desc: 'UI craft, web apps, Supabase tips, and shipped projects.' },
+      { id: 'solar', name: 'Solar & Trades', monogram: 'ST', color: '#3f6212', members: 158, mod: 'Tunde Balogun', desc: 'Inverter setups, battery storage notes, and field checklists.' },
+      { id: 'data', name: 'Data & Power BI', monogram: 'BI', color: '#1e4240', members: 129, mod: 'Chidi Nwosu', desc: 'Semantic models, DAX tuning, RLS design, and KPI decks.' },
+      { id: 'announcements', name: 'Announcements', monogram: 'AN', color: '#0c4124', members: 410, mod: 'LeafSocial Team', desc: 'Release notes, maintenance windows, and platform updates.' }
+    ];
+    function loadFollowedSpaces() {
+      const saved = readJson(userKey('leafsocial-followed-spaces'), null);
+      return new Set(Array.isArray(saved) ? saved : ['general', 'builders']);
+    }
+    function saveFollowedSpaces() { writeJson(userKey('leafsocial-followed-spaces'), [...followedSpaces]); }
+    function toggleFollowSpace(id, e) {
+      e?.stopPropagation();
+      if (followedSpaces.has(id)) followedSpaces.delete(id); else followedSpaces.add(id);
+      saveFollowedSpaces(); renderCommunity();
+      const sp = COMMUNITY_SPACES.find(s => s.id === id);
+      if (sp) showToast(followedSpaces.has(id) ? `Following ${sp.name}.` : `Unfollowed ${sp.name}.`);
+    }
+    function selectCommunitySpace(id) {
+      activeCommunitySpace = activeCommunitySpace === id ? 'all' : id;
+      const sel = document.getElementById('communitySpaceSelect');
+      if (sel && activeCommunitySpace !== 'all') sel.value = activeCommunitySpace;
+      renderCommunity();
+    }
+    function setCommunitySort(sort) {
+      communitySort = sort;
+      document.querySelectorAll('[data-csort]').forEach(b => b.classList.toggle('active', b.dataset.csort === sort));
+      renderCommunity();
+    }
+    function toggleCommunityGuidelines() {
+      document.getElementById('communityGuidelinesBox')?.classList.toggle('open');
+    }
+    function copyCommunityPostLink(id) {
+      const url = `${location.origin}${location.pathname}?community=${encodeURIComponent(id)}`;
+      try { navigator.clipboard?.writeText(url); } catch (_) {}
+      showToast('Discussion link copied.');
+    }
     function getDeletedCommIds() { return new Set(readJson(userKey('leafsocial-deleted-community'), []).map(String)); }
     function saveCommunityLocal() {
       const del = getDeletedCommIds();
@@ -3750,20 +4829,33 @@
       if (!Array.isArray(list)) list = readJson('leafsocial-community-posts', []);
       return (Array.isArray(list) ? list : [])
         .filter(p => p && p.body)
-        .map((p, i) => ({ id: p.id || `local-comm-${i}`, author_id: p.author_id || null, author: p.author || 'Member', category: p.category || 'General', body: p.body, created_at: p.created_at || null, likes: Number(p.likes || 0), liked: Boolean(p.liked), _localOnly: Boolean(p._localOnly || !p.id) }))
+        .map((p, i) => ({
+          id: p.id || `local-comm-${i}`, author_id: p.author_id || null, author: p.author || 'Member',
+          space: p.space || 'general', category: p.category || 'General', body: p.body,
+          created_at: p.created_at || null, likes: Number(p.likes || 0), liked: Boolean(p.liked),
+          pinned: Boolean(p.pinned), replies: Array.isArray(p.replies) ? p.replies : [],
+          _localOnly: Boolean(p._localOnly || !p.id)
+        }))
         .filter(p => !del.has(String(p.id)));
     }
     async function loadCommunityPosts() {
       if (!sb || isDemoMode) return;
       const del = getDeletedCommIds();
       const cached = loadCommunityLocal();
+      const metaById = Object.fromEntries(cached.map(c => [String(c.id), c]));
       try {
         const { data, error } = await sb.from('community_posts').select('*').order('created_at', { ascending: false }).limit(200);
         if (error) { communityPosts = cached; renderCommunity(); return; }
-        const remote = (data || []).map((r, i) => ({
-          id: r.id || `remote-comm-${i}`, author_id: r.author_id || null, author: r.author_name || r.author || 'Member',
-          category: 'General', body: r.body || r.text || r.content || '', created_at: r.created_at || null, likes: 0, liked: false, _localOnly: false
-        })).filter(p => p.body && !del.has(String(p.id)));
+        const remote = (data || []).map((r, i) => {
+          const id = r.id || `remote-comm-${i}`;
+          const prev = metaById[String(id)] || {};
+          return {
+            id, author_id: r.author_id || null, author: r.author_name || r.author || 'Member',
+            space: prev.space || 'general', category: prev.category || 'General', body: r.body || r.text || r.content || '',
+            created_at: r.created_at || null, likes: Number(prev.likes || 0), liked: Boolean(prev.liked),
+            pinned: Boolean(prev.pinned), replies: Array.isArray(prev.replies) ? prev.replies : [], _localOnly: false
+          };
+        }).filter(p => p.body && !del.has(String(p.id)));
         const rIds = new Set(remote.map(p => String(p.id)));
         const keep = [...cached, ...communityPosts].filter(p => p && p.body && !del.has(String(p.id)) && !rIds.has(String(p.id)) && (p._localOnly || p.author_id === currentUser?.id));
         const map = new Map();
@@ -3774,26 +4866,127 @@
       renderCommunity();
     }
     function renderCommunity() {
+      const strip = document.getElementById('communitySpacesStrip');
+      const banner = document.getElementById('activeSpaceBannerWrap');
+      const sel = document.getElementById('communitySpaceSelect');
+      const compAv = document.getElementById('commComposerAvatar');
+      if (compAv) compAv.innerHTML = safeUrl(currentUser?.avatar_url) ? `<img src="${escapeHtml(safeUrl(currentUser.avatar_url))}" alt="" />` : getInitials(currentUser?.name);
+      if (sel && !sel.options?.length) {
+        sel.innerHTML = COMMUNITY_SPACES.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      }
+      const totalVotes = communityPosts.reduce((s, p) => s + (Number(p.likes) || 0), 0);
+      setText('commStatMembers', Math.max(410, liveProfiles.length));
+      setText('commStatPosts', communityPosts.length);
+      setText('commStatVotes', totalVotes);
+      setText('commStatSpaces', COMMUNITY_SPACES.length);
+      if (strip) {
+        strip.innerHTML = COMMUNITY_SPACES.map(s => {
+          const cnt = communityPosts.filter(p => (p.space || 'general') === s.id).length;
+          const isAct = activeCommunitySpace === s.id;
+          const isFol = followedSpaces.has(s.id);
+          return `<div class="space-pill-card ${isAct ? 'active' : ''}" role="button" tabindex="0" onclick="selectCommunitySpace('${s.id}')" onkeydown="if(event.key==='Enter') selectCommunitySpace('${s.id}')">
+            <div class="space-card-top">
+              <span class="space-badge" style="background:${s.color};">${s.monogram}</span>
+              <button type="button" class="btn ${isFol ? 'btn-soft' : 'btn-outline'} btn-xs" style="height:24px; padding:0 9px; font-size:11px;" onclick="toggleFollowSpace('${s.id}', event)">${isFol ? 'Following' : 'Follow'}</button>
+            </div>
+            <div><strong>${escapeHtml(s.name)}</strong><span class="meta">${s.members + (isFol ? 1 : 0)} members • ${cnt} ${cnt === 1 ? 'post' : 'posts'}</span></div>
+          </div>`;
+        }).join('');
+      }
+      if (banner) {
+        const sp = COMMUNITY_SPACES.find(s => s.id === activeCommunitySpace);
+        if (sp) {
+          const isFol = followedSpaces.has(sp.id);
+          banner.innerHTML = `<div class="space-banner" style="border-left-color:${sp.color};">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="space-badge" style="background:${sp.color}; width:40px; height:40px; border-radius:11px; font-size:13px;">${sp.monogram}</span>
+              <div>
+                <strong style="font-size:15px; display:block;">${escapeHtml(sp.name)}</strong>
+                <span style="font-size:12.5px; color:var(--text-muted);">${escapeHtml(sp.desc)} • Mod: ${escapeHtml(sp.mod)}</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn ${isFol ? 'btn-soft' : 'btn-primary'} btn-xs" onclick="toggleFollowSpace('${sp.id}', event)">${isFol ? 'Following ✓' : 'Follow Space'}</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="activeCommunitySpace='all'; renderCommunity();">Show All</button>
+            </div>
+          </div>`;
+        } else {
+          banner.innerHTML = '';
+        }
+      }
+
+      let list = communityPosts.filter(p => activeCommunitySpace === 'all' || (p.space || 'general') === activeCommunitySpace);
+      if (communitySort === 'top') list = [...list].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+      else if (communitySort === 'pinned') list = list.filter(p => p.pinned);
+      else list = [...list].sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        return (new Date(b.created_at || 0).getTime() || 0) - (new Date(a.created_at || 0).getTime() || 0);
+      });
+      setText('commFilteredCount', `${list.length} ${list.length === 1 ? 'discussion' : 'discussions'}`);
+
       const box = document.getElementById('communityPostsList'); if (!box) return;
-      box.innerHTML = communityPosts.length ? communityPosts.map(p => {
+      box.innerHTML = list.length ? list.map(p => {
         const canDel = currentUser?.id && (p.author_id === currentUser.id || (p._localOnly && !p.author_id));
+        const sp = COMMUNITY_SPACES.find(s => s.id === (p.space || 'general')) || COMMUNITY_SPACES[0];
+        const aProf = liveProfiles.find(x => x.id === p.author_id);
+        const avHtml = safeUrl(aProf?.avatar_url) ? `<img src="${escapeHtml(safeUrl(aProf.avatar_url))}" alt="" />` : getInitials(p.author);
+        const replies = Array.isArray(p.replies) ? p.replies : [];
         return `<article class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <strong>${escapeHtml(p.author)}</strong>
-              <span class="chip">${escapeHtml(p.category || 'General')}</span>
-              <span style="font-size:11.5px; color:var(--text-muted);">${formatRelativeTime(p.created_at)}</span>
+          <div class="comm-card-head">
+            <div class="comm-author-row" onclick="openUserProfile('${escapeHtml(p.author_id || '')}')">
+              <div class="presence-wrap"><div class="avatar sm">${avHtml}</div><span class="presence-dot ${isPeerOnline(p.author_id) ? 'online' : ''}"></span></div>
+              <div class="comm-author-meta">
+                <div class="comm-author-line">
+                  <strong>${escapeHtml(p.author)}</strong>
+                  ${aProf?.role ? `<span class="chip">${escapeHtml(aProf.role)}</span>` : ''}
+                  ${p.pinned ? '<span class="chip ok">Pinned</span>' : ''}
+                </div>
+                <div style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span>${escapeHtml(sp.name)}</span><span>•</span><span>${escapeHtml(p.category || 'General')}</span><span>•</span><span>${formatRelativeTime(p.created_at)}</span>
+                </div>
+              </div>
             </div>
             ${canDel ? `<button type="button" class="btn btn-ghost btn-xs" style="color:var(--danger);" onclick="deleteCommunityPost('${escapeHtml(String(p.id))}')">Delete</button>` : ''}
           </div>
-          <p style="font-size:14px; line-height:1.58; margin-bottom:10px; white-space:pre-wrap;">${escapeHtml(p.body)}</p>
-          <button type="button" class="btn ${p.liked ? 'btn-soft' : 'btn-outline'} btn-xs" onclick="toggleCommunityLike('${escapeHtml(String(p.id))}')">▲ Upvote (${p.likes || 0})</button>
+          <p style="font-size:14px; line-height:1.6; white-space:pre-wrap;">${formatRichText(p.body)}</p>
+          <div class="comm-card-actions">
+            <button type="button" class="btn ${p.liked ? 'btn-soft' : 'btn-outline'} btn-xs" onclick="toggleCommunityLike('${escapeHtml(String(p.id))}')">▲ Upvote (${p.likes || 0})</button>
+            <button type="button" class="btn btn-ghost btn-xs" onclick="toggleCommunityReplyDrawer('${escapeHtml(String(p.id))}')">Replies (${replies.length})</button>
+            <button type="button" class="btn btn-ghost btn-xs" onclick="toggleCommunityPin('${escapeHtml(String(p.id))}')">${p.pinned ? 'Unpin' : 'Pin'}</button>
+            <button type="button" class="btn btn-ghost btn-xs" onclick="copyCommunityPostLink('${escapeHtml(String(p.id))}')">Share</button>
+          </div>
+          <div class="comm-replies-drawer ${openReplyDrawers.has('cp:' + p.id) ? 'open' : ''}" id="creplies-${escapeHtml(String(p.id))}">
+            ${replies.map(r => `<div class="comm-reply-item"><div class="avatar xs">${getInitials(r.author)}</div><div><strong>${escapeHtml(r.author)}</strong> <span style="font-size:11px;color:var(--text-muted);">${escapeHtml(formatRelativeTime(r.created_at))}</span><div style="margin-top:2px;">${escapeHtml(r.body)}</div></div></div>`).join('')}
+            <div class="comment-compose">
+              <input type="text" id="creply-in-${escapeHtml(String(p.id))}" placeholder="Add a reply..." onkeydown="if(event.key==='Enter') addCommunityReply('${escapeHtml(String(p.id))}')" />
+              <button type="button" class="btn btn-primary btn-xs" onclick="addCommunityReply('${escapeHtml(String(p.id))}')">Reply</button>
+            </div>
+          </div>
         </article>`;
-      }).join('') : '<div class="card empty-state"><h3>Start the conversation</h3><p>Post the first update to the Community Hub above.</p></div>';
+      }).join('') : `<div class="card empty-state"><h3>No discussions here yet</h3><p>${communitySort === 'pinned' ? 'Pin a standout post to highlight it here.' : 'Start the conversation above.'}</p></div>`;
     }
     function toggleCommunityLike(id) {
       const p = communityPosts.find(x => String(x.id) === String(id)); if (!p) return;
       p.liked = !p.liked; p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1));
+      saveCommunityLocal(); renderCommunity();
+    }
+    function toggleCommunityPin(id) {
+      const p = communityPosts.find(x => String(x.id) === String(id)); if (!p) return;
+      p.pinned = !p.pinned; saveCommunityLocal(); renderCommunity();
+      showToast(p.pinned ? 'Discussion pinned.' : 'Discussion unpinned.');
+    }
+    function toggleCommunityReplyDrawer(id) {
+      const k = 'cp:' + id;
+      if (openReplyDrawers.has(k)) openReplyDrawers.delete(k); else openReplyDrawers.add(k);
+      document.getElementById('creplies-' + id)?.classList.toggle('open', openReplyDrawers.has(k));
+    }
+    function addCommunityReply(id) {
+      const inp = document.getElementById('creply-in-' + id);
+      const body = (inp?.value || '').trim(); if (!body) return;
+      const p = communityPosts.find(x => String(x.id) === String(id)); if (!p) return;
+      if (!Array.isArray(p.replies)) p.replies = [];
+      p.replies.push({ id: 'cr-' + Date.now(), author_id: currentUser.id, author: currentUser.name, body, created_at: new Date().toISOString() });
+      openReplyDrawers.add('cp:' + id);
       saveCommunityLocal(); renderCommunity();
     }
     async function deleteCommunityPost(id) {
@@ -3810,9 +5003,10 @@
     async function postToCommunity() {
       const inp = document.getElementById('communityInput');
       const body = inp.value.trim();
+      const space = document.getElementById('communitySpaceSelect')?.value || (activeCommunitySpace !== 'all' ? activeCommunitySpace : 'general');
       const category = document.getElementById('communityCategory').value;
       if (!body) return;
-      const item = { id: 'local-comm-' + Date.now(), author_id: currentUser?.id || null, author: currentUser?.name || 'Member', category, body, created_at: new Date().toISOString(), likes: 0, liked: false, _localOnly: true };
+      const item = { id: 'local-comm-' + Date.now(), author_id: currentUser?.id || null, author: currentUser?.name || 'Member', space, category, body, created_at: new Date().toISOString(), likes: 0, liked: false, pinned: false, replies: [], _localOnly: true };
       communityPosts.unshift(item); saveCommunityLocal(); inp.value = ''; renderCommunity();
       if (sb && !isDemoMode) {
         try {
@@ -3824,7 +5018,7 @@
           if (!error && data?.id) { item.id = data.id; item.created_at = data.created_at || item.created_at; item._localOnly = false; saveCommunityLocal(); renderCommunity(); }
         } catch (_) {}
       }
-      showToast('Shared to Community Hub.');
+      showToast('Discussion posted.');
     }
 
     // ================= STUDIO & DRAFTS =================
@@ -4045,18 +5239,376 @@
       showToast('Backup JSON downloaded.');
     }
 
-    // ================= CONTACTS & CHAT =================
+    // ================= CONTACTS, SPLIT-PANE INBOX & CHAT DOCK =================
+    function loadInboxThreadsLocal() {
+      const saved = readJson(userKey('leafsocial-inbox-threads'), null);
+      return (saved && typeof saved === 'object') ? saved : {};
+    }
+    function saveInboxThreadsLocal() { writeJson(userKey('leafsocial-inbox-threads'), inboxThreads); }
+    function ensureInboxThread(id) {
+      if (!inboxThreads[id]) inboxThreads[id] = { messages: [], unread: 0 };
+      if (!Array.isArray(inboxThreads[id].messages)) inboxThreads[id].messages = [];
+      return inboxThreads[id];
+    }
+    function formatMsgTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    function formatDateDivider(iso) {
+      if (!iso) return 'Today';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return 'Today';
+      const today = new Date();
+      if (d.toDateString() === today.toDateString()) return 'Today';
+      const yest = new Date(Date.now() - 86400000);
+      if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined });
+    }
+    function resolveSenderName(senderId, fallback) {
+      if (senderId === currentUser?.id) return currentUser.name || 'You';
+      const p = liveProfiles.find(x => x.id === senderId);
+      return p?.full_name || fallback || 'Member';
+    }
+    function resolvePeerAvatar(peer) {
+      if (peer.kind === 'community') return { html: 'CC', online: true };
+      if (peer.kind === 'group') return { html: getInitials(peer.name), online: true };
+      const u = liveProfiles.find(x => x.id === peer.id);
+      const url = safeUrl(u?.avatar_url);
+      return { html: url ? `<img src="${escapeHtml(url)}" alt="" />` : getInitials(peer.name), online: isPeerOnline(peer.id) };
+    }
+    function getInboxThreadCatalog() {
+      const items = [
+        { id: 'community', name: 'Community Chat', kind: 'community', sub: 'Public room', online: true }
+      ];
+      groupsData.filter(g => g.joined).forEach(g => {
+        items.push({ id: `group:${g.id}`, groupId: g.id, name: g.name, kind: 'group', sub: `${g.members} members`, online: true });
+      });
+      liveProfiles.filter(p => p.id !== currentUser?.id).forEach(u => {
+        const n = u.full_name || 'Member';
+        items.push({ id: u.id, name: n, kind: 'dm', sub: u.role || 'Member', avatar_url: u.avatar_url || null, online: isPeerOnline(u.id) });
+      });
+      return items.map(it => {
+        const t = inboxThreads[it.id] || { messages: [], unread: 0 };
+        const msgs = Array.isArray(t.messages) ? t.messages : [];
+        const last = msgs[msgs.length - 1] || null;
+        return {
+          ...it,
+          lastMsg: last ? (last.body ? last.body.replace(/^↳[^\n]*\n?/, '').trim() : (last.media_name || `${last.media_type || 'media'}`)) : '',
+          lastSender: last?.sender_id === currentUser?.id ? 'You: ' : '',
+          lastTs: last?.created_at || '',
+          unread: Number(t.unread || 0)
+        };
+      }).sort((a, b) => {
+        const ta = a.lastTs ? new Date(a.lastTs).getTime() : 0;
+        const tb = b.lastTs ? new Date(b.lastTs).getTime() : 0;
+        if (tb !== ta) return tb - ta;
+        if (a.id === 'community') return -1;
+        if (b.id === 'community') return 1;
+        return a.name.localeCompare(b.name);
+      });
+    }
+    function getTotalInboxUnread() {
+      return Object.values(inboxThreads).reduce((sum, t) => sum + (Number(t?.unread) || 0), 0) + (unreadMessageCount || 0);
+    }
+    function updateUnreadBadge() {
+      const total = getTotalInboxUnread();
+      const b = document.getElementById('navUnreadBadge');
+      if (b) { b.textContent = total > 99 ? '99+' : String(total); b.classList.toggle('show', total > 0); }
+      const sc = document.getElementById('sideCountInbox');
+      if (sc) { sc.textContent = String(total); sc.style.display = total > 0 ? 'inline-flex' : 'none'; }
+      const iu = document.getElementById('inboxUnreadTotal');
+      if (iu) { iu.textContent = String(total); iu.style.display = total > 0 ? 'inline-flex' : 'none'; }
+    }
+    function setInboxFilter(filter) {
+      inboxFilter = filter;
+      document.querySelectorAll('[data-ifilter]').forEach(b => b.classList.toggle('active', b.dataset.ifilter === filter));
+      renderInboxList();
+    }
+    function renderInboxList() {
+      const box = document.getElementById('inboxThreadList'); if (!box) return;
+      const q = (document.getElementById('inboxSearchInput')?.value || '').trim().toLowerCase();
+      const list = getInboxThreadCatalog().filter(it => {
+        if (q && !it.name.toLowerCase().includes(q) && !it.lastMsg.toLowerCase().includes(q)) return false;
+        if (inboxFilter === 'unread' && it.unread <= 0) return false;
+        if (inboxFilter === 'online' && !it.online) return false;
+        if (inboxFilter === 'groups' && it.kind !== 'group' && it.kind !== 'community') return false;
+        return true;
+      });
+      updateUnreadBadge();
+      if (!list.length) {
+        box.innerHTML = '<div style="padding:26px 14px; text-align:center; font-size:13px; color:var(--text-muted);">No conversations match this filter.</div>';
+        return;
+      }
+      box.innerHTML = list.map(it => {
+        const av = resolvePeerAvatar(it);
+        const isAct = activeInboxPeer.id === it.id;
+        const kindTag = it.kind === 'group' ? '<span class="inbox-kind-tag">Group</span>' : (it.kind === 'community' ? '<span class="inbox-kind-tag">Public</span>' : '');
+        const preview = it.lastMsg ? `${it.lastSender}${it.lastMsg}` : (it.kind === 'dm' ? it.sub : 'Say hello to the room');
+        return `<button type="button" class="inbox-thread-row ${isAct ? 'active' : ''} ${it.unread > 0 ? 'unread' : ''}" onclick="openInboxThread({ id: '${escapeHtml(it.id)}', name: '${escapeHtml(it.name).replace(/'/g, "\\'")}', kind: '${it.kind}'${it.groupId ? `, groupId: '${escapeHtml(it.groupId)}'` : ''} })">
+          <div class="presence-wrap"><div class="avatar sm">${av.html}</div><span class="presence-dot ${av.online ? 'online' : ''}"></span></div>
+          <div class="inbox-thread-meta">
+            <div class="inbox-thread-top"><strong>${escapeHtml(it.name)}${kindTag}</strong><time>${it.lastTs ? escapeHtml(formatRelativeTime(it.lastTs)) : ''}</time></div>
+            <div class="inbox-thread-bottom"><span class="inbox-thread-preview">${escapeHtml(preview)}</span>${it.unread > 0 ? `<span class="inbox-unread-pill">${it.unread}</span>` : ''}</div>
+          </div>
+        </button>`;
+      }).join('');
+    }
+    function updateInboxHeader() {
+      const av = resolvePeerAvatar(activeInboxPeer);
+      const avEl = document.getElementById('inboxPeerAvatar');
+      if (avEl) avEl.innerHTML = av.html;
+      const dotEl = document.getElementById('inboxPeerDot');
+      if (dotEl) dotEl.classList.toggle('online', av.online);
+      setText('inboxPeerName', activeInboxPeer.name);
+      if (activeInboxPeer.kind === 'community') {
+        setText('inboxPeerSub', `Public room • ${liveProfiles.length} members`);
+        setText('inboxPeerActionBtn', 'Open Hub');
+      } else if (activeInboxPeer.kind === 'group') {
+        const g = groupsData.find(x => x.id === activeInboxPeer.groupId);
+        setText('inboxPeerSub', `${g?.members || 1} members • ${g?.privacy || 'Public'} Group`);
+        setText('inboxPeerActionBtn', 'Open Group');
+      } else {
+        setText('inboxPeerSub', isPeerOnline(activeInboxPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeInboxPeer.id]));
+        setText('inboxPeerActionBtn', 'Profile');
+      }
+    }
+    async function openInboxThread(peer) {
+      const normalized = {
+        id: peer.id || 'community',
+        name: peer.name || 'Community Chat',
+        kind: peer.kind || (peer.id === 'community' ? 'community' : (String(peer.id).startsWith('group:') ? 'group' : 'dm')),
+        groupId: peer.groupId || (String(peer.id).startsWith('group:') ? String(peer.id).slice(6) : null)
+      };
+      activeInboxPeer = normalized;
+      const t = ensureInboxThread(normalized.id);
+      t.unread = 0;
+      unreadMessageCount = 0;
+      saveInboxThreadsLocal();
+      switchView('inbox');
+      document.getElementById('inboxShell')?.classList.add('thread-open');
+      updateInboxHeader();
+      renderInboxList();
+      await loadInboxMessages();
+    }
+    function closeInboxMobileThread() {
+      document.getElementById('inboxShell')?.classList.remove('thread-open');
+    }
+    function openActiveInboxEntity() {
+      if (activeInboxPeer.kind === 'community') switchView('community');
+      else if (activeInboxPeer.kind === 'group' && activeInboxPeer.groupId) { switchView('groups'); openGroupProfile(activeInboxPeer.groupId); }
+      else openUserProfile(activeInboxPeer.id);
+    }
+    function popOutInboxToDock() {
+      openChat({ id: activeInboxPeer.id, name: activeInboxPeer.name, kind: activeInboxPeer.kind });
+    }
+    function parseMessageReply(body) {
+      const s = String(body || '');
+      const m = s.match(/^↳\s*"([^"]+)"\n?([\s\S]*)$/);
+      return m ? { quote: m[1], text: m[2] } : { quote: '', text: s };
+    }
+    function buildMsgBubbleMedia(m) {
+      const mUrl = safeUrl(m.media_url);
+      if (!mUrl) return '';
+      if (m.media_type === 'photo') return `<img src="${escapeHtml(mUrl)}" alt="" onclick="openLightbox('${escapeHtml(mUrl)}')" style="cursor:zoom-in;" />`;
+      if (m.media_type === 'video') return `<video src="${escapeHtml(mUrl)}" controls playsinline></video>`;
+      if (m.media_type === 'music' || m.media_type === 'voice') return `<audio src="${escapeHtml(mUrl)}" controls></audio>`;
+      return `<div style="margin-top:4px;"><a href="${escapeHtml(mUrl)}" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">${escapeHtml(m.media_name || 'Attachment')}</a></div>`;
+    }
+    async function loadInboxMessages() {
+      const t = ensureInboxThread(activeInboxPeer.id);
+      if (!isDemoMode && sb) {
+        try {
+          let data = [];
+          if (activeInboxPeer.kind !== 'dm') {
+            data = (await sb.from('messages').select('*').eq('recipient_name', activeInboxPeer.name).order('created_at', { ascending: true }).limit(80)).data || [];
+          } else if (supportsRecipientIdColumn) {
+            const res = await sb.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeInboxPeer.id}),and(sender_id.eq.${activeInboxPeer.id},recipient_id.eq.${currentUser.id})`).order('created_at', { ascending: true }).limit(80);
+            if (res.error && /recipient_id/i.test(res.error.message || '')) supportsRecipientIdColumn = false;
+            else data = res.data || [];
+          }
+          if (data.length) {
+            t.messages = data;
+            saveInboxThreadsLocal();
+            const { data: rx } = await sb.from('message_reactions').select('message_id, user_id, emoji').in('message_id', data.map(m => m.id));
+            messageReactionsByMsg = {};
+            (rx || []).forEach(r => { (messageReactionsByMsg[r.message_id] ||= []).push({ user_id: r.user_id, emoji: r.emoji }); });
+          }
+        } catch (_) {}
+      }
+      renderInboxMessages();
+    }
+    function renderInboxMessages() {
+      const box = document.getElementById('inboxMessagesStream'); if (!box) return;
+      const rows = ensureInboxThread(activeInboxPeer.id).messages;
+      if (!rows.length) {
+        box.innerHTML = `<div class="empty-state" style="margin:auto;"><h3>Start chatting with ${escapeHtml(activeInboxPeer.name)}</h3><p>Send a text, photo, document, or voice note below.</p></div>`;
+        return;
+      }
+      let lastDay = '';
+      const isRoom = activeInboxPeer.kind !== 'dm';
+      box.innerHTML = rows.map(m => {
+        const day = formatDateDivider(m.created_at);
+        const divider = day !== lastDay ? `<div class="date-divider">${escapeHtml(day)}</div>` : '';
+        lastDay = day;
+        const isOut = m.sender_id === currentUser?.id;
+        const sName = m.sender_name || resolveSenderName(m.sender_id, activeInboxPeer.name);
+        const sProf = liveProfiles.find(x => x.id === m.sender_id);
+        const sAv = safeUrl(sProf?.avatar_url) ? `<img src="${escapeHtml(safeUrl(sProf.avatar_url))}" alt="" />` : getInitials(sName);
+        const { quote, text } = parseMessageReply(m.body);
+        const media = buildMsgBubbleMedia(m);
+        const rxMap = {};
+        (messageReactionsByMsg[m.id] || []).forEach(r => { rxMap[r.emoji] = (rxMap[r.emoji] || 0) + 1; });
+        const rxHtml = Object.entries(rxMap).map(([em, c]) => `<span class="msg-rx-pill" style="cursor:pointer;" onclick="reactToInboxMessage('${escapeHtml(String(m.id))}', '${em}')">${em} ${c}</span>`).join('');
+        const status = !isOut ? '' : (shieldState.read_receipts && m.read_at ? ' • Read' : (m.delivered_at ? ' • Delivered' : ' • Sent'));
+        return `${divider}<div class="inbox-msg-row ${isOut ? 'out' : 'in'}">
+          ${!isOut ? `<div class="avatar xs" style="cursor:pointer;" onclick="openUserProfile('${escapeHtml(m.sender_id || '')}')" title="${escapeHtml(sName)}">${sAv}</div>` : ''}
+          <div class="inbox-msg-stack">
+            ${!isOut && isRoom ? `<span class="inbox-sender-label">${escapeHtml(sName)}</span>` : ''}
+            <div class="inbox-bubble">${quote ? `<div class="inbox-reply-quote">${escapeHtml(quote)}</div>` : ''}${escapeHtml(text)}${m.edited_at ? ' <em style="font-size:10px;opacity:0.75;">(edited)</em>' : ''}${media}</div>
+            <div class="msg-meta">
+              <span>${escapeHtml(formatMsgTime(m.created_at))}${status}</span>
+              <button type="button" class="msg-mini-btn" onclick="openEmojiPicker('inboxMsg', '${escapeHtml(String(m.id))}', event)" title="React">React</button>
+              <button type="button" class="msg-mini-btn" onclick="setInboxReply('${escapeHtml((text || 'media').replace(/'/g, '').slice(0, 60))}')">Reply</button>
+              ${isOut ? `<button type="button" class="msg-mini-btn" onclick="editInboxMessage('${escapeHtml(String(m.id))}')">Edit</button><button type="button" class="msg-mini-btn" onclick="deleteInboxMessage('${escapeHtml(String(m.id))}')">Delete</button>` : ''}
+              ${rxHtml}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    function handleInboxFile(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const mime = (file.type || '').toLowerCase();
+      const type = mime.startsWith('image/') ? 'photo' : (mime.startsWith('video/') ? 'video' : (mime.startsWith('audio/') ? 'music' : 'doc'));
+      inboxDraftMedia = { type, file, name: file.name };
+      renderInboxDraft();
+    }
+    async function toggleInboxVoiceRecording() {
+      const btn = document.getElementById('inboxVoiceBtn');
+      if (inboxRecorder && inboxRecorder.state === 'recording') {
+        inboxRecorder.stop();
+        clearInterval(inboxVoiceTimer);
+        btn.classList.remove('active');
+        setText('inboxTypingNote', '');
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) return showToast('Recording unavailable.', true);
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        inboxChunks = []; inboxVoiceSecs = 0; inboxRecorder = new MediaRecorder(stream);
+        inboxRecorder.ondataavailable = ev => { if (ev.data.size) inboxChunks.push(ev.data); };
+        inboxRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          inboxDraftMedia = { type: 'voice', file: new Blob(inboxChunks, { type: inboxRecorder.mimeType || 'audio/webm' }), name: `voice-${Date.now()}.webm` };
+          renderInboxDraft();
+        };
+        inboxRecorder.start(); btn.classList.add('active');
+        setText('inboxTypingNote', 'Recording voice note... 0:00');
+        inboxVoiceTimer = setInterval(() => {
+          inboxVoiceSecs += 1;
+          const m = Math.floor(inboxVoiceSecs / 60), s = String(inboxVoiceSecs % 60).padStart(2, '0');
+          setText('inboxTypingNote', `Recording voice note... ${m}:${s}`);
+        }, 1000);
+      } catch (_) { showToast('Microphone denied.', true); }
+    }
+    function renderInboxDraft() {
+      const bar = document.getElementById('inboxDraftBar');
+      const parts = [];
+      if (inboxReplyTo) parts.push(`Replying: "${inboxReplyTo.slice(0, 34)}"`);
+      if (inboxDraftMedia) parts.push(`${inboxDraftMedia.type.toUpperCase()}: ${inboxDraftMedia.name}`);
+      setText('inboxDraftLabel', parts.join(' • '));
+      bar?.classList.toggle('show', parts.length > 0);
+    }
+    function clearInboxDraft() { inboxDraftMedia = null; inboxReplyTo = null; const el = document.getElementById('inboxAttachInput'); if (el) el.value = ''; renderInboxDraft(); }
+    function setInboxReply(text) { inboxReplyTo = text; renderInboxDraft(); document.getElementById('inboxInput')?.focus(); }
+    async function reactToInboxMessage(msgId, emoji) {
+      const list = messageReactionsByMsg[msgId] || [];
+      const existing = list.find(r => r.user_id === currentUser?.id);
+      const removing = existing?.emoji === emoji;
+      if (removing) messageReactionsByMsg[msgId] = list.filter(r => r.user_id !== currentUser?.id);
+      else if (existing) existing.emoji = emoji;
+      else { list.push({ user_id: currentUser?.id, emoji }); messageReactionsByMsg[msgId] = list; }
+      renderInboxMessages();
+      if (activeChatPeer.id === activeInboxPeer.id) renderChatList(ensureInboxThread(activeInboxPeer.id).messages);
+      if (sb && !isDemoMode) {
+        try {
+          if (removing) await sb.from('message_reactions').delete().eq('message_id', msgId).eq('user_id', currentUser.id);
+          else await sb.from('message_reactions').upsert({ message_id: msgId, user_id: currentUser.id, emoji, updated_at: new Date().toISOString() }, { onConflict: 'message_id,user_id' });
+        } catch (_) {}
+      }
+    }
+    async function editInboxMessage(id) {
+      const t = ensureInboxThread(activeInboxPeer.id);
+      const m = t.messages.find(x => String(x.id) === String(id)); if (!m) return;
+      const b = prompt('Edit message:', m.body || ''); if (b === null) return;
+      if (!isDemoMode && sb) await sb.from('messages').update({ body: b.trim(), edited_at: new Date().toISOString() }).eq('id', id);
+      m.body = b.trim(); m.edited_at = new Date().toISOString();
+      saveInboxThreadsLocal(); renderInboxMessages(); renderInboxList();
+    }
+    async function deleteInboxMessage(id) {
+      if (!confirm('Delete message?')) return;
+      if (!isDemoMode && sb) await sb.from('messages').delete().eq('id', id);
+      const t = ensureInboxThread(activeInboxPeer.id);
+      t.messages = t.messages.filter(x => String(x.id) !== String(id));
+      saveInboxThreadsLocal(); renderInboxMessages(); renderInboxList();
+    }
+    async function inboxSend() {
+      const inp = document.getElementById('inboxInput');
+      const raw = (inp?.value || '').trim();
+      if (!raw && !inboxDraftMedia) return;
+      const body = inboxReplyTo ? `↳ "${inboxReplyTo.slice(0, 48)}"\n${raw}` : raw;
+      let mediaUrl = null, mediaType = inboxDraftMedia?.type || null, mediaName = inboxDraftMedia?.name || null;
+      if (inboxDraftMedia?.file) {
+        if (isDemoMode || !sb) mediaUrl = URL.createObjectURL(inboxDraftMedia.file);
+        else {
+          const path = `${currentUser.id}/chat-${Date.now()}.${(mediaName.split('.').pop() || 'bin').toLowerCase()}`;
+          const upErr = await uploadMediaWithRetry('leafsocial-media', path, inboxDraftMedia.file, buildStorageOpts(inboxDraftMedia.file));
+          if (upErr) return showToast('Upload failed: ' + upErr.message, true);
+          mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+        }
+      }
+      if (inp) inp.value = '';
+      clearInboxDraft();
+      const t = ensureInboxThread(activeInboxPeer.id);
+      const newMsg = { id: 'dm-' + Date.now(), sender_id: currentUser.id, sender_name: currentUser.name, body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() };
+      if (isDemoMode || !sb) {
+        t.messages.push(newMsg);
+        saveInboxThreadsLocal();
+        renderInboxMessages(); renderInboxList();
+        if (activeChatPeer.id === activeInboxPeer.id) renderChatList(t.messages);
+        if (isDemoMode && activeInboxPeer.kind === 'dm') {
+          setText('inboxTypingNote', `${activeInboxPeer.name} is typing...`);
+          setTimeout(() => setText('inboxTypingNote', ''), 1200);
+        }
+        return;
+      }
+      const { error } = await sb.from('messages').insert({
+        sender_id: currentUser.id, recipient_name: activeInboxPeer.name,
+        ...(supportsRecipientIdColumn ? { recipient_id: activeInboxPeer.kind === 'dm' ? activeInboxPeer.id : null } : {}),
+        body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName
+      });
+      if (error) return showToast(error.message, true);
+      await loadInboxMessages(); renderInboxList();
+    }
+
     function renderUsersDrawer() {
       const list = document.getElementById('usersDrawerList'); if (!list) return;
       const q = (document.getElementById('drawerSearchInput')?.value || '').trim().toLowerCase();
       const users = liveProfiles.filter(p => p.id !== currentUser?.id && (!q || (p.full_name || '').toLowerCase().includes(q)));
-      const comm = `<div class="contact-row" onclick="closeAllDropdowns(); openChat({id:'community', name:'Community Chat'})"><div class="contact-left"><div class="presence-wrap"><div class="avatar sm">CC</div><span class="presence-dot online"></span></div><div><strong>Community Chat</strong><span>Public room</span></div></div></div>`;
+      const comm = `<div class="contact-row" onclick="closeAllDropdowns(); openInboxThread({id:'community', name:'Community Chat', kind:'community'})"><div class="contact-left"><div class="presence-wrap"><div class="avatar sm">CC</div><span class="presence-dot online"></span></div><div><strong>Community Chat</strong><span>Public room</span></div></div></div>`;
       list.innerHTML = comm + (users.map(u => {
         const n = u.full_name || 'Member';
-        return `<div class="contact-row" onclick="closeAllDropdowns(); openChat({id:'${u.id}', name:'${escapeHtml(n).replace(/'/g, "\\'")}'})">
+        const un = inboxThreads[u.id]?.unread || 0;
+        return `<div class="contact-row" onclick="closeAllDropdowns(); openInboxThread({id:'${u.id}', name:'${escapeHtml(n).replace(/'/g, "\\'")}', kind:'dm'})">
           <div class="contact-left"><div class="presence-wrap"><div class="avatar sm">${safeUrl(u.avatar_url) ? `<img src="${escapeHtml(safeUrl(u.avatar_url))}" alt="" />` : getInitials(n)}</div><span class="presence-dot ${isPeerOnline(u.id) ? 'online' : ''}"></span></div>
           <div><strong>${escapeHtml(n)}</strong><span>${isPeerOnline(u.id) ? 'Online now' : formatLastSeen(lastSeenMap[u.id])}</span></div></div>
-          <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); closeAllDropdowns(); openUserProfile('${u.id}')">Profile</button>
+          <div style="display:flex; align-items:center; gap:5px;">
+            ${un > 0 ? `<span class="inbox-unread-pill">${un}</span>` : ''}
+            <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); closeAllDropdowns(); openUserProfile('${u.id}')">Profile</button>
+          </div>
         </div>`;
       }).join('') || '<div style="padding:12px; font-size:13px; color:var(--text-muted);">No other users found.</div>');
     }
@@ -4070,16 +5622,13 @@
         </div>`;
       }).join('');
     }
-    function updateUnreadBadge() {
-      const b = document.getElementById('navUnreadBadge'); if (!b) return;
-      b.textContent = unreadMessageCount > 99 ? '99+' : String(unreadMessageCount);
-      b.classList.toggle('show', unreadMessageCount > 0);
-    }
     function requestNotificationPermission() { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); }
     function openChat(peer) {
-      activeChatPeer = peer; unreadMessageCount = 0; updateUnreadBadge();
-      setText('chatUser', peer.name);
-      setText('chatPresenceSub', peer.id === 'community' ? 'Public room' : (isPeerOnline(peer.id) ? 'Online now' : formatLastSeen(lastSeenMap[peer.id])));
+      activeChatPeer = { id: peer.id || 'community', name: peer.name || 'Community Chat', kind: peer.kind || (peer.id === 'community' ? 'community' : (String(peer.id).startsWith('group:') ? 'group' : 'dm')) };
+      const t = ensureInboxThread(activeChatPeer.id);
+      t.unread = 0; unreadMessageCount = 0; saveInboxThreadsLocal(); updateUnreadBadge(); renderInboxList();
+      setText('chatUser', activeChatPeer.name);
+      setText('chatPresenceSub', activeChatPeer.kind !== 'dm' ? 'Room chat' : (isPeerOnline(activeChatPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeChatPeer.id])));
       document.getElementById('chatPopup').classList.add('open');
       loadChatMessages();
     }
@@ -4121,6 +5670,7 @@
       else if (existing) existing.emoji = emoji;
       else { list.push({ user_id: currentUser?.id, emoji }); messageReactionsByMsg[msgId] = list; }
       renderChatList(chatMessagesCache);
+      if (activeInboxPeer.id === activeChatPeer.id) renderInboxMessages();
       if (sb && !isDemoMode) {
         try {
           if (removing) await sb.from('message_reactions').delete().eq('message_id', msgId).eq('user_id', currentUser.id);
@@ -4129,9 +5679,10 @@
       }
     }
     async function loadChatMessages() {
-      if (isDemoMode || !sb) { renderChatList(chatMessagesCache); return; }
+      const t = ensureInboxThread(activeChatPeer.id);
+      if (isDemoMode || !sb) { renderChatList(t.messages); return; }
       let data = [];
-      if (activeChatPeer.id === 'community') {
+      if (activeChatPeer.id === 'community' || activeChatPeer.kind === 'group') {
         data = (await sb.from('messages').select('*').eq('recipient_name', activeChatPeer.name).order('created_at', { ascending: true }).limit(60)).data || [];
       } else if (supportsRecipientIdColumn) {
         const res = await sb.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeChatPeer.id}),and(sender_id.eq.${activeChatPeer.id},recipient_id.eq.${currentUser.id})`).order('created_at', { ascending: true }).limit(60);
@@ -4139,36 +5690,32 @@
         else data = res.data || [];
       }
       if (data.length) {
+        t.messages = data; saveInboxThreadsLocal();
         const { data: rx } = await sb.from('message_reactions').select('message_id, user_id, emoji').in('message_id', data.map(m => m.id));
         messageReactionsByMsg = {};
         (rx || []).forEach(r => { (messageReactionsByMsg[r.message_id] ||= []).push({ user_id: r.user_id, emoji: r.emoji }); });
       }
-      renderChatList(data);
+      renderChatList(data.length ? data : t.messages);
     }
     function renderChatList(rows) {
       chatMessagesCache = rows || [];
       const box = document.getElementById('chatMessages');
+      if (!box) return;
       if (!chatMessagesCache.length) { box.innerHTML = '<div style="margin:auto; color:var(--text-muted); font-size:13px;">Start the conversation.</div>'; return; }
       box.innerHTML = chatMessagesCache.map(m => {
         const isOut = m.sender_id === currentUser?.id;
-        const mUrl = safeUrl(m.media_url);
-        let media = '';
-        if (mUrl) {
-          if (m.media_type === 'photo') media = `<img src="${escapeHtml(mUrl)}" alt="" onclick="openLightbox('${escapeHtml(mUrl)}')" style="cursor:zoom-in;" />`;
-          else if (m.media_type === 'video') media = `<video src="${escapeHtml(mUrl)}" controls playsinline></video>`;
-          else if (m.media_type === 'music' || m.media_type === 'voice') media = `<audio src="${escapeHtml(mUrl)}" controls></audio>`;
-          else media = `<div style="margin-top:4px;"><a href="${escapeHtml(mUrl)}" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">${escapeHtml(m.media_name || 'Attachment')}</a></div>`;
-        }
+        const { quote, text } = parseMessageReply(m.body);
+        const media = buildMsgBubbleMedia(m);
         const rxMap = {};
         (messageReactionsByMsg[m.id] || []).forEach(r => { rxMap[r.emoji] = (rxMap[r.emoji] || 0) + 1; });
-        const rxHtml = Object.entries(rxMap).map(([em, c]) => `<span class="msg-rx-pill" onclick="reactToMessage('${m.id}', '${em}')">${em} ${c}</span>`).join('');
+        const rxHtml = Object.entries(rxMap).map(([em, c]) => `<span class="msg-rx-pill" onclick="reactToMessage('${escapeHtml(String(m.id))}', '${em}')">${em} ${c}</span>`).join('');
         const status = !isOut ? '' : (shieldState.read_receipts && m.read_at ? 'Read' : (m.delivered_at ? 'Delivered' : 'Sent'));
         return `<div class="msg-group ${isOut ? 'out' : 'in'}">
-          <div class="msg-bubble">${escapeHtml(m.body || '')}${m.edited_at ? ' <em style="font-size:10px;opacity:0.75;">(edited)</em>' : ''}${media}</div>
+          <div class="msg-bubble">${quote ? `<div class="msg-reply-ref">${escapeHtml(quote)}</div>` : ''}${escapeHtml(text)}${m.edited_at ? ' <em style="font-size:10px;opacity:0.75;">(edited)</em>' : ''}${media}</div>
           <div class="msg-meta">
-            <button type="button" class="msg-mini-btn" onclick="openEmojiPicker('msg', '${m.id}', event)">😊</button>
-            <button type="button" class="msg-mini-btn" onclick="setChatReply('${escapeHtml((m.body || 'media').replace(/'/g, ''))}')">Reply</button>
-            ${isOut ? `<button type="button" class="msg-mini-btn" onclick="editChatMessage('${m.id}')">Edit</button><button type="button" class="msg-mini-btn" onclick="deleteChatMessage('${m.id}')">Delete</button>` : ''}
+            <button type="button" class="msg-mini-btn" onclick="openEmojiPicker('msg', '${escapeHtml(String(m.id))}', event)">React</button>
+            <button type="button" class="msg-mini-btn" onclick="setChatReply('${escapeHtml((text || 'media').replace(/'/g, ''))}')">Reply</button>
+            ${isOut ? `<button type="button" class="msg-mini-btn" onclick="editChatMessage('${escapeHtml(String(m.id))}')">Edit</button><button type="button" class="msg-mini-btn" onclick="deleteChatMessage('${escapeHtml(String(m.id))}')">Delete</button>` : ''}
             ${rxHtml}
             ${status ? `<span>${status}</span>` : ''}
           </div>
@@ -4177,16 +5724,21 @@
       box.scrollTop = box.scrollHeight;
     }
     async function editChatMessage(id) {
-      const m = chatMessagesCache.find(x => String(x.id) === String(id)); if (!m) return;
+      const t = ensureInboxThread(activeChatPeer.id);
+      const m = t.messages.find(x => String(x.id) === String(id)); if (!m) return;
       const b = prompt('Edit message:', m.body || ''); if (b === null) return;
       if (!isDemoMode && sb) await sb.from('messages').update({ body: b.trim(), edited_at: new Date().toISOString() }).eq('id', id);
-      m.body = b.trim(); m.edited_at = new Date().toISOString(); renderChatList(chatMessagesCache);
+      m.body = b.trim(); m.edited_at = new Date().toISOString();
+      saveInboxThreadsLocal(); renderChatList(t.messages);
+      if (activeInboxPeer.id === activeChatPeer.id) renderInboxMessages();
     }
     async function deleteChatMessage(id) {
       if (!confirm('Delete message?')) return;
       if (!isDemoMode && sb) await sb.from('messages').delete().eq('id', id);
-      chatMessagesCache = chatMessagesCache.filter(x => String(x.id) !== String(id));
-      renderChatList(chatMessagesCache);
+      const t = ensureInboxThread(activeChatPeer.id);
+      t.messages = t.messages.filter(x => String(x.id) !== String(id));
+      saveInboxThreadsLocal(); renderChatList(t.messages); renderInboxList();
+      if (activeInboxPeer.id === activeChatPeer.id) renderInboxMessages();
     }
     async function sendChat() {
       const inp = document.getElementById('chatInput');
@@ -4204,10 +5756,12 @@
         }
       }
       inp.value = ''; clearChatDraft();
+      const t = ensureInboxThread(activeChatPeer.id);
       if (isDemoMode || !sb) {
-        chatMessagesCache.push({ id: 'dm-' + Date.now(), sender_id: currentUser.id, body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() });
-        renderChatList(chatMessagesCache);
-        if (isDemoMode && activeChatPeer.id !== 'community') {
+        t.messages.push({ id: 'dm-' + Date.now(), sender_id: currentUser.id, sender_name: currentUser.name, body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() });
+        saveInboxThreadsLocal(); renderChatList(t.messages); renderInboxList();
+        if (activeInboxPeer.id === activeChatPeer.id) renderInboxMessages();
+        if (isDemoMode && activeChatPeer.id !== 'community' && activeChatPeer.kind !== 'group') {
           setText('chatTypingNote', `${activeChatPeer.name} is typing...`);
           setTimeout(() => { setText('chatTypingNote', ''); }, 1200);
         }
@@ -4215,11 +5769,11 @@
       }
       const { error } = await sb.from('messages').insert({
         sender_id: currentUser.id, recipient_name: activeChatPeer.name,
-        ...(supportsRecipientIdColumn ? { recipient_id: activeChatPeer.id === 'community' ? null : activeChatPeer.id } : {}),
+        ...(supportsRecipientIdColumn ? { recipient_id: activeChatPeer.id === 'community' || activeChatPeer.kind === 'group' ? null : activeChatPeer.id } : {}),
         body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName
       });
       if (error) return showToast(error.message, true);
-      await loadChatMessages();
+      await loadChatMessages(); renderInboxList();
     }
 
     // ================= INIT =================
