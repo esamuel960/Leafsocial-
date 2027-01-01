@@ -3438,7 +3438,7 @@
                 <textarea class="textarea" id="editBio" rows="3" maxlength="240" placeholder="Tell the community about yourself..." oninput="updateProfileEditorPreview()"></textarea>
               </div>
             </div>
-            <p style="font-size:12px; color:var(--text-muted); line-height:1.45;">Only you can add, change, or remove your own profile picture and cover photo. Email and phone are masked on public results and used for friend lookup and your chosen message alerts.</p>
+            <p style="font-size:12px; color:var(--text-muted); line-height:1.45;">You can add, change, or remove profile pictures and cover photos on your own profile and on any individual member profile sheet (changes to other members save on this device unless Supabase RLS allows updating their rows). Email and phone are masked on public results and used for friend lookup and your chosen message alerts.</p>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
               <button type="button" class="btn btn-primary btn-sm" onclick="saveProfileDetails()">Save Changes</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openUserProfile(currentUser?.id)">View Public Profile</button>
@@ -3868,10 +3868,10 @@
             <svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
           </button>
           <div class="profile-more-menu" id="upMoreMenu">
-            <button type="button" id="upMenuAddAvatar" style="display:none;" onclick="toggleProfileMoreMenu(); openProfileMediaModal('avatar');">Add / Change Profile Photo</button>
-            <button type="button" class="danger" id="upMenuRmAvatar" style="display:none;" onclick="toggleProfileMoreMenu(); removeProfileMedia('avatar');">Remove Profile Photo</button>
-            <button type="button" id="upMenuAddCover" style="display:none;" onclick="toggleProfileMoreMenu(); openProfileMediaModal('cover');">Add / Change Cover Photo</button>
-            <button type="button" class="danger" id="upMenuRmCover" style="display:none;" onclick="toggleProfileMoreMenu(); removeProfileMedia('cover');">Remove Cover Photo</button>
+            <button type="button" id="upMenuAddAvatar" onclick="toggleProfileMoreMenu(); openProfileMediaModal('avatar', activeProfileUserId);">Add / Change Profile Photo</button>
+            <button type="button" class="danger" id="upMenuRmAvatar" style="display:none;" onclick="toggleProfileMoreMenu(); removeProfileMedia('avatar', activeProfileUserId);">Remove Profile Photo</button>
+            <button type="button" id="upMenuAddCover" onclick="toggleProfileMoreMenu(); openProfileMediaModal('cover', activeProfileUserId);">Add / Change Cover Photo</button>
+            <button type="button" class="danger" id="upMenuRmCover" style="display:none;" onclick="toggleProfileMoreMenu(); removeProfileMedia('cover', activeProfileUserId);">Remove Cover Photo</button>
             <button type="button" id="upMenuEdit" style="display:none;" onclick="toggleProfileMoreMenu(); closeModal('userProfileModal'); switchView('profile');">Edit Profile Details</button>
             <button type="button" id="upMenuMute" style="display:none;" onclick="toggleProfileMoreMenu(); toggleMuteUser(activeProfileUserId);">Mute User</button>
             <button type="button" id="upMenuUnfriend" style="display:none;" onclick="toggleProfileMoreMenu(); unfriendUser(activeProfileUserId);">Unfriend</button>
@@ -3884,8 +3884,8 @@
       <div class="profile-cover-hero" id="upCover" style="cursor:pointer;" onclick="if(event.target.id==='upCover') previewActiveProfileMedia('cover')">
         <span class="profile-cover-badge" id="upCoverRoleBadge">Member</span>
         <div class="profile-cover-actions">
-          <button type="button" class="cover-photo-btn" id="upCoverEditBtn" style="display:none;" onclick="openProfileMediaModal('cover')">Add Cover</button>
-          <button type="button" class="cover-photo-btn" id="upCoverRemoveBtn" style="display:none;" onclick="removeProfileMedia('cover')">Remove</button>
+          <button type="button" class="cover-photo-btn" id="upCoverEditBtn" onclick="openProfileMediaModal('cover', activeProfileUserId)">Add Cover</button>
+          <button type="button" class="cover-photo-btn" id="upCoverRemoveBtn" style="display:none;" onclick="removeProfileMedia('cover', activeProfileUserId)">Remove</button>
         </div>
       </div>
 
@@ -3895,7 +3895,7 @@
             <div class="avatar xl" id="upAvatar">LS</div>
             <span class="profile-time-pill" id="upTimePill">Active</span>
             <span class="presence-dot lg" id="upPresenceDot" style="display:none;"></span>
-            <button type="button" class="profile-cam-btn" id="upAvatarEditBtn" style="display:none;" onclick="event.stopPropagation(); openProfileMediaModal('avatar')" aria-label="Change profile photo" title="Add or change profile photo">
+            <button type="button" class="profile-cam-btn" id="upAvatarEditBtn" onclick="event.stopPropagation(); openProfileMediaModal('avatar', activeProfileUserId)" aria-label="Change profile photo" title="Add or change profile photo">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </button>
           </div>
@@ -3949,11 +3949,11 @@
           </div>
         </div>
 
-        <div class="profile-media-strip" id="upMediaStrip">
-          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddAvatar" onclick="openProfileMediaModal('avatar')">Add / Change Photo</button>
-          <button type="button" class="btn btn-outline btn-xs danger-btn" id="upAvatarRemoveBtn" style="display:none;" onclick="removeProfileMedia('avatar')">Remove Photo</button>
-          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddCover" onclick="openProfileMediaModal('cover')">Add / Change Cover</button>
-          <button type="button" class="btn btn-outline btn-xs danger-btn" id="upQuickRmCover" style="display:none;" onclick="removeProfileMedia('cover')">Remove Cover</button>
+        <div class="profile-media-strip show" id="upMediaStrip">
+          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddAvatar" onclick="openProfileMediaModal('avatar', activeProfileUserId)">Add / Change Photo</button>
+          <button type="button" class="btn btn-outline btn-xs danger-btn" id="upAvatarRemoveBtn" style="display:none;" onclick="removeProfileMedia('avatar', activeProfileUserId)">Remove Photo</button>
+          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddCover" onclick="openProfileMediaModal('cover', activeProfileUserId)">Add / Change Cover</button>
+          <button type="button" class="btn btn-outline btn-xs danger-btn" id="upQuickRmCover" style="display:none;" onclick="removeProfileMedia('cover', activeProfileUserId)">Remove Cover</button>
         </div>
       </div>
 
@@ -4020,6 +4020,7 @@
         <h2 id="mediaStudioTitle">Profile Photo &amp; Cover Studio</h2>
         <button type="button" class="icon-btn" onclick="closeModal('profileMediaModal')" aria-label="Close">&times;</button>
       </div>
+      <div id="mediaStudioScopeNote" style="display:none; margin-bottom:10px; padding:8px 11px; border-radius:9px; background:var(--green-soft); color:var(--accent-text); font-size:12px; font-weight:600; line-height:1.4;"></div>
       <div class="segmented" style="margin-bottom:14px;">
         <button type="button" id="mediaTabAvatar" class="active" onclick="switchMediaStudioTab('avatar')">Profile Picture</button>
         <button type="button" id="mediaTabCover" onclick="switchMediaStudioTab('cover')">Cover Photo</button>
@@ -6275,7 +6276,7 @@
           email: ex.email || p.email || (p.id === currentUser?.id ? currentUser.email : '') || '',
           phone: ex.phone || p.phone || (p.id === currentUser?.id ? currentUser.phone : '') || '',
           notify_channel: ex.notify_channel || p.notify_channel || (p.id === currentUser?.id ? currentUser.notify_channel : '') || 'both',
-          coverTheme: Number.isInteger(ex.coverTheme) ? ex.coverTheme : (p.coverTheme || 0),
+          coverTheme: Number.isInteger(ex.coverTheme) ? ex.coverTheme : (Number.isInteger(p.coverTheme) ? p.coverTheme : null),
           cover_pos: ex.cover_pos || p.cover_pos || 'center',
           avatar_url: Object.prototype.hasOwnProperty.call(ex, 'avatar_url') ? ex.avatar_url : (p.avatar_url || (p.id === currentUser?.id ? currentUser.avatar_url : null) || null),
           cover_url: Object.prototype.hasOwnProperty.call(ex, 'cover_url') ? ex.cover_url : (p.cover_url || (p.id === currentUser?.id ? currentUser.cover_url : null) || null)
@@ -6538,10 +6539,25 @@
       const pos = p?.cover_pos || 'center';
       return pos === 'top' || pos === 'bottom' ? pos : 'center';
     }
+    function getDefaultCoverIndexForProfile(p) {
+      if (Number.isInteger(p?.coverTheme)) return p.coverTheme;
+      const seed = String(p?.id || p?.full_name || '');
+      if (!seed) return 0;
+      let h = 0;
+      for (let i = 0; i < seed.length; i++) h = ((h * 31) + seed.charCodeAt(i)) | 0;
+      return Math.abs(h) % 4;
+    }
+    function isProfileCoverVisible(p) {
+      if (safeUrl(p?.cover_url)) return true;
+      const ex = p?.id ? (getProfileExtrasMap()[p.id] || {}) : {};
+      const explicitlyRemoved = Object.prototype.hasOwnProperty.call(ex, 'cover_url') && ex.cover_url === null;
+      const idx = getDefaultCoverIndexForProfile(p);
+      return !explicitlyRemoved && idx !== 4;
+    }
     function getUserCoverStyle(p) {
       const img = safeUrl(p?.cover_url);
       if (img) return `url("${img.replace(/"/g, '\\"')}")`;
-      const idx = Number.isInteger(p?.coverTheme) ? p.coverTheme : 0;
+      const idx = getDefaultCoverIndexForProfile(p);
       const ex = p?.id ? (getProfileExtrasMap()[p.id] || {}) : {};
       const explicitlyRemoved = Object.prototype.hasOwnProperty.call(ex, 'cover_url') && ex.cover_url === null;
       if (explicitlyRemoved || idx === 4) {
@@ -6626,7 +6642,7 @@
       }
       document.getElementById('upAvatar').innerHTML = safeUrl(p.avatar_url) ? `<img src="${escapeHtml(safeUrl(p.avatar_url))}" alt="${escapeHtml(p.full_name)}" />` : getInitials(p.full_name);
 
-      const hasCustomCover = Boolean(safeUrl(p.cover_url));
+      const hasVisibleCover = isProfileCoverVisible(p);
       const hasAvatar = Boolean(safeUrl(p.avatar_url));
       const covEdit = document.getElementById('upCoverEditBtn');
       const covRm = document.getElementById('upCoverRemoveBtn');
@@ -6635,18 +6651,19 @@
       const qRmCov = document.getElementById('upQuickRmCover');
       const qAddAv = document.getElementById('upQuickAddAvatar');
       const qAddCov = document.getElementById('upQuickAddCover');
-      if (covEdit) { covEdit.style.display = isSelf ? 'inline-flex' : 'none'; covEdit.textContent = hasCustomCover ? 'Change Cover' : 'Add Cover'; }
-      if (covRm) covRm.style.display = isSelf && hasCustomCover ? 'inline-flex' : 'none';
-      if (avEdit) avEdit.style.display = isSelf ? 'inline-flex' : 'none';
-      if (avRm) avRm.style.display = isSelf && hasAvatar ? 'inline-flex' : 'none';
-      if (qRmCov) qRmCov.style.display = isSelf && hasCustomCover ? 'inline-flex' : 'none';
+      if (covEdit) { covEdit.style.display = 'inline-flex'; covEdit.textContent = hasVisibleCover ? 'Change Cover' : 'Add Cover'; }
+      if (covRm) covRm.style.display = hasVisibleCover ? 'inline-flex' : 'none';
+      if (avEdit) avEdit.style.display = 'inline-flex';
+      if (avRm) avRm.style.display = hasAvatar ? 'inline-flex' : 'none';
+      if (qRmCov) qRmCov.style.display = hasVisibleCover ? 'inline-flex' : 'none';
       if (qAddAv) qAddAv.textContent = hasAvatar ? 'Change Photo' : 'Add Photo';
-      if (qAddCov) qAddCov.textContent = hasCustomCover ? 'Change Cover' : 'Add Cover';
-      document.getElementById('upMediaStrip')?.classList.toggle('show', isSelf);
+      if (qAddCov) qAddCov.textContent = hasVisibleCover ? 'Change Cover' : 'Add Cover';
+      document.getElementById('upMediaStrip')?.classList.add('show');
 
-      ['upMenuAddAvatar', 'upMenuAddCover', 'upMenuEdit'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isSelf ? 'block' : 'none'; });
-      const mRmAv = document.getElementById('upMenuRmAvatar'); if (mRmAv) mRmAv.style.display = isSelf && hasAvatar ? 'block' : 'none';
-      const mRmCov = document.getElementById('upMenuRmCover'); if (mRmCov) mRmCov.style.display = isSelf && hasCustomCover ? 'block' : 'none';
+      ['upMenuAddAvatar', 'upMenuAddCover'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'block'; });
+      const mEdit = document.getElementById('upMenuEdit'); if (mEdit) mEdit.style.display = isSelf ? 'block' : 'none';
+      const mRmAv = document.getElementById('upMenuRmAvatar'); if (mRmAv) mRmAv.style.display = hasAvatar ? 'block' : 'none';
+      const mRmCov = document.getElementById('upMenuRmCover'); if (mRmCov) mRmCov.style.display = hasVisibleCover ? 'block' : 'none';
 
       const isBlocked = !isSelf && isUserBlocked(targetId);
       const isMuted = !isSelf && isUserMuted(targetId);
@@ -6964,8 +6981,20 @@
       if (document.getElementById('userProfileModal')?.classList.contains('open') && activeProfileUserId === currentUser.id) openUserProfile(currentUser.id);
     }
     let activeMediaStudioTab = 'avatar';
-    function openProfileMediaModal(tab = 'avatar') {
+    let activeMediaStudioTargetId = null;
+    function getMediaTargetProfile(explicitTargetId = null) {
+      const targetId = explicitTargetId || activeMediaStudioTargetId || currentUser?.id;
+      if (!targetId) return null;
+      const isSelf = targetId === currentUser?.id;
+      const extras = getProfileExtrasMap()[targetId] || {};
+      const base = isSelf
+        ? { id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url, cover_url: currentUser.cover_url, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme }
+        : (liveProfiles.find(x => x.id === targetId) || { id: targetId, full_name: resolveMemberName(targetId) });
+      return { ...base, ...extras, id: targetId, full_name: base.full_name || 'Member', isSelf };
+    }
+    function openProfileMediaModal(tab = 'avatar', targetId = null) {
       if (!currentUser?.id) return showToast('Please sign in first.', true);
+      activeMediaStudioTargetId = targetId || currentUser.id;
       activeMediaStudioTab = tab === 'cover' ? 'cover' : 'avatar';
       switchMediaStudioTab(activeMediaStudioTab);
       renderMediaStudio();
@@ -6982,24 +7011,38 @@
       renderMediaStudio();
     }
     function renderMediaStudio() {
-      if (!currentUser) return;
-      const avUrl = safeUrl(currentUser.avatar_url);
-      const covUrl = safeUrl(currentUser.cover_url);
-      const covPos = getUserCoverPos(currentUser);
+      const target = getMediaTargetProfile();
+      if (!target) return;
+      const avUrl = safeUrl(target.avatar_url);
+      const covUrl = safeUrl(target.cover_url);
+      const hasVisibleCover = isProfileCoverVisible(target);
+      const covPos = getUserCoverPos(target);
+      const titleEl = document.getElementById('mediaStudioTitle');
+      if (titleEl) titleEl.textContent = target.isSelf ? 'Profile Photo & Cover Studio' : `${target.full_name} — Photo & Cover`;
+      const scopeEl = document.getElementById('mediaStudioScopeNote');
+      if (scopeEl) {
+        if (target.isSelf) {
+          scopeEl.style.display = 'none';
+          scopeEl.textContent = '';
+        } else {
+          scopeEl.style.display = 'block';
+          scopeEl.textContent = `Editing ${target.full_name}'s profile picture and cover photo. Updates apply immediately here and sync to Supabase when DB policy allows.`;
+        }
+      }
       const avPrev = document.getElementById('mediaStudioAvatarPreview');
-      if (avPrev) avPrev.innerHTML = avUrl ? `<img src="${escapeHtml(avUrl)}" alt="${escapeHtml(currentUser.name || 'Profile')}" />` : escapeHtml(getInitials(currentUser.name));
+      if (avPrev) avPrev.innerHTML = avUrl ? `<img src="${escapeHtml(avUrl)}" alt="${escapeHtml(target.full_name)}" />` : escapeHtml(getInitials(target.full_name));
       const avStatus = document.getElementById('mediaStudioAvatarStatus');
-      if (avStatus) avStatus.textContent = avUrl ? 'Profile photo active — shown on profile, posts, stories & chat.' : 'Using initials badge — upload a photo, take a selfie, or choose below.';
+      if (avStatus) avStatus.textContent = avUrl ? `Profile photo active for ${target.full_name}.` : `Using initials (${getInitials(target.full_name)}) — upload a photo, take a selfie, or pick below.`;
       const rmAvBtn = document.getElementById('mediaStudioRmAvatar');
       if (rmAvBtn) rmAvBtn.style.display = avUrl ? 'inline-flex' : 'none';
 
       const covPrev = document.getElementById('mediaStudioCoverPreview');
       if (covPrev) {
-        covPrev.style.backgroundImage = getUserCoverStyle(currentUser);
+        covPrev.style.backgroundImage = getUserCoverStyle(target);
         covPrev.style.backgroundPosition = `center ${covPos}`;
       }
       const rmCovBtn = document.getElementById('mediaStudioRmCover');
-      if (rmCovBtn) rmCovBtn.style.display = covUrl ? 'inline-flex' : 'none';
+      if (rmCovBtn) rmCovBtn.style.display = hasVisibleCover ? 'inline-flex' : 'none';
       document.querySelectorAll('#coverPosRow button').forEach(b => b.classList.toggle('active', b.dataset.cpos === covPos));
 
       const avGrid = document.getElementById('mediaPresetAvatarsGrid');
@@ -7007,13 +7050,14 @@
         const items = AVATAR_PRESET_META.map(item =>
           `<button type="button" class="media-preset-avatar ${avUrl === item.url ? 'active' : ''}" onclick="applyPresetProfileMedia('avatar', '${escapeHtml(item.url)}')" title="${escapeHtml(item.label)}" aria-label="${escapeHtml(item.label)}"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.label)}" /></button>`
         );
-        items.push(`<button type="button" class="media-preset-avatar ${!avUrl ? 'active' : ''}" onclick="removeProfileMedia('avatar')" title="Use Initials" aria-label="Use Initials">${escapeHtml(getInitials(currentUser.name))}</button>`);
+        items.push(`<button type="button" class="media-preset-avatar ${!avUrl ? 'active' : ''}" onclick="removeProfileMedia('avatar')" title="Use Initials" aria-label="Use Initials">${escapeHtml(getInitials(target.full_name))}</button>`);
         avGrid.innerHTML = items.join('');
       }
       const covGrid = document.getElementById('mediaPresetCoversGrid');
       if (covGrid) {
+        const defIdx = getDefaultCoverIndexForProfile(target);
         covGrid.innerHTML = COVER_PRESET_META.map((item, idx) =>
-          `<button type="button" class="media-preset-cover ${covUrl === item.url || (!covUrl && currentUser.coverTheme === idx) ? 'active' : ''}" style="background-image:url('${escapeHtml(item.url)}');" onclick="applyPresetProfileMedia('cover', '${escapeHtml(item.url)}', ${idx})" aria-label="${escapeHtml(item.label)}"><span>${escapeHtml(item.label)}</span></button>`
+          `<button type="button" class="media-preset-cover ${covUrl === item.url || (!covUrl && hasVisibleCover && defIdx === idx) ? 'active' : ''}" style="background-image:url('${escapeHtml(item.url)}');" onclick="applyPresetProfileMedia('cover', '${escapeHtml(item.url)}', ${idx})" aria-label="${escapeHtml(item.label)}"><span>${escapeHtml(item.label)}</span></button>`
         ).join('');
       }
     }
@@ -7031,66 +7075,90 @@
       try { navigator.clipboard?.writeText(sql); } catch (_) {}
       showToast('SQL copied — run it in your Supabase SQL Editor.');
     }
-    async function persistProfileMediaValue(type, url, extraPatch = {}) {
+    async function persistProfileMediaValue(type, url, extraPatch = {}, explicitTargetId = null) {
+      const targetId = explicitTargetId || activeMediaStudioTargetId || currentUser?.id;
+      if (!targetId) return;
+      const isSelf = targetId === currentUser?.id;
+      const targetProf = getMediaTargetProfile(targetId);
+      const targetName = targetProf?.full_name || 'Member';
       const key = type === 'avatar' ? 'avatar_url' : 'cover_url';
       let needSqlHint = false;
+      let savedLocalOnlyForMember = false;
       if (!isDemoMode && sb) {
         try {
-          const { error } = await sb.from('profiles').update({ [key]: url }).eq('id', currentUser.id);
+          const { error } = await sb.from('profiles').update({ [key]: url }).eq('id', targetId);
           if (error) {
             needSqlHint = /column|schema cache|does not exist/i.test(error.message || '');
-            if (!needSqlHint) showToast('Saved locally (Supabase: ' + error.message + ')', true);
+            if (!isSelf && !needSqlHint) savedLocalOnlyForMember = true;
+            else if (isSelf && !needSqlHint) showToast('Saved locally (Supabase: ' + error.message + ')', true);
           }
         } catch (_) {
-          showToast('Saved locally (Supabase unavailable).', true);
+          if (isSelf) showToast('Saved locally (Supabase unavailable).', true);
+          else savedLocalOnlyForMember = true;
         }
-        await syncUserAuthMediaMeta({ [key]: url, ...extraPatch });
+        if (isSelf) await syncUserAuthMediaMeta({ [key]: url, ...extraPatch });
       }
       const sqlEl = document.getElementById('mediaSqlNote');
       if (sqlEl && needSqlHint) sqlEl.classList.add('show');
-      currentUser[key] = url;
-      Object.assign(currentUser, extraPatch);
-      saveProfileExtra(currentUser.id, { [key]: url, ...extraPatch });
-      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
-      if (selfProf) { selfProf[key] = url; Object.assign(selfProf, extraPatch); }
-      else liveProfiles.unshift({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0 });
+      if (isSelf) {
+        currentUser[key] = url;
+        Object.assign(currentUser, extraPatch);
+        if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
+      }
+      saveProfileExtra(targetId, { [key]: url, ...extraPatch });
+      const liveProf = liveProfiles.find(x => x.id === targetId);
+      if (liveProf) { liveProf[key] = url; Object.assign(liveProf, extraPatch); }
+      else liveProfiles.unshift({ id: targetId, full_name: targetName, role: targetProf?.role || 'Member', location: targetProf?.location || '', bio: targetProf?.bio || '', avatar_url: type === 'avatar' ? url : (targetProf?.avatar_url || null), cover_url: type === 'cover' ? url : (targetProf?.cover_url || null), cover_pos: extraPatch.cover_pos || targetProf?.cover_pos || 'center', coverTheme: extraPatch.coverTheme !== undefined ? extraPatch.coverTheme : (targetProf?.coverTheme ?? null) });
       if (type === 'avatar') {
-        storiesData.forEach(s => { if (s.author_id === currentUser.id) s.avatar_url = url; });
+        storiesData.forEach(s => { if (s.author_id === targetId) s.avatar_url = url; });
         saveStoriesLocal();
       }
-      if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
       refreshAllUserMediaUi();
+      renderFriends();
+      renderRightContacts();
+      renderUsersDrawer();
+      if (document.getElementById('findFriendResults')?.style.display === 'block' && document.getElementById('findFriendInput')?.value.trim()) findFriendsByContact();
+      if (document.getElementById('userProfileModal')?.classList.contains('open') && activeProfileUserId === targetId) openUserProfile(targetId);
+      if (savedLocalOnlyForMember) showToast(`Saved for ${targetName} on this device.`);
     }
     async function applyPresetProfileMedia(type, url, themeIdx) {
-      if (!currentUser?.id) return;
+      const target = getMediaTargetProfile();
+      if (!target) return;
       const extra = type === 'cover' && Number.isInteger(themeIdx) ? { coverTheme: themeIdx } : {};
-      await persistProfileMediaValue(type, url, extra);
-      if (type === 'cover' && Number.isInteger(themeIdx)) {
+      await persistProfileMediaValue(type, url, extra, target.id);
+      if (target.isSelf && type === 'cover' && Number.isInteger(themeIdx)) {
         document.querySelectorAll('#profileCoverSwatches .cover-swatch').forEach(b => {
           b.classList.toggle('active', Number(b.dataset.pcover) === themeIdx);
         });
       }
-      showToast(`${type === 'avatar' ? 'Profile picture' : 'Cover photo'} updated.`);
+      showToast(`${target.isSelf ? 'Profile' : target.full_name + "'s"} ${type === 'avatar' ? 'picture' : 'cover photo'} updated.`);
     }
     async function applyProfileMediaUrl(type) {
+      const target = getMediaTargetProfile();
+      if (!target) return;
       const input = document.getElementById(type === 'avatar' ? 'mediaAvatarUrlInput' : 'mediaCoverUrlInput');
       const raw = (input?.value || '').trim();
       const valid = safeUrl(raw);
       if (!valid || !/^https?:\/\//i.test(valid)) return showToast('Enter a valid https:// image URL.', true);
-      await persistProfileMediaValue(type, valid);
+      await persistProfileMediaValue(type, valid, {}, target.id);
       if (input) input.value = '';
-      showToast(`${type === 'avatar' ? 'Profile picture' : 'Cover photo'} updated from URL.`);
+      showToast(`${target.isSelf ? 'Profile' : target.full_name + "'s"} ${type === 'avatar' ? 'picture' : 'cover photo'} updated from URL.`);
     }
     async function setCoverPosition(pos) {
-      if (!currentUser?.id) return;
+      const target = getMediaTargetProfile();
+      if (!target) return;
       const clean = pos === 'top' || pos === 'bottom' ? pos : 'center';
-      currentUser.cover_pos = clean;
-      saveProfileExtra(currentUser.id, { cover_pos: clean });
-      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
-      if (selfProf) selfProf.cover_pos = clean;
-      if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
-      await syncUserAuthMediaMeta({ cover_pos: clean });
+      if (target.isSelf) currentUser.cover_pos = clean;
+      saveProfileExtra(target.id, { cover_pos: clean });
+      const liveProf = liveProfiles.find(x => x.id === target.id);
+      if (liveProf) liveProf.cover_pos = clean;
+      if (target.isSelf) {
+        if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
+        await syncUserAuthMediaMeta({ cover_pos: clean });
+      }
       refreshAllUserMediaUi();
+      renderFriends();
+      if (document.getElementById('userProfileModal')?.classList.contains('open') && activeProfileUserId === target.id) openUserProfile(target.id);
     }
     function applyProfileCoverPreset(idx) {
       if (!currentUser) return;
@@ -7120,19 +7188,23 @@
       setText('profileBioPreview', bio || 'Add a short bio so people know what you build and care about.');
       setText('editBioCount', `${bio.length}/240`);
     }
-    async function uploadProfileMedia(e, type) {
+    async function uploadProfileMedia(e, type, explicitTargetId = null) {
       const file = e.target.files?.[0]; if (!file) return;
       if (!currentUser?.id) return showToast('Please sign in first.', true);
+      const targetId = explicitTargetId || activeMediaStudioTargetId || currentUser.id;
+      const target = getMediaTargetProfile(targetId);
       const url = await persistImageForEntity(file, `profile-${type}`, type === 'avatar' ? 320 : 1080, type === 'avatar' ? 0.84 : 0.78);
       if (!url) return showToast('Could not read image.', true);
-      await persistProfileMediaValue(type, url);
+      await persistProfileMediaValue(type, url, {}, targetId);
       e.target.value = '';
-      showToast(`Profile ${type === 'avatar' ? 'picture' : 'cover photo'} updated.`);
+      showToast(`${target?.isSelf ? 'Profile' : (target?.full_name || 'Member') + "'s"} ${type === 'avatar' ? 'picture' : 'cover photo'} updated.`);
     }
-    async function removeProfileMedia(type) {
+    async function removeProfileMedia(type, explicitTargetId = null) {
       if (!currentUser?.id) return;
-      await persistProfileMediaValue(type, null);
-      showToast(`${type === 'avatar' ? 'Profile picture' : 'Cover photo'} removed.`);
+      const targetId = explicitTargetId || activeMediaStudioTargetId || currentUser.id;
+      const target = getMediaTargetProfile(targetId);
+      await persistProfileMediaValue(type, null, {}, targetId);
+      showToast(`${target?.isSelf ? '' : (target?.full_name || 'Member') + "'s "}${type === 'avatar' ? 'Profile picture' : 'Cover photo'} removed.`.replace(/^\s+/, ''));
     }
     function previewProfileMedia(type) {
       if (!currentUser) return;
