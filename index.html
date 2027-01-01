@@ -2490,6 +2490,7 @@
           <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); switchView('feed'); document.getElementById('postInput')?.focus();"><span class="fb-ic-sm emerald">+</span> Post</button>
           <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); openModal('createStoryModal');"><span class="fb-ic-sm teal">✦</span> Story</button>
           <a href="./studio.html" class="dropdown-item" style="text-decoration:none; color:inherit;" onclick="closeAllDropdowns();"><span class="fb-ic-sm emerald"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span> All-in-One Studio</a>
+          <a href="./profile-studio.html" class="dropdown-item" style="text-decoration:none; color:inherit;" onclick="closeAllDropdowns();"><span class="fb-ic-sm teal"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span> Profile Photo &amp; Cover Tool</a>
           <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); switchView('studio');"><span class="fb-ic-sm rose">✎</span> Article</button>
           <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); switchView('groups'); openModal('createGroupModal');"><span class="fb-ic-sm blue">◈</span> Group</button>
         </div>
@@ -2591,6 +2592,9 @@
             </button>
             <a href="./studio.html" class="side-link" style="text-decoration:none; color:inherit;">
               <span><span class="fb-ic-sm emerald"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span> Music &amp; Video Studio</span>
+            </a>
+            <a href="./profile-studio.html" class="side-link" style="text-decoration:none; color:inherit;">
+              <span><span class="fb-ic-sm teal"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span> Profile Photo &amp; Cover</span>
             </a>
             <button type="button" class="side-link" data-side="powerbi" onclick="switchView('powerbi')">
               <span><span class="fb-ic-sm sky"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></span> Power BI Suite</span>
@@ -3394,6 +3398,7 @@
                 <button type="button" class="btn btn-outline btn-xs danger-btn" id="removeAvatarBtn" style="display:none;" onclick="removeProfileMedia('avatar')">Remove Photo</button>
                 <button type="button" class="btn btn-soft btn-xs" id="profileCoverQuickBtn" onclick="openProfileMediaModal('cover')">Add Cover</button>
                 <button type="button" class="btn btn-outline btn-xs danger-btn" id="removeCoverQuickBtn" style="display:none;" onclick="removeProfileMedia('cover')">Remove Cover</button>
+                <button type="button" class="btn btn-primary btn-xs" id="profileOpenStudioBtn" onclick="openProfileStudio(currentUser?.id, 'avatar')">Photo &amp; Cover Tool</button>
               </div>
             </div>
           </div>
@@ -3484,6 +3489,10 @@
             <a href="./studio.html" class="menu-tile" style="text-decoration:none; color:inherit;">
               <span class="fb-ic emerald"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
               <strong>All-in-One Studio</strong><span>SATB, Duet, Video &amp; Skits</span>
+            </a>
+            <a href="./profile-studio.html" class="menu-tile" style="text-decoration:none; color:inherit;">
+              <span class="fb-ic teal"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
+              <strong>Photo &amp; Cover Tool</strong><span>Crop, filter &amp; frame</span>
             </a>
             <button type="button" class="menu-tile" onclick="switchView('powerbi')">
               <span class="fb-ic sky"><svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></span>
@@ -3954,6 +3963,7 @@
           <button type="button" class="btn btn-outline btn-xs danger-btn" id="upAvatarRemoveBtn" style="display:none;" onclick="removeProfileMedia('avatar', activeProfileUserId)">Remove Photo</button>
           <button type="button" class="btn btn-soft btn-xs" id="upQuickAddCover" onclick="openProfileMediaModal('cover', activeProfileUserId)">Add / Change Cover</button>
           <button type="button" class="btn btn-outline btn-xs danger-btn" id="upQuickRmCover" style="display:none;" onclick="removeProfileMedia('cover', activeProfileUserId)">Remove Cover</button>
+          <button type="button" class="btn btn-primary btn-xs" id="upQuickOpenStudio" onclick="openProfileStudio(activeProfileUserId, 'avatar')">Design Tool</button>
         </div>
       </div>
 
@@ -4055,6 +4065,7 @@
         </div>
         <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm danger-btn" id="mediaStudioRmAvatar" style="display:none;" onclick="removeProfileMedia('avatar')">Remove Photo</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openProfileStudio(activeMediaStudioTargetId || currentUser?.id, 'avatar')">Open Full Design Tool →</button>
           <button type="button" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="closeModal('profileMediaModal')">Done</button>
         </div>
       </div>
@@ -4093,6 +4104,7 @@
         </div>
         <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm danger-btn" id="mediaStudioRmCover" style="display:none;" onclick="removeProfileMedia('cover')">Remove Cover</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openProfileStudio(activeMediaStudioTargetId || currentUser?.id, 'cover')">Open Full Design Tool →</button>
           <button type="button" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="closeModal('profileMediaModal')">Done</button>
         </div>
       </div>
@@ -6284,9 +6296,11 @@
       };
       const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
       liveProfiles = (profiles || []).map(mergeExtra);
+      writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120));
       if (currentUser?.id && !liveProfiles.some(x => x.id === currentUser.id)) {
         liveProfiles.unshift(mergeExtra({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, email: currentUser.email || '', phone: currentUser.phone || '', notify_channel: currentUser.notify_channel || 'both', avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0 }));
       }
+      writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120));
       lastSeenMap = {};
       liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
       const pMap = Object.fromEntries(liveProfiles.map(p => [p.id, p]));
@@ -6991,6 +7005,14 @@
         ? { id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url, cover_url: currentUser.cover_url, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme }
         : (liveProfiles.find(x => x.id === targetId) || { id: targetId, full_name: resolveMemberName(targetId) });
       return { ...base, ...extras, id: targetId, full_name: base.full_name || 'Member', isSelf };
+    }
+    function openProfileStudio(targetId = null, tab = 'avatar') {
+      try { if (Array.isArray(liveProfiles) && liveProfiles.length) writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120)); } catch (_) {}
+      const tid = targetId || currentUser?.id || '';
+      const q = new URLSearchParams();
+      if (tid) q.set('target', tid);
+      if (tab) q.set('tab', tab);
+      window.location.href = `./profile-studio.html?${q.toString()}`;
     }
     function openProfileMediaModal(tab = 'avatar', targetId = null) {
       if (!currentUser?.id) return showToast('Please sign in first.', true);
@@ -9594,9 +9616,19 @@
           if (sub) sub.textContent = `${refRaw} invited you to LeafSocial — join free in seconds.`;
         }
       } catch (_) {}
+      const applyDeepLink = () => {
+        try {
+          const dp = new URLSearchParams(window.location.search || '');
+          const openProf = dp.get('openProfile');
+          const reqView = dp.get('view');
+          if (reqView === 'profile') switchView('profile');
+          if (openProf) openUserProfile(openProf);
+        } catch (_) {}
+      };
       try {
         if (localStorage.getItem('leafsocial-demo-active') === '1') {
           await enterDemoMode();
+          applyDeepLink();
           return;
         }
       } catch (_) {}
@@ -9607,6 +9639,7 @@
           const profile = await fetchOrCreateProfile(session.user);
           isDemoMode = false;
           await showMainApp(profile);
+          applyDeepLink();
           return;
         }
       } catch (err) {
