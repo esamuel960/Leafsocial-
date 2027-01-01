@@ -1392,6 +1392,58 @@
       background-size: cover; background-position: center; cursor: pointer;
     }
     .cover-photo-swatch.active { border-color: var(--green-500); box-shadow: 0 0 0 2px rgba(34,160,87,0.3); }
+
+    /* Find Friends by Email / Phone & Email/SMS Message Alerts */
+    .find-friend-box {
+      margin-top: 12px; padding: 13px; border-radius: 13px;
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .find-friend-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .find-friend-head strong { font-size: 13.5px; font-weight: 800; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+    .find-friend-head span { font-size: 11.5px; color: var(--text-muted); }
+    .find-friend-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .find-friend-row input { flex: 1 1 220px; min-width: 0; height: 38px; border-radius: 10px; }
+    .invite-fallback-card {
+      padding: 13px 14px; border-radius: 13px; border: 1px dashed var(--border-strong);
+      background: var(--surface); display: flex; flex-direction: column; gap: 9px;
+    }
+    .invite-fallback-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .invite-fallback-actions a { text-decoration: none; }
+    .notify-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 7px 12px; background: var(--surface-subtle); border-top: 1px solid var(--border);
+      font-size: 11.5px; color: var(--text-secondary);
+    }
+    .notify-bar.show { display: flex; }
+    .notify-bar-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .notify-bar select {
+      height: 27px; font-size: 11.5px; font-weight: 700; padding: 0 8px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .notify-alert-pill {
+      display: none; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 600;
+      background: var(--green-soft); color: var(--accent-text); border-radius: 8px;
+      margin: 0 12px 6px;
+    }
+    .notify-alert-pill.show { display: flex; }
+    .notify-alert-pill a { font-weight: 800; text-decoration: underline; }
+    .notify-provider-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 560px) { .notify-provider-grid { grid-template-columns: 1fr; } }
+    .notify-provider-tile {
+      padding: 11px 12px; border-radius: 11px; background: var(--surface-subtle);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px;
+    }
+    .notify-provider-tile strong { font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .notify-provider-tile span { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+    .notify-log-item {
+      padding: 9px 11px; border-radius: 10px; background: var(--surface-subtle);
+      border: 1px solid var(--border); font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .notify-log-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .notify-log-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .notify-log-actions a { font-size: 11.5px; font-weight: 700; color: var(--accent-text); text-decoration: underline; }
     .profile-details-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
     .profile-detail-row { display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: var(--text); }
     .profile-detail-row svg { color: var(--text-muted); flex-shrink: 0; }
@@ -2713,10 +2765,32 @@
             <div class="view-header">
               <div>
                 <h2>Friends &amp; Network</h2>
-                <p>Manage friend requests and connect with community members.</p>
+                <p>Manage friend requests and find people by name, email, or phone number.</p>
               </div>
               <span class="chip" id="friendsCountBadge">0 Friends</span>
             </div>
+
+            <div class="find-friend-box" id="findFriendBox">
+              <div class="find-friend-head">
+                <strong>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                  Find Friends by Email or Phone
+                </strong>
+                <span id="findFriendHint">Matches exact or partial email &amp; phone (e.g. 0803... or +234...)</span>
+              </div>
+              <div class="find-friend-row">
+                <input class="input" type="text" id="findFriendInput" placeholder="Enter email (adaeze@leafsocial.app) or phone (+234 803 100 2001)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); findFriendsByContact(); }" />
+                <button type="button" class="btn btn-primary btn-sm" onclick="findFriendsByContact()">Find Friend</button>
+                <button type="button" class="btn btn-outline btn-sm" id="findFriendClearBtn" style="display:none;" onclick="clearFindFriend()">Clear</button>
+              </div>
+              <div class="media-sql-note" id="findFriendSqlNote">
+                <strong>To search all registered users by email &amp; phone in Supabase, run this SQL once:</strong>
+                <code>ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url text, ADD COLUMN IF NOT EXISTS cover_url text, ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS phone text, ADD COLUMN IF NOT EXISTS notify_channel text DEFAULT 'both';</code>
+                <button type="button" class="btn btn-soft btn-xs" style="width:fit-content;" onclick="copyFullProfileSql()">Copy SQL</button>
+              </div>
+              <div id="findFriendResults" style="display:none;"></div>
+            </div>
+
             <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
               <div class="pill-tabs">
                 <button type="button" class="pill-tab active" data-ftab="all" onclick="setFriendsTab('all')">All</button>
@@ -2793,6 +2867,23 @@
               <div class="inbox-stream" id="inboxMessagesStream"></div>
               <div class="typing-note" id="inboxTypingNote"></div>
 
+              <div class="notify-alert-pill" id="inboxLastAlertPill"></div>
+              <div class="notify-bar" id="inboxNotifyBar">
+                <div class="notify-bar-left">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <span id="inboxRecipientAlertLabel">Alerts: Email &amp; SMS</span>
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--text-muted);">
+                  <span>Notify via:</span>
+                  <select id="inboxAlertChannel" aria-label="Message alert delivery channel">
+                    <option value="auto">Recipient preference</option>
+                    <option value="email">Email alert</option>
+                    <option value="sms">Text message (SMS)</option>
+                    <option value="both">Email &amp; SMS</option>
+                    <option value="in_app">In-app only</option>
+                  </select>
+                </label>
+              </div>
               <div class="blocked-composer-bar" id="inboxBlockedBar" style="display:none;">
                 <span>You blocked this user. Unblock them to continue chatting.</span>
                 <button type="button" class="btn btn-soft btn-xs" onclick="unblockUser(activeInboxPeer.id)">Unblock</button>
@@ -3157,6 +3248,25 @@
               </div>
             </div>
           </div>
+
+          <div class="card" style="margin-top:14px;">
+            <div class="view-header" style="margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:16px; font-weight:800;">Email &amp; Text Message (SMS) Alerts</h3>
+                <p style="font-size:12.5px; color:var(--text-muted);">Live status for sending email or SMS notifications when someone gets a LeafSocial message.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-xs" onclick="refreshNotifyProviderStatus()">Check Status</button>
+            </div>
+            <div class="notify-provider-grid" id="notifyProviderGrid">
+              <div class="notify-provider-tile"><strong>Email Delivery <span class="chip warn" id="notifyEmailBadge">Checking...</span></strong><span id="notifyEmailDesc">Resend, SendGrid, or Brevo API key in Vercel env vars.</span></div>
+              <div class="notify-provider-tile"><strong>SMS / Text Delivery <span class="chip warn" id="notifySmsBadge">Checking...</span></strong><span id="notifySmsDesc">Termii (Nigeria/Africa) or Twilio keys in Vercel env vars.</span></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <h4 style="font-size:12.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">Recent Message Alert Log</h4>
+              <button type="button" class="btn btn-ghost btn-xs" onclick="clearNotifyAlertLog()">Clear Log</button>
+            </div>
+            <div class="safety-list" id="notifyAlertLogList"><p style="font-size:12.5px; color:var(--text-muted);">No email or SMS alerts dispatched yet. Send a DM to any user to see delivery status here.</p></div>
+          </div>
         </section>
 
         <!-- NOTIFICATIONS & SOUNDS -->
@@ -3308,6 +3418,17 @@
             <div class="form-grid">
               <div class="field"><label for="editFullName">Full Name</label><input class="input" id="editFullName" maxlength="60" oninput="updateProfileEditorPreview()" /></div>
               <div class="field"><label for="editRole">Headline / Role</label><input class="input" id="editRole" placeholder="e.g. Builder &amp; Designer" maxlength="40" oninput="updateProfileEditorPreview()" /></div>
+              <div class="field"><label for="editEmail">Email (for Find Friends &amp; Email Alerts)</label><input class="input" type="email" id="editEmail" placeholder="you@example.com" maxlength="120" /></div>
+              <div class="field"><label for="editPhone">Phone Number (for Find Friends &amp; SMS Alerts)</label><input class="input" type="tel" id="editPhone" placeholder="+234 803 123 4567" maxlength="24" /></div>
+              <div class="field full">
+                <label for="editNotifyChannel">When someone sends me a message on LeafSocial, notify me via:</label>
+                <select class="select" id="editNotifyChannel">
+                  <option value="both">Email &amp; Text Message (SMS)</option>
+                  <option value="email">Email only</option>
+                  <option value="sms">Text Message (SMS) only</option>
+                  <option value="in_app">In-app notification only</option>
+                </select>
+              </div>
               <div class="field full"><label for="editLocation">Location</label><input class="input" id="editLocation" placeholder="Lagos, Nigeria" maxlength="60" oninput="updateProfileEditorPreview()" /></div>
               <div class="field full">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -3317,9 +3438,11 @@
                 <textarea class="textarea" id="editBio" rows="3" maxlength="240" placeholder="Tell the community about yourself..." oninput="updateProfileEditorPreview()"></textarea>
               </div>
             </div>
+            <p style="font-size:12px; color:var(--text-muted); line-height:1.45;">Only you can add, change, or remove your own profile picture and cover photo. Email and phone are masked on public results and used for friend lookup and your chosen message alerts.</p>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
               <button type="button" class="btn btn-primary btn-sm" onclick="saveProfileDetails()">Save Changes</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openUserProfile(currentUser?.id)">View Public Profile</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="copyFullProfileSql()">Copy Supabase SQL</button>
             </div>
           </div>
         </section>
@@ -4443,6 +4566,9 @@
       const pickAvatar = fallback => Object.prototype.hasOwnProperty.call(extras, 'avatar_url') ? extras.avatar_url : (fallback || metaAv || null);
       const pickCover = fallback => Object.prototype.hasOwnProperty.call(extras, 'cover_url') ? extras.cover_url : (fallback || metaCov || null);
       const pickCoverPos = fallback => extras.cover_pos || fallback || metaPos || 'center';
+      const pickEmail = fallback => extras.email || fallback || authUser.email || '';
+      const pickPhone = fallback => extras.phone || fallback || authUser.phone || authUser.user_metadata?.phone || '';
+      const pickNotify = fallback => extras.notify_channel || fallback || authUser.user_metadata?.notify_channel || 'both';
       try {
         const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
         const metaLoc = extras.location || authUser.user_metadata?.location || fallbackLoc || '';
@@ -4451,20 +4577,22 @@
             id: data.id, name: data.full_name || 'Member', role: extras.role || data.role || 'Member',
             bio: data.bio || '', location: metaLoc, avatar_url: pickAvatar(data.avatar_url),
             cover_url: pickCover(data.cover_url), cover_pos: pickCoverPos(data.cover_pos),
-            coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email
+            coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0,
+            email: pickEmail(data.email), phone: pickPhone(data.phone), notify_channel: pickNotify(data.notify_channel)
           };
         }
         const full_name = fallbackName || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Member';
         const role = extras.role || fallbackRole || authUser.user_metadata?.role || 'Member';
         try { await sb.from('profiles').upsert({ id: authUser.id, full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '' }); } catch (_) {}
-        return { id: authUser.id, name: full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '', location: metaLoc, avatar_url: pickAvatar(null), cover_url: pickCover(null), cover_pos: pickCoverPos(null), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email };
+        return { id: authUser.id, name: full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '', location: metaLoc, avatar_url: pickAvatar(null), cover_url: pickCover(null), cover_pos: pickCoverPos(null), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: pickEmail(null), phone: pickPhone(null), notify_channel: pickNotify(null) };
       } catch (_) {
         return {
           id: authUser.id,
           name: fallbackName || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Member',
           role: extras.role || fallbackRole || 'Member',
           bio: fallbackLoc ? `Lives in ${fallbackLoc}` : '',
-          location: extras.location || fallbackLoc || '', avatar_url: pickAvatar(null), cover_url: pickCover(null), cover_pos: pickCoverPos(null), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email
+          location: extras.location || fallbackLoc || '', avatar_url: pickAvatar(null), cover_url: pickCover(null), cover_pos: pickCoverPos(null), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0,
+          email: pickEmail(null), phone: pickPhone(null), notify_channel: pickNotify(null)
         };
       }
     }
@@ -4479,11 +4607,17 @@
         role: 'Builder',
         bio: 'Designing calm digital spaces, solar analytics, and community tools in Lagos.',
         location: 'Festac Town, Lagos',
+        email: 'emmanuel@leafsocial.app',
+        phone: '+2348030001000',
+        notify_channel: 'both',
         avatar_url: null,
         cover_url: null,
         cover_pos: 'center',
         coverTheme: 0
       });
+      if (!demoProfile.email) demoProfile.email = 'emmanuel@leafsocial.app';
+      if (!demoProfile.phone) demoProfile.phone = '+2348030001000';
+      if (!demoProfile.notify_channel) demoProfile.notify_channel = 'both';
       await showMainApp(demoProfile);
       showToast('Demo workspace loaded!');
     }
@@ -4526,10 +4660,10 @@
       if (!currentUser.avatar_url && !selfRemovedAv) currentUser.avatar_url = DEMO_AVATARS['demo-user'];
       if (!currentUser.cover_url && !selfRemovedCov && !Number.isInteger(extras['demo-user']?.coverTheme)) currentUser.cover_url = COVER_ARTWORKS[0];
       liveProfiles = [
-        { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0, last_seen: new Date().toISOString() },
-        { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', location: 'Lekki, Lagos', bio: 'Systems thinker, typography nerd & coffee fan. Building calm interfaces.', avatar_url: extras['demo-ada']?.avatar_url || DEMO_AVATARS['demo-ada'], cover_url: extras['demo-ada']?.cover_url || COVER_ARTWORKS[2], coverTheme: 2, last_seen: new Date().toISOString() },
-        { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', location: 'Ikeja, Lagos', bio: 'Sizing inverters, lithium storage & hybrid grids across Nigeria.', avatar_url: extras['demo-tunde']?.avatar_url || DEMO_AVATARS['demo-tunde'], cover_url: extras['demo-tunde']?.cover_url || COVER_ARTWORKS[1], coverTheme: 1, last_seen: new Date(Date.now() - 180000).toISOString() },
-        { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', location: 'Abuja, FCT', bio: 'DAX, semantic models & clear executive data storytelling.', avatar_url: extras['demo-chidi']?.avatar_url || DEMO_AVATARS['demo-chidi'], cover_url: extras['demo-chidi']?.cover_url || COVER_ARTWORKS[3], coverTheme: 3, last_seen: new Date().toISOString() }
+        { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, email: currentUser.email || 'emmanuel@leafsocial.app', phone: currentUser.phone || '+2348030001000', notify_channel: currentUser.notify_channel || 'both', avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0, last_seen: new Date().toISOString() },
+        { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', location: 'Lekki, Lagos', bio: 'Systems thinker, typography nerd & coffee fan. Building calm interfaces.', email: extras['demo-ada']?.email || 'adaeze@leafsocial.app', phone: extras['demo-ada']?.phone || '+2348031002001', notify_channel: extras['demo-ada']?.notify_channel || 'email', avatar_url: extras['demo-ada']?.avatar_url || DEMO_AVATARS['demo-ada'], cover_url: extras['demo-ada']?.cover_url || COVER_ARTWORKS[2], coverTheme: 2, last_seen: new Date().toISOString() },
+        { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', location: 'Ikeja, Lagos', bio: 'Sizing inverters, lithium storage & hybrid grids across Nigeria.', email: extras['demo-tunde']?.email || 'tunde@leafsocial.app', phone: extras['demo-tunde']?.phone || '+2348092003002', notify_channel: extras['demo-tunde']?.notify_channel || 'sms', avatar_url: extras['demo-tunde']?.avatar_url || DEMO_AVATARS['demo-tunde'], cover_url: extras['demo-tunde']?.cover_url || COVER_ARTWORKS[1], coverTheme: 1, last_seen: new Date(Date.now() - 180000).toISOString() },
+        { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', location: 'Abuja, FCT', bio: 'DAX, semantic models & clear executive data storytelling.', email: extras['demo-chidi']?.email || 'chidi@leafsocial.app', phone: extras['demo-chidi']?.phone || '+2348123004003', notify_channel: extras['demo-chidi']?.notify_channel || 'both', avatar_url: extras['demo-chidi']?.avatar_url || DEMO_AVATARS['demo-chidi'], cover_url: extras['demo-chidi']?.cover_url || COVER_ARTWORKS[3], coverTheme: 3, last_seen: new Date().toISOString() }
       ];
       onlineUserIds = new Set(['demo-user', 'demo-ada', 'demo-chidi']);
       if (!loadFriendshipsLocal()) {
@@ -4751,6 +4885,7 @@
       await safeStep('loadCommunityPosts', loadCommunityPosts);
       await safeStep('setupRealtimePresence', setupRealtimePresence);
       await safeStep('loadShieldSettings', loadShieldSettings);
+      safeStep('notifyProviderStatus', refreshNotifyProviderStatus);
       await safeStep('subscribeRealtimeMessages', subscribeRealtimeMessages);
       await safeStep('subscribePostsLive', subscribePostsLive);
       await safeStep('renderFriends', renderFriends);
@@ -4814,7 +4949,7 @@
       if (view === 'groups') renderGroups();
       if (view === 'community') renderCommunity();
       if (view === 'notifications') { renderNotificationsView(); syncNotifPrefControls(); }
-      if (view === 'shield') { renderShieldSafetyLists(); syncNotifPrefControls(); }
+      if (view === 'shield') { renderShieldSafetyLists(); syncNotifPrefControls(); refreshNotifyProviderStatus(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function toggleDropdown(id, e) {
@@ -6137,6 +6272,9 @@
           ...p,
           role: ex.role || p.role || 'Member',
           location: ex.location !== undefined ? ex.location : (p.location || ''),
+          email: ex.email || p.email || (p.id === currentUser?.id ? currentUser.email : '') || '',
+          phone: ex.phone || p.phone || (p.id === currentUser?.id ? currentUser.phone : '') || '',
+          notify_channel: ex.notify_channel || p.notify_channel || (p.id === currentUser?.id ? currentUser.notify_channel : '') || 'both',
           coverTheme: Number.isInteger(ex.coverTheme) ? ex.coverTheme : (p.coverTheme || 0),
           cover_pos: ex.cover_pos || p.cover_pos || 'center',
           avatar_url: Object.prototype.hasOwnProperty.call(ex, 'avatar_url') ? ex.avatar_url : (p.avatar_url || (p.id === currentUser?.id ? currentUser.avatar_url : null) || null),
@@ -6146,7 +6284,7 @@
       const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
       liveProfiles = (profiles || []).map(mergeExtra);
       if (currentUser?.id && !liveProfiles.some(x => x.id === currentUser.id)) {
-        liveProfiles.unshift(mergeExtra({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0 }));
+        liveProfiles.unshift(mergeExtra({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, email: currentUser.email || '', phone: currentUser.phone || '', notify_channel: currentUser.notify_channel || 'both', avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0 }));
       }
       lastSeenMap = {};
       liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
@@ -6404,6 +6542,11 @@
       const img = safeUrl(p?.cover_url);
       if (img) return `url("${img.replace(/"/g, '\\"')}")`;
       const idx = Number.isInteger(p?.coverTheme) ? p.coverTheme : 0;
+      const ex = p?.id ? (getProfileExtrasMap()[p.id] || {}) : {};
+      const explicitlyRemoved = Object.prototype.hasOwnProperty.call(ex, 'cover_url') && ex.cover_url === null;
+      if (explicitlyRemoved || idx === 4) {
+        return COVER_THEMES[idx % COVER_THEMES.length] || COVER_THEMES[0];
+      }
       const art = typeof COVER_ARTWORKS !== 'undefined' ? COVER_ARTWORKS[idx % COVER_ARTWORKS.length] : null;
       return art ? `url("${art}")` : (COVER_THEMES[idx % COVER_THEMES.length] || COVER_THEMES[0]);
     }
@@ -6760,6 +6903,12 @@
       document.getElementById('editFullName').value = currentUser.name || '';
       const roleEl = document.getElementById('editRole');
       if (roleEl) roleEl.value = currentUser.role || '';
+      const emEl = document.getElementById('editEmail');
+      if (emEl) emEl.value = currentUser.email || '';
+      const phEl = document.getElementById('editPhone');
+      if (phEl) phEl.value = currentUser.phone || '';
+      const ntEl = document.getElementById('editNotifyChannel');
+      if (ntEl) ntEl.value = ['both', 'email', 'sms', 'in_app'].includes(currentUser.notify_channel) ? currentUser.notify_channel : 'both';
       document.getElementById('editLocation').value = currentUser.location || '';
       document.getElementById('editBio').value = currentUser.bio || '';
       const themeIdx = Number.isInteger(currentUser.coverTheme) ? currentUser.coverTheme : 0;
@@ -6995,19 +7144,343 @@
     async function saveProfileDetails() {
       const name = document.getElementById('editFullName').value.trim();
       const role = (document.getElementById('editRole')?.value || 'Member').trim() || 'Member';
+      const email = (document.getElementById('editEmail')?.value || '').trim().toLowerCase();
+      const rawPhone = (document.getElementById('editPhone')?.value || '').trim();
+      const phone = rawPhone ? (normalizePhone(rawPhone) || rawPhone) : '';
+      const notifyChannel = ['both', 'email', 'sms', 'in_app'].includes(document.getElementById('editNotifyChannel')?.value) ? document.getElementById('editNotifyChannel').value : 'both';
       const loc = document.getElementById('editLocation').value.trim();
       const bio = document.getElementById('editBio').value.trim();
       if (!name) return showToast('Name is required.', true);
+      if (email && !isValidEmail(email)) return showToast('Please enter a valid email address.', true);
+      if (rawPhone && !normalizePhone(rawPhone)) return showToast('Enter a valid phone number (e.g. +234 803 123 4567 or 08031234567).', true);
       if (!isDemoMode && sb) {
         const { error } = await sb.from('profiles').update({ full_name: name, bio }).eq('id', currentUser.id);
         if (error) return showToast(error.message, true);
+        try { await sb.from('profiles').update({ email: email || null, phone: phone || null, notify_channel: notifyChannel }).eq('id', currentUser.id); } catch (_) {}
+        await syncUserAuthMediaMeta({ phone: phone || null, notify_channel: notifyChannel, location: loc || null });
       }
       currentUser.name = name; currentUser.role = role; currentUser.location = loc; currentUser.bio = bio;
-      saveProfileExtra(currentUser.id, { role, location: loc, coverTheme: currentUser.coverTheme || 0 });
+      currentUser.email = email; currentUser.phone = phone; currentUser.notify_channel = notifyChannel;
+      saveProfileExtra(currentUser.id, { role, location: loc, email, phone, notify_channel: notifyChannel, coverTheme: currentUser.coverTheme || 0 });
       const selfProf = liveProfiles.find(x => x.id === currentUser.id);
-      if (selfProf) { selfProf.full_name = name; selfProf.role = role; selfProf.bio = bio; }
+      if (selfProf) { selfProf.full_name = name; selfProf.role = role; selfProf.bio = bio; selfProf.location = loc; selfProf.email = email; selfProf.phone = phone; selfProf.notify_channel = notifyChannel; }
       if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
-      await showMainApp(currentUser); showToast('Profile saved.');
+      await showMainApp(currentUser);
+      showToast('Profile & alert preferences saved.');
+    }
+
+    // ================= CONTACT DISCOVERY & EMAIL/SMS MESSAGE ALERTS =================
+    function isValidEmail(v) {
+      return typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+    }
+    function normalizePhone(raw) {
+      const s = String(raw || '').trim().replace(/[\s\-().]/g, '');
+      if (!s) return '';
+      if (/^0[789][01]\d{8}$/.test(s)) return '+234' + s.slice(1);
+      if (/^234\d{10}$/.test(s)) return '+' + s;
+      if (/^\+[1-9]\d{7,14}$/.test(s)) return s;
+      const digits = s.replace(/\D/g, '');
+      if (digits.length >= 10 && digits.length <= 15) return '+' + digits;
+      return '';
+    }
+    function maskEmail(v) {
+      const s = String(v || '').trim();
+      const [u, d] = s.split('@');
+      if (!u || !d) return s;
+      return `${u.slice(0, 2)}${u.length > 2 ? '•••' : ''}@${d}`;
+    }
+    function maskPhone(v) {
+      const norm = normalizePhone(v) || String(v || '');
+      if (norm.length <= 6) return norm;
+      return `${norm.slice(0, 4)} ••• ••• ${norm.slice(-4)}`;
+    }
+    function getNotifyChannelLabel(ch) {
+      if (ch === 'email') return 'Email only';
+      if (ch === 'sms') return 'Text message (SMS) only';
+      if (ch === 'in_app') return 'In-app only';
+      return 'Email & SMS';
+    }
+    function copyFullProfileSql() {
+      const sql = "ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url text, ADD COLUMN IF NOT EXISTS cover_url text, ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS phone text, ADD COLUMN IF NOT EXISTS notify_channel text DEFAULT 'both';";
+      try { navigator.clipboard?.writeText(sql); } catch (_) {}
+      showToast('Full Supabase SQL copied!');
+    }
+    function clearFindFriend() {
+      const inp = document.getElementById('findFriendInput');
+      if (inp) inp.value = '';
+      const res = document.getElementById('findFriendResults');
+      if (res) { res.innerHTML = ''; res.style.display = 'none'; }
+      const clr = document.getElementById('findFriendClearBtn');
+      if (clr) clr.style.display = 'none';
+      document.getElementById('findFriendSqlNote')?.classList.remove('show');
+    }
+    function buildInviteFallbackHtml(rawQuery, isEmailQuery, normPhone) {
+      const inviteUrl = 'https://leafsocial-lilac.vercel.app/invite.html';
+      const inviteMsg = `Join me on LeafSocial! Connect, share stories, chat, and create together: ${inviteUrl}`;
+      const buttons = [];
+      if (isEmailQuery) {
+        buttons.push(`<a class="btn btn-primary btn-xs" href="mailto:${encodeURIComponent(rawQuery)}?subject=${encodeURIComponent('Join me on LeafSocial')}&body=${encodeURIComponent(inviteMsg)}">Invite by Email</a>`);
+      } else if (normPhone) {
+        const waNum = normPhone.replace(/^\+/, '');
+        buttons.push(`<a class="btn btn-primary btn-xs" href="sms:${encodeURIComponent(normPhone)}?&body=${encodeURIComponent(inviteMsg)}">Invite by SMS</a>`);
+        buttons.push(`<a class="btn btn-soft btn-xs" href="https://wa.me/${encodeURIComponent(waNum)}?text=${encodeURIComponent(inviteMsg)}" target="_blank" rel="noopener">Invite on WhatsApp</a>`);
+      }
+      buttons.push(`<button type="button" class="btn btn-outline btn-xs" onclick="navigator.clipboard?.writeText('${inviteUrl}'); showToast('Invite link copied!');">Copy Invite Link</button>`);
+      return `<div class="invite-fallback-card">
+        <strong style="font-size:13.5px;">No LeafSocial account matched "${escapeHtml(rawQuery)}"</strong>
+        <span style="font-size:12px; color:var(--text-muted);">Invite them to join LeafSocial so you can connect and message directly.</span>
+        <div class="invite-fallback-actions">${buttons.join('')}</div>
+      </div>`;
+    }
+    async function findFriendsByContact() {
+      const raw = (document.getElementById('findFriendInput')?.value || '').trim();
+      const box = document.getElementById('findFriendResults');
+      const clr = document.getElementById('findFriendClearBtn');
+      const sqlNote = document.getElementById('findFriendSqlNote');
+      if (!box) return;
+      if (!raw) { clearFindFriend(); return showToast('Enter an email address or phone number.'); }
+      if (clr) clr.style.display = 'inline-flex';
+      box.style.display = 'block';
+      const lower = raw.toLowerCase();
+      const isEmailQuery = raw.includes('@');
+      const normPhone = !isEmailQuery ? normalizePhone(raw) : '';
+      const rawDigits = !isEmailQuery ? raw.replace(/\D/g, '') : '';
+      const localTail = rawDigits.length >= 7 ? rawDigits.slice(-9) : '';
+
+      // 1) Remote Supabase lookup when connected (graceful if columns not yet added)
+      let remoteMatches = [];
+      if (!isDemoMode && sb) {
+        try {
+          if (isEmailQuery) {
+            const { data, error } = await sb.from('profiles').select('*').ilike('email', `%${lower}%`).limit(12);
+            if (error && /column|schema cache|does not exist/i.test(error.message || '')) sqlNote?.classList.add('show');
+            else if (Array.isArray(data)) remoteMatches = data;
+          } else if (localTail || normPhone) {
+            const term = localTail || normPhone.replace(/\D/g, '');
+            const { data, error } = await sb.from('profiles').select('*').ilike('phone', `%${term}%`).limit(12);
+            if (error && /column|schema cache|does not exist/i.test(error.message || '')) sqlNote?.classList.add('show');
+            else if (Array.isArray(data)) remoteMatches = data;
+          }
+        } catch (_) {}
+      }
+
+      // 2) Merge remote matches into local pool and match against extras/demo directory
+      const extrasAll = getProfileExtrasMap();
+      const poolMap = new Map();
+      [...liveProfiles, ...remoteMatches].forEach(rawP => {
+        if (!rawP?.id || rawP.id === currentUser?.id) return;
+        const merged = { ...rawP, ...(extrasAll[rawP.id] || {}) };
+        poolMap.set(String(merged.id), merged);
+      });
+
+      const matches = [];
+      poolMap.forEach(p => {
+        const pEmail = String(p.email || '').trim().toLowerCase();
+        const pPhone = normalizePhone(p.phone || '');
+        const pDigits = String(p.phone || '').replace(/\D/g, '');
+        let reason = null;
+        if (isEmailQuery && pEmail && pEmail.includes(lower)) reason = `Matched Email (${maskEmail(p.email)})`;
+        else if (!isEmailQuery && ((normPhone && pPhone === normPhone) || (localTail && pDigits.endsWith(localTail)) || (rawDigits.length >= 6 && pDigits.includes(rawDigits)))) {
+          reason = `Matched Phone (${maskPhone(p.phone)})`;
+        }
+        if (reason) matches.push({ ...p, name: p.full_name || 'Member', matchReason: reason });
+      });
+
+      if (!matches.length) {
+        box.innerHTML = buildInviteFallbackHtml(raw, isEmailQuery, normPhone);
+        return;
+      }
+
+      // Cache any newly discovered remote profiles into liveProfiles so Add Friend / Message work cleanly
+      matches.forEach(m => {
+        if (!liveProfiles.some(x => x.id === m.id)) liveProfiles.push(m);
+      });
+
+      box.innerHTML = `<div class="grid-2">${matches.map(p => {
+        const st = getFriendState(p.id);
+        const blocked = isUserBlocked(p.id);
+        const muted = isUserMuted(p.id);
+        const covStyle = getUserCoverStyle(p);
+        const online = !blocked && isPeerOnline(p.id);
+        let actions = '';
+        if (blocked) {
+          actions = `<button type="button" class="btn btn-primary btn-xs btn-primary-full" onclick="unblockUser('${escapeHtml(p.id)}'); findFriendsByContact();">${PROFILE_ICONS.unblock} Unblock User</button>`;
+        } else {
+          const primaryBtn = st === 'friends'
+            ? `<button type="button" class="btn btn-outline btn-xs btn-primary-full" onclick="unfriendUser('${escapeHtml(p.id)}').then(findFriendsByContact)">${PROFILE_ICONS.userMinus} Unfriend</button>`
+            : (st === 'pending_received'
+              ? `<button type="button" class="btn btn-primary btn-xs btn-primary-full" onclick="acceptFriend('${escapeHtml(p.id)}').then(findFriendsByContact)">${PROFILE_ICONS.userCheck} Accept Friend</button>`
+              : (st === 'pending_sent'
+                ? `<button type="button" class="btn btn-outline btn-xs btn-primary-full" onclick="cancelFriendRequest('${escapeHtml(p.id)}').then(findFriendsByContact)">${PROFILE_ICONS.clock} Cancel Request</button>`
+                : `<button type="button" class="btn btn-primary btn-xs btn-primary-full" onclick="addSuggestedFriend('${escapeHtml(p.id)}').then(findFriendsByContact)">${PROFILE_ICONS.userPlus} Add Friend</button>`));
+          actions = `${primaryBtn}
+            <button type="button" class="btn btn-soft btn-xs" onclick="openInboxThread({id:'${escapeHtml(p.id)}', name:'${escapeHtml(p.name).replace(/'/g, "\\'")}', kind:'dm'})">${PROFILE_ICONS.msg} Message</button>
+            <button type="button" class="btn ${muted ? 'warn-btn' : 'btn-outline'} btn-xs" onclick="toggleMuteUser('${escapeHtml(p.id)}'); findFriendsByContact();">${muted ? PROFILE_ICONS.bell : PROFILE_ICONS.mute} ${muted ? 'Unmute' : 'Mute'}</button>
+            <button type="button" class="btn btn-outline btn-xs danger-btn" onclick="blockUser('${escapeHtml(p.id)}').then(findFriendsByContact)">${PROFILE_ICONS.block} Block</button>`;
+        }
+        return `<div class="user-account-card">
+          <div class="user-account-cover" style="background-image:${escapeHtml(covStyle)}; background-position:center ${getUserCoverPos(p)};" onclick="openUserProfile('${escapeHtml(p.id)}')">
+            <span class="user-account-cover-tag ${blocked ? 'blocked' : (st === 'friends' ? 'friends' : 'request')}">${escapeHtml(blocked ? 'Blocked' : (st === 'friends' ? 'Friend' : (isEmailQuery ? 'Email Match' : 'Phone Match')))}</span>
+          </div>
+          <div class="user-account-body">
+            <div class="user-account-head">
+              <div class="presence-wrap" onclick="openUserProfile('${escapeHtml(p.id)}')" style="cursor:pointer;">
+                <div class="avatar user-account-avatar">${safeUrl(p.avatar_url) ? `<img src="${escapeHtml(safeUrl(p.avatar_url))}" alt="${escapeHtml(p.name)}" />` : getInitials(p.name)}</div>
+                <span class="presence-dot ${online ? 'online' : ''}"></span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs" onclick="openUserProfile('${escapeHtml(p.id)}')">View Profile</button>
+            </div>
+            <div class="user-account-id" onclick="openUserProfile('${escapeHtml(p.id)}')">
+              <strong>${escapeHtml(p.name)}</strong>
+              <span class="meta">${escapeHtml(p.matchReason)}</span>
+              <span class="meta">Alerts: ${escapeHtml(getNotifyChannelLabel(p.notify_channel))}</span>
+            </div>
+            <div class="user-account-actions">${actions}</div>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+
+    const NOTIFY_ALERT_LOG_KEY = 'leafsocial-notify-alert-log';
+    let notifyProviderStatus = { email: { configured: false, provider: null }, sms: { configured: false, provider: null } };
+    async function refreshNotifyProviderStatus() {
+      const eBadge = document.getElementById('notifyEmailBadge');
+      const sBadge = document.getElementById('notifySmsBadge');
+      const eDesc = document.getElementById('notifyEmailDesc');
+      const sDesc = document.getElementById('notifySmsDesc');
+      try {
+        const res = await fetch('/api/notify/status', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        notifyProviderStatus = data;
+        if (eBadge) { eBadge.className = data.email?.configured ? 'chip ok' : 'chip warn'; eBadge.textContent = data.email?.configured ? `Live (${data.email.provider})` : 'Sandbox'; }
+        if (sBadge) { sBadge.className = data.sms?.configured ? 'chip ok' : 'chip warn'; sBadge.textContent = data.sms?.configured ? `Live (${data.sms.provider})` : 'Sandbox'; }
+        if (eDesc) eDesc.textContent = data.email?.configured ? `Sending real email alerts via ${data.email.provider}.` : 'Add RESEND_API_KEY, SENDGRID_API_KEY, or BREVO_API_KEY in Vercel to send live emails.';
+        if (sDesc) sDesc.textContent = data.sms?.configured ? `Sending real text alerts via ${data.sms.provider}.` : 'Add TERMII_API_KEY (recommended for Nigeria) or TWILIO_* env vars in Vercel for live SMS.';
+      } catch (_) {
+        if (eBadge) { eBadge.className = 'chip warn'; eBadge.textContent = 'Sandbox'; }
+        if (sBadge) { sBadge.className = 'chip warn'; sBadge.textContent = 'Sandbox'; }
+      }
+      renderNotifyAlertLog();
+    }
+    function getNotifyAlertLog() {
+      return readJson(userKey(NOTIFY_ALERT_LOG_KEY), []);
+    }
+    function clearNotifyAlertLog() {
+      writeJson(userKey(NOTIFY_ALERT_LOG_KEY), []);
+      renderNotifyAlertLog();
+      showToast('Alert log cleared.');
+    }
+    function renderNotifyAlertLog() {
+      const box = document.getElementById('notifyAlertLogList');
+      if (!box) return;
+      const list = getNotifyAlertLog();
+      if (!list.length) {
+        box.innerHTML = '<p style="font-size:12.5px; color:var(--text-muted);">No email or SMS alerts dispatched yet. Send a DM to any user to see delivery status here.</p>';
+        return;
+      }
+      box.innerHTML = list.slice(0, 15).map(item => {
+        const links = [];
+        if (item.mailto) links.push(`<a href="${escapeHtml(item.mailto)}">Open Email App</a>`);
+        if (item.smsHref) links.push(`<a href="${escapeHtml(item.smsHref)}">Open SMS App</a>`);
+        return `<div class="notify-log-item">
+          <div class="notify-log-top">
+            <strong>${escapeHtml(item.recipientName)} • ${escapeHtml(item.channelLabel)}</strong>
+            <span class="chip ${item.mode === 'live' ? 'ok' : (item.mode === 'error' ? 'err' : 'warn')}">${escapeHtml(item.statusText)}</span>
+          </div>
+          <span style="color:var(--text-secondary);">"${escapeHtml(item.preview)}"</span>
+          <div class="notify-log-actions">
+            <span style="color:var(--text-muted);">${escapeHtml(formatRelativeTime(item.created_at))}</span>
+            ${links.join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+    async function dispatchMessageAlert({ peer, text, overrideChannel = 'auto' }) {
+      if (!peer || peer.kind !== 'dm' || !peer.id || isUserBlocked(peer.id)) return;
+      const extras = getProfileExtrasMap()[peer.id] || {};
+      const base = liveProfiles.find(x => x.id === peer.id);
+      if (!base) return;
+      const recipient = { ...base, ...extras };
+      const channel = overrideChannel && overrideChannel !== 'auto' ? overrideChannel : (recipient.notify_channel || 'both');
+      if (channel === 'in_app') {
+        const pill = document.getElementById('inboxLastAlertPill');
+        if (pill && activeInboxPeer?.id === peer.id) {
+          pill.className = 'notify-alert-pill show';
+          pill.textContent = 'Sent in-app only (no email or SMS alert requested).';
+        }
+        return;
+      }
+      const preview = String(text || 'Sent you an attachment on LeafSocial.').trim().slice(0, 180);
+      const emailTo = isValidEmail(recipient.email) ? recipient.email.trim() : '';
+      const phoneTo = normalizePhone(recipient.phone || '');
+      const subject = `New LeafSocial message from ${currentUser?.name || 'Member'}`;
+      const bodyText = `Hi ${recipient.full_name || peer.name},\n\n${currentUser?.name || 'Someone'} sent you a message on LeafSocial:\n"${preview}"\n\nReply: https://leafsocial-lilac.vercel.app/`;
+      const mailto = emailTo && (channel === 'email' || channel === 'both') ? `mailto:${encodeURIComponent(emailTo)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}` : '';
+      const smsHref = phoneTo && (channel === 'sms' || channel === 'both') ? `sms:${encodeURIComponent(phoneTo)}?&body=${encodeURIComponent(`LeafSocial (${currentUser?.name || 'Member'}): ${preview.slice(0, 120)} https://leafsocial-lilac.vercel.app/`)}` : '';
+
+      let mode = 'sandbox';
+      let statusText = 'Queued (Sandbox)';
+      try {
+        const res = await fetch('/api/notify/message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipientId: peer.id,
+            recipientName: recipient.full_name || peer.name,
+            recipientEmail: emailTo,
+            recipientPhone: phoneTo,
+            senderId: currentUser?.id || '',
+            senderName: currentUser?.name || 'LeafSocial Member',
+            messagePreview: preview,
+            channel,
+            appUrl: `${location.origin}/`
+          })
+        });
+        const out = await res.json().catch(() => ({}));
+        if (res.ok && out.ok) {
+          mode = out.mode === 'live' ? 'live' : 'sandbox';
+          const parts = [];
+          if (out.delivered?.email?.status === 'sent') parts.push(`Email sent (${out.delivered.email.provider})`);
+          else if (out.delivered?.email?.status === 'sandbox') parts.push('Email queued (Sandbox)');
+          if (out.delivered?.sms?.status === 'sent') parts.push(`SMS sent (${out.delivered.sms.provider})`);
+          else if (out.delivered?.sms?.status === 'sandbox') parts.push('SMS queued (Sandbox)');
+          statusText = parts.join(' • ') || (mode === 'live' ? 'Delivered' : 'Queued (Sandbox)');
+        } else {
+          mode = 'sandbox';
+          statusText = out.error ? `Pending (${out.error.slice(0, 42)})` : 'Queued (Sandbox)';
+        }
+      } catch (_) {
+        mode = 'sandbox';
+        statusText = 'Ready via device app (Offline/Sandbox)';
+      }
+
+      const log = getNotifyAlertLog();
+      log.unshift({
+        id: 'na-' + Date.now(),
+        recipientId: peer.id,
+        recipientName: recipient.full_name || peer.name,
+        channel,
+        channelLabel: getNotifyChannelLabel(channel),
+        mode,
+        statusText,
+        preview,
+        mailto,
+        smsHref,
+        created_at: new Date().toISOString()
+      });
+      writeJson(userKey(NOTIFY_ALERT_LOG_KEY), log.slice(0, 40));
+      renderNotifyAlertLog();
+
+      const pill = document.getElementById('inboxLastAlertPill');
+      if (pill && activeInboxPeer?.id === peer.id) {
+        const quickLinks = [
+          mailto ? `<a href="${escapeHtml(mailto)}">Open Email</a>` : '',
+          smsHref ? `<a href="${escapeHtml(smsHref)}">Open SMS</a>` : ''
+        ].filter(Boolean).join(' • ');
+        pill.className = 'notify-alert-pill show';
+        pill.innerHTML = `<span>${escapeHtml(statusText)}</span>${quickLinks ? ` — ${quickLinks}` : ''}`;
+      }
     }
 
     // ================= FRIENDS =================
@@ -8397,10 +8870,15 @@
       const dotEl = document.getElementById('inboxPeerDot');
       if (dotEl) dotEl.classList.toggle('online', av.online && !blocked);
       setText('inboxPeerName', activeInboxPeer.name);
+      const nBar = document.getElementById('inboxNotifyBar');
+      const nPill = document.getElementById('inboxLastAlertPill');
+      if (nPill) { nPill.className = 'notify-alert-pill'; nPill.innerHTML = ''; }
       if (activeInboxPeer.kind === 'community') {
+        if (nBar) nBar.classList.remove('show');
         setText('inboxPeerSub', `Public room • ${liveProfiles.length} members`);
         setText('inboxPeerActionBtn', 'Open Hub');
       } else if (activeInboxPeer.kind === 'group') {
+        if (nBar) nBar.classList.remove('show');
         const g = groupsData.find(x => x.id === activeInboxPeer.groupId);
         setText('inboxPeerSub', `${g?.members || 1} members • ${g?.privacy || 'Public'} Group`);
         setText('inboxPeerActionBtn', 'Open Group');
@@ -8408,6 +8886,17 @@
         const base = blocked ? 'Blocked' : (isPeerOnline(activeInboxPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeInboxPeer.id]));
         setText('inboxPeerSub', muted && !blocked ? `${base} • Muted` : base);
         setText('inboxPeerActionBtn', 'Profile');
+        const peerProf = { ...(liveProfiles.find(x => x.id === activeInboxPeer.id) || {}), ...(getProfileExtrasMap()[activeInboxPeer.id] || {}) };
+        if (nBar) {
+          nBar.classList.toggle('show', !blocked);
+          const chLbl = getNotifyChannelLabel(peerProf.notify_channel || 'both');
+          const hasEm = isValidEmail(peerProf.email);
+          const hasPh = Boolean(normalizePhone(peerProf.phone || ''));
+          const hint = hasEm || hasPh ? ` (${[hasEm ? 'Email' : '', hasPh ? 'SMS' : ''].filter(Boolean).join('/')})` : ' (add contact on profile)';
+          setText('inboxRecipientAlertLabel', `Receives: ${chLbl}${hint}`);
+          const sel = document.getElementById('inboxAlertChannel');
+          if (sel) sel.value = 'auto';
+        }
       }
     }
     async function openInboxThread(peer) {
@@ -8707,11 +9196,13 @@
       clearInboxDraft();
       const t = ensureInboxThread(activeInboxPeer.id);
       const newMsg = { id: 'dm-' + Date.now(), sender_id: currentUser.id, sender_name: currentUser.name, body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() };
+      const overrideChannel = document.getElementById('inboxAlertChannel')?.value || 'auto';
       if (isDemoMode || !sb) {
         t.messages.push(newMsg);
         saveInboxThreadsLocal();
         renderInboxMessages(); renderInboxList();
         if (activeChatPeer.id === activeInboxPeer.id) renderChatList(t.messages);
+        dispatchMessageAlert({ peer: activeInboxPeer, text: raw, overrideChannel });
         scheduleDemoReply(activeInboxPeer, raw);
         return;
       }
@@ -8721,6 +9212,7 @@
         body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName
       });
       if (error) return showToast(error.message, true);
+      dispatchMessageAlert({ peer: activeInboxPeer, text: raw, overrideChannel });
       await loadInboxMessages(); renderInboxList();
     }
 
@@ -8968,6 +9460,7 @@
         t.messages.push({ id: 'dm-' + Date.now(), sender_id: currentUser.id, sender_name: currentUser.name, body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() });
         saveInboxThreadsLocal(); renderChatList(t.messages); renderInboxList();
         if (activeInboxPeer.id === activeChatPeer.id) renderInboxMessages();
+        dispatchMessageAlert({ peer: activeChatPeer, text: raw });
         scheduleDemoReply(activeChatPeer, raw);
         return;
       }
@@ -8977,6 +9470,7 @@
         body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName
       });
       if (error) return showToast(error.message, true);
+      dispatchMessageAlert({ peer: activeChatPeer, text: raw });
       await loadChatMessages(); renderInboxList();
     }
 
