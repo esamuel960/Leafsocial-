@@ -845,52 +845,118 @@
     .chat-fab-text strong { display: block; font-size: 13px; font-weight: 800; line-height: 1.1; text-align: left; }
     .chat-fab-text span { display: block; font-size: 11px; color: var(--text-muted); text-align: left; }
 
+    .chat-scrim {
+      position: fixed; inset: 0; z-index: 1190; background: rgba(6, 16, 10, 0.48);
+      backdrop-filter: blur(2px); display: none;
+    }
+    .chat-scrim.open { display: block; }
     .chat-dock {
-      position: fixed; inset: 0; z-index: 1200; background: var(--surface);
-      display: none; flex-direction: column;
+      position: fixed; left: 0; right: 0; bottom: 0; top: 18px; z-index: 1200;
+      background: var(--surface); display: none; flex-direction: column;
+      border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: var(--shadow-lg);
+      animation: sheetUp 0.22s var(--ease);
     }
     .chat-dock.open { display: flex; }
+    @keyframes sheetUp { from { opacity: 0.6; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
     @media (min-width: 768px) {
+      .chat-scrim { background: transparent; backdrop-filter: none; pointer-events: none; }
       .chat-dock {
-        inset: auto 20px 0 auto; width: 380px; height: 550px; max-height: calc(100dvh - 36px);
-        border-radius: 18px 18px 0 0; border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+        inset: auto 22px 0 auto; width: 404px; height: 616px; max-height: calc(100dvh - 30px);
+        border-radius: 20px 20px 0 0; border: 1px solid var(--border);
       }
     }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 8px auto 2px; flex-shrink: 0; }
     .chat-head {
-      background: var(--green-900); color: #fff; padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+      background: var(--surface); color: var(--text); padding: 8px 12px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
-    .chat-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .chat-head strong { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-head span { display: block; font-size: 11.5px; opacity: 0.85; }
-    .chat-head-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,0.16); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
-    .chat-stream { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 9px; background: var(--bg); }
+    .chat-head-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .chat-head strong { display: block; font-size: 15.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-head span { display: block; font-size: 12px; color: var(--text-muted); line-height: 1.2; }
+    .chat-head-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent;
+      color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .chat-head-btn:hover { background: var(--surface-hover); }
+    .chat-head-btn.call-btn { color: var(--green-800); }
+    [data-theme="dark"] .chat-head-btn.call-btn { color: var(--accent-text); }
+    .chat-stream { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 14px 12px 10px; display: flex; flex-direction: column; gap: 2px; background: var(--surface); }
     .msg-group { display: flex; flex-direction: column; max-width: 82%; gap: 3px; }
     .msg-group.in { align-self: flex-start; }
     .msg-group.out { align-self: flex-end; align-items: flex-end; }
     .msg-bubble {
-      padding: 9px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.45;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text); word-break: break-word;
+      padding: 9px 13px; border-radius: 18px; font-size: 14px; line-height: 1.42;
+      background: #f0f2f5; border: none; color: #101913;
+      overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; max-width: 100%;
     }
-    .msg-group.out .msg-bubble { background: var(--green-900); border-color: var(--green-900); color: #fff; }
-    .msg-bubble img, .msg-bubble video { max-width: 220px; border-radius: 10px; margin-top: 6px; }
-    .msg-bubble audio { width: 210px; height: 34px; margin-top: 6px; }
-    .msg-reply-ref { font-size: 11px; opacity: 0.8; padding: 3px 8px; border-left: 2px solid currentColor; margin-bottom: 4px; }
-    .msg-meta { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--text-muted); flex-wrap: wrap; }
-    .msg-mini-btn { border: none; background: none; color: var(--text-muted); font-size: 11.5px; font-weight: 700; padding: 1px 4px; border-radius: 4px; }
+    [data-theme="dark"] .msg-bubble { background: #1f2e25; color: var(--text); }
+    .msg-bubble img, .msg-bubble video { max-width: min(250px, 100%); width: 100%; border-radius: 12px; margin-top: 6px; display: block; }
+    .msg-bubble audio { width: min(215px, 100%); height: 34px; margin-top: 6px; display: block; }
+    .msg-meta { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--text-muted); padding: 1px 4px; flex-wrap: wrap; }
+    .msg-mini-btn { border: none; background: none; color: var(--text-muted); font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
     .msg-mini-btn:hover { background: var(--surface-hover); color: var(--text); }
-    .msg-rx-pill { font-size: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 1px 6px; font-weight: 700; }
+    .msg-rx-pill { font-size: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 1px 6px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-xs); }
     .chat-draft {
       display: none; align-items: center; justify-content: space-between; gap: 8px;
       padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--accent-text);
       background: var(--green-soft); border-top: 1px solid var(--border);
     }
     .chat-draft.show { display: flex; }
-    .chat-tools { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-top: 1px solid var(--border); background: var(--surface); }
-    .chat-input-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); }
-    .chat-input-row input { flex: 1; height: 38px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--surface-subtle); font-size: 13.5px; outline: none; }
-    .typing-note { font-size: 11.5px; font-style: italic; color: var(--text-muted); padding: 0 14px 4px; background: var(--bg); min-height: 18px; }
+    .messenger-bar {
+      display: flex; align-items: center; gap: 4px;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      background: var(--surface); border-top: 1px solid var(--border); flex-shrink: 0; min-width: 0;
+    }
+    .messenger-icon-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent;
+      color: var(--green-800); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background 0.14s var(--ease), transform 0.12s var(--ease);
+    }
+    [data-theme="dark"] .messenger-icon-btn { color: var(--accent-text); }
+    .messenger-icon-btn:hover { background: var(--green-soft); }
+    .messenger-icon-btn:active { transform: scale(0.92); }
+    .messenger-icon-btn.recording { background: #fee2e2; color: #b91c1c; animation: recBlink 0.9s infinite alternate; }
+    .messenger-pill {
+      flex: 1; min-width: 0; display: flex; align-items: center;
+      height: 38px; padding: 0 4px 0 14px; border-radius: var(--radius-pill);
+      background: var(--surface-subtle); border: 1px solid var(--border);
+    }
+    [data-theme="dark"] .messenger-pill { background: #1a2720; }
+    .messenger-pill:focus-within { border-color: var(--green-600); background: var(--surface); }
+    .messenger-pill input {
+      flex: 1; min-width: 0; width: 0; border: none; background: transparent; outline: none;
+      font-size: 14px; color: var(--text); height: 100%;
+    }
+    .messenger-emoji-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent;
+      color: var(--green-800); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    [data-theme="dark"] .messenger-emoji-btn { color: var(--accent-text); }
+    .messenger-send-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+      color: var(--green-800); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    [data-theme="dark"] .messenger-send-btn { color: var(--accent-text); }
+    .messenger-send-btn:hover { background: var(--green-soft); }
+    .messenger-send-btn.has-text { background: var(--green-900); color: #fff; }
+    .typing-note { font-size: 11.5px; font-style: italic; color: var(--text-muted); padding: 0 14px 4px; background: var(--surface); min-height: 16px; }
+    .call-modal {
+      background: linear-gradient(165deg, #0b2e1b 0%, #06180f 100%); color: #fff;
+      text-align: center; padding: 34px 24px 28px; max-width: 340px; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .call-ring-avatar {
+      width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 14px;
+      box-shadow: 0 0 0 10px rgba(34, 160, 87, 0.2), 0 0 0 22px rgba(34, 160, 87, 0.08);
+      font-size: 28px; border: 3px solid rgba(255,255,255,0.7);
+    }
+    .call-actions { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 26px; }
+    .call-ctrl-btn {
+      width: 52px; height: 52px; border-radius: 50%; border: none; color: #fff;
+      background: rgba(255,255,255,0.14); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .call-ctrl-btn.end { background: #dc2626; }
+    .call-ctrl-btn.muted { background: #fff; color: #102016; }
 
     /* ================= MODALS & LIGHTBOX ================= */
     .modal-backdrop {
@@ -918,52 +984,115 @@
     .share-btn:hover { background: var(--green-soft); border-color: var(--green-600); }
     .share-swatch { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
 
-    /* Story viewer (Full Facebook-Style Display) */
-    .story-modal { position: fixed; inset: 0; z-index: 1600; background: rgba(5, 12, 8, 0.96); display: none; align-items: center; justify-content: center; gap: 18px; padding: 0; }
+    /* Story viewer (True Full-Screen Edge-to-Edge Stage + Black Dock) */
+    .story-modal {
+      position: fixed; inset: 0; z-index: 1600; background: #000;
+      display: none; align-items: stretch; justify-content: center; padding: 0;
+    }
     .story-modal.open { display: flex; }
     .story-side-btn {
-      display: none; width: 46px; height: 46px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #fff;
+      position: fixed; top: 50%; transform: translateY(-50%); z-index: 1615;
+      display: none; width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.42); color: #fff;
       align-items: center; justify-content: center; backdrop-filter: blur(8px); flex-shrink: 0;
     }
+    .story-side-btn.prev-edge { left: 14px; }
+    .story-side-btn.next-edge { right: 14px; }
     .story-side-btn:hover { background: rgba(255,255,255,0.24); }
     @media (min-width: 720px) { .story-side-btn { display: inline-flex; } }
+    .story-shell { display: flex; flex-direction: column; width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; background: #000; position: relative; border-radius: 0; overflow: hidden; }
     .story-frame {
-      position: relative; width: 100%; max-width: 480px; height: 100dvh; overflow: hidden;
+      position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden;
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+      padding: calc(12px + env(safe-area-inset-top)) 16px 14px;
       color: #fff; background: linear-gradient(160deg, #0c4124, #1e7c48);
+      border-radius: 0;
     }
-    @media (min-width: 640px) { .story-frame { height: min(820px, 94dvh); border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,0.65); } }
-    .story-tap { position: absolute; inset: 78px 0 116px; display: grid; grid-template-columns: 1fr 2fr; z-index: 2; }
-    .story-bars { display: flex; gap: 5px; position: relative; z-index: 4; }
-    .story-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.34); border-radius: 99px; overflow: hidden; }
+    .story-tap { position: absolute; inset: 76px 0 92px; display: grid; grid-template-columns: 1fr 2fr; z-index: 2; }
+    .story-bars { display: flex; gap: 4px; position: relative; z-index: 4; }
+    .story-bar { flex: 1; height: 2.5px; background: rgba(255,255,255,0.36); border-radius: 99px; overflow: hidden; }
     .story-bar-fill { height: 100%; width: 0%; background: #fff; }
-    .story-top { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; position: relative; z-index: 4; gap: 8px; }
-    .story-content { position: relative; z-index: 3; text-align: center; padding: 14px 16px; pointer-events: none; margin-top: auto; }
-    .story-content h3 { font-size: 24px; font-weight: 800; margin-bottom: 6px; text-shadow: 0 2px 10px rgba(0,0,0,0.55); }
-    .story-content p { font-size: 14.5px; line-height: 1.45; opacity: 0.96; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
-    .story-media-bg { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(26px) brightness(0.42); z-index: 0; pointer-events: none; }
+    .story-top { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; position: relative; z-index: 5; gap: 8px; }
+    .story-author-inline { display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer; flex: 1; }
+    .story-author-meta { min-width: 0; display: flex; flex-direction: column; }
+    .story-author-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+    .story-author-line strong { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.45); }
+    .story-author-line span { font-size: 13px; color: rgba(255,255,255,0.84); font-weight: 500; flex-shrink: 0; text-shadow: 0 1px 4px rgba(0,0,0,0.45); }
+    .story-sub-pill {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; width: fit-content;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: rgba(0,0,0,0.46); color: rgba(255,255,255,0.92); backdrop-filter: blur(6px);
+    }
+    .story-top-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(0,0,0,0.34); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(6px); flex-shrink: 0;
+    }
+    .story-top-btn:hover { background: rgba(0,0,0,0.58); }
+    .story-more-wrap { position: relative; }
+    .story-more-menu {
+      position: absolute; top: 40px; right: 0; min-width: 170px; background: #1c2420;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 5px;
+      display: none; flex-direction: column; gap: 2px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); z-index: 20;
+    }
+    .story-more-menu.open { display: flex; }
+    .story-more-menu button {
+      border: none; background: transparent; color: #fff; text-align: left;
+      padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    }
+    .story-more-menu button:hover { background: rgba(255,255,255,0.12); }
+    .story-more-menu button.danger { color: #fca5a5; }
+    .story-media-bg { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(26px) brightness(0.45); z-index: 0; pointer-events: none; }
     .story-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 1; background: transparent; }
-    video.story-media { z-index: 3; background: #000; object-fit: contain; }
-    .story-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.04) 24%, rgba(0,0,0,0.04) 68%, rgba(0,0,0,0.82) 100%); z-index: 2; pointer-events: none; }
-    .story-footer { position: relative; z-index: 4; display: flex; flex-direction: column; gap: 8px; }
-    .story-reply-row { display: flex; align-items: center; gap: 6px; }
+    .story-media.cover-fill { object-fit: cover; }
+    video.story-media { z-index: 3; background: #000; object-fit: cover; }
+    .story-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.0) 18%, rgba(0,0,0,0.0) 76%, rgba(0,0,0,0.58) 100%); z-index: 2; pointer-events: none; }
+    .story-bottom-overlay { position: relative; z-index: 4; display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+    .story-content { text-align: left; padding: 0 2px; pointer-events: none; }
+    .story-content h3 { font-size: 20px; font-weight: 800; margin-bottom: 3px; text-shadow: 0 2px 10px rgba(0,0,0,0.65); }
+    .story-content p { font-size: 14.5px; line-height: 1.4; opacity: 0.96; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
+    .story-quick-reacts { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .story-quick-reacts::-webkit-scrollbar { display: none; }
+    .story-chip-btn {
+      height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(15, 22, 18, 0.56); color: #fff; font-size: 14px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      backdrop-filter: blur(8px); white-space: nowrap; flex-shrink: 0;
+    }
+    .story-chip-btn:hover { background: rgba(255,255,255,0.22); }
+    .story-dock {
+      background: #000; padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .story-dock-icon {
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: #1f2422; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .story-dock-icon:hover { background: #2f3834; }
+    .story-reply-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
     .story-reply-row input {
-      flex: 1; min-width: 0; height: 38px; padding: 0 14px; border-radius: var(--radius-pill);
-      border: 1px solid rgba(255,255,255,0.34); background: rgba(0,0,0,0.42);
-      color: #fff; font-size: 13px; outline: none; backdrop-filter: blur(8px);
+      flex: 1; min-width: 0; width: 0; height: 38px; padding: 0 15px; border-radius: var(--radius-pill);
+      border: 1px solid rgba(255,255,255,0.16); background: #1f2422;
+      color: #fff; font-size: 14px; outline: none;
     }
     .story-reply-row input::placeholder { color: rgba(255,255,255,0.72); }
-    .story-quick-reacts { display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .story-react-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(0,0,0,0.38); font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
-      backdrop-filter: blur(6px); transition: transform 0.14s var(--ease);
+    .story-reply-send {
+      height: 36px; padding: 0 12px; border-radius: 99px; border: none;
+      background: var(--green-600); color: #fff; font-size: 12.5px; font-weight: 700; display: none; flex-shrink: 0;
     }
-    .story-react-btn:hover { transform: scale(1.16); background: rgba(255,255,255,0.2); }
-    .story-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 4; }
-    .story-nav button { height: 32px; padding: 0 13px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.34); background: rgba(0,0,0,0.38); color: #fff; font-size: 12px; font-weight: 700; }
+    .story-reply-send.show { display: inline-flex; align-items: center; }
+    .story-dock-reacts { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .story-dock-react {
+      width: 38px; height: 38px; border-radius: 50%; border: none; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+      transition: transform 0.14s var(--ease);
+    }
+    .story-dock-react:hover { transform: scale(1.12); }
+    .story-dock-react.love { background: #ff304e; }
+    .story-dock-react.like { background: #1877f2; }
+    .story-dock-react.haha { background: #f5b921; }
+    .story-owner-dock { flex: 1; display: none; align-items: center; justify-content: space-between; gap: 8px; color: rgba(255,255,255,0.84); font-size: 12.5px; font-weight: 600; }
+    .story-owner-dock.show { display: flex; }
     /* Shared media edit overlay for group/community/space emblems & covers */
     .emblem-edit-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
     .emblem-edit-btn {
@@ -1007,16 +1136,43 @@
     .lightbox.open { display: flex; }
     .lightbox img { max-width: 94vw; max-height: 82dvh; border-radius: 12px; object-fit: contain; }
 
-    /* Profile Sheet */
-    .profile-sheet { max-width: 680px; padding: 0; overflow: hidden; }
-    .profile-sheet-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 5; }
+    /* Profile Sheet (Facebook Mobile Profile Style) */
+    #userProfileModal { padding: 0; }
+    @media (min-width: 600px) { #userProfileModal { padding: 16px; } }
+    .profile-sheet {
+      width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+      border-radius: 0; padding: 0; overflow-y: auto; overflow-x: hidden;
+      background: var(--surface); display: block;
+    }
+    @media (min-width: 600px) {
+      .profile-sheet { width: min(560px, calc(100vw - 32px)); height: auto; max-height: 92dvh; border-radius: 20px; }
+    }
+    .profile-sheet-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+      position: sticky; top: 0; background: var(--surface); z-index: 10;
+      border-bottom: 1px solid var(--border);
+    }
+    .profile-sheet-top-right { display: flex; align-items: center; gap: 4px; position: relative; }
+    .profile-more-menu {
+      position: absolute; top: 42px; right: 0; min-width: 210px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow-lg); padding: 6px; display: none; flex-direction: column; gap: 2px; z-index: 30;
+    }
+    .profile-more-menu.open { display: flex; }
+    .profile-more-menu button {
+      border: none; background: transparent; color: var(--text); text-align: left;
+      padding: 10px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+    }
+    .profile-more-menu button:hover { background: var(--surface-hover); }
+    .profile-more-menu button.danger { color: var(--danger); }
     .profile-cover-hero {
-      height: 158px; background: linear-gradient(135deg, #0c4124 0%, #1c8046 58%, #2fa866 100%);
-      background-size: cover; background-position: center; position: relative;
+      height: 196px; width: 100%; background: linear-gradient(135deg, #0c4124 0%, #1c8046 58%, #2fa866 100%);
+      background-size: cover; background-position: center; position: relative; flex-shrink: 0;
     }
     .profile-cover-hero::after {
       content: ""; position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(6,24,13,0.16) 0%, rgba(6,24,13,0.42) 100%);
+      background: linear-gradient(180deg, rgba(6,24,13,0.12) 0%, rgba(6,24,13,0.36) 100%);
       pointer-events: none;
     }
     .profile-cover-badge {
@@ -1025,33 +1181,76 @@
       backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.22);
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill);
     }
-    .profile-sheet-head {
-      padding: 0 22px 18px; margin-top: -48px; position: relative; z-index: 3;
-      border-bottom: 1px solid var(--border);
+    .profile-cover-actions { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: flex; gap: 6px; align-items: center; }
+    .profile-sheet-head { padding: 0 16px 16px; position: relative; z-index: 3; flex-shrink: 0; }
+    .profile-sheet-avatar-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: -86px; }
+    .profile-ring-wrap {
+      position: relative; width: 136px; height: 136px; border-radius: 50%; padding: 4px;
+      background: var(--surface); border: 3px solid var(--border-strong); flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
     }
-    .profile-sheet-avatar-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .presence-dot.lg { width: 18px; height: 18px; right: 4px; bottom: 4px; border-width: 3px; }
-    .profile-sheet-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; }
-    .profile-identity { margin-top: 10px; }
+    .profile-ring-wrap.has-story { border-color: var(--green-600); cursor: pointer; }
+    .profile-ring-wrap .avatar.xl { width: 100%; height: 100%; border: 3px solid var(--surface); box-shadow: none; font-size: 40px; }
+    .profile-time-pill {
+      position: absolute; right: -2px; bottom: 8px; z-index: 5;
+      padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+      background: var(--green-soft); color: var(--accent-text);
+      border: 2px solid var(--surface); box-shadow: var(--shadow-xs); white-space: nowrap;
+    }
+    .profile-time-pill.online { background: #dcfce7; color: #166534; }
+    .profile-cam-btn {
+      position: absolute; left: 2px; bottom: 6px; z-index: 6; width: 34px; height: 34px;
+      border-radius: 50%; border: 2px solid var(--surface); background: var(--bg-elevated);
+      color: var(--text); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-xs);
+    }
+    .profile-cam-btn:hover { background: var(--green-soft); color: var(--accent-text); }
+    .profile-identity { margin-top: 12px; }
     .profile-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .profile-name-row h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .profile-handle-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+    .profile-name-row h2 { font-size: 25px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+    .profile-counts-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--text-muted); margin-top: 5px; }
+    .profile-counts-inline strong { color: var(--text); font-weight: 800; }
+    .profile-handle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
     .status-dot-inline { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
     .status-dot-inline i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); display: inline-block; }
     .status-dot-inline.online { color: var(--ok); }
     .status-dot-inline.online i { background: #16a34a; }
-    .profile-bio-lead { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin-top: 10px; max-width: 60ch; }
-    .profile-stats-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    .profile-bio-lead { font-size: 14.5px; color: var(--text); line-height: 1.48; margin-top: 8px; max-width: 60ch; }
+    .profile-fb-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .profile-fb-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .profile-fb-btn {
+      height: 40px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px;
+      background: var(--bg-elevated); color: var(--text); transition: opacity 0.14s var(--ease), background 0.14s var(--ease);
     }
-    .profile-stat-btn {
-      border: 1px solid var(--border); background: var(--surface-subtle); border-radius: 10px;
-      padding: 8px 10px; text-align: left; transition: all 0.14s var(--ease);
+    .profile-fb-btn:hover { background: var(--surface-hover); }
+    .profile-fb-btn.primary { background: var(--green-900); color: #fff; }
+    .profile-fb-btn.primary:hover { background: var(--green-800); }
+    .profile-fb-btn.danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .profile-media-strip {
+      display: none; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+      padding: 8px 10px; border-radius: 12px; background: var(--surface-subtle); border: 1px solid var(--border);
     }
-    .profile-stat-btn:hover { background: var(--green-soft); border-color: var(--green-600); }
-    .profile-stat-btn strong { display: block; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
-    .profile-stat-btn span { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .profile-media-strip.show { display: flex; }
+    .profile-divider-bar { height: 7px; background: var(--bg-elevated); width: 100%; flex-shrink: 0; }
+    .profile-tab-bar { padding: 10px 16px 8px; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; min-height: 52px; }
+    .profile-tab-bar::-webkit-scrollbar { display: none; }
+    .profile-tab-pill {
+      border: none; background: transparent; color: var(--text-secondary);
+      padding: 7px 14px; border-radius: 99px; font-size: 14px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .profile-tab-pill:hover { background: var(--surface-hover); }
+    .profile-tab-pill.active { background: var(--green-soft); color: var(--accent-text); }
+    .profile-details-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
+    .profile-detail-row { display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: var(--text); }
+    .profile-detail-row svg { color: var(--text-muted); flex-shrink: 0; }
+    .profile-detail-row.link { cursor: pointer; font-weight: 600; }
+    .profile-detail-row.link:hover { color: var(--accent-text); }
+    .profile-reel-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; margin-bottom: 14px; }
+    .profile-reel-strip::-webkit-scrollbar { display: none; }
+    .profile-reel-thumb {
+      flex: 0 0 92px; height: 142px; border-radius: 12px; object-fit: cover;
+      cursor: zoom-in; border: 1px solid var(--border); background: var(--surface-subtle);
+    }
     .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .about-tile { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
     .about-tile span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
@@ -1134,48 +1333,74 @@
     .inbox-pane-peer span { display: block; font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .inbox-pane-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .inbox-stream {
-      flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 18px;
-      display: flex; flex-direction: column; gap: 10px; min-width: 0;
+      flex: 1; overflow-y: auto; overflow-x: hidden; padding: 14px 14px 10px;
+      display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--surface);
     }
     .date-divider {
-      align-self: center; font-size: 11px; font-weight: 700; color: var(--text-muted);
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill);
-      padding: 3px 12px; margin: 4px 0;
+      align-self: center; font-size: 11px; font-weight: 600; color: var(--text-muted);
+      letter-spacing: 0.03em; text-transform: uppercase; padding: 10px 8px 6px; margin: 2px 0;
     }
-    .inbox-msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 82%; min-width: 0; }
+    .inbox-msg-row { display: flex; align-items: flex-end; gap: 7px; max-width: 82%; min-width: 0; margin-top: 8px; }
+    .inbox-msg-row.grouped { margin-top: 1px; }
     .inbox-msg-row.in { align-self: flex-start; }
     .inbox-msg-row.out { align-self: flex-end; flex-direction: row-reverse; }
-    .inbox-msg-stack { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
+    .msg-peer-spacer { width: 28px; flex-shrink: 0; display: inline-flex; align-items: flex-end; justify-content: center; }
+    .msg-peer-spacer .avatar { width: 28px; height: 28px; font-size: 10.5px; }
+    .inbox-msg-stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; }
     .inbox-msg-row.out .inbox-msg-stack { align-items: flex-end; }
-    .inbox-sender-label { font-size: 11px; font-weight: 700; color: var(--accent-text); padding-left: 4px; }
+    .inbox-sender-label { font-size: 11px; font-weight: 700; color: var(--accent-text); padding-left: 10px; margin-bottom: 1px; }
+    .story-reply-label {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+      color: var(--text-muted); padding: 0 6px; margin-top: 2px;
+    }
+    .story-reply-card {
+      padding: 8px 13px; border-radius: 16px; background: var(--surface-subtle);
+      border: 1px solid var(--border); color: var(--text-secondary);
+      font-size: 13px; max-width: 240px; margin-bottom: -6px; padding-bottom: 12px;
+    }
+    .story-reply-card.expired { font-style: italic; color: var(--text-muted); }
     .inbox-bubble {
-      padding: 10px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.48;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; box-shadow: var(--shadow-xs); max-width: 100%;
+      position: relative; z-index: 1; padding: 9px 14px; border-radius: 18px;
+      font-size: 14px; line-height: 1.42; background: #f0f2f5; border: none; color: #101913;
+      overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; max-width: 100%;
     }
-    .inbox-msg-row.in .inbox-bubble { border-bottom-left-radius: 5px; }
+    [data-theme="dark"] .inbox-bubble { background: #1f2e25; color: var(--text); }
+    .inbox-msg-row.in.pos-first .inbox-bubble { border-bottom-left-radius: 5px; }
+    .inbox-msg-row.in.pos-mid .inbox-bubble { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+    .inbox-msg-row.in.pos-last .inbox-bubble { border-top-left-radius: 5px; }
     .inbox-msg-row.out .inbox-bubble {
-      background: var(--green-900); border-color: var(--green-900); color: #fff; border-bottom-right-radius: 5px;
+      background: linear-gradient(135deg, #0e5c31 0%, #15743f 100%); color: #fff;
     }
-    .inbox-bubble img, .inbox-bubble video { max-width: min(260px, 100%); width: 100%; border-radius: 10px; margin-top: 6px; }
-    .inbox-bubble audio { width: min(220px, 100%); height: 34px; margin-top: 6px; }
+    [data-theme="dark"] .inbox-msg-row.out .inbox-bubble {
+      background: linear-gradient(135deg, #1b7f48 0%, #229959 100%); color: #fff;
+    }
+    .inbox-msg-row.out.pos-first .inbox-bubble { border-bottom-right-radius: 5px; }
+    .inbox-msg-row.out.pos-mid .inbox-bubble { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+    .inbox-msg-row.out.pos-last .inbox-bubble { border-top-right-radius: 5px; }
+    .inbox-bubble img, .inbox-bubble video { max-width: min(260px, 100%); width: 100%; border-radius: 12px; margin-top: 6px; display: block; }
+    .inbox-bubble audio { width: min(220px, 100%); height: 34px; margin-top: 6px; display: block; }
     .inbox-reply-quote {
       font-size: 11.5px; padding: 5px 9px; margin-bottom: 5px; border-radius: 8px;
       background: rgba(12, 65, 36, 0.08); border-left: 3px solid var(--green-600); opacity: 0.92;
     }
     .inbox-msg-row.out .inbox-reply-quote { background: rgba(255,255,255,0.16); border-left-color: #a7f3d0; }
-    .inbox-msg-stack .msg-meta { flex-wrap: wrap; max-width: 100%; }
+    .msg-rx-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -6px; z-index: 2; padding: 0 6px; }
+    .inbox-msg-stack .msg-meta {
+      flex-wrap: wrap; max-width: 100%; opacity: 0; max-height: 0; overflow: hidden;
+      transition: opacity 0.14s var(--ease), max-height 0.14s var(--ease); padding: 0 4px;
+    }
+    .inbox-msg-row:hover .msg-meta, .inbox-msg-row:focus-within .msg-meta, .inbox-msg-row.show-actions .msg-meta {
+      opacity: 1; max-height: 40px; padding: 2px 4px 0;
+    }
+    .msg-seen-row { align-self: flex-end; display: flex; align-items: center; gap: 4px; padding: 2px 2px 0 0; }
+    .msg-seen-av { width: 16px; height: 16px; border-radius: 50%; overflow: hidden; background: var(--green-900); color: #fff; font-size: 8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .msg-seen-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .msg-seen-tick { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
     .inbox-composer {
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0; max-width: 100%;
+      background: var(--surface); display: flex; flex-direction: column; gap: 4px;
+      flex-shrink: 0; min-width: 0; max-width: 100%;
     }
-    .inbox-composer-row { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
-    .inbox-composer-row .icon-btn { flex-shrink: 0; }
-    .inbox-composer-row input {
-      flex: 1; min-width: 0; width: 0; height: 40px; padding: 0 14px; border-radius: var(--radius-pill);
-      border: 1px solid var(--border); background: var(--surface-subtle); font-size: 13.5px; outline: none;
-    }
-    .inbox-composer-row input:focus { border-color: var(--green-600); background: var(--surface); }
+    .inbox-composer .messenger-bar { padding-bottom: 10px; }
 
     /* ================= GROUP PROFILES ================= */
     .group-card {
@@ -1895,32 +2120,48 @@
                   </div>
                 </div>
                 <div class="inbox-pane-actions">
-                  <button type="button" class="btn btn-soft btn-xs" id="inboxPeerActionBtn" onclick="openActiveInboxEntity()">Info</button>
-                  <button type="button" class="btn btn-outline btn-xs hide-xs" onclick="popOutInboxToDock()" title="Open in floating dock">Pop out</button>
+                  <button type="button" class="chat-head-btn call-btn" onclick="openCallModal(activeInboxPeer, 'audio')" title="Audio call" aria-label="Audio call">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+                  </button>
+                  <button type="button" class="chat-head-btn call-btn" onclick="openCallModal(activeInboxPeer, 'video')" title="Video call" aria-label="Video call">
+                    <svg class="icon" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                  </button>
+                  <button type="button" class="btn btn-soft btn-xs hide-xs" id="inboxPeerActionBtn" onclick="openActiveInboxEntity()">Info</button>
+                  <button type="button" class="chat-head-btn hide-xs" onclick="popOutInboxToDock()" title="Open as sheet" aria-label="Pop out chat">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+                  </button>
                 </div>
               </div>
 
               <div class="inbox-stream" id="inboxMessagesStream"></div>
-              <div class="typing-note" id="inboxTypingNote" style="background:var(--bg);"></div>
+              <div class="typing-note" id="inboxTypingNote"></div>
 
               <div class="inbox-composer">
+                <input type="file" id="inboxCamInput" accept="image/*" capture="environment" hidden onchange="handleInboxFile(event)" />
                 <input type="file" id="inboxAttachInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.csv,.zip" hidden onchange="handleInboxFile(event)" />
-                <div class="chat-draft" id="inboxDraftBar" style="border-top:none; border-radius:8px;">
+                <div class="chat-draft" id="inboxDraftBar" style="border-top:none;">
                   <span id="inboxDraftLabel"></span>
                   <button type="button" class="btn btn-ghost btn-xs" onclick="clearInboxDraft()">Remove</button>
                 </div>
-                <div class="inbox-composer-row">
-                  <button type="button" class="icon-btn" style="width:36px;height:36px;" onclick="document.getElementById('inboxAttachInput').click()" title="Attach file" aria-label="Attach file">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                <div class="messenger-bar">
+                  <button type="button" class="messenger-icon-btn" onclick="document.getElementById('inboxCamInput').click()" title="Camera" aria-label="Take photo">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
                   </button>
-                  <button type="button" class="icon-btn" style="width:36px;height:36px;" id="inboxVoiceBtn" onclick="toggleInboxVoiceRecording()" title="Record voice note" aria-label="Record voice note">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4"/></svg>
+                  <button type="button" class="messenger-icon-btn" onclick="document.getElementById('inboxAttachInput').click()" title="Gallery or file" aria-label="Attach photo or file">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
                   </button>
-                  <button type="button" class="icon-btn" style="width:36px;height:36px;" onclick="openEmojiPicker('inbox', null, event)" title="Insert emoji" aria-label="Insert emoji">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+                  <button type="button" class="messenger-icon-btn" id="inboxVoiceBtn" onclick="toggleInboxVoiceRecording()" title="Record voice note" aria-label="Record voice note">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4"/></svg>
                   </button>
-                  <input type="text" id="inboxInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); inboxSend(); }" />
-                  <button type="button" class="btn btn-primary btn-sm" id="inboxSendBtn" onclick="inboxSend()">Send</button>
+                  <div class="messenger-pill">
+                    <input type="text" id="inboxInput" placeholder="Message" oninput="syncComposerSendIcon('inbox')" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); inboxSend(); }" />
+                    <button type="button" class="messenger-emoji-btn" onclick="openEmojiPicker('inbox', null, event)" title="Insert emoji" aria-label="Insert emoji">
+                      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+                    </button>
+                  </div>
+                  <button type="button" class="messenger-send-btn" id="inboxSendBtn" onclick="handleMessengerPrimaryBtn('inbox')" title="Like / Send" aria-label="Send message or like">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                  </button>
                 </div>
               </div>
             </div>
@@ -2214,26 +2455,37 @@
         <!-- PROFILE EDITOR -->
         <section id="view-profile" class="view-section">
           <div class="card" style="padding:0; overflow:hidden;">
-            <div class="profile-cover-hero" id="profileCoverBox" style="height:178px;">
-              <span class="profile-cover-badge" id="profileCoverRoleBadge">Member</span>
-              <button type="button" class="btn btn-sm cover-edit-btn" style="z-index:2;" onclick="document.getElementById('coverFileInput').click()">Change Cover</button>
+            <div class="profile-cover-hero" id="profileCoverBox" style="height:196px; cursor:pointer;" onclick="if(event.target.id==='profileCoverBox') previewProfileMedia('cover')">
+              <span class="profile-cover-badge" id="profileCoverRoleBadge">Your Profile</span>
+              <div class="profile-cover-actions">
+                <button type="button" class="cover-photo-btn" id="profileCoverEditBtn" onclick="document.getElementById('coverFileInput').click()">Add Cover</button>
+                <button type="button" class="cover-photo-btn" id="removeCoverBtn" style="display:none;" onclick="removeProfileMedia('cover')">Remove</button>
+              </div>
               <input type="file" id="coverFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'cover')" />
             </div>
-            <div class="profile-sheet-head" style="border-bottom:none; padding-bottom:20px;">
+            <div class="profile-sheet-head" style="padding-bottom:16px;">
               <div class="profile-sheet-avatar-row">
-                <div class="avatar-edit-wrap">
-                  <div class="avatar xl" id="profileAvatar" style="border:4px solid var(--surface); box-shadow:var(--shadow-sm);">LS</div>
-                  <button type="button" class="avatar-edit-btn" onclick="document.getElementById('avatarFileInput').click()" aria-label="Change avatar">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
+                <div class="profile-ring-wrap" id="profileRingWrap" onclick="previewProfileMedia('avatar')" style="cursor:pointer;">
+                  <div class="avatar xl" id="profileAvatar">LS</div>
+                  <span class="profile-time-pill online">Active</span>
+                  <button type="button" class="profile-cam-btn" onclick="event.stopPropagation(); document.getElementById('avatarFileInput').click()" aria-label="Change profile photo" title="Add or change profile photo">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
                   </button>
                   <input type="file" id="avatarFileInput" accept="image/*" hidden onchange="uploadProfileMedia(event, 'avatar')" />
                 </div>
-                <span class="editor-preview-note">Live Preview</span>
+                <span class="editor-preview-note" style="margin-bottom:8px;">Live Preview</span>
               </div>
               <div class="profile-identity">
                 <div class="profile-name-row">
                   <h2 id="profileName">Member</h2>
                   <span class="chip" id="profileRoleChip">Member</span>
+                </div>
+                <div class="profile-counts-inline">
+                  <span><strong id="profileStatFollowers">0</strong> <span id="profileStatFollowersLbl">followers</span></span>
+                  <span>•</span>
+                  <span><strong id="profileStatFriends">0</strong> <span id="profileStatFriendsLbl">friends</span></span>
+                  <span>•</span>
+                  <span><strong id="profileStatPosts">0</strong> <span id="profileStatPostsLbl">posts</span></span>
                 </div>
                 <div class="profile-handle-row">
                   <span id="profileHandle">@member</span>
@@ -2242,10 +2494,22 @@
                 </div>
                 <p class="profile-bio-lead" id="profileBioPreview"></p>
               </div>
+              <div class="profile-fb-actions">
+                <div class="profile-fb-row-2">
+                  <button type="button" class="profile-fb-btn" onclick="document.getElementById('editFullName')?.focus(); document.getElementById('profileEditCard')?.scrollIntoView({behavior:'smooth'});">Edit profile</button>
+                  <button type="button" class="profile-fb-btn primary" onclick="openModal('createStoryModal')">+ Add to story</button>
+                </div>
+              </div>
+              <div class="profile-media-strip show">
+                <button type="button" class="btn btn-soft btn-xs" id="profileAvatarEditBtn" onclick="document.getElementById('avatarFileInput').click()">Add Photo</button>
+                <button type="button" class="btn btn-outline btn-xs" id="removeAvatarBtn" style="display:none; color:var(--danger);" onclick="removeProfileMedia('avatar')">Remove Photo</button>
+                <button type="button" class="btn btn-soft btn-xs" id="profileCoverQuickBtn" onclick="document.getElementById('coverFileInput').click()">Add Cover</button>
+                <button type="button" class="btn btn-outline btn-xs" id="removeCoverQuickBtn" style="display:none; color:var(--danger);" onclick="removeProfileMedia('cover')">Remove Cover</button>
+              </div>
             </div>
           </div>
 
-          <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card" id="profileEditCard" style="display:flex; flex-direction:column; gap:14px;">
             <div class="view-header">
               <div>
                 <h3 style="font-size:16px; font-weight:800;">Edit Profile Details</h3>
@@ -2328,83 +2592,159 @@
     </button>
   </div>
 
-  <!-- CHAT DOCK -->
+  <!-- CHAT DOCK (MESSENGER SHEET) -->
+  <div class="chat-scrim" id="chatScrim" onclick="closeChat()"></div>
   <div class="chat-dock" id="chatPopup" role="dialog" aria-label="Chat window">
+    <div class="sheet-handle" aria-hidden="true"></div>
     <div class="chat-head">
       <div class="chat-head-left">
-        <button type="button" class="chat-head-btn" onclick="closeChat()" aria-label="Back">&larr;</button>
-        <div style="min-width:0;">
+        <button type="button" class="chat-head-btn" onclick="closeChat()" aria-label="Close chat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="presence-wrap" style="cursor:pointer;" onclick="openActiveChatEntity()">
+          <div class="avatar sm" id="chatPeerAvatar">CC</div>
+          <span class="presence-dot" id="chatPeerDot"></span>
+        </div>
+        <div style="min-width:0; cursor:pointer;" onclick="openActiveChatEntity()">
           <strong id="chatUser">Community Chat</strong>
           <span id="chatPresenceSub">Public room</span>
         </div>
       </div>
-      <button type="button" class="chat-head-btn" onclick="closeChat()" aria-label="Close chat">&times;</button>
+      <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+        <button type="button" class="chat-head-btn call-btn" onclick="openCallModal(activeChatPeer, 'audio')" title="Audio call" aria-label="Audio call">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        </button>
+        <button type="button" class="chat-head-btn call-btn" onclick="openCallModal(activeChatPeer, 'video')" title="Video call" aria-label="Video call">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </button>
+      </div>
     </div>
     <div class="chat-stream" id="chatMessages"></div>
     <div class="typing-note" id="chatTypingNote"></div>
+    <input type="file" id="chatCamInput" accept="image/*" capture="environment" hidden onchange="handleChatFile(event)" />
     <input type="file" id="chatAttachInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.csv,.zip" hidden onchange="handleChatFile(event)" />
     <div class="chat-draft" id="chatDraftBar">
       <span id="chatDraftLabel"></span>
       <button type="button" class="btn btn-ghost btn-xs" onclick="clearChatDraft()">Remove</button>
     </div>
-    <div class="chat-tools">
-      <button type="button" class="tool-btn" style="height:30px;" onclick="openEmojiPicker('chat', null, event)">Emoji</button>
-      <button type="button" class="tool-btn" style="height:30px;" onclick="document.getElementById('chatAttachInput').click()">Attach</button>
-      <button type="button" class="tool-btn" style="height:30px;" id="chatVoiceBtn" onclick="toggleChatVoiceRecording()">Voice</button>
-    </div>
-    <div class="chat-input-row">
-      <input type="text" id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter') sendChat()" />
-      <button type="button" class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+    <div class="messenger-bar">
+      <button type="button" class="messenger-icon-btn" onclick="document.getElementById('chatCamInput').click()" title="Camera" aria-label="Take photo">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <button type="button" class="messenger-icon-btn" onclick="document.getElementById('chatAttachInput').click()" title="Gallery or file" aria-label="Attach photo or file">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </button>
+      <button type="button" class="messenger-icon-btn" id="chatVoiceBtn" onclick="toggleChatVoiceRecording()" title="Voice note" aria-label="Record voice note">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4"/></svg>
+      </button>
+      <div class="messenger-pill">
+        <input type="text" id="chatInput" placeholder="Message" oninput="syncComposerSendIcon('chat')" onkeydown="if(event.key==='Enter') sendChat()" />
+        <button type="button" class="messenger-emoji-btn" onclick="openEmojiPicker('chat', null, event)" title="Insert emoji" aria-label="Insert emoji">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+        </button>
+      </div>
+      <button type="button" class="messenger-send-btn" id="chatSendBtn" onclick="handleMessengerPrimaryBtn('chat')" title="Like / Send" aria-label="Send message or like">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+      </button>
     </div>
   </div>
 
-  <!-- STORY VIEWER -->
+  <!-- CALL MODAL -->
+  <div class="modal-backdrop" id="callModal" onclick="if(event.target.id==='callModal') endCallModal()">
+    <div class="modal call-modal" role="dialog" aria-modal="true" aria-label="Call">
+      <div class="avatar call-ring-avatar" id="callAvatar">CC</div>
+      <h2 id="callPeerName" style="font-size:20px; font-weight:800;">Member</h2>
+      <p id="callStatusText" style="font-size:13.5px; opacity:0.82; margin-top:4px;">Calling...</p>
+      <div class="call-actions">
+        <button type="button" class="call-ctrl-btn" id="callMuteBtn" onclick="toggleCallMute()" aria-label="Mute microphone">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4"/></svg>
+        </button>
+        <button type="button" class="call-ctrl-btn end" onclick="endCallModal()" aria-label="End call">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 003.41 2.6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7 2 2 0 011.72 2v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY VIEWER (FACEBOOK-STYLE FULL-SCREEN) -->
   <div class="story-modal" id="storyModal" onclick="if(event.target.id==='storyModal') closeStory()">
-    <button type="button" class="story-side-btn" onclick="prevStory()" aria-label="Previous story">
+    <button type="button" class="story-side-btn prev-edge" onclick="prevStory()" aria-label="Previous story">
       <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
-    <div class="story-frame" id="storyFrame">
-      <div class="story-tap"><div onclick="prevStory()"></div><div onclick="nextStory()"></div></div>
-      <div>
-        <div class="story-bars" id="storyProgressTrack"></div>
-        <div class="story-top">
-          <div style="display:flex; align-items:center; gap:9px; min-width:0; cursor:pointer;" onclick="openActiveStoryAuthor()">
-            <div class="avatar sm" id="storyAvatar" style="border:2px solid rgba(255,255,255,0.85);">LS</div>
-            <div style="min-width:0;"><strong id="storyAuthor" style="display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Member</strong><span id="storyTime" style="font-size:11.5px; opacity:0.88;">24h story</span></div>
+    <div class="story-shell">
+      <div class="story-frame" id="storyFrame">
+        <div class="story-tap"><div onclick="prevStory()"></div><div onclick="nextStory()"></div></div>
+        <div>
+          <div class="story-bars" id="storyProgressTrack"></div>
+          <div class="story-top">
+            <div class="story-author-inline" onclick="openActiveStoryAuthor()">
+              <div class="avatar sm" id="storyAvatar" style="width:36px; height:36px; border:2px solid rgba(255,255,255,0.9);">LS</div>
+              <div class="story-author-meta">
+                <div class="story-author-line">
+                  <strong id="storyAuthor">Member</strong>
+                  <span id="storyTime">2h</span>
+                </div>
+                <span class="story-sub-pill" id="storyExpiryMeta">22h left</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+              <button type="button" class="story-top-btn" onclick="closeStory()" title="Close story" aria-label="Close story">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="story-more-wrap">
+                <button type="button" class="story-top-btn" onclick="toggleStoryMenu(event)" title="Story options" aria-label="Story options">
+                  <svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>
+                </button>
+                <div class="story-more-menu" id="storyMoreMenu">
+                  <button type="button" id="storyPauseBtn" onclick="toggleStoryPause(); toggleStoryMenu();">Pause Story</button>
+                  <button type="button" id="storyFitBtn" onclick="toggleStoryFit(); toggleStoryMenu();">Fill Screen</button>
+                  <button type="button" onclick="openActiveStoryAuthor(); toggleStoryMenu();">View Profile</button>
+                  <button type="button" id="storyEditBtn" style="display:none;" onclick="editActiveStory(); toggleStoryMenu();">Edit Story</button>
+                  <button type="button" class="danger" id="storyDelBtn" style="display:none;" onclick="deleteActiveStory(); toggleStoryMenu();">Delete Story</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
-            <button type="button" class="chat-head-btn" onclick="toggleStoryPause()" id="storyPauseBtn" title="Pause / Resume" aria-label="Pause or resume">❚❚</button>
-            <button type="button" class="chat-head-btn" id="storyEditBtn" style="display:none;" onclick="editActiveStory()" title="Edit story">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
-            </button>
-            <button type="button" class="chat-head-btn" id="storyDelBtn" style="display:none;" onclick="deleteActiveStory()" title="Delete story">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
-            </button>
-            <button type="button" class="chat-head-btn" onclick="closeStory()" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="story-bottom-overlay">
+          <div class="story-content"><h3 id="storyHeading"></h3><p id="storyCaption"></p></div>
+          <div class="story-quick-reacts" id="storyQuickReacts">
+            <button type="button" class="story-chip-btn" onclick="sendStoryReaction('✨')" aria-label="Sparkles">✨</button>
+            <button type="button" class="story-chip-btn" onclick="sendStoryReaction('🙌')" aria-label="Celebrate">🙌</button>
+            <button type="button" class="story-chip-btn" onclick="sendStoryReaction('Have fun!')">Have fun</button>
+            <button type="button" class="story-chip-btn" onclick="sendStoryReaction('🔥')" aria-label="Fire">🔥</button>
           </div>
         </div>
       </div>
-      <div class="story-content"><h3 id="storyHeading"></h3><p id="storyCaption"></p></div>
-      <div class="story-footer">
-        <div class="story-quick-reacts" id="storyQuickReacts">
-          <button type="button" class="story-react-btn" onclick="sendStoryReaction('👍')" aria-label="React like">👍</button>
-          <button type="button" class="story-react-btn" onclick="sendStoryReaction('❤️')" aria-label="React love">❤️</button>
-          <button type="button" class="story-react-btn" onclick="sendStoryReaction('😂')" aria-label="React haha">😂</button>
-          <button type="button" class="story-react-btn" onclick="sendStoryReaction('😮')" aria-label="React wow">😮</button>
-          <button type="button" class="story-react-btn" onclick="sendStoryReaction('🔥')" aria-label="React fire">🔥</button>
-        </div>
+
+      <div class="story-dock">
+        <button type="button" class="story-dock-icon" onclick="shareActiveStory()" title="Share story link" aria-label="Share story">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+        </button>
         <div class="story-reply-row" id="storyReplyBar">
-          <input type="text" id="storyReplyInput" placeholder="Reply to story..." onfocus="storyPaused=true;" onblur="if(!this.value) storyPaused=false;" onkeydown="if(event.key==='Enter') sendStoryReply()" />
-          <button type="button" class="btn btn-primary btn-sm" style="height:38px; border-radius:99px;" onclick="sendStoryReply()">Send</button>
+          <input type="text" id="storyReplyInput" placeholder="Send message..." onfocus="storyPaused=true;" onblur="if(!this.value) storyPaused=false;" oninput="syncStorySendBtn()" onkeydown="if(event.key==='Enter') sendStoryReply()" />
+          <button type="button" class="story-reply-send" id="storySendBtn" onclick="sendStoryReply()">Send</button>
         </div>
-        <div class="story-nav">
-          <button type="button" onclick="prevStory()">Prev</button>
-          <span id="storyExpiryMeta" style="font-size:11px; opacity:0.85; font-weight:600;">Expires in 24h</span>
-          <button type="button" onclick="nextStory()">Next</button>
+        <div class="story-dock-reacts" id="storyDockReacts">
+          <button type="button" class="story-dock-react love" onclick="sendStoryReaction('❤️')" aria-label="Love">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 6a5.5 5.5 0 019.5 6C19 16.5 12 21 12 21z"/></svg>
+          </button>
+          <button type="button" class="story-dock-react like" onclick="sendStoryReaction('👍')" aria-label="Like">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+          </button>
+          <button type="button" class="story-dock-react haha" onclick="sendStoryReaction('😄')" aria-label="Haha">😄</button>
+        </div>
+        <div class="story-owner-dock" id="storyOwnerDock">
+          <span>Your 24h story</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="story-chip-btn" style="height:32px; font-size:12px;" onclick="editActiveStory()">Edit</button>
+            <button type="button" class="story-chip-btn" style="height:32px; font-size:12px; color:#fca5a5;" onclick="deleteActiveStory()">Delete</button>
+          </div>
         </div>
       </div>
     </div>
-    <button type="button" class="story-side-btn" onclick="nextStory()" aria-label="Next story">
+    <button type="button" class="story-side-btn next-edge" onclick="nextStory()" aria-label="Next story">
       <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
     </button>
   </div>
@@ -2493,59 +2833,100 @@
   <div class="modal-backdrop" id="userProfileModal" onclick="if(event.target.id==='userProfileModal') closeModal('userProfileModal')">
     <div class="modal profile-sheet" role="dialog" aria-modal="true">
       <div class="profile-sheet-top">
-        <strong id="upTopName" style="font-size:15px; font-weight:800;">Profile</strong>
-        <button type="button" class="icon-btn" onclick="closeModal('userProfileModal')" aria-label="Close">&times;</button>
-      </div>
-      <div class="profile-cover-hero" id="upCover">
-        <span class="profile-cover-badge" id="upCoverRoleBadge">Member</span>
-        <button type="button" class="cover-photo-btn" id="upCoverEditBtn" style="position:absolute; right:14px; bottom:14px; display:none;" onclick="document.getElementById('coverFileInput').click()">Change Cover</button>
-      </div>
-      <div class="profile-sheet-head">
-        <div class="profile-sheet-avatar-row">
-          <div class="presence-wrap">
-            <div class="avatar xl" id="upAvatar" style="border:4px solid var(--surface); box-shadow:var(--shadow-sm);">LS</div>
-            <button type="button" class="emblem-edit-btn" id="upAvatarEditBtn" style="display:none; width:30px; height:30px; right:2px; bottom:2px;" onclick="document.getElementById('avatarFileInput').click()" aria-label="Change profile photo">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
-            </button>
-            <span class="presence-dot lg" id="upPresenceDot"></span>
-          </div>
-          <div class="profile-sheet-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="upFriendBtn">Add Friend</button>
-            <button type="button" class="btn btn-outline btn-sm" id="upFriendDeclineBtn" style="display:none;">Decline</button>
-            <button type="button" class="btn btn-soft btn-sm" id="upMessageBtn">Message</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyProfileLink()">Share</button>
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <button type="button" class="icon-btn" style="background:transparent;" onclick="closeModal('userProfileModal')" aria-label="Back">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <strong id="upTopName" style="font-size:15.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Profile</strong>
+        </div>
+        <div class="profile-sheet-top-right">
+          <button type="button" class="icon-btn" style="background:transparent;" onclick="closeModal('userProfileModal'); document.getElementById('globalSearchInput')?.focus();" aria-label="Search">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+          <button type="button" class="icon-btn" style="background:transparent;" onclick="toggleProfileMoreMenu(event)" aria-label="Profile options">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
+          </button>
+          <div class="profile-more-menu" id="upMoreMenu">
+            <button type="button" id="upMenuAddAvatar" style="display:none;" onclick="toggleProfileMoreMenu(); document.getElementById('avatarFileInput').click();">Add / Change Profile Photo</button>
+            <button type="button" class="danger" id="upMenuRmAvatar" style="display:none;" onclick="toggleProfileMoreMenu(); removeProfileMedia('avatar');">Remove Profile Photo</button>
+            <button type="button" id="upMenuAddCover" style="display:none;" onclick="toggleProfileMoreMenu(); document.getElementById('coverFileInput').click();">Add / Change Cover Photo</button>
+            <button type="button" class="danger" id="upMenuRmCover" style="display:none;" onclick="toggleProfileMoreMenu(); removeProfileMedia('cover');">Remove Cover Photo</button>
+            <button type="button" id="upMenuEdit" style="display:none;" onclick="toggleProfileMoreMenu(); closeModal('userProfileModal'); switchView('profile');">Edit Profile Details</button>
+            <button type="button" onclick="toggleProfileMoreMenu(); copyProfileLink();">Copy Profile Link</button>
           </div>
         </div>
+      </div>
+
+      <div class="profile-cover-hero" id="upCover" style="cursor:pointer;" onclick="if(event.target.id==='upCover') previewActiveProfileMedia('cover')">
+        <span class="profile-cover-badge" id="upCoverRoleBadge">Member</span>
+        <div class="profile-cover-actions">
+          <button type="button" class="cover-photo-btn" id="upCoverEditBtn" style="display:none;" onclick="document.getElementById('coverFileInput').click()">Add Cover</button>
+          <button type="button" class="cover-photo-btn" id="upCoverRemoveBtn" style="display:none;" onclick="removeProfileMedia('cover')">Remove</button>
+        </div>
+      </div>
+
+      <div class="profile-sheet-head">
+        <div class="profile-sheet-avatar-row">
+          <div class="profile-ring-wrap" id="upRingWrap" onclick="handleUpAvatarClick()">
+            <div class="avatar xl" id="upAvatar">LS</div>
+            <span class="profile-time-pill" id="upTimePill">Active</span>
+            <span class="presence-dot lg" id="upPresenceDot" style="display:none;"></span>
+            <button type="button" class="profile-cam-btn" id="upAvatarEditBtn" style="display:none;" onclick="event.stopPropagation(); document.getElementById('avatarFileInput').click()" aria-label="Change profile photo" title="Add or change profile photo">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+          </div>
+        </div>
+
         <div class="profile-identity">
           <div class="profile-name-row">
             <h2 id="upName">Member</h2>
             <span class="chip" id="upRoleChip">Member</span>
           </div>
-          <div class="profile-handle-row">
-            <span id="upHandle">@member</span>
+          <div class="profile-counts-inline">
+            <span><strong id="upStatFollowers">0</strong> <span id="upStatFollowersLbl">followers</span></span>
             <span>•</span>
+            <span><strong id="upStatFriends">0</strong> <span id="upStatFriendsLbl">friends</span></span>
+            <span>•</span>
+            <span><strong id="upStatPosts">0</strong> <span id="upStatPostsLbl">posts</span></span>
+          </div>
+          <div class="profile-handle-row" style="display:none;">
+            <span id="upHandle">@member</span>
             <span class="status-dot-inline" id="upPresence"><i></i>Offline</span>
-            <span id="upLocationWrap" style="display:none;">• <span id="upLocation"></span></span>
+            <span id="upLocationWrap" style="display:none;"><span id="upLocation"></span></span>
+            <span id="upStatPhotos">0</span><span id="upStatVideos">0</span>
           </div>
           <p class="profile-bio-lead" id="upBioText"></p>
         </div>
-        <div class="profile-stats-strip">
-          <button type="button" class="profile-stat-btn" onclick="switchUserProfileTab('posts')"><strong id="upStatPosts">0</strong><span>Posts</span></button>
-          <button type="button" class="profile-stat-btn" onclick="switchUserProfileTab('friends')"><strong id="upStatFriends">0</strong><span>Friends</span></button>
-          <button type="button" class="profile-stat-btn" onclick="switchUserProfileTab('photos')"><strong id="upStatPhotos">0</strong><span>Photos</span></button>
-          <button type="button" class="profile-stat-btn" onclick="switchUserProfileTab('videos')"><strong id="upStatVideos">0</strong><span>Videos</span></button>
+
+        <div class="profile-fb-actions">
+          <div class="profile-fb-row-2">
+            <button type="button" class="profile-fb-btn" id="upFriendBtn">Add Friend</button>
+            <button type="button" class="profile-fb-btn primary" id="upFollowBtn">Subscribe</button>
+            <button type="button" class="profile-fb-btn danger-soft" id="upFriendDeclineBtn" style="display:none;">Decline</button>
+          </div>
+          <button type="button" class="profile-fb-btn" id="upMessageBtn">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Message
+          </button>
+        </div>
+
+        <div class="profile-media-strip" id="upMediaStrip">
+          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddAvatar" onclick="document.getElementById('avatarFileInput').click()">Add / Change Photo</button>
+          <button type="button" class="btn btn-outline btn-xs" id="upAvatarRemoveBtn" style="display:none; color:var(--danger);" onclick="removeProfileMedia('avatar')">Remove Photo</button>
+          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddCover" onclick="document.getElementById('coverFileInput').click()">Add / Change Cover</button>
+          <button type="button" class="btn btn-outline btn-xs" id="upQuickRmCover" style="display:none; color:var(--danger);" onclick="removeProfileMedia('cover')">Remove Cover</button>
         </div>
       </div>
-      <div style="padding:12px 20px 0;">
-        <div class="pill-tabs" style="overflow-x:auto;">
-          <button type="button" class="pill-tab active" data-up-tab="posts" onclick="switchUserProfileTab('posts')">Posts</button>
-          <button type="button" class="pill-tab" data-up-tab="about" onclick="switchUserProfileTab('about')">About</button>
-          <button type="button" class="pill-tab" data-up-tab="photos" onclick="switchUserProfileTab('photos')">Photos</button>
-          <button type="button" class="pill-tab" data-up-tab="videos" onclick="switchUserProfileTab('videos')">Videos</button>
-          <button type="button" class="pill-tab" data-up-tab="friends" onclick="switchUserProfileTab('friends')">Friends</button>
-        </div>
+
+      <div class="profile-divider-bar"></div>
+      <div class="profile-tab-bar">
+        <button type="button" class="profile-tab-pill active" data-up-tab="posts" onclick="switchUserProfileTab('posts')">Posts</button>
+        <button type="button" class="profile-tab-pill" data-up-tab="about" onclick="switchUserProfileTab('about')">About</button>
+        <button type="button" class="profile-tab-pill" data-up-tab="photos" onclick="switchUserProfileTab('photos')">Photos</button>
+        <button type="button" class="profile-tab-pill" data-up-tab="videos" onclick="switchUserProfileTab('videos')">Videos</button>
+        <button type="button" class="profile-tab-pill" data-up-tab="friends" onclick="switchUserProfileTab('friends')">Friends</button>
       </div>
-      <div id="upBody" style="padding:14px 20px 24px;"></div>
+      <div id="upBody" style="padding:8px 16px 28px;"></div>
     </div>
   </div>
 
@@ -3079,12 +3460,37 @@
       showToast('Demo workspace loaded!');
     }
 
+    function makeSvgCover(c1, c2, c3, sun, ridge1, ridge2) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${c1}'/><stop offset='55%' stop-color='${c2}'/><stop offset='100%' stop-color='${c3}'/></linearGradient><radialGradient id='s' cx='78%' cy='24%' r='38%'><stop offset='0%' stop-color='${sun}' stop-opacity='0.48'/><stop offset='100%' stop-color='${sun}' stop-opacity='0'/></radialGradient></defs><rect width='1200' height='420' fill='url(#g)'/><rect width='1200' height='420' fill='url(#s)'/><circle cx='930' cy='105' r='56' fill='${sun}' fill-opacity='0.28'/><path d='M0 290Q180 210 380 270T820 250T1200 220V420H0Z' fill='${ridge1}' fill-opacity='0.52'/><path d='M0 330Q250 250 520 315T960 285T1200 305V420H0Z' fill='${ridge2}' fill-opacity='0.72'/><path d='M90 360c22-72 86-112 138-118-24 58-68 102-138 118zm72 6c10-62 56-102 104-114-12 58-46 98-104 114z' fill='#d8f3dc' fill-opacity='0.22'/><path d='M1040 355c-28-80-100-124-158-130 28 64 78 112 158 130z' fill='#ffffff' fill-opacity='0.14'/></svg>`;
+      return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    }
+    function makeSvgAvatar(bg1, bg2, skin, hair, shirt, accent) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${bg1}'/><stop offset='100%' stop-color='${bg2}'/></linearGradient></defs><rect width='160' height='160' fill='url(#b)'/><circle cx='126' cy='34' r='30' fill='${accent}' fill-opacity='0.22'/><path d='M24 166c6-34 29-50 56-50s50 16 56 50z' fill='${shirt}'/><path d='M65 112h30v14a15 15 0 01-30 0z' fill='${skin}'/><ellipse cx='80' cy='76' rx='31' ry='35' fill='${skin}'/><path d='M48 70c2-27 17-40 32-40 16 0 30 13 32 40-7-10-18-16-32-16s-25 6-32 16z' fill='${hair}'/><circle cx='69' cy='78' r='3.1' fill='#1c1917'/><circle cx='91' cy='78' r='3.1' fill='#1c1917'/><path d='M70 93c4 5 16 5 20 0' stroke='#5c2f1d' stroke-width='3' fill='none' stroke-linecap='round'/></svg>`;
+      return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    }
+    const COVER_ARTWORKS = [
+      makeSvgCover('#0a3b20', '#166534', '#22a057', '#d8f3dc', '#082c18', '#052011'),
+      makeSvgCover('#115e59', '#0d9488', '#2dd4bf', '#ccfbf1', '#0f3d3a', '#082826'),
+      makeSvgCover('#1d3a2c', '#3d634d', '#6b9477', '#e6f4ea', '#13281d', '#0c1c14'),
+      makeSvgCover('#14532d', '#3f6212', '#84cc16', '#ecfccb', '#1a3813', '#0e220a'),
+      makeSvgCover('#1e293b', '#1e4240', '#0f766e', '#a7f3d0', '#0f1c24', '#091117')
+    ];
+    const DEMO_AVATARS = {
+      'demo-user': makeSvgAvatar('#0f5132', '#22a057', '#8d5524', '#1a120b', '#0a3622', '#bbf7d0'),
+      'demo-ada': makeSvgAvatar('#14532d', '#34d399', '#a56940', '#23160f', '#be123c', '#fde68a'),
+      'demo-tunde': makeSvgAvatar('#115e59', '#14b8a6', '#7b4920', '#17120e', '#1e3a8a', '#99f6e4'),
+      'demo-chidi': makeSvgAvatar('#1e293b', '#0f766e', '#9a6035', '#1c1917', '#115e59', '#a7f3d0')
+    };
+
     function seedDemoDataIfEmpty() {
+      const extras = getProfileExtrasMap();
+      const selfRemovedAv = Object.prototype.hasOwnProperty.call(extras['demo-user'] || {}, 'avatar_url') && extras['demo-user'].avatar_url === null;
+      if (!currentUser.avatar_url && !selfRemovedAv) currentUser.avatar_url = DEMO_AVATARS['demo-user'];
       liveProfiles = [
         { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, coverTheme: currentUser.coverTheme || 0, last_seen: new Date().toISOString() },
-        { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', location: 'Lekki, Lagos', bio: 'Systems thinker, typography nerd & coffee fan. Building calm interfaces.', coverTheme: 2, last_seen: new Date().toISOString() },
-        { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', location: 'Ikeja, Lagos', bio: 'Sizing inverters, lithium storage & hybrid grids across Nigeria.', coverTheme: 1, last_seen: new Date(Date.now() - 180000).toISOString() },
-        { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', location: 'Abuja, FCT', bio: 'DAX, semantic models & clear executive data storytelling.', coverTheme: 4, last_seen: new Date().toISOString() }
+        { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', location: 'Lekki, Lagos', bio: 'Systems thinker, typography nerd & coffee fan. Building calm interfaces.', avatar_url: extras['demo-ada']?.avatar_url || DEMO_AVATARS['demo-ada'], coverTheme: 2, last_seen: new Date().toISOString() },
+        { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', location: 'Ikeja, Lagos', bio: 'Sizing inverters, lithium storage & hybrid grids across Nigeria.', avatar_url: extras['demo-tunde']?.avatar_url || DEMO_AVATARS['demo-tunde'], coverTheme: 1, last_seen: new Date(Date.now() - 180000).toISOString() },
+        { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', location: 'Abuja, FCT', bio: 'DAX, semantic models & clear executive data storytelling.', avatar_url: extras['demo-chidi']?.avatar_url || DEMO_AVATARS['demo-chidi'], coverTheme: 4, last_seen: new Date().toISOString() }
       ];
       onlineUserIds = new Set(['demo-user', 'demo-ada', 'demo-chidi']);
       if (!loadFriendshipsLocal()) {
@@ -3095,9 +3501,9 @@
       if (!hasSavedStoriesKey && !storiesData.length) {
         const now = Date.now();
         storiesData = [
-          { id: 'st-1', author_id: 'demo-ada', author: 'Adaeze Okafor', initials: 'AO', heading: 'Design Refresh', caption: 'Exploring crisp emerald tones and calmer typography for LeafSocial v2.', created_at: new Date(now - 2 * 3600000).toISOString(), expires_at: new Date(now + 22 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #0c4124, #259659)' },
-          { id: 'st-2', author_id: 'demo-tunde', author: 'Tunde Balogun', initials: 'TB', heading: 'Solar Grid Check', caption: 'Completed inverter commissioning for Festac site #14 — 99.4% uptime.', created_at: new Date(now - 6 * 3600000).toISOString(), expires_at: new Date(now + 18 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #134e4a, #0d9488)' },
-          { id: 'st-3', author_id: 'demo-chidi', author: 'Chidi Nwosu', initials: 'CN', heading: 'BI Weekly', caption: 'New semantic refresh dropped query latency below 850ms.', created_at: new Date(now - 18 * 3600000).toISOString(), expires_at: new Date(now + 6 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #1c3a27, #40916c)' }
+          { id: 'st-1', author_id: 'demo-ada', author: 'Adaeze Okafor', initials: 'AO', avatar_url: DEMO_AVATARS['demo-ada'], heading: 'Design Refresh', caption: 'Exploring crisp emerald tones and calmer typography for LeafSocial v2 ✨', media_url: COVER_ARTWORKS[2], media_type: 'image', created_at: new Date(now - 2 * 3600000).toISOString(), expires_at: new Date(now + 22 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #0c4124, #259659)' },
+          { id: 'st-2', author_id: 'demo-tunde', author: 'Tunde Balogun', initials: 'TB', avatar_url: DEMO_AVATARS['demo-tunde'], heading: 'Solar Grid Check', caption: 'Completed inverter commissioning for Festac site #14 — 99.4% uptime.', media_url: COVER_ARTWORKS[1], media_type: 'image', created_at: new Date(now - 6 * 3600000).toISOString(), expires_at: new Date(now + 18 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #134e4a, #0d9488)' },
+          { id: 'st-3', author_id: 'demo-chidi', author: 'Chidi Nwosu', initials: 'CN', avatar_url: DEMO_AVATARS['demo-chidi'], heading: 'BI Weekly', caption: 'New semantic refresh dropped query latency below 850ms.', media_url: COVER_ARTWORKS[4], media_type: 'image', created_at: new Date(now - 18 * 3600000).toISOString(), expires_at: new Date(now + 6 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #1c3a27, #40916c)' }
         ];
         saveStoriesLocal();
       }
@@ -3192,8 +3598,10 @@
           'demo-ada': {
             unread: 1,
             messages: [
-              { id: 'dm-a1', sender_id: 'demo-ada', sender_name: 'Adaeze Okafor', body: 'Hey! Love the redesigned LeafSocial workspace.', created_at: new Date(Date.now() - 18 * 60000).toISOString(), read_at: new Date().toISOString() },
-              { id: 'dm-a2', sender_id: currentUser.id, sender_name: currentUser.name, body: 'Thanks! And posts finally stay put after refresh.', created_at: new Date(Date.now() - 14 * 60000).toISOString(), read_at: new Date().toISOString() },
+              { id: 'dm-a0', sender_id: 'demo-ada', sender_name: 'Adaeze Okafor', body: 'Hey! Love the redesigned LeafSocial workspace.', created_at: new Date(Date.now() - 26 * 3600000).toISOString(), read_at: new Date(Date.now() - 25.9 * 3600000).toISOString() },
+              { id: 'dm-a1', sender_id: currentUser.id, sender_name: currentUser.name, body: 'Thanks! And posts finally stay put after refresh.', created_at: new Date(Date.now() - 25.8 * 3600000).toISOString(), read_at: new Date(Date.now() - 25.7 * 3600000).toISOString() },
+              { id: 'dm-a1b', sender_id: currentUser.id, sender_name: currentUser.name, body: 'Let me know how the full Story Viewer feels too.', created_at: new Date(Date.now() - 25.79 * 3600000).toISOString(), read_at: new Date(Date.now() - 25.7 * 3600000).toISOString() },
+              { id: 'dm-a2', sender_id: currentUser.id, sender_name: currentUser.name, body: '↳ "Story: Morning coffee walk|st-expired-0"\nLove this shot — hope you have a great week!', created_at: new Date(Date.now() - 3 * 3600000).toISOString(), read_at: new Date(Date.now() - 2.9 * 3600000).toISOString() },
               { id: 'dm-a3', sender_id: 'demo-ada', sender_name: 'Adaeze Okafor', body: 'Check out the new Group Profile tabs when you get a minute — super clean!', created_at: new Date(Date.now() - 4 * 60000).toISOString(), delivered_at: new Date().toISOString() }
             ]
           },
@@ -3236,8 +3644,12 @@
 
     async function showMainApp(user) {
       currentUser = user;
+      const savedExtras = getProfileExtrasMap()[user.id] || {};
+      if (!currentUser.avatar_url && savedExtras.avatar_url) currentUser.avatar_url = savedExtras.avatar_url;
+      if (!currentUser.cover_url && savedExtras.cover_url) currentUser.cover_url = savedExtras.cover_url;
+      if (savedExtras.coverTheme !== undefined && currentUser.coverTheme === undefined) currentUser.coverTheme = savedExtras.coverTheme;
       const initials = getInitials(user.name);
-      const avatarHtml = safeUrl(user.avatar_url) ? `<img src="${escapeHtml(safeUrl(user.avatar_url))}" alt="${escapeHtml(user.name)}" />` : initials;
+      const avatarHtml = safeUrl(currentUser.avatar_url) ? `<img src="${escapeHtml(safeUrl(currentUser.avatar_url))}" alt="${escapeHtml(user.name)}" />` : initials;
       ['navAvatar', 'sideAvatar', 'composerAvatar', 'profileAvatar', 'commComposerAvatar'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = avatarHtml;
@@ -3246,7 +3658,11 @@
       document.getElementById('sideName').textContent = user.name || 'Member';
       document.getElementById('sideRole').textContent = user.role || 'LeafSocial Member';
       const coverBox = document.getElementById('profileCoverBox');
-      if (coverBox) coverBox.style.backgroundImage = getUserCoverStyle(user);
+      if (coverBox) coverBox.style.backgroundImage = getUserCoverStyle(currentUser);
+      const rmCov = document.getElementById('removeCoverBtn');
+      if (rmCov) rmCov.style.display = safeUrl(currentUser.cover_url) ? 'inline-flex' : 'none';
+      const rmAv = document.getElementById('removeAvatarBtn');
+      if (rmAv) rmAv.style.display = safeUrl(currentUser.avatar_url) ? 'inline-flex' : 'none';
       syncProfileEditorFields();
 
       document.getElementById('authScreen').style.display = 'none';
@@ -3278,6 +3694,7 @@
       if (isDemoMode) {
         seedDemoDataIfEmpty();
         pruneExpiredStories(false);
+        refreshAllUserMediaUi();
         renderAllUi();
         return;
       }
@@ -4449,21 +4866,52 @@
       const s = storiesData[activeStoryIndex]; if (!s) return;
       closeStory(); openUserProfile(s.author_id);
     }
+    function toggleStoryMenu(ev) {
+      ev?.stopPropagation?.();
+      document.getElementById('storyMoreMenu')?.classList.toggle('open');
+    }
+    function syncStorySendBtn() {
+      const val = (document.getElementById('storyReplyInput')?.value || '').trim();
+      document.getElementById('storySendBtn')?.classList.toggle('show', val.length > 0);
+      document.getElementById('storyDockReacts')?.style && (document.getElementById('storyDockReacts').style.display = val.length > 0 ? 'none' : 'flex');
+    }
+    function shareActiveStory() {
+      const s = storiesData[activeStoryIndex]; if (!s) return;
+      const url = `${location.origin}${location.pathname}?story=${encodeURIComponent(s.id)}`;
+      try { navigator.clipboard?.writeText(url); } catch (_) {}
+      showToast('Story link copied.');
+    }
+    function toggleStoryFit() {
+      const img = document.getElementById('storyFrame')?.querySelector('img.story-media');
+      if (!img) return;
+      const isFill = img.classList.toggle('cover-fill');
+      setText('storyFitBtn', isFill ? 'Fit Full Image' : 'Fill Screen');
+    }
     function renderStorySlide() {
       clearInterval(storyTimer); storyProgress = 0;
+      document.getElementById('storyMoreMenu')?.classList.remove('open');
       const s = storiesData[activeStoryIndex];
       if (!s || isStoryExpired(s)) { pruneExpiredStories(false); return; }
       viewedStoryIds.add(s.id);
       const frame = document.getElementById('storyFrame');
       frame.querySelectorAll('.story-media, .story-media-bg, .story-scrim').forEach(el => el.remove());
       frame.style.background = s.bg || 'linear-gradient(160deg, #0c4124, #1e7c48)';
+      setText('storyFitBtn', 'Fill Screen');
       const mUrl = safeUrl(s.media_url);
       if (mUrl && isVideoStory(s)) {
         const v = document.createElement('video'); v.src = mUrl; v.className = 'story-media'; v.autoplay = true; v.playsInline = true; v.controls = true; v.onended = nextStory; frame.prepend(v);
       } else {
         if (mUrl) {
-          const bg = document.createElement('img'); bg.src = mUrl; bg.className = 'story-media-bg'; bg.alt = ''; frame.prepend(bg);
-          const img = document.createElement('img'); img.src = mUrl; img.className = 'story-media'; img.alt = s.heading || 'Story'; frame.prepend(img);
+          const bg = document.createElement('img'); bg.src = mUrl; bg.className = 'story-media-bg'; bg.alt = '';
+          const img = document.createElement('img'); img.src = mUrl; img.className = 'story-media'; img.alt = s.heading || 'Story';
+          img.onload = () => {
+            if (img.naturalWidth > 0 && (img.naturalHeight / img.naturalWidth) >= 1.15) {
+              img.classList.add('cover-fill');
+              setText('storyFitBtn', 'Fit Full Image');
+            }
+          };
+          frame.prepend(img);
+          frame.prepend(bg);
           const sc = document.createElement('div'); sc.className = 'story-scrim'; frame.appendChild(sc);
         }
         storyTimer = setInterval(() => {
@@ -4475,30 +4923,39 @@
         }, 100);
       }
       const isMine = s.author_id === currentUser?.id;
-      document.getElementById('storyEditBtn').style.display = isMine ? 'inline-flex' : 'none';
-      document.getElementById('storyDelBtn').style.display = isMine ? 'inline-flex' : 'none';
-      document.getElementById('storyQuickReacts').style.display = isMine ? 'none' : 'flex';
-      document.getElementById('storyReplyBar').style.display = isMine ? 'none' : 'flex';
+      const editBtn = document.getElementById('storyEditBtn'), delBtn = document.getElementById('storyDelBtn');
+      if (editBtn) editBtn.style.display = isMine ? 'block' : 'none';
+      if (delBtn) delBtn.style.display = isMine ? 'block' : 'none';
+      const qr = document.getElementById('storyQuickReacts');
+      if (qr) qr.style.display = isMine ? 'none' : 'flex';
+      const rb = document.getElementById('storyReplyBar');
+      if (rb) rb.style.display = isMine ? 'none' : 'flex';
+      const dr = document.getElementById('storyDockReacts');
+      if (dr) dr.style.display = isMine ? 'none' : 'flex';
+      const od = document.getElementById('storyOwnerDock');
+      if (od) od.classList.toggle('show', isMine);
       const avEl = document.getElementById('storyAvatar');
       if (avEl) avEl.innerHTML = safeUrl(s.avatar_url) ? `<img src="${escapeHtml(safeUrl(s.avatar_url))}" alt="" />` : getInitials(s.author);
       setText('storyAuthor', s.author);
-      setText('storyTime', formatRelativeTime(s.created_at));
-      setText('storyExpiryMeta', `Expires in ${formatStoryRemaining(s).replace(' left', '')}`);
+      setText('storyTime', formatRelativeTime(s.created_at).replace(' ago', ''));
+      setText('storyExpiryMeta', `${formatStoryRemaining(s)}`);
       setText('storyHeading', s.heading);
       setText('storyCaption', s.caption);
-      setText('storyPauseBtn', storyPaused ? '▶' : '❚❚');
+      setText('storyPauseBtn', storyPaused ? 'Resume Story' : 'Pause Story');
       const rInp = document.getElementById('storyReplyInput');
-      if (rInp) { rInp.value = ''; rInp.placeholder = `Reply to ${(s.author || 'Member').split(' ')[0]}...`; }
+      if (rInp) { rInp.value = ''; rInp.placeholder = 'Send message...'; syncStorySendBtn(); }
       document.getElementById('storyProgressTrack').innerHTML = storiesData.map((_, i) => `<div class="story-bar"><div class="story-bar-fill" id="sfill-${i}" style="width:${i < activeStoryIndex ? '100%' : '0%'}"></div></div>`).join('');
     }
     async function deliverStoryMessage(story, text) {
       if (!story || !text || story.author_id === currentUser?.id) return;
-      const body = `↳ "Story: ${(story.heading || '24h story').slice(0, 32)}"\n${text}`;
+      const safeHead = (story.heading || '24h story').replace(/["|]/g, '').slice(0, 32);
+      const body = `↳ "Story: ${safeHead}|${story.id}"\n${text}`;
       const peer = { id: story.author_id, name: story.author, kind: 'dm' };
       const t = ensureInboxThread(peer.id);
       if (isDemoMode || !sb) {
         t.messages.push({ id: 'dm-' + Date.now(), sender_id: currentUser.id, sender_name: currentUser.name, body, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() });
         saveInboxThreadsLocal(); renderInboxList();
+        if (activeInboxPeer.id === peer.id) renderInboxMessages();
         scheduleDemoReply(peer, text);
       } else {
         const { error } = await sb.from('messages').insert({
@@ -4520,12 +4977,12 @@
       const s = storiesData[activeStoryIndex];
       if (!text || !s) return;
       await deliverStoryMessage(s, text);
-      if (inp) inp.value = '';
+      if (inp) { inp.value = ''; syncStorySendBtn(); }
       storyPaused = false;
     }
     function nextStory() { if (activeStoryIndex < storiesData.length - 1) { activeStoryIndex++; renderStorySlide(); } else closeStory(); }
     function prevStory() { if (activeStoryIndex > 0) { activeStoryIndex--; renderStorySlide(); } }
-    function toggleStoryPause() { storyPaused = !storyPaused; setText('storyPauseBtn', storyPaused ? '▶' : '❚❚'); }
+    function toggleStoryPause() { storyPaused = !storyPaused; setText('storyPauseBtn', storyPaused ? 'Resume Story' : 'Pause Story'); }
     async function editActiveStory() {
       const s = storiesData[activeStoryIndex]; if (!s) return;
       storyPaused = true;
@@ -4554,9 +5011,10 @@
     }
     function getUserCoverStyle(p) {
       const img = safeUrl(p?.cover_url);
-      if (img) return `url('${img}')`;
+      if (img) return `url("${img.replace(/"/g, '\\"')}")`;
       const idx = Number.isInteger(p?.coverTheme) ? p.coverTheme : 0;
-      return COVER_THEMES[idx % COVER_THEMES.length] || COVER_THEMES[0];
+      const art = typeof COVER_ARTWORKS !== 'undefined' ? COVER_ARTWORKS[idx % COVER_ARTWORKS.length] : null;
+      return art ? `url("${art}")` : (COVER_THEMES[idx % COVER_THEMES.length] || COVER_THEMES[0]);
     }
     function openUserProfile(userId) {
       const targetId = userId || currentUser?.id;
@@ -4589,28 +5047,66 @@
         presEl.innerHTML = `<i></i>${escapeHtml(online ? 'Online now' : formatLastSeen(lastSeenMap[targetId]))}`;
       }
       document.getElementById('upPresenceDot')?.classList.toggle('online', online);
+      const timePill = document.getElementById('upTimePill');
+      if (timePill) {
+        timePill.classList.toggle('online', online);
+        timePill.textContent = online ? 'Active' : formatRelativeTime(lastSeenMap[targetId]).replace(' ago', '').replace('Just now', '1m');
+      }
+      const hasActiveStory = storiesData.some(s => s.author_id === targetId && !isStoryExpired(s));
+      document.getElementById('upRingWrap')?.classList.toggle('has-story', hasActiveStory);
+      document.getElementById('upMoreMenu')?.classList.remove('open');
+
       const locWrap = document.getElementById('upLocationWrap');
       if (locWrap) locWrap.style.display = p.location ? 'inline' : 'none';
       setText('upLocation', p.location || '');
+      const followedSet = getFollowedUsersSet();
+      const isFollowing = followedSet.has(targetId);
+      const followersCount = Math.max(friendCount, friendCount + (userPosts.length * 2)) + (isFollowing && !isSelf ? 1 : 0);
+      setText('upStatFollowers', followersCount);
+      setText('upStatFollowersLbl', followersCount === 1 ? 'follower' : 'followers');
       setText('upStatPosts', userPosts.length);
+      setText('upStatPostsLbl', userPosts.length === 1 ? 'post' : 'posts');
       setText('upStatFriends', friendCount);
+      setText('upStatFriendsLbl', friendCount === 1 ? 'friend' : 'friends');
       setText('upStatPhotos', photoCount);
       setText('upStatVideos', videoCount);
       document.getElementById('upCover').style.backgroundImage = getUserCoverStyle(p);
       document.getElementById('upAvatar').innerHTML = safeUrl(p.avatar_url) ? `<img src="${escapeHtml(safeUrl(p.avatar_url))}" alt="${escapeHtml(p.full_name)}" />` : getInitials(p.full_name);
 
+      const hasCustomCover = Boolean(safeUrl(p.cover_url));
+      const hasAvatar = Boolean(safeUrl(p.avatar_url));
       const covEdit = document.getElementById('upCoverEditBtn');
+      const covRm = document.getElementById('upCoverRemoveBtn');
       const avEdit = document.getElementById('upAvatarEditBtn');
-      if (covEdit) covEdit.style.display = isSelf ? 'inline-flex' : 'none';
+      const avRm = document.getElementById('upAvatarRemoveBtn');
+      const qRmCov = document.getElementById('upQuickRmCover');
+      const qAddAv = document.getElementById('upQuickAddAvatar');
+      const qAddCov = document.getElementById('upQuickAddCover');
+      if (covEdit) { covEdit.style.display = isSelf ? 'inline-flex' : 'none'; covEdit.textContent = hasCustomCover ? 'Change Cover' : 'Add Cover'; }
+      if (covRm) covRm.style.display = isSelf && hasCustomCover ? 'inline-flex' : 'none';
       if (avEdit) avEdit.style.display = isSelf ? 'inline-flex' : 'none';
-      const fBtn = document.getElementById('upFriendBtn'), dBtn = document.getElementById('upFriendDeclineBtn'), mBtn = document.getElementById('upMessageBtn');
+      if (avRm) avRm.style.display = isSelf && hasAvatar ? 'inline-flex' : 'none';
+      if (qRmCov) qRmCov.style.display = isSelf && hasCustomCover ? 'inline-flex' : 'none';
+      if (qAddAv) qAddAv.textContent = hasAvatar ? 'Change Photo' : 'Add Photo';
+      if (qAddCov) qAddCov.textContent = hasCustomCover ? 'Change Cover' : 'Add Cover';
+      document.getElementById('upMediaStrip')?.classList.toggle('show', isSelf);
+
+      ['upMenuAddAvatar', 'upMenuAddCover', 'upMenuEdit'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isSelf ? 'block' : 'none'; });
+      const mRmAv = document.getElementById('upMenuRmAvatar'); if (mRmAv) mRmAv.style.display = isSelf && hasAvatar ? 'block' : 'none';
+      const mRmCov = document.getElementById('upMenuRmCover'); if (mRmCov) mRmCov.style.display = isSelf && hasCustomCover ? 'block' : 'none';
+
+      const fBtn = document.getElementById('upFriendBtn'), subBtn = document.getElementById('upFollowBtn'), dBtn = document.getElementById('upFriendDeclineBtn'), mBtn = document.getElementById('upMessageBtn');
       if (dBtn) dBtn.style.display = 'none';
+      if (subBtn) subBtn.style.display = 'inline-flex';
       if (isSelf) {
-        fBtn.textContent = 'Edit Profile'; fBtn.onclick = () => { closeModal('userProfileModal'); switchView('profile'); };
-        mBtn.textContent = 'Add Story'; mBtn.onclick = () => { closeModal('userProfileModal'); openModal('createStoryModal'); };
+        if (subBtn) { subBtn.textContent = '+ Add to story'; subBtn.classList.add('primary'); subBtn.onclick = () => { closeModal('userProfileModal'); openModal('createStoryModal'); }; }
+        fBtn.textContent = 'Edit profile'; fBtn.classList.remove('primary'); fBtn.onclick = () => { closeModal('userProfileModal'); switchView('profile'); };
+        mBtn.style.display = 'none';
       } else {
+        mBtn.style.display = 'inline-flex';
         const st = getFriendState(targetId);
         fBtn.textContent = st === 'friends' ? 'Friends ✓' : (st === 'pending_sent' ? 'Cancel Request' : (st === 'pending_received' ? 'Accept Request' : 'Add Friend'));
+        fBtn.classList.toggle('primary', st === 'none' || st === 'pending_received');
         fBtn.onclick = async () => {
           if (st === 'friends') await removeFriend(targetId);
           else if (st === 'pending_sent') await cancelFriendRequest(targetId);
@@ -4619,14 +5115,52 @@
           openUserProfile(targetId);
         };
         if (dBtn && st === 'pending_received') {
+          if (subBtn) subBtn.style.display = 'none';
           dBtn.style.display = 'inline-flex';
           dBtn.onclick = async () => { await declineFriend(targetId); openUserProfile(targetId); };
+        } else if (subBtn) {
+          subBtn.textContent = isFollowing ? 'Following ✓' : 'Subscribe';
+          subBtn.classList.toggle('primary', !isFollowing);
+          subBtn.onclick = () => toggleFollowUser(targetId);
         }
-        mBtn.textContent = 'Message'; mBtn.onclick = () => { closeModal('userProfileModal'); openInboxThread({ id: targetId, name: p.full_name, kind: 'dm' }); };
+        mBtn.innerHTML = `<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Message`;
+        mBtn.onclick = () => { closeModal('userProfileModal'); openInboxThread({ id: targetId, name: p.full_name, kind: 'dm' }); };
       }
       document.querySelectorAll('[data-up-tab]').forEach(b => b.classList.toggle('active', b.dataset.upTab === 'posts'));
       renderUserProfileBody(p);
       openModal('userProfileModal');
+    }
+    function getFollowedUsersSet() {
+      return new Set(readJson(userKey('leafsocial-followed-users'), []));
+    }
+    function toggleFollowUser(uid) {
+      const set = getFollowedUsersSet();
+      const added = !set.has(uid);
+      if (added) set.add(uid); else set.delete(uid);
+      writeJson(userKey('leafsocial-followed-users'), [...set]);
+      showToast(added ? 'Subscribed to updates.' : 'Unsubscribed.');
+      openUserProfile(uid);
+    }
+    function toggleProfileMoreMenu(ev) {
+      ev?.stopPropagation?.();
+      document.getElementById('upMoreMenu')?.classList.toggle('open');
+    }
+    function handleUpAvatarClick() {
+      const sIdx = storiesData.findIndex(s => s.author_id === activeProfileUserId && !isStoryExpired(s));
+      if (sIdx !== -1) { closeModal('userProfileModal'); openStory(sIdx); return; }
+      previewActiveProfileMedia('avatar');
+    }
+    function previewActiveProfileMedia(type) {
+      const isSelf = activeProfileUserId === currentUser?.id;
+      const extras = getProfileExtrasMap()[activeProfileUserId] || {};
+      const base = isSelf
+        ? { avatar_url: currentUser.avatar_url, cover_url: currentUser.cover_url, coverTheme: currentUser.coverTheme || 0 }
+        : (liveProfiles.find(x => x.id === activeProfileUserId) || {});
+      const p = { ...base, ...extras };
+      const url = type === 'avatar'
+        ? safeUrl(p.avatar_url)
+        : (safeUrl(p.cover_url) || (typeof COVER_ARTWORKS !== 'undefined' ? COVER_ARTWORKS[(p.coverTheme || 0) % COVER_ARTWORKS.length] : null));
+      if (url && typeof openLightbox === 'function') openLightbox(url);
     }
     function switchUserProfileTab(tab) {
       activeProfileTab = tab;
@@ -4641,10 +5175,11 @@
         ? { id: currentUser.id, full_name: currentUser.name, bio: currentUser.bio, role: currentUser.role, location: currentUser.location }
         : liveProfiles.find(x => x.id === activeProfileUserId) || {});
       const p = { ...base, ...extras };
+      const firstName = (p.full_name || 'Member').split(' ')[0];
       const userPosts = posts.filter(x => x.author_id === activeProfileUserId);
+      const imgs = userPosts.filter(x => x.media_url && (x.media_type === 'photo' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(x.media_url))).map(x => safeUrl(x.media_url)).filter(Boolean);
 
       if (activeProfileTab === 'photos') {
-        const imgs = userPosts.filter(x => x.media_url && (x.media_type === 'photo' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(x.media_url))).map(x => safeUrl(x.media_url)).filter(Boolean);
         box.innerHTML = imgs.length ? `<div class="photos-grid">${imgs.map(u => `<img src="${escapeHtml(u)}" onclick="openLightbox('${escapeHtml(u)}')" alt="Photo" />`).join('')}</div>` : '<div class="empty-state" style="padding:26px 12px;"><h3>No photos yet</h3><p>Photos shared on the feed will appear here.</p></div>';
       } else if (activeProfileTab === 'videos') {
         const vids = userPosts.filter(x => x.media_url && x.media_type === 'video');
@@ -4673,7 +5208,16 @@
           </div>`;
         }).join('')}</div>` : '<div class="empty-state" style="padding:26px 12px;"><h3>No connections listed</h3><p>Connect with members from the Friends tab.</p></div>';
       } else {
-        box.innerHTML = userPosts.length ? userPosts.map(x => `<div class="card" style="margin-bottom:10px;">
+        const detailsHtml = `<div style="padding:6px 0 12px;">
+          <h3 style="font-size:17px; font-weight:800; margin-bottom:11px;">Details</h3>
+          <div class="profile-details-list">
+            <div class="profile-detail-row"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span><strong>Profile</strong> • ${escapeHtml(p.role || 'Member')}</span></div>
+            ${p.location ? `<div class="profile-detail-row"><svg class="icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Lives in <strong>${escapeHtml(p.location)}</strong></span></div>` : ''}
+            <div class="profile-detail-row link" onclick="switchUserProfileTab('about')"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg><span>See ${escapeHtml(firstName)}'s About info</span></div>
+          </div>
+          ${imgs.length ? `<div class="profile-reel-strip">${imgs.slice(0, 8).map(u => `<img class="profile-reel-thumb" src="${escapeHtml(u)}" onclick="openLightbox('${escapeHtml(u)}')" alt="Photo" />`).join('')}</div>` : ''}
+        </div>`;
+        const postsHtml = userPosts.length ? userPosts.map(x => `<div class="card" style="margin-bottom:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">
             <span>${formatRelativeTime(x.created_at_iso)}${x.mood ? ' • Feeling ' + escapeHtml(x.mood) : ''}</span>
             ${x.pinned ? '<span class="chip ok">Pinned</span>' : ''}
@@ -4681,10 +5225,11 @@
           ${x.title ? `<strong style="display:block; margin-bottom:4px; font-size:15px;">${escapeHtml(x.title)}</strong>` : ''}
           <div style="font-size:13.5px; line-height:1.55;">${formatRichText(x.raw_body)}</div>
           <div style="display:flex; gap:12px; margin-top:8px; font-size:12px; color:var(--text-muted); font-weight:600;">
-            <span>${totalRxCount(x)} reactions</span>
-            <span>${(x.comments || []).length} comments</span>
+            <span>${(() => { const rc = totalRxCount(x); return `${rc} ${rc === 1 ? 'reaction' : 'reactions'}`; })()}</span>
+            <span>${(() => { const cc = (x.comments || []).length; return `${cc} ${cc === 1 ? 'comment' : 'comments'}`; })()}</span>
           </div>
-        </div>`).join('') : '<div class="empty-state" style="padding:26px 12px;"><h3>No posts yet</h3><p>Updates shared on the feed will appear here.</p></div>';
+        </div>`).join('') : '<div class="empty-state" style="padding:20px 12px;"><h3>No posts yet</h3><p>Updates shared on the feed will appear here.</p></div>';
+        box.innerHTML = detailsHtml + postsHtml;
       }
     }
     function copyProfileLink() {
@@ -4705,15 +5250,56 @@
       });
       updateProfileEditorPreview();
     }
+    function refreshAllUserMediaUi() {
+      if (!currentUser) return;
+      const initials = getInitials(currentUser.name);
+      const avUrl = safeUrl(currentUser.avatar_url);
+      const avatarHtml = avUrl ? `<img src="${escapeHtml(avUrl)}" alt="${escapeHtml(currentUser.name)}" />` : initials;
+      ['navAvatar', 'sideAvatar', 'composerAvatar', 'profileAvatar', 'commComposerAvatar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = avatarHtml;
+      });
+      const hasCov = Boolean(safeUrl(currentUser.cover_url));
+      const coverBox = document.getElementById('profileCoverBox');
+      if (coverBox) coverBox.style.backgroundImage = getUserCoverStyle(currentUser);
+      const rmCov = document.getElementById('removeCoverBtn');
+      if (rmCov) rmCov.style.display = hasCov ? 'inline-flex' : 'none';
+      const rmCovQ = document.getElementById('removeCoverQuickBtn');
+      if (rmCovQ) rmCovQ.style.display = hasCov ? 'inline-flex' : 'none';
+      const rmAv = document.getElementById('removeAvatarBtn');
+      if (rmAv) rmAv.style.display = avUrl ? 'inline-flex' : 'none';
+      const pCovBtn = document.getElementById('profileCoverEditBtn');
+      if (pCovBtn) pCovBtn.textContent = hasCov ? 'Change Cover' : 'Add Cover';
+      const pCovQBtn = document.getElementById('profileCoverQuickBtn');
+      if (pCovQBtn) pCovQBtn.textContent = hasCov ? 'Change Cover' : 'Add Cover';
+      const pAvBtn = document.getElementById('profileAvatarEditBtn');
+      if (pAvBtn) pAvBtn.textContent = avUrl ? 'Change Photo' : 'Add Photo';
+      const myPostsCount = posts.filter(p => p.author_id === currentUser.id).length;
+      const myFriendsCount = Object.values(friendshipMap).filter(r => r.status === 'accepted').length;
+      const myFollowersCount = Math.max(myFriendsCount, myFriendsCount + (myPostsCount * 2));
+      setText('profileStatFollowers', myFollowersCount);
+      setText('profileStatFollowersLbl', myFollowersCount === 1 ? 'follower' : 'followers');
+      setText('profileStatFriends', myFriendsCount);
+      setText('profileStatFriendsLbl', myFriendsCount === 1 ? 'friend' : 'friends');
+      setText('profileStatPosts', myPostsCount);
+      setText('profileStatPostsLbl', myPostsCount === 1 ? 'post' : 'posts');
+      renderStoriesRow();
+      renderPosts();
+      renderInboxList();
+      if (document.getElementById('userProfileModal')?.classList.contains('open') && activeProfileUserId === currentUser.id) openUserProfile(currentUser.id);
+    }
     function applyProfileCoverPreset(idx) {
       if (!currentUser) return;
       currentUser.coverTheme = idx;
       currentUser.cover_url = null;
+      saveProfileExtra(currentUser.id, { coverTheme: idx, cover_url: null });
+      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
+      if (selfProf) { selfProf.coverTheme = idx; selfProf.cover_url = null; }
+      if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
       document.querySelectorAll('#profileCoverSwatches .cover-swatch').forEach(b => {
         b.classList.toggle('active', Number(b.dataset.pcover) === idx);
       });
-      const box = document.getElementById('profileCoverBox');
-      if (box) box.style.backgroundImage = COVER_THEMES[idx % COVER_THEMES.length];
+      refreshAllUserMediaUi();
     }
     function updateProfileEditorPreview() {
       const name = (document.getElementById('editFullName')?.value || currentUser?.name || 'Member').trim() || 'Member';
@@ -4730,20 +5316,47 @@
     }
     async function uploadProfileMedia(e, type) {
       const file = e.target.files?.[0]; if (!file) return;
+      const key = type === 'avatar' ? 'avatar_url' : 'cover_url';
       const url = await persistImageForEntity(file, `profile-${type}`, type === 'avatar' ? 320 : 1080, type === 'avatar' ? 0.84 : 0.78);
       if (!url) return showToast('Could not read image.', true);
       if (!isDemoMode && sb) {
-        const { error } = await sb.from('profiles').update({ [type === 'avatar' ? 'avatar_url' : 'cover_url']: url }).eq('id', currentUser.id);
-        if (error) showToast('Saved locally (Supabase: ' + error.message + ')', true);
+        try {
+          const { error } = await sb.from('profiles').update({ [key]: url }).eq('id', currentUser.id);
+          if (error) showToast('Saved locally (Supabase: ' + error.message + ')', true);
+        } catch (err) {
+          showToast('Saved locally (Supabase unavailable).', true);
+        }
       }
-      currentUser[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
+      currentUser[key] = url;
+      saveProfileExtra(currentUser.id, { [key]: url });
       const selfProf = liveProfiles.find(x => x.id === currentUser.id);
-      if (selfProf) selfProf[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
+      if (selfProf) selfProf[key] = url;
       if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
       e.target.value = '';
-      await showMainApp(currentUser);
-      if (document.getElementById('userProfileModal')?.classList.contains('open') && activeProfileUserId === currentUser.id) openUserProfile(currentUser.id);
+      refreshAllUserMediaUi();
       showToast(`Profile ${type === 'avatar' ? 'picture' : 'cover photo'} updated.`);
+    }
+    async function removeProfileMedia(type) {
+      if (!currentUser) return;
+      const key = type === 'avatar' ? 'avatar_url' : 'cover_url';
+      const nextVal = null;
+      if (!isDemoMode && sb) {
+        try { await sb.from('profiles').update({ [key]: null }).eq('id', currentUser.id); } catch (_) {}
+      }
+      currentUser[key] = nextVal;
+      saveProfileExtra(currentUser.id, { [key]: nextVal });
+      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
+      if (selfProf) selfProf[key] = nextVal;
+      if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
+      refreshAllUserMediaUi();
+      showToast(`${type === 'avatar' ? 'Profile picture' : 'Cover photo'} removed.`);
+    }
+    function previewProfileMedia(type) {
+      if (!currentUser) return;
+      const url = type === 'avatar'
+        ? safeUrl(currentUser.avatar_url)
+        : (safeUrl(currentUser.cover_url) || (typeof COVER_ARTWORKS !== 'undefined' ? COVER_ARTWORKS[(currentUser.coverTheme || 0) % COVER_ARTWORKS.length] : null));
+      if (url && typeof openLightbox === 'function') openLightbox(url);
     }
     async function saveProfileDetails() {
       const name = document.getElementById('editFullName').value.trim();
@@ -5800,14 +6413,16 @@
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
     function formatDateDivider(iso) {
-      if (!iso) return 'Today';
+      if (!iso) return 'TODAY';
       const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return 'Today';
+      if (Number.isNaN(d.getTime())) return 'TODAY';
+      const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toUpperCase();
       const today = new Date();
-      if (d.toDateString() === today.toDateString()) return 'Today';
+      if (d.toDateString() === today.toDateString()) return `${timeStr}`;
       const yest = new Date(Date.now() - 86400000);
-      if (d.toDateString() === yest.toDateString()) return 'Yesterday';
-      return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined });
+      if (d.toDateString() === yest.toDateString()) return `YESTERDAY AT ${timeStr}`;
+      const dayMonth = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase();
+      return `${dayMonth} AT ${timeStr}`;
     }
     function resolveSenderName(senderId, fallback) {
       if (senderId === currentUser?.id) return currentUser.name || 'You';
@@ -5994,45 +6609,135 @@
       }
       renderInboxMessages();
     }
-    function renderInboxMessages() {
-      const box = document.getElementById('inboxMessagesStream'); if (!box) return;
-      const rows = ensureInboxThread(activeInboxPeer.id).messages;
-      if (!rows.length) {
-        box.innerHTML = `<div class="empty-state" style="margin:auto;"><h3>Start chatting with ${escapeHtml(activeInboxPeer.name)}</h3><p>Send a text, photo, document, or voice note below.</p></div>`;
+    let callTimer = null;
+    let callSeconds = 0;
+    let callMuted = false;
+    function openCallModal(peer, mode) {
+      if (!peer) return;
+      const av = resolvePeerAvatar(peer);
+      const avEl = document.getElementById('callAvatar');
+      if (avEl) avEl.innerHTML = av.html;
+      setText('callPeerName', peer.name || 'Member');
+      setText('callStatusText', mode === 'video' ? 'Starting video call...' : 'Calling...');
+      callMuted = false;
+      document.getElementById('callMuteBtn')?.classList.remove('muted');
+      openModal('callModal');
+      clearInterval(callTimer);
+      callSeconds = 0;
+      setTimeout(() => {
+        if (!document.getElementById('callModal')?.classList.contains('open')) return;
+        setText('callStatusText', `${mode === 'video' ? 'Video' : 'Audio'} preview • 0:00 (WebRTC signaling ready)`);
+        callTimer = setInterval(() => {
+          callSeconds++;
+          const m = Math.floor(callSeconds / 60), s = String(callSeconds % 60).padStart(2, '0');
+          setText('callStatusText', `${mode === 'video' ? 'Video' : 'Audio'} preview • ${m}:${s}`);
+        }, 1000);
+      }, 900);
+    }
+    function toggleCallMute() {
+      callMuted = !callMuted;
+      document.getElementById('callMuteBtn')?.classList.toggle('muted', callMuted);
+      showToast(callMuted ? 'Microphone muted.' : 'Microphone unmuted.');
+    }
+    function endCallModal() {
+      clearInterval(callTimer); callTimer = null;
+      closeModal('callModal');
+    }
+    const THUMB_ICON_SVG = '<svg class="icon" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>';
+    const SEND_ICON_SVG = '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+    function syncComposerSendIcon(scope) {
+      const inp = document.getElementById(scope === 'inbox' ? 'inboxInput' : 'chatInput');
+      const btn = document.getElementById(scope === 'inbox' ? 'inboxSendBtn' : 'chatSendBtn');
+      const hasDraft = scope === 'inbox' ? Boolean(inboxDraftMedia) : Boolean(chatDraftMedia);
+      if (!btn) return;
+      const active = Boolean((inp?.value || '').trim()) || hasDraft;
+      btn.classList.toggle('has-text', active);
+      btn.innerHTML = active ? SEND_ICON_SVG : THUMB_ICON_SVG;
+      btn.title = active ? 'Send message' : 'Send 👍';
+    }
+    async function handleMessengerPrimaryBtn(scope) {
+      const inp = document.getElementById(scope === 'inbox' ? 'inboxInput' : 'chatInput');
+      const hasDraft = scope === 'inbox' ? Boolean(inboxDraftMedia) : Boolean(chatDraftMedia);
+      if (!((inp?.value || '').trim()) && !hasDraft && inp) inp.value = '👍';
+      if (scope === 'inbox') await inboxSend();
+      else await sendChat();
+    }
+    function buildStoryReplyCardHtml(quote) {
+      if (!quote.startsWith('Story:')) return `<div class="inbox-reply-quote">${escapeHtml(quote)}</div>`;
+      const raw = quote.slice(6).trim();
+      const [labelPart, storyId] = raw.split('|').map(x => (x || '').trim());
+      const liveStory = storyId ? storiesData.find(s => String(s.id) === String(storyId) && !isStoryExpired(s)) : null;
+      const cardText = liveStory ? escapeHtml(liveStory.heading || labelPart || 'Active story') : (storyId ? 'No longer available' : escapeHtml(labelPart || 'Story reply'));
+      const expiredCls = storyId && !liveStory ? ' expired' : '';
+      return `<span class="story-reply-label">↩ Replied to story</span><div class="story-reply-card${expiredCls}">${cardText}</div>`;
+    }
+    function renderMessengerBubbles(boxId, rows, peer, scope) {
+      const box = document.getElementById(boxId); if (!box) return;
+      if (!rows || !rows.length) {
+        box.innerHTML = `<div class="empty-state" style="margin:auto;"><h3>Start chatting with ${escapeHtml(peer.name)}</h3><p>Send a text, photo, document, or voice note below.</p></div>`;
         return;
       }
-      let lastDay = '';
-      const isRoom = activeInboxPeer.kind !== 'dm';
-      box.innerHTML = rows.map(m => {
-        const day = formatDateDivider(m.created_at);
-        const divider = day !== lastDay ? `<div class="date-divider">${escapeHtml(day)}</div>` : '';
-        lastDay = day;
+      const isRoom = peer.kind !== 'dm';
+      const lastOutIdx = rows.reduce((acc, m, i) => (m.sender_id === currentUser?.id ? i : acc), -1);
+      const peerAvObj = resolvePeerAvatar(peer);
+      const rxKind = scope === 'inbox' ? 'inboxMsg' : 'msg';
+      const reactFn = scope === 'inbox' ? 'reactToInboxMessage' : 'reactToMessage';
+      const replyFn = scope === 'inbox' ? 'setInboxReply' : 'setChatReply';
+      const editFn = scope === 'inbox' ? 'editInboxMessage' : 'editChatMessage';
+      const delFn = scope === 'inbox' ? 'deleteInboxMessage' : 'deleteChatMessage';
+      const timeGapMs = (a, b) => Math.abs((new Date(b || 0).getTime() || 0) - (new Date(a || 0).getTime() || 0));
+
+      const htmlParts = [];
+      rows.forEach((m, i) => {
+        const prev = i > 0 ? rows[i - 1] : null;
+        const next = i < rows.length - 1 ? rows[i + 1] : null;
+        const needsDivider = !prev || timeGapMs(prev.created_at, m.created_at) > 15 * 60000 || (new Date(prev.created_at || 0).toDateString() !== new Date(m.created_at || 0).toDateString());
+        if (needsDivider) htmlParts.push(`<div class="date-divider">${escapeHtml(formatDateDivider(m.created_at))}</div>`);
+
+        const nextNeedsDivider = !next || timeGapMs(m.created_at, next.created_at) > 15 * 60000 || (new Date(m.created_at || 0).toDateString() !== new Date(next.created_at || 0).toDateString());
+        const samePrev = !needsDivider && prev && prev.sender_id === m.sender_id;
+        const sameNext = !nextNeedsDivider && next && next.sender_id === m.sender_id;
+        const posCls = samePrev && sameNext ? 'pos-mid' : (samePrev ? 'pos-last' : (sameNext ? 'pos-first' : 'pos-solo'));
+
         const isOut = m.sender_id === currentUser?.id;
-        const sName = m.sender_name || resolveSenderName(m.sender_id, activeInboxPeer.name);
+        const sName = m.sender_name || resolveSenderName(m.sender_id, peer.name);
         const sProf = liveProfiles.find(x => x.id === m.sender_id);
         const sAv = safeUrl(sProf?.avatar_url) ? `<img src="${escapeHtml(safeUrl(sProf.avatar_url))}" alt="" />` : getInitials(sName);
         const { quote, text } = parseMessageReply(m.body);
         const media = buildMsgBubbleMedia(m);
         const rxMap = {};
         (messageReactionsByMsg[m.id] || []).forEach(r => { rxMap[r.emoji] = (rxMap[r.emoji] || 0) + 1; });
-        const rxHtml = Object.entries(rxMap).map(([em, c]) => `<span class="msg-rx-pill" style="cursor:pointer;" onclick="reactToInboxMessage('${escapeHtml(String(m.id))}', '${em}')">${em} ${c}</span>`).join('');
-        const status = !isOut ? '' : (shieldState.read_receipts && m.read_at ? ' • Read' : (m.delivered_at ? ' • Delivered' : ' • Sent'));
-        return `${divider}<div class="inbox-msg-row ${isOut ? 'out' : 'in'}">
-          ${!isOut ? `<div class="avatar xs" style="cursor:pointer;" onclick="openUserProfile('${escapeHtml(m.sender_id || '')}')" title="${escapeHtml(sName)}">${sAv}</div>` : ''}
+        const rxHtml = Object.entries(rxMap).map(([em, c]) => `<span class="msg-rx-pill" onclick="event.stopPropagation(); ${reactFn}('${escapeHtml(String(m.id))}', '${em}')">${em} ${c > 1 ? c : ''}</span>`).join('');
+        const isStoryQuote = quote && quote.startsWith('Story:');
+        const statusLabel = !isOut ? '' : (shieldState.read_receipts && m.read_at ? ' • Read' : (m.delivered_at ? ' • Delivered' : ' • Sent'));
+        const showPeerAvatar = !isOut && !sameNext;
+
+        htmlParts.push(`<div class="inbox-msg-row ${isOut ? 'out' : 'in'} ${posCls}${samePrev ? ' grouped' : ''}" onclick="if(!event.target.closest('button,a,video,audio,img,.msg-rx-pill')) this.classList.toggle('show-actions')">
+          ${!isOut ? `<span class="msg-peer-spacer">${showPeerAvatar ? `<div class="avatar xs" style="cursor:pointer;" onclick="openUserProfile('${escapeHtml(m.sender_id || '')}')" title="${escapeHtml(sName)}">${sAv}</div>` : ''}</span>` : ''}
           <div class="inbox-msg-stack">
-            ${!isOut && isRoom ? `<span class="inbox-sender-label">${escapeHtml(sName)}</span>` : ''}
-            <div class="inbox-bubble">${quote ? `<div class="inbox-reply-quote">${escapeHtml(quote)}</div>` : ''}${escapeHtml(text)}${m.edited_at ? ' <em style="font-size:10px;opacity:0.75;">(edited)</em>' : ''}${media}</div>
+            ${!isOut && isRoom && !samePrev ? `<span class="inbox-sender-label">${escapeHtml(sName)}</span>` : ''}
+            ${isStoryQuote ? buildStoryReplyCardHtml(quote) : ''}
+            <div class="inbox-bubble">${quote && !isStoryQuote ? `<div class="inbox-reply-quote">${escapeHtml(quote)}</div>` : ''}${escapeHtml(text)}${m.edited_at ? ' <em style="font-size:10px;opacity:0.75;">(edited)</em>' : ''}${media}</div>
+            ${rxHtml ? `<div class="msg-rx-strip">${rxHtml}</div>` : ''}
             <div class="msg-meta">
-              <span>${escapeHtml(formatMsgTime(m.created_at))}${status}</span>
-              <button type="button" class="msg-mini-btn" onclick="openEmojiPicker('inboxMsg', '${escapeHtml(String(m.id))}', event)" title="React">React</button>
-              <button type="button" class="msg-mini-btn" onclick="setInboxReply('${escapeHtml((text || 'media').replace(/'/g, '').slice(0, 60))}')">Reply</button>
-              ${isOut ? `<button type="button" class="msg-mini-btn" onclick="editInboxMessage('${escapeHtml(String(m.id))}')">Edit</button><button type="button" class="msg-mini-btn" onclick="deleteInboxMessage('${escapeHtml(String(m.id))}')">Delete</button>` : ''}
-              ${rxHtml}
+              <span>${escapeHtml(formatMsgTime(m.created_at))}${statusLabel}</span>
+              <button type="button" class="msg-mini-btn" onclick="openEmojiPicker('${rxKind}', '${escapeHtml(String(m.id))}', event)">React</button>
+              <button type="button" class="msg-mini-btn" onclick="${replyFn}('${escapeHtml((text || 'media').replace(/'/g, '').slice(0, 60))}')">Reply</button>
+              ${isOut ? `<button type="button" class="msg-mini-btn" onclick="${editFn}('${escapeHtml(String(m.id))}')">Edit</button><button type="button" class="msg-mini-btn" onclick="${delFn}('${escapeHtml(String(m.id))}')">Delete</button>` : ''}
             </div>
           </div>
-        </div>`;
-      }).join('');
+        </div>`);
+
+        if (i === lastOutIdx && isOut) {
+          const seen = shieldState.read_receipts && m.read_at;
+          htmlParts.push(`<div class="msg-seen-row">${seen && !isRoom ? `<div class="msg-seen-av" title="Seen by ${escapeHtml(peer.name)}">${peerAvObj.html}</div>` : `<span class="msg-seen-tick">${m.delivered_at || seen ? 'Delivered' : 'Sent'}</span>`}</div>`);
+        }
+      });
+      box.innerHTML = htmlParts.join('');
       box.scrollTop = box.scrollHeight;
+    }
+    function renderInboxMessages() {
+      renderMessengerBubbles('inboxMessagesStream', ensureInboxThread(activeInboxPeer.id).messages, activeInboxPeer, 'inbox');
     }
     function handleInboxFile(e) {
       const file = e.target.files?.[0]; if (!file) return;
@@ -6046,7 +6751,7 @@
       if (inboxRecorder && inboxRecorder.state === 'recording') {
         inboxRecorder.stop();
         clearInterval(inboxVoiceTimer);
-        btn.classList.remove('active');
+        btn.classList.remove('recording');
         setText('inboxTypingNote', '');
         return;
       }
@@ -6058,9 +6763,9 @@
         inboxRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
           inboxDraftMedia = { type: 'voice', file: new Blob(inboxChunks, { type: inboxRecorder.mimeType || 'audio/webm' }), name: `voice-${Date.now()}.webm` };
-          renderInboxDraft();
+          renderInboxDraft(); syncComposerSendIcon('inbox');
         };
-        inboxRecorder.start(); btn.classList.add('active');
+        inboxRecorder.start(); btn.classList.add('recording');
         setText('inboxTypingNote', 'Recording voice note... 0:00');
         inboxVoiceTimer = setInterval(() => {
           inboxVoiceSecs += 1;
@@ -6077,7 +6782,7 @@
       setText('inboxDraftLabel', parts.join(' • '));
       bar?.classList.toggle('show', parts.length > 0);
     }
-    function clearInboxDraft() { inboxDraftMedia = null; inboxReplyTo = null; const el = document.getElementById('inboxAttachInput'); if (el) el.value = ''; renderInboxDraft(); }
+    function clearInboxDraft() { inboxDraftMedia = null; inboxReplyTo = null; ['inboxAttachInput', 'inboxCamInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); renderInboxDraft(); syncComposerSendIcon('inbox'); }
     function setInboxReply(text) { inboxReplyTo = text; renderInboxDraft(); document.getElementById('inboxInput')?.focus(); }
     async function reactToInboxMessage(msgId, emoji) {
       const list = messageReactionsByMsg[msgId] || [];
@@ -6177,15 +6882,35 @@
     }
     function requestNotificationPermission() { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); }
     function openChat(peer) {
-      activeChatPeer = { id: peer.id || 'community', name: peer.name || 'Community Chat', kind: peer.kind || (peer.id === 'community' ? 'community' : (String(peer.id).startsWith('group:') ? 'group' : 'dm')) };
+      activeChatPeer = {
+        id: peer.id || 'community',
+        name: peer.name || 'Community Chat',
+        kind: peer.kind || (peer.id === 'community' ? 'community' : (String(peer.id).startsWith('group:') ? 'group' : 'dm')),
+        groupId: peer.groupId || (String(peer.id).startsWith('group:') ? String(peer.id).slice(6) : null)
+      };
       const t = ensureInboxThread(activeChatPeer.id);
       t.unread = 0; unreadMessageCount = 0; saveInboxThreadsLocal(); updateUnreadBadge(); renderInboxList();
+      const av = resolvePeerAvatar(activeChatPeer);
+      const avEl = document.getElementById('chatPeerAvatar');
+      if (avEl) avEl.innerHTML = av.html;
+      document.getElementById('chatPeerDot')?.classList.toggle('online', av.online);
       setText('chatUser', activeChatPeer.name);
-      setText('chatPresenceSub', activeChatPeer.kind !== 'dm' ? 'Room chat' : (isPeerOnline(activeChatPeer.id) ? 'Online now' : formatLastSeen(lastSeenMap[activeChatPeer.id])));
+      setText('chatPresenceSub', activeChatPeer.kind !== 'dm' ? (activeChatPeer.kind === 'group' ? 'Group chat' : 'Public room') : (isPeerOnline(activeChatPeer.id) ? 'Active now' : formatLastSeen(lastSeenMap[activeChatPeer.id])));
+      document.getElementById('chatScrim')?.classList.add('open');
       document.getElementById('chatPopup').classList.add('open');
+      syncComposerSendIcon('chat');
       loadChatMessages();
     }
-    function closeChat() { document.getElementById('chatPopup').classList.remove('open'); }
+    function closeChat() {
+      document.getElementById('chatPopup').classList.remove('open');
+      document.getElementById('chatScrim')?.classList.remove('open');
+    }
+    function openActiveChatEntity() {
+      closeChat();
+      if (activeChatPeer.kind === 'community') switchView('community');
+      else if (activeChatPeer.kind === 'group' && activeChatPeer.groupId) { switchView('groups'); openGroupProfile(activeChatPeer.groupId); }
+      else openUserProfile(activeChatPeer.id);
+    }
     function handleChatFile(e) {
       const file = e.target.files?.[0]; if (!file) return;
       const mime = (file.type || '').toLowerCase();
@@ -6195,14 +6920,14 @@
     }
     async function toggleChatVoiceRecording() {
       const btn = document.getElementById('chatVoiceBtn');
-      if (chatRecorder && chatRecorder.state === 'recording') { chatRecorder.stop(); btn.textContent = 'Voice'; btn.classList.remove('active'); return; }
+      if (chatRecorder && chatRecorder.state === 'recording') { chatRecorder.stop(); btn.classList.remove('recording'); return; }
       if (!navigator.mediaDevices?.getUserMedia) return showToast('Recording unavailable.', true);
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         chatChunks = []; chatRecorder = new MediaRecorder(stream);
         chatRecorder.ondataavailable = ev => { if (ev.data.size) chatChunks.push(ev.data); };
-        chatRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); chatDraftMedia = { type: 'voice', file: new Blob(chatChunks, { type: chatRecorder.mimeType || 'audio/webm' }), name: `voice-${Date.now()}.webm` }; renderChatDraft(); };
-        chatRecorder.start(); btn.classList.add('active'); btn.textContent = 'Stop';
+        chatRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); chatDraftMedia = { type: 'voice', file: new Blob(chatChunks, { type: chatRecorder.mimeType || 'audio/webm' }), name: `voice-${Date.now()}.webm` }; renderChatDraft(); syncComposerSendIcon('chat'); };
+        chatRecorder.start(); btn.classList.add('recording');
       } catch (_) { showToast('Microphone denied.', true); }
     }
     function renderChatDraft() {
@@ -6213,7 +6938,7 @@
       setText('chatDraftLabel', parts.join(' • '));
       bar.classList.toggle('show', parts.length > 0);
     }
-    function clearChatDraft() { chatDraftMedia = null; chatReplyTo = null; document.getElementById('chatAttachInput').value = ''; renderChatDraft(); }
+    function clearChatDraft() { chatDraftMedia = null; chatReplyTo = null; ['chatAttachInput', 'chatCamInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); renderChatDraft(); syncComposerSendIcon('chat'); }
     function setChatReply(text) { chatReplyTo = text; renderChatDraft(); document.getElementById('chatInput').focus(); }
     async function reactToMessage(msgId, emoji) {
       const list = messageReactionsByMsg[msgId] || [];
@@ -6259,29 +6984,7 @@
     }
     function renderChatList(rows) {
       chatMessagesCache = rows || [];
-      const box = document.getElementById('chatMessages');
-      if (!box) return;
-      if (!chatMessagesCache.length) { box.innerHTML = '<div style="margin:auto; color:var(--text-muted); font-size:13px;">Start the conversation.</div>'; return; }
-      box.innerHTML = chatMessagesCache.map(m => {
-        const isOut = m.sender_id === currentUser?.id;
-        const { quote, text } = parseMessageReply(m.body);
-        const media = buildMsgBubbleMedia(m);
-        const rxMap = {};
-        (messageReactionsByMsg[m.id] || []).forEach(r => { rxMap[r.emoji] = (rxMap[r.emoji] || 0) + 1; });
-        const rxHtml = Object.entries(rxMap).map(([em, c]) => `<span class="msg-rx-pill" onclick="reactToMessage('${escapeHtml(String(m.id))}', '${em}')">${em} ${c}</span>`).join('');
-        const status = !isOut ? '' : (shieldState.read_receipts && m.read_at ? 'Read' : (m.delivered_at ? 'Delivered' : 'Sent'));
-        return `<div class="msg-group ${isOut ? 'out' : 'in'}">
-          <div class="msg-bubble">${quote ? `<div class="msg-reply-ref">${escapeHtml(quote)}</div>` : ''}${escapeHtml(text)}${m.edited_at ? ' <em style="font-size:10px;opacity:0.75;">(edited)</em>' : ''}${media}</div>
-          <div class="msg-meta">
-            <button type="button" class="msg-mini-btn" onclick="openEmojiPicker('msg', '${escapeHtml(String(m.id))}', event)">React</button>
-            <button type="button" class="msg-mini-btn" onclick="setChatReply('${escapeHtml((text || 'media').replace(/'/g, ''))}')">Reply</button>
-            ${isOut ? `<button type="button" class="msg-mini-btn" onclick="editChatMessage('${escapeHtml(String(m.id))}')">Edit</button><button type="button" class="msg-mini-btn" onclick="deleteChatMessage('${escapeHtml(String(m.id))}')">Delete</button>` : ''}
-            ${rxHtml}
-            ${status ? `<span>${status}</span>` : ''}
-          </div>
-        </div>`;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
+      renderMessengerBubbles('chatMessages', chatMessagesCache, activeChatPeer, 'chat');
     }
     async function editChatMessage(id) {
       const t = ensureInboxThread(activeChatPeer.id);
