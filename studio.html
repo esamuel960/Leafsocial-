@@ -246,6 +246,52 @@
     [data-theme="dark"] .pkey { background: #e5e7eb; }
     .pkey:active, .pkey.hit { background: #bbf7d0; border-color: var(--brand); }
 
+    /* ===== VOCAL FX, AUTO-PITCH TUNER, MIDI ROLL & REMIX ===== */
+    .fx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; }
+    @media (max-width: 720px) { .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tuner-box {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      padding: 12px; border-radius: 12px; background: var(--subtle); border: 1px solid var(--border); margin-top: 10px;
+    }
+    .tuner-readout { min-width: 112px; text-align: center; }
+    .tuner-note { font-size: 28px; font-weight: 900; line-height: 1; color: var(--brand-text); }
+    .tuner-sub { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .tuner-bar-wrap { flex: 1; min-width: 180px; }
+    .tuner-track {
+      position: relative; height: 14px; border-radius: 999px; background: var(--elevated);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .tuner-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #16a34a; transform: translateX(-1px); }
+    .tuner-needle {
+      position: absolute; top: 1px; bottom: 1px; width: 12px; border-radius: 999px;
+      background: #f59e0b; left: calc(50% - 6px); transition: left 0.08s linear, background 0.1s;
+    }
+    .tuner-needle.ok { background: #16a34a; }
+    .midi-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .midi-grid { display: flex; flex-direction: column; gap: 3px; min-width: max-content; }
+    .midi-row { display: grid; grid-template-columns: 72px repeat(16, minmax(22px, 1fr)); gap: 3px; align-items: center; }
+    .midi-note-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); white-space: nowrap; text-align: right; padding-right: 4px; }
+    .midi-step-hdr { font-size: 9.5px; font-weight: 800; color: var(--muted); text-align: center; }
+    .midi-step-hdr.beat { color: var(--brand-text); }
+    .midi-cell {
+      height: 22px; min-width: 22px; border-radius: 5px; border: 1px solid var(--border); background: var(--subtle);
+      transition: background 0.08s, transform 0.08s;
+    }
+    .midi-cell.beat { background: var(--elevated); }
+    .midi-cell.on { background: var(--brand); border-color: var(--brand); }
+    .midi-cell.playing { outline: 2px solid #f59e0b; z-index: 2; }
+    .rev-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .rev-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 10px; background: var(--subtle); border: 1px solid var(--border);
+    }
+    .remix-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-fg);
+      border: 1px solid rgba(217,119,6,0.35); font-size: 12.5px; font-weight: 700; margin-bottom: 10px;
+    }
+    .remix-banner.show { display: flex; }
+
     /* ===== DUET & CHALLENGES ===== */
     .duet-stage {
       background: #0a0f0c; border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
@@ -565,6 +611,119 @@
           <button type="button" class="btn btn-soft btn-sm" onclick="sendLyricsToTeleprompter()">Send to Video Teleprompter</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="sendLyricsToContent()">Send to Content Post</button>
         </div>
+      </div>
+
+      <!-- BandLab-style Vocal FX & Auto-Pitch Tuner -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Vocal FX &amp; Auto-Pitch Tuner</h3>
+            <span class="sub">Real-time FX bus (Delay, Chorus, Drive, Low-Cut) + live scale-locked mic pitch tuner.</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyFxPreset('clean')">Clean</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyFxPreset('pop')">Auto-Pitch Pop</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyFxPreset('cathedral')">Cathedral</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyFxPreset('lofi')">Radio Lo-Fi</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyFxPreset('double')">Chorus Double</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyFxPreset('trap')">Trap Heavy</button>
+          </div>
+        </div>
+        <div class="fx-grid">
+          <div class="slider-wrap">
+            <span>Echo / Delay: <strong id="fxDelayLbl">0%</strong></span>
+            <input type="range" id="fxDelay" min="0" max="65" value="0" oninput="setFxParam('delay', this.value)" />
+          </div>
+          <div class="slider-wrap">
+            <span>Chorus / Double: <strong id="fxChorusLbl">0%</strong></span>
+            <input type="range" id="fxChorus" min="0" max="60" value="0" oninput="setFxParam('chorus', this.value)" />
+          </div>
+          <div class="slider-wrap">
+            <span>Warmth / Drive: <strong id="fxDriveLbl">0%</strong></span>
+            <input type="range" id="fxDrive" min="0" max="50" value="0" oninput="setFxParam('drive', this.value)" />
+          </div>
+          <div class="slider-wrap">
+            <span>Low-Cut Rumble</span>
+            <select class="select" id="fxLowCut" style="height:30px; font-size:12px;" onchange="setFxParam('lowcut', this.value)">
+              <option value="20">Off (Full)</option>
+              <option value="80">80 Hz (Vocal)</option>
+              <option value="160">160 Hz (Radio)</option>
+            </select>
+          </div>
+        </div>
+        <div class="tuner-box">
+          <div class="tuner-readout">
+            <div class="tuner-note" id="tunerNote">--</div>
+            <div class="tuner-sub" id="tunerTarget">Target: Sa / -- Hz</div>
+          </div>
+          <div class="tuner-bar-wrap">
+            <div class="row" style="justify-content:space-between; margin-bottom:5px;">
+              <span class="sub" style="font-weight:700;">Pitch Deviation (-50¢ to +50¢)</span>
+              <span class="pill" id="tunerStatus">Mic Tuner Off</span>
+            </div>
+            <div class="tuner-track">
+              <div class="tuner-center"></div>
+              <div class="tuner-needle" id="tunerNeedle"></div>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-primary btn-sm" id="tunerBtn" onclick="toggleMicTuner()">Enable Mic Tuner</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="playTargetPitchGuide()">Hear Locked Note</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Piano-Roll MIDI Editor -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Piano-Roll MIDI Editor</h3>
+            <span class="sub">16-step melody &amp; chord creator — render straight into any SATB track or export real <code>.mid</code> file.</span>
+          </div>
+          <div class="row">
+            <select class="select" id="midiScaleMode" style="width:118px; height:30px; font-size:12px;" aria-label="MIDI note rows" onchange="renderMidiGrid()">
+              <option value="scale">Scale Lock</option>
+              <option value="chromatic">Chromatic</option>
+            </select>
+            <select class="select" id="midiTargetPart" style="width:106px; height:30px; font-size:12px;" aria-label="Target SATB track">
+              <option value="soprano">To Soprano</option>
+              <option value="alto">To Alto</option>
+              <option value="tenor">To Tenor</option>
+              <option value="bass">To Bass</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="midiPlayBtn" onclick="toggleMidiPlay()">▶ Play MIDI</button>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="loadMidiPreset('hook')">Choir Hook</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="loadMidiPreset('afro')">Afro Chords</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="loadMidiPreset('alaap')">Bangla Alaap</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="loadMidiPreset('bass')">Bassline</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearMidiGrid()">Clear</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="renderMidiToTrack()">Render to Track</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportMidiFile()">Export .MID</button>
+        </div>
+        <div class="midi-scroll"><div class="midi-grid" id="midiGrid"></div></div>
+      </div>
+
+      <!-- Track Revisions, Forking & Remix Links -->
+      <div class="card">
+        <div class="remix-banner" id="remixBanner">
+          <span id="remixBannerText">Remixed from shared project</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('remixBanner').classList.remove('show')">Dismiss</button>
+        </div>
+        <div class="card-head">
+          <div>
+            <h3>Projects, Revisions &amp; Remix Forking</h3>
+            <span class="sub">Save snapshots of your beat, Raga, EQ, FX, MIDI roll &amp; lyrics — or share a fork link for others to remix.</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyRemixLink()">Copy Remix Link</button>
+        </div>
+        <div class="row">
+          <input class="input" id="revNameInput" placeholder="Revision name (e.g. Verse 1 Harmonium Mix)..." style="flex:1; min-width:200px;" />
+          <button type="button" class="btn btn-soft btn-sm" onclick="saveRevision()">Save Revision</button>
+        </div>
+        <div class="rev-list" id="revList"></div>
       </div>
     </section>
 
@@ -1066,7 +1225,19 @@
 
     // ================= WEB AUDIO ENGINE (EQ + REVERB + TANPURA + VOICES) =================
     let eqLowNode = null, eqMidNode = null, eqHighNode = null, masterComp = null;
+    let lowCutNode = null, driveNode = null, delayNode = null, delayFb = null, delayWet = null;
+    let chorusDelay = null, chorusLfo = null, chorusLfoG = null, chorusWet = null;
     let tanpuraOn = false, tanpuraTimer = null, tanpuraGain = null, tanpuraStep = 0;
+
+    function makeDriveCurve(pct) {
+      const k = Math.max(0, Number(pct) || 0) * 1.4;
+      const n = 256, curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = k === 0 ? x : ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+      }
+      return curve;
+    }
 
     function ensureAudioCtx() {
       if (!audioCtx) {
@@ -1074,6 +1245,14 @@
         audioCtx = new AC();
         masterGain = audioCtx.createGain();
         masterGain.gain.value = (Number(document.getElementById("masterVol")?.value || 100)) / 100;
+
+        lowCutNode = audioCtx.createBiquadFilter();
+        lowCutNode.type = "highpass";
+        lowCutNode.frequency.value = Number(document.getElementById("fxLowCut")?.value || 20);
+
+        driveNode = audioCtx.createWaveShaper();
+        driveNode.curve = makeDriveCurve(document.getElementById("fxDrive")?.value || 0);
+        driveNode.oversample = "2x";
 
         eqLowNode = audioCtx.createBiquadFilter();
         eqLowNode.type = "lowshelf"; eqLowNode.frequency.value = 180;
@@ -1096,10 +1275,25 @@
         reverbNode = audioCtx.createConvolver();
         reverbNode.buffer = buildImpulseBuffer(audioCtx, 1.8, 2.5);
 
+        delayNode = audioCtx.createDelay(1.5);
+        delayNode.delayTime.value = Math.min(1.0, (60 / Math.max(45, bpm)) * 0.5);
+        delayFb = audioCtx.createGain(); delayFb.gain.value = 0.34;
+        delayWet = audioCtx.createGain();
+        delayWet.gain.value = (Number(document.getElementById("fxDelay")?.value || 0)) / 100;
+
+        chorusDelay = audioCtx.createDelay(0.1); chorusDelay.delayTime.value = 0.018;
+        chorusLfo = audioCtx.createOscillator(); chorusLfo.frequency.value = 1.4;
+        chorusLfoG = audioCtx.createGain(); chorusLfoG.gain.value = 0.004;
+        chorusWet = audioCtx.createGain();
+        chorusWet.gain.value = (Number(document.getElementById("fxChorus")?.value || 0)) / 100;
+        chorusLfo.connect(chorusLfoG); chorusLfoG.connect(chorusDelay.delayTime); chorusLfo.start();
+
         tanpuraGain = audioCtx.createGain();
         tanpuraGain.gain.value = ((Number(document.getElementById("tanpuraVol")?.value || 32)) / 100) * 0.28;
 
-        masterGain.connect(eqLowNode);
+        masterGain.connect(lowCutNode);
+        lowCutNode.connect(driveNode);
+        driveNode.connect(eqLowNode);
         eqLowNode.connect(eqMidNode);
         eqMidNode.connect(eqHighNode);
         eqHighNode.connect(masterComp);
@@ -1108,6 +1302,16 @@
         eqHighNode.connect(reverbNode);
         reverbNode.connect(reverbWet);
         reverbWet.connect(audioCtx.destination);
+
+        eqHighNode.connect(delayNode);
+        delayNode.connect(delayFb);
+        delayFb.connect(delayNode);
+        delayNode.connect(delayWet);
+        delayWet.connect(audioCtx.destination);
+
+        eqHighNode.connect(chorusDelay);
+        chorusDelay.connect(chorusWet);
+        chorusWet.connect(audioCtx.destination);
 
         tanpuraGain.connect(eqLowNode);
       }
@@ -1417,6 +1621,7 @@
       const tc = document.getElementById("transportClock");
       if (tc) tc.textContent = "00:00.0";
       if (beatPlaying) toggleBeat();
+      if (typeof midiPlaying !== "undefined" && midiPlaying) toggleMidiPlay();
     }
 
     // ================= RAGAS, SARGAM, BANGLA VOICES & CHORD GUIDE =================
@@ -1450,6 +1655,7 @@
       if (badge) badge.textContent = raga.mood;
       renderPitchGuide();
       restartTanpuraIfOn();
+      if (typeof renderMidiGrid === "function") renderMidiGrid();
     }
     function formatNoteLabel(midi, relSemi, mode) {
       if (mode === "sargam") return { main: SARGAM_REL[relSemi % 12] + (relSemi >= 12 ? "'" : ""), sub: NOTE_NAMES[midi % 12] };
@@ -1643,18 +1849,24 @@
       const ctx = ensureAudioCtx();
       const loaded = PARTS.filter(p => partState[p.key].buffer && partAudible(p.key, null));
       if (!loaded.length) { showToast("No active SATB tracks to mix yet."); return null; }
-      const maxDur = Math.max(...loaded.map(p => partState[p.key].buffer.duration));
+      const maxDur = Math.max(...loaded.map(p => partState[p.key].buffer.duration)) + (Number(document.getElementById("fxDelay")?.value || 0) > 0 ? 0.6 : 0);
       const off = new OfflineAudioContext(2, Math.floor(ctx.sampleRate * maxDur), ctx.sampleRate);
+      const oCut = off.createBiquadFilter(); oCut.type = "highpass"; oCut.frequency.value = Number(document.getElementById("fxLowCut")?.value || 20);
+      const oDrv = off.createWaveShaper(); oDrv.curve = makeDriveCurve(document.getElementById("fxDrive")?.value || 0);
       const oLow = off.createBiquadFilter(); oLow.type = "lowshelf"; oLow.frequency.value = 180; oLow.gain.value = Number(document.getElementById("eqLow")?.value || 0);
       const oMid = off.createBiquadFilter(); oMid.type = "peaking"; oMid.frequency.value = 1200; oMid.Q.value = 1.1; oMid.gain.value = Number(document.getElementById("eqMid")?.value || 0);
       const oHigh = off.createBiquadFilter(); oHigh.type = "highshelf"; oHigh.frequency.value = 6500; oHigh.gain.value = Number(document.getElementById("eqHigh")?.value || 0);
-      oLow.connect(oMid); oMid.connect(oHigh); oHigh.connect(off.destination);
+      const oDly = off.createDelay(1.5); oDly.delayTime.value = Math.min(1.0, (60 / Math.max(45, bpm)) * 0.5);
+      const oDlyFb = off.createGain(); oDlyFb.gain.value = 0.34;
+      const oDlyW = off.createGain(); oDlyW.gain.value = (Number(document.getElementById("fxDelay")?.value || 0)) / 100;
+      oCut.connect(oDrv); oDrv.connect(oLow); oLow.connect(oMid); oMid.connect(oHigh); oHigh.connect(off.destination);
+      oHigh.connect(oDly); oDly.connect(oDlyFb); oDlyFb.connect(oDly); oDly.connect(oDlyW); oDlyW.connect(off.destination);
       loaded.forEach(p => {
         const st = partState[p.key];
         const s = off.createBufferSource(); s.buffer = st.buffer;
         const g = off.createGain(); g.gain.value = st.vol * 0.85;
         const pan = off.createStereoPanner(); pan.pan.value = st.pan;
-        s.connect(g); g.connect(pan); pan.connect(oLow);
+        s.connect(g); g.connect(pan); pan.connect(oCut);
         s.start(0);
       });
       const mixed = await off.startRendering();
@@ -1692,7 +1904,9 @@
     // ================= BANGLA TALA & TABLA / DRUM SEQUENCER =================
     function updateBpm(v) {
       bpm = Math.max(45, Math.min(220, Number(v) || 104));
+      if (delayNode) delayNode.delayTime.value = Math.min(1.0, (60 / bpm) * 0.5);
       if (beatPlaying) { toggleBeat(); toggleBeat(); }
+      if (typeof midiPlaying !== "undefined" && midiPlaying) { toggleMidiPlay(); toggleMidiPlay(); }
     }
     function toggleCountIn() { countInOn = !countInOn; document.getElementById("countInBtn").classList.toggle("on", countInOn); }
     function toggleLoop() { loopOn = !loopOn; document.getElementById("loopBtn").classList.toggle("on", loopOn); }
@@ -1903,6 +2117,395 @@
       document.getElementById("contentBody").value = txt;
       document.getElementById("contentTags").value = "#BanglaMusic #LeafSocial #SATB #Sworolipi";
       renderContentPreview(); switchTab("content"); showToast("Lyrics sent to Content Composer!");
+    }
+
+    // ================= BANDLAB-STYLE VOCAL FX & LIVE AUTO-PITCH TUNER =================
+    const FX_PRESETS = {
+      clean:     { delay: 0,  chorus: 0,  drive: 0,  lowcut: 20,  reverb: 18, eqL: 0,  eqM: 0,  eqH: 0  },
+      pop:       { delay: 22, chorus: 24, drive: 8,  lowcut: 80,  reverb: 28, eqL: 1,  eqM: 2,  eqH: 4  },
+      cathedral: { delay: 32, chorus: 18, drive: 4,  lowcut: 80,  reverb: 68, eqL: 2,  eqM: 0,  eqH: 2  },
+      lofi:      { delay: 14, chorus: 10, drive: 34, lowcut: 160, reverb: 22, eqL: -4, eqM: 5,  eqH: -6 },
+      double:    { delay: 12, chorus: 52, drive: 6,  lowcut: 80,  reverb: 24, eqL: 0,  eqM: 2,  eqH: 2  },
+      trap:      { delay: 38, chorus: 16, drive: 26, lowcut: 80,  reverb: 36, eqL: 5,  eqM: -2, eqH: 5  }
+    };
+    function setFxParam(param, val) {
+      const n = Number(val) || 0;
+      if (param === "delay") {
+        document.getElementById("fxDelayLbl").textContent = n + "%";
+        if (delayWet) delayWet.gain.value = n / 100;
+      } else if (param === "chorus") {
+        document.getElementById("fxChorusLbl").textContent = n + "%";
+        if (chorusWet) chorusWet.gain.value = n / 100;
+      } else if (param === "drive") {
+        document.getElementById("fxDriveLbl").textContent = n + "%";
+        if (driveNode) driveNode.curve = makeDriveCurve(n);
+      } else if (param === "lowcut") {
+        if (lowCutNode) lowCutNode.frequency.value = n;
+      }
+    }
+    function applyFxPreset(name) {
+      const p = FX_PRESETS[name]; if (!p) return;
+      document.getElementById("fxDelay").value = p.delay; setFxParam("delay", p.delay);
+      document.getElementById("fxChorus").value = p.chorus; setFxParam("chorus", p.chorus);
+      document.getElementById("fxDrive").value = p.drive; setFxParam("drive", p.drive);
+      document.getElementById("fxLowCut").value = String(p.lowcut); setFxParam("lowcut", p.lowcut);
+      document.getElementById("reverbMix").value = p.reverb; setReverbMix(p.reverb);
+      document.getElementById("eqLow").value = p.eqL; setEqBand("low", p.eqL);
+      document.getElementById("eqMid").value = p.eqM; setEqBand("mid", p.eqM);
+      document.getElementById("eqHigh").value = p.eqH; setEqBand("high", p.eqH);
+      showToast(`FX Preset: ${name.toUpperCase()}`);
+    }
+
+    let tunerStream = null, tunerRaf = null, tunerOn = false, lastTargetHz = 392.0;
+    function autoCorrelatePitch(buf, sampleRate) {
+      let size = buf.length, rms = 0;
+      for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / size);
+      if (rms < 0.015) return -1;
+      let r1 = 0, r2 = size - 1, thres = 0.2;
+      for (let i = 0; i < size / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+      for (let i = 1; i < size / 2; i++) if (Math.abs(buf[size - i]) < thres) { r2 = size - i; break; }
+      const trimmed = buf.slice(r1, r2);
+      const len = trimmed.length;
+      if (len < 32) return -1;
+      const c = new Float32Array(len);
+      for (let i = 0; i < len; i++) for (let j = 0; j < len - i; j++) c[i] += trimmed[j] * trimmed[j + i];
+      let d = 0; while (d < len - 1 && c[d] > c[d + 1]) d++;
+      let maxVal = -1, maxPos = -1;
+      for (let i = d; i < len; i++) if (c[i] > maxVal) { maxVal = c[i]; maxPos = i; }
+      if (maxPos <= 0) return -1;
+      return sampleRate / maxPos;
+    }
+    function nearestScaleNote(midiFloat) {
+      const root = KEY_SEMITONES[document.getElementById("keySelect")?.value] ?? 7;
+      const ints = getActiveRaga().ints;
+      const baseMidi = Math.round(midiFloat);
+      let best = baseMidi, bestDiff = 99;
+      for (let m = baseMidi - 3; m <= baseMidi + 3; m++) {
+        const rel = ((m - root) % 12 + 12) % 12;
+        if (ints.includes(rel) && Math.abs(m - midiFloat) < bestDiff) { best = m; bestDiff = Math.abs(m - midiFloat); }
+      }
+      return best;
+    }
+    async function toggleMicTuner() {
+      const btn = document.getElementById("tunerBtn"), statusEl = document.getElementById("tunerStatus");
+      if (tunerOn) {
+        tunerOn = false; cancelAnimationFrame(tunerRaf);
+        tunerStream?.getTracks().forEach(t => t.stop()); tunerStream = null;
+        btn.textContent = "Enable Mic Tuner"; statusEl.textContent = "Mic Tuner Off"; statusEl.className = "pill";
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) return showToast("Microphone unavailable in this browser.");
+      try {
+        const ctx = ensureAudioCtx();
+        tunerStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const src = ctx.createMediaStreamSource(tunerStream);
+        const an = ctx.createAnalyser(); an.fftSize = 2048;
+        src.connect(an);
+        const buf = new Float32Array(an.fftSize);
+        tunerOn = true; btn.textContent = "■ Stop Tuner"; statusEl.textContent = "Listening...";
+        const loop = () => {
+          if (!tunerOn) return;
+          an.getFloatTimeDomainData(buf);
+          const hz = autoCorrelatePitch(buf, ctx.sampleRate);
+          if (hz >= 75 && hz <= 1100) {
+            const mf = 69 + 12 * Math.log2(hz / 440);
+            const targetMidi = nearestScaleNote(mf);
+            lastTargetHz = midiToHz(targetMidi);
+            const cents = Math.max(-50, Math.min(50, Math.round((mf - targetMidi) * 100)));
+            const root = KEY_SEMITONES[document.getElementById("keySelect")?.value] ?? 7;
+            const rel = ((targetMidi - root) % 12 + 12) % 12;
+            document.getElementById("tunerNote").textContent = `${NOTE_NAMES[targetMidi % 12]} (${SARGAM_REL[rel]})`;
+            document.getElementById("tunerTarget").textContent = `${hz.toFixed(1)} Hz → ${lastTargetHz.toFixed(1)} Hz`;
+            const nd = document.getElementById("tunerNeedle");
+            nd.style.left = `calc(${50 + cents * 0.9}% - 6px)`;
+            const inTune = Math.abs(cents) <= 12;
+            nd.classList.toggle("ok", inTune);
+            statusEl.textContent = inTune ? "IN TUNE ✓" : (cents < 0 ? `${cents}¢ Flat` : `+${cents}¢ Sharp`);
+            statusEl.className = inTune ? "pill ok" : "pill warn";
+          }
+          tunerRaf = requestAnimationFrame(loop);
+        };
+        loop();
+      } catch (_) {
+        showToast("Microphone permission denied.");
+      }
+    }
+    function playTargetPitchGuide() { playVoiceTone(lastTargetHz, 1.0, 0.22, "soprano"); showToast(`Target pitch: ${lastTargetHz.toFixed(1)} Hz`); }
+
+    // ================= INTERACTIVE PIANO-ROLL MIDI EDITOR + REAL .MID EXPORT =================
+    const MIDI_STEPS = 16;
+    let midiNotes = []; // [{ rowIdx, step }] — rowIdx 0 = top note
+    let midiPlaying = false, midiTimer = null, midiStep = 0;
+
+    function getMidiRowList() {
+      const root = KEY_SEMITONES[document.getElementById("keySelect")?.value] ?? 7;
+      const mode = document.getElementById("midiScaleMode")?.value || "scale";
+      const nMode = document.getElementById("notationMode")?.value || "sargam";
+      const target = document.getElementById("midiTargetPart")?.value || "soprano";
+      const baseOct = target === "bass" ? 36 : (target === "tenor" ? 48 : 60);
+      const relList = mode === "chromatic"
+        ? [0,1,2,3,4,5,6,7,8,9,10,11]
+        : [...getActiveRaga().ints, 12];
+      return [...relList].reverse().map(rel => {
+        const midi = baseOct + root + rel;
+        const lbl = formatNoteLabel(midi, rel, nMode);
+        return { midi, rel, label: `${lbl.main} ${NOTE_NAMES[midi % 12]}` };
+      });
+    }
+    function renderMidiGrid() {
+      const box = document.getElementById("midiGrid"); if (!box) return;
+      const rows = getMidiRowList();
+      const hdr = `<div class="midi-row"><span class="midi-note-lbl">Note</span>${
+        Array.from({ length: MIDI_STEPS }, (_, s) => `<span class="midi-step-hdr ${s % 4 === 0 ? "beat" : ""}">${s + 1}</span>`).join("")
+      }</div>`;
+      const body = rows.map((r, ri) =>
+        `<div class="midi-row"><span class="midi-note-lbl">${escapeHtml(r.label)}</span>${
+          Array.from({ length: MIDI_STEPS }, (_, s) => {
+            const on = midiNotes.some(n => n.rowIdx === ri && n.step === s);
+            return `<button type="button" class="midi-cell ${s % 4 === 0 ? "beat" : ""} ${on ? "on" : ""}" id="mc-${ri}-${s}" onclick="toggleMidiCell(${ri}, ${s})" aria-label="${escapeHtml(r.label)} step ${s+1}"></button>`;
+          }).join("")
+        }</div>`
+      ).join("");
+      box.innerHTML = hdr + body;
+    }
+    function toggleMidiCell(ri, s) {
+      const idx = midiNotes.findIndex(n => n.rowIdx === ri && n.step === s);
+      if (idx >= 0) midiNotes.splice(idx, 1);
+      else {
+        midiNotes.push({ rowIdx: ri, step: s });
+        const row = getMidiRowList()[ri];
+        if (row) playVoiceTone(midiToHz(row.midi), 0.28, 0.16, document.getElementById("midiTargetPart")?.value || "soprano");
+      }
+      renderMidiGrid();
+    }
+    function loadMidiPreset(name) {
+      const len = getMidiRowList().length;
+      const r = i => Math.max(0, Math.min(len - 1, i));
+      if (name === "hook") {
+        midiNotes = [{rowIdx:r(7),step:0},{rowIdx:r(5),step:2},{rowIdx:r(3),step:4},{rowIdx:r(0),step:6},{rowIdx:r(3),step:8},{rowIdx:r(5),step:10},{rowIdx:r(4),step:12},{rowIdx:r(7),step:14}];
+      } else if (name === "afro") {
+        midiNotes = [{rowIdx:r(7),step:0},{rowIdx:r(5),step:0},{rowIdx:r(3),step:0},{rowIdx:r(7),step:3},{rowIdx:r(5),step:3},{rowIdx:r(6),step:6},{rowIdx:r(4),step:6},{rowIdx:r(7),step:10},{rowIdx:r(5),step:10},{rowIdx:r(3),step:13}];
+      } else if (name === "alaap") {
+        midiNotes = [{rowIdx:r(7),step:0},{rowIdx:r(6),step:3},{rowIdx:r(5),step:5},{rowIdx:r(4),step:7},{rowIdx:r(3),step:9},{rowIdx:r(2),step:11},{rowIdx:r(0),step:13},{rowIdx:r(3),step:15}];
+      } else if (name === "bass") {
+        document.getElementById("midiTargetPart").value = "bass";
+        midiNotes = [{rowIdx:r(7),step:0},{rowIdx:r(7),step:3},{rowIdx:r(4),step:6},{rowIdx:r(3),step:8},{rowIdx:r(5),step:11},{rowIdx:r(7),step:14}];
+      }
+      renderMidiGrid();
+      showToast(`Loaded MIDI preset: ${name.toUpperCase()}`);
+    }
+    function clearMidiGrid() { midiNotes = []; renderMidiGrid(); }
+    function toggleMidiPlay() {
+      const btn = document.getElementById("midiPlayBtn");
+      if (midiPlaying) {
+        clearInterval(midiTimer); midiPlaying = false;
+        if (btn) btn.textContent = "▶ Play MIDI";
+        document.querySelectorAll(".midi-cell.playing").forEach(el => el.classList.remove("playing"));
+        return;
+      }
+      if (!midiNotes.length) loadMidiPreset("hook");
+      ensureAudioCtx();
+      midiPlaying = true; midiStep = 0;
+      if (btn) btn.textContent = "■ Stop MIDI";
+      const tick = () => {
+        document.querySelectorAll(".midi-cell.playing").forEach(el => el.classList.remove("playing"));
+        const rows = getMidiRowList();
+        const part = document.getElementById("midiTargetPart")?.value || "soprano";
+        rows.forEach((_, ri) => document.getElementById(`mc-${ri}-${midiStep}`)?.classList.add("playing"));
+        midiNotes.filter(n => n.step === midiStep).forEach(n => {
+          const row = rows[n.rowIdx];
+          if (row) playVoiceTone(midiToHz(row.midi), Math.max(0.18, (60 / bpm) * 0.48), 0.16, part);
+        });
+        midiStep = (midiStep + 1) % MIDI_STEPS;
+      };
+      tick();
+      midiTimer = setInterval(tick, Math.max(95, Math.round((60000 / bpm) / 2)));
+    }
+    async function renderMidiToTrack() {
+      if (!midiNotes.length) return showToast("Add at least one MIDI note first.");
+      const ctx = ensureAudioCtx();
+      const rows = getMidiRowList();
+      const target = document.getElementById("midiTargetPart")?.value || "soprano";
+      const stepSec = Math.max(0.12, (60 / bpm) / 2);
+      const totalSec = stepSec * MIDI_STEPS + 0.5;
+      const off = new OfflineAudioContext(2, Math.floor(ctx.sampleRate * totalSec), ctx.sampleRate);
+      midiNotes.forEach(n => {
+        const row = rows[n.rowIdx]; if (!row) return;
+        triggerVoiceNote(off, off.destination, midiToHz(row.midi), n.step * stepSec, stepSec * 1.4, 0.22, target);
+      });
+      const buf = await off.startRendering();
+      const wavBlob = audioBufferToWav(buf);
+      if (partState[target].url) URL.revokeObjectURL(partState[target].url);
+      partState[target].buffer = buf;
+      partState[target].blob = wavBlob;
+      partState[target].url = URL.createObjectURL(wavBlob);
+      partState[target].name = `MIDI Pattern (${document.getElementById("voiceSelect")?.value || "choir"} • ${bpm} BPM)`;
+      renderSatbTracks();
+      showToast(`Rendered MIDI straight to ${target.toUpperCase()}!`);
+    }
+    function writeVlq(n) {
+      let bytes = [n & 0x7f];
+      while ((n >>= 7) > 0) bytes.unshift((n & 0x7f) | 0x80);
+      return bytes;
+    }
+    function exportMidiFile() {
+      if (!midiNotes.length) return showToast("Add MIDI notes first.");
+      const rows = getMidiRowList();
+      const tpq = 480, stepTicks = tpq / 2;
+      const events = [];
+      const tempoUs = Math.round(60000000 / Math.max(45, bpm));
+      events.push({ tick: 0, data: [0xff, 0x51, 0x03, (tempoUs >> 16) & 255, (tempoUs >> 8) & 255, tempoUs & 255] });
+      midiNotes.forEach(n => {
+        const row = rows[n.rowIdx]; if (!row) return;
+        const m = Math.max(0, Math.min(127, Math.round(row.midi)));
+        events.push({ tick: n.step * stepTicks, data: [0x90, m, 98] });
+        events.push({ tick: Math.round((n.step + 0.9) * stepTicks), data: [0x80, m, 0] });
+      });
+      events.sort((a, b) => a.tick - b.tick);
+      let track = [], lastTick = 0;
+      events.forEach(ev => { track.push(...writeVlq(Math.max(0, ev.tick - lastTick)), ...ev.data); lastTick = ev.tick; });
+      track.push(0x00, 0xff, 0x2f, 0x00);
+      const len = track.length;
+      const bytes = new Uint8Array([
+        0x4d,0x54,0x68,0x64, 0,0,0,6, 0,0, 0,1, (tpq>>8)&255, tpq&255,
+        0x4d,0x54,0x72,0x6b, (len>>24)&255, (len>>16)&255, (len>>8)&255, len&255, ...track
+      ]);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([bytes], { type: "audio/midi" }));
+      a.download = `leafsocial-midi-${bpm}bpm.mid`; a.click();
+      showToast("Exported standard MIDI (.mid) file!");
+    }
+
+    // ================= TRACK REVISIONS, FORKING & REMIX LINKS =================
+    const REV_STORAGE_KEY = "leafsocial-studio-projects";
+    let revisions = (() => {
+      try { const s = JSON.parse(localStorage.getItem(REV_STORAGE_KEY) || "[]"); return Array.isArray(s) ? s : []; }
+      catch (_) { return []; }
+    })();
+    function captureStudioSnapshot(name) {
+      return {
+        id: "rev-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+        name: name || `Mix ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+        author: activeUser?.name || "LeafSocial Creator",
+        ts: new Date().toLocaleString(),
+        bpm,
+        key: document.getElementById("keySelect")?.value || "G",
+        raga: document.getElementById("scaleSelect")?.value || "major",
+        voice: document.getElementById("voiceSelect")?.value || "choir",
+        kit: drumKit,
+        seqLen,
+        drums: DRUMS.map(d => [...d.steps]),
+        bols: [...currentBols],
+        eq: {
+          l: Number(document.getElementById("eqLow")?.value || 0),
+          m: Number(document.getElementById("eqMid")?.value || 0),
+          h: Number(document.getElementById("eqHigh")?.value || 0)
+        },
+        fx: {
+          delay: Number(document.getElementById("fxDelay")?.value || 0),
+          chorus: Number(document.getElementById("fxChorus")?.value || 0),
+          drive: Number(document.getElementById("fxDrive")?.value || 0),
+          lowcut: Number(document.getElementById("fxLowCut")?.value || 20),
+          reverb: Number(document.getElementById("reverbMix")?.value || 22)
+        },
+        midi: midiNotes.slice(0, 80),
+        midiTarget: document.getElementById("midiTargetPart")?.value || "soprano",
+        lyrics: (document.getElementById("lyricsPad")?.value || "").slice(0, 500)
+      };
+    }
+    function applyStudioSnapshot(snap, isFork = false) {
+      if (!snap) return;
+      bpm = Math.max(45, Math.min(220, Number(snap.bpm) || 104));
+      document.getElementById("bpmInput").value = bpm;
+      if (snap.key && KEY_SEMITONES[snap.key] !== undefined) document.getElementById("keySelect").value = snap.key;
+      if (snap.raga && RAGAS[snap.raga]) document.getElementById("scaleSelect").value = snap.raga;
+      if (snap.voice) document.getElementById("voiceSelect").value = snap.voice;
+      if (Array.isArray(snap.drums) && snap.drums.length === 4) {
+        seqLen = Number(snap.seqLen) || snap.drums[0].length || 8;
+        DRUMS.forEach((d, i) => { d.steps = [...snap.drums[i]]; });
+        if (Array.isArray(snap.bols)) currentBols = [...snap.bols];
+        drumKit = snap.kit || "desi";
+        document.getElementById("kitDesiBtn")?.classList.toggle("on", drumKit === "desi");
+        document.getElementById("kitWestBtn")?.classList.toggle("on", drumKit === "western");
+        renderSeqGrid();
+      }
+      if (snap.eq) {
+        document.getElementById("eqLow").value = snap.eq.l || 0; setEqBand("low", snap.eq.l || 0);
+        document.getElementById("eqMid").value = snap.eq.m || 0; setEqBand("mid", snap.eq.m || 0);
+        document.getElementById("eqHigh").value = snap.eq.h || 0; setEqBand("high", snap.eq.h || 0);
+      }
+      if (snap.fx) {
+        document.getElementById("fxDelay").value = snap.fx.delay || 0; setFxParam("delay", snap.fx.delay || 0);
+        document.getElementById("fxChorus").value = snap.fx.chorus || 0; setFxParam("chorus", snap.fx.chorus || 0);
+        document.getElementById("fxDrive").value = snap.fx.drive || 0; setFxParam("drive", snap.fx.drive || 0);
+        document.getElementById("fxLowCut").value = String(snap.fx.lowcut || 20); setFxParam("lowcut", snap.fx.lowcut || 20);
+        document.getElementById("reverbMix").value = snap.fx.reverb ?? 22; setReverbMix(snap.fx.reverb ?? 22);
+      }
+      if (Array.isArray(snap.midi)) midiNotes = snap.midi.map(n => ({ rowIdx: Number(n.rowIdx) || 0, step: Number(n.step) || 0 }));
+      if (snap.midiTarget) document.getElementById("midiTargetPart").value = snap.midiTarget;
+      if (typeof snap.lyrics === "string") { document.getElementById("lyricsPad").value = snap.lyrics; saveLyricsPad(); }
+      onKeyOrScaleChange();
+      if (isFork) {
+        const b = document.getElementById("remixBanner");
+        document.getElementById("remixBannerText").textContent = `Forked / Remixed from "${snap.name || "Shared Mix"}" by ${snap.author || "Creator"} — edit freely & save your own version!`;
+        b.classList.add("show");
+      }
+    }
+    function persistRevisions() { try { localStorage.setItem(REV_STORAGE_KEY, JSON.stringify(revisions.slice(0, 12))); } catch (_) {} }
+    function saveRevision() {
+      const name = document.getElementById("revNameInput").value.trim();
+      const snap = captureStudioSnapshot(name);
+      revisions.unshift(snap);
+      revisions = revisions.slice(0, 12);
+      persistRevisions();
+      document.getElementById("revNameInput").value = "";
+      renderRevisions();
+      showToast(`Saved revision: ${snap.name}`);
+    }
+    function restoreRevision(id) {
+      const r = revisions.find(x => x.id === id); if (!r) return;
+      applyStudioSnapshot(r, false);
+      showToast(`Restored "${r.name}"`);
+    }
+    function forkRevision(id) {
+      const r = revisions.find(x => x.id === id); if (!r) return;
+      const copy = { ...JSON.parse(JSON.stringify(r)), id: "rev-" + Date.now(), name: `Remix of ${r.name}`, ts: new Date().toLocaleString(), author: activeUser?.name || "Creator" };
+      revisions.unshift(copy); revisions = revisions.slice(0, 12); persistRevisions();
+      applyStudioSnapshot(copy, true); renderRevisions();
+      showToast(`Forked "${r.name}"!`);
+    }
+    function deleteRevision(id) {
+      revisions = revisions.filter(x => x.id !== id);
+      persistRevisions(); renderRevisions();
+    }
+    function copyRemixLink() {
+      const snap = captureStudioSnapshot(document.getElementById("revNameInput")?.value.trim() || "LeafSocial Mix");
+      const slim = { name: snap.name, author: snap.author, bpm: snap.bpm, key: snap.key, raga: snap.raga, voice: snap.voice, kit: snap.kit, seqLen: snap.seqLen, drums: snap.drums, fx: snap.fx, eq: snap.eq, midi: snap.midi.slice(0, 40), midiTarget: snap.midiTarget };
+      try {
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(slim))));
+        const url = `https://leafsocial-lilac.vercel.app/studio.html?tab=music&fork=${encodeURIComponent(b64)}`;
+        navigator.clipboard?.writeText(url).catch(() => {});
+        showToast("Remix / Fork link copied! Share it so others can build on your beat.");
+      } catch (_) {
+        showToast("Could not encode remix link.");
+      }
+    }
+    function renderRevisions() {
+      const el = document.getElementById("revList"); if (!el) return;
+      el.innerHTML = revisions.length
+        ? revisions.map(r => `<div class="rev-row">
+            <div style="min-width:0;">
+              <strong style="font-size:13.5px; display:block;">${escapeHtml(r.name)}</strong>
+              <span class="sub">${escapeHtml(r.key)} ${escapeHtml(RAGAS[r.raga]?.name || r.raga)} • ${r.bpm} BPM • ${escapeHtml(r.voice)} • ${escapeHtml(r.ts)}</span>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-soft btn-sm" onclick="restoreRevision('${escapeHtml(r.id)}')">Restore</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="forkRevision('${escapeHtml(r.id)}')">Fork</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteRevision('${escapeHtml(r.id)}')">×</button>
+            </div>
+          </div>`).join("")
+        : `<p class="sub">No saved revisions yet. Tap <strong>Save Revision</strong> or <strong>Copy Remix Link</strong> to snapshot your track.</p>`;
     }
 
     // ================= TAB 2: DUET & CHALLENGES =================
@@ -2544,6 +3147,21 @@
       if (params.get("key") && KEY_SEMITONES[params.get("key")] !== undefined) document.getElementById("keySelect").value = params.get("key");
       if (params.get("tala") && TALA_PRESETS[params.get("tala")]) loadBeatPreset(params.get("tala"));
       onKeyOrScaleChange();
+      if (!midiNotes.length) {
+        const len = getMidiRowList().length;
+        const r = i => Math.max(0, Math.min(len - 1, i));
+        midiNotes = [{rowIdx:r(7),step:0},{rowIdx:r(5),step:2},{rowIdx:r(3),step:4},{rowIdx:r(0),step:6},{rowIdx:r(3),step:8},{rowIdx:r(5),step:10},{rowIdx:r(4),step:12},{rowIdx:r(7),step:14}];
+      }
+      renderMidiGrid();
+      renderRevisions();
+      if (params.get("fork")) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(params.get("fork")))));
+          applyStudioSnapshot(decoded, true);
+        } catch (_) {
+          showToast("Could not load shared remix link.");
+        }
+      }
       if (params.get("challenge")) { document.getElementById("duetTagInput").value = params.get("challenge"); }
       if (params.get("tab") && document.getElementById("pane-" + params.get("tab"))) switchTab(params.get("tab"));
     })();
