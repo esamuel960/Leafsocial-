@@ -440,7 +440,7 @@
 
           <div>
             <label class="lbl">Verify Local Video File (Optional — checks MIME &amp; 9:16 aspect)</label>
-            <input type="file" id="ttFileInput" accept="video/*,image/*" class="input" style="padding:7px;" onchange="checkTikTokFile(event)" />
+            <input type="file" id="ttFileInput" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.3gp,.3g2,.mpeg,.mpg,.mpe,.ogv,.ts,.mts,.m2ts,.vob,.asf,.divx,.rmvb,.rm,.qt,.mxf,image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" class="input" style="padding:7px;" onchange="checkTikTokFile(event)" />
             <span class="sub" id="ttFileInfo">Tip: Shoot directly inside LeafSocial Studio → Video (9:16 Vertical), export WebM/MP4, and test here.</span>
           </div>
 
@@ -837,7 +837,7 @@ SUPABASE_ANON_KEY=your-public-anon-key</pre>
     function checkTikTokFile(e) {
       const f = e.target.files?.[0]; if (!f) return;
       const info = document.getElementById("ttFileInfo");
-      if (f.type.startsWith("image/")) {
+      const _aExt = (String(f.name || "").split(".").pop() || "").toLowerCase(); if (f.type.startsWith("image/") || ["jpg","jpeg","png","gif","webp","avif","heic","heif","jfif","jxl","bmp","tif","tiff","svg","ico","psd","raw","dng"].includes(_aExt)) {
         document.getElementById("ttFormat").value = "static_image";
         info.textContent = `⚠️ "${f.name}" is a static image — unsupported on standard TikTok feeds. Use a 9:16 vertical video!`;
         syncTikTokPreview(); return;
@@ -852,7 +852,7 @@ SUPABASE_ANON_KEY=your-public-anon-key</pre>
         info.textContent = portrait ? `✅ Verified vertical video: ${w}×${h} (${f.name})` : `⚠️ Video is ${w}×${h} (not vertical 9:16). Crop or re-shoot in Studio.`;
         URL.revokeObjectURL(v.src); syncTikTokPreview();
       };
-      v.src = URL.createObjectURL(f);
+      v.onerror = () => { document.getElementById("ttFormat").value = "other_video"; info.textContent = `📎 Accepted "${f.name}" — browser cannot probe this codec dimensions; MP4/MOV/WebM preview best.`; URL.revokeObjectURL(v.src); syncTikTokPreview(); }; v.src = URL.createObjectURL(f);
     }
     function buildTikTokForm() {
       return {

@@ -543,15 +543,15 @@
             <button type="button" class="btn btn-soft btn-xs" onclick="resetTransform('avatar')">Reset Framing</button>
           </div>
 
-          <input type="file" id="avatarFileInput" accept="image/*" hidden />
-          <input type="file" id="avatarCameraInput" accept="image/*" capture="user" hidden />
+          <input type="file" id="avatarFileInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden />
+          <input type="file" id="avatarCameraInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" capture="user" hidden />
 
           <div class="source-row">
             <div class="drop-zone" id="avatarDropZone" onclick="document.getElementById('avatarFileInput').click()">
               <svg class="icon icon-lg" viewBox="0 0 24 24" style="color:var(--brand);"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <div>
                 <strong>Drop a photo here or tap to browse</strong>
-                <small>JPG, PNG, or WebP · Automatically cropped &amp; optimized</small>
+                <small>All picture formats (JPG, PNG, GIF, WebP, HEIC, AVIF, BMP, SVG, TIFF &amp; more)</small>
               </div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('avatarFileInput').click()">Upload</button>
@@ -640,8 +640,8 @@
             </div>
           </div>
 
-          <input type="file" id="coverFileInput" accept="image/*" hidden />
-          <input type="file" id="coverCameraInput" accept="image/*" capture="environment" hidden />
+          <input type="file" id="coverFileInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden />
+          <input type="file" id="coverCameraInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" capture="environment" hidden />
 
           <div class="source-row">
             <div class="drop-zone" id="coverDropZone" onclick="document.getElementById('coverFileInput').click()">
@@ -1179,8 +1179,11 @@
 
     function handleFileUpload(kind, file) {
       if (!file) return;
-      if (!file.type.startsWith('image/')) return showToast('Please select an image file (JPG, PNG, or WebP).', true);
-      if (file.size > 15 * 1024 * 1024) return showToast('File is too large (max 15 MB).', true);
+      const mime = String(file.type || '').toLowerCase();
+      const ext = (String(file.name || '').split('?')[0].split('.').pop() || '').toLowerCase();
+      const imgExts = ['jpg','jpeg','png','gif','webp','avif','heic','heif','jfif','jxl','bmp','tif','tiff','svg','ico','psd','raw','dng','cr2','nef','arw','orf','rw2','pjp','pjpeg'];
+      if (!mime.startsWith('image/') && !imgExts.includes(ext)) return showToast('Please select a picture file (JPG, PNG, GIF, WebP, AVIF, HEIC, BMP, SVG, TIFF & more).', true);
+      if (file.size > 50 * 1024 * 1024) return showToast('File is too large (max 50 MB).', true);
       const reader = new FileReader();
       reader.onload = () => setEditorImage(kind, reader.result);
       reader.readAsDataURL(file);

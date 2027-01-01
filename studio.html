@@ -770,7 +770,7 @@
           </div>
 
           <div class="row">
-            <input type="file" id="duetPartnerInput" accept="video/*,audio/*" hidden onchange="loadDuetPartnerFile(event)" />
+            <input type="file" id="duetPartnerInput" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.3gp,.3g2,.mpeg,.mpg,.mpe,.ogv,.ts,.mts,.m2ts,.vob,.asf,.divx,.rmvb,.rm,.qt,.mxf,audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.aifc,.alac,.amr,.awb,.mid,.midi,.kar,.caf,.ra,.ram,.ac3,.dts,.mp2,.mp1,.mka,.wv,.ape,.tak,.tta,.spx,.3ga,.weba" hidden onchange="loadDuetPartnerFile(event)" />
             <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('duetPartnerInput').click()">Import Partner</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="startDuetCamera()">Enable Camera</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="toggleDuetMirror()">Mirror</button>
@@ -838,7 +838,7 @@
           </div>
           <video id="vidSourceEl" playsinline muted style="display:none;"></video>
           <div class="row">
-            <input type="file" id="vidImportInput" accept="video/*" hidden onchange="importVideoClip(event)" />
+            <input type="file" id="vidImportInput" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.3gp,.3g2,.mpeg,.mpg,.mpe,.ogv,.ts,.mts,.m2ts,.vob,.asf,.divx,.rmvb,.rm,.qt,.mxf" hidden onchange="importVideoClip(event)" />
             <button type="button" class="btn btn-soft btn-sm" onclick="startVideoCamera('user')">Front Cam</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="startVideoCamera('environment')">Back Cam</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="startScreenShare()">Screen</button>
@@ -926,7 +926,7 @@
           <div>
             <label class="lbl">Soundtrack / Audio Mix Bed</label>
             <div class="row">
-              <input type="file" id="vidMusicInput" accept="audio/*" hidden onchange="loadVideoBgAudio(event)" />
+              <input type="file" id="vidMusicInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.aifc,.alac,.amr,.awb,.mid,.midi,.kar,.caf,.ra,.ram,.ac3,.dts,.mp2,.mp1,.mka,.wv,.ape,.tak,.tta,.spx,.3ga,.weba" hidden onchange="loadVideoBgAudio(event)" />
               <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('vidMusicInput').click()">Add Audio Track</button>
               <button type="button" class="btn btn-outline btn-sm" id="vidAudioPrevBtn" style="display:none;" onclick="toggleVidAudioPreview()">▶ Preview</button>
               <button type="button" class="btn btn-outline btn-sm" id="vidAudioClearBtn" style="display:none;" onclick="clearVidBgAudio()">Clear</button>
@@ -1461,7 +1461,7 @@
           </div>
           ${st.url ? `<audio class="wave-audio" src="${st.url}" controls></audio>` : ""}
           <div class="row">
-            <input type="file" id="imp-${p.key}" accept="audio/*" hidden onchange="importPartAudio(event, '${p.key}')" />
+            <input type="file" id="imp-${p.key}" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.aifc,.alac,.amr,.awb,.mid,.midi,.kar,.caf,.ra,.ram,.ac3,.dts,.mp2,.mp1,.mka,.wv,.ape,.tak,.tta,.spx,.3ga,.weba" hidden onchange="importPartAudio(event, '${p.key}')" />
             <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('imp-${p.key}').click()">Import</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="synthSinglePart('${p.key}')">Demo ${p.code}</button>
             ${st.url ? `<a class="btn btn-outline btn-sm" href="${st.url}" download="leafsocial-${p.key}.webm">DL</a><button type="button" class="btn btn-danger btn-sm" onclick="clearPart('${p.key}')">Clear</button>` : ""}
@@ -1497,7 +1497,13 @@
         renderSatbTracks();
         showToast(`Loaded ${f.name} into ${key.toUpperCase()}.`);
       } catch (_) {
-        showToast("Could not decode audio file.");
+        if (partState[key].url) URL.revokeObjectURL(partState[key].url);
+        partState[key].blob = f;
+        partState[key].url = URL.createObjectURL(f);
+        partState[key].buffer = null;
+        partState[key].name = f.name;
+        renderSatbTracks();
+        showToast(`Attached ${f.name} to ${key.toUpperCase()} (download/playback ready; live waveform mix needs MP3/WAV/OGG/M4A).`);
       }
       e.target.value = "";
     }
@@ -2545,7 +2551,7 @@
     function loadDuetPartnerFile(e) {
       const f = e.target.files?.[0]; if (!f) return;
       const url = URL.createObjectURL(f);
-      if (f.type.startsWith("video/")) {
+      const _ext = (String(f.name || "").split(".").pop() || "").toLowerCase(); if (f.type.startsWith("video/") || ["mp4","m4v","mov","webm","mkv","avi","wmv","flv","f4v","3gp","3g2","mpeg","mpg","ogv","ts","mts","m2ts","vob","asf","divx","rmvb","qt","mxf"].includes(_ext)) {
         const v = document.getElementById("duetPartnerVideo");
         v.src = url; v.style.display = "block";
         document.getElementById("duetPartnerEmpty").style.display = "none";
