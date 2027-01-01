@@ -1331,6 +1331,67 @@
     .user-account-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); }
     .user-account-actions .btn { flex: 1 1 calc(50% - 3px); min-width: 0; padding: 0 9px; height: 32px; font-size: 12px; gap: 5px; }
     .user-account-actions .btn-primary-full { flex: 1 1 100%; }
+
+    /* Profile Picture & Cover Photo Studio Modal */
+    .media-studio-preview-cover {
+      height: 156px; width: 100%; border-radius: 14px; overflow: hidden; position: relative;
+      background: linear-gradient(135deg, #0c4124, #22a057);
+      background-size: cover; background-position: center; border: 1px solid var(--border);
+    }
+    .media-studio-preview-avatar-wrap {
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+      border-radius: 14px; background: var(--surface-subtle); border: 1px solid var(--border);
+      flex-direction: column; gap: 8px;
+    }
+    .media-studio-preview-avatar {
+      width: 124px; height: 124px; border-radius: 50%; overflow: hidden;
+      border: 4px solid var(--surface); box-shadow: var(--shadow-md);
+      background: linear-gradient(145deg, var(--green-900), var(--green-600));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 38px; font-weight: 800;
+    }
+    .media-studio-preview-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
+    .media-studio-btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .media-studio-url-row { display: flex; gap: 8px; }
+    .media-studio-url-row input { flex: 1; min-width: 0; }
+    .media-studio-section-lbl { font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; display: block; }
+    .media-preset-covers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .media-preset-cover {
+      height: 68px; border-radius: 10px; border: 2px solid transparent; padding: 0; overflow: hidden;
+      background-size: cover; background-position: center; position: relative; cursor: pointer;
+      box-shadow: var(--shadow-xs); transition: transform 0.14s var(--ease), border-color 0.14s var(--ease);
+    }
+    .media-preset-cover:hover { transform: translateY(-1px); border-color: var(--green-600); }
+    .media-preset-cover.active { border-color: var(--green-500); box-shadow: 0 0 0 2px rgba(34,160,87,0.32); }
+    .media-preset-cover span {
+      position: absolute; left: 6px; bottom: 5px; font-size: 10.5px; font-weight: 800; color: #fff;
+      background: rgba(6,24,13,0.72); padding: 2px 7px; border-radius: 99px; backdrop-filter: blur(4px);
+    }
+    .media-preset-avatars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 440px) { .media-preset-avatars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .media-preset-avatar {
+      aspect-ratio: 1 / 1; border-radius: 50%; border: 2.5px solid var(--border); padding: 0; overflow: hidden;
+      background: var(--surface-subtle); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 15px; font-weight: 800; color: var(--text);
+      transition: transform 0.14s var(--ease), border-color 0.14s var(--ease);
+    }
+    .media-preset-avatar:hover { transform: scale(1.04); border-color: var(--green-600); }
+    .media-preset-avatar.active { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(34,160,87,0.28); }
+    .media-preset-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+    .cover-pos-row { display: flex; gap: 6px; }
+    .cover-pos-row button { flex: 1; }
+    .cover-pos-row button.active { background: var(--green-900); color: #fff; border-color: transparent; }
+    .media-sql-note {
+      display: none; flex-direction: column; gap: 7px; padding: 10px 12px; border-radius: 11px;
+      background: var(--warn-soft); border: 1px solid rgba(217,119,6,0.42); color: var(--warn); font-size: 12px; line-height: 1.45;
+    }
+    .media-sql-note.show { display: flex; }
+    .media-sql-note code { font-size: 11px; display: block; padding: 7px 9px; border-radius: 7px; background: rgba(0,0,0,0.08); color: var(--text); overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .cover-photo-swatch {
+      width: 58px; height: 34px; border-radius: 8px; border: 2px solid var(--border); padding: 0;
+      background-size: cover; background-position: center; cursor: pointer;
+    }
+    .cover-photo-swatch.active { border-color: var(--green-500); box-shadow: 0 0 0 2px rgba(34,160,87,0.3); }
     .profile-details-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
     .profile-detail-row { display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: var(--text); }
     .profile-detail-row svg { color: var(--text-muted); flex-shrink: 0; }
@@ -3165,7 +3226,7 @@
             <div class="profile-cover-hero" id="profileCoverBox" style="cursor:pointer;" onclick="if(event.target.id==='profileCoverBox') previewProfileMedia('cover')">
               <span class="profile-cover-badge" id="profileCoverRoleBadge">Your Profile</span>
               <div class="profile-cover-actions">
-                <button type="button" class="cover-photo-btn" id="profileCoverEditBtn" onclick="document.getElementById('coverFileInput').click()">Add Cover</button>
+                <button type="button" class="cover-photo-btn" id="profileCoverEditBtn" onclick="openProfileMediaModal('cover')">Add Cover</button>
                 <button type="button" class="cover-photo-btn" id="removeCoverBtn" style="display:none;" onclick="removeProfileMedia('cover')">Remove</button>
               </div>
             </div>
@@ -3174,7 +3235,7 @@
                 <div class="profile-ring-wrap" id="profileRingWrap" onclick="previewProfileMedia('avatar')" style="cursor:pointer;">
                   <div class="avatar xl" id="profileAvatar">LS</div>
                   <span class="profile-time-pill online">Active</span>
-                  <button type="button" class="profile-cam-btn" onclick="event.stopPropagation(); document.getElementById('avatarFileInput').click()" aria-label="Change profile photo" title="Add or change profile photo">
+                  <button type="button" class="profile-cam-btn" onclick="event.stopPropagation(); openProfileMediaModal('avatar')" aria-label="Change profile photo" title="Add or change profile photo">
                     <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
                   </button>
                 </div>
@@ -3219,9 +3280,9 @@
                 </button>
               </div>
               <div class="profile-media-strip show">
-                <button type="button" class="btn btn-soft btn-xs" id="profileAvatarEditBtn" onclick="document.getElementById('avatarFileInput').click()">Add Photo</button>
+                <button type="button" class="btn btn-soft btn-xs" id="profileAvatarEditBtn" onclick="openProfileMediaModal('avatar')">Add Photo</button>
                 <button type="button" class="btn btn-outline btn-xs danger-btn" id="removeAvatarBtn" style="display:none;" onclick="removeProfileMedia('avatar')">Remove Photo</button>
-                <button type="button" class="btn btn-soft btn-xs" id="profileCoverQuickBtn" onclick="document.getElementById('coverFileInput').click()">Add Cover</button>
+                <button type="button" class="btn btn-soft btn-xs" id="profileCoverQuickBtn" onclick="openProfileMediaModal('cover')">Add Cover</button>
                 <button type="button" class="btn btn-outline btn-xs danger-btn" id="removeCoverQuickBtn" style="display:none;" onclick="removeProfileMedia('cover')">Remove Cover</button>
               </div>
             </div>
@@ -3235,13 +3296,13 @@
               </div>
             </div>
             <div class="field">
-              <label>Cover Gradient Theme</label>
+              <label>Cover Photo Theme</label>
               <div class="swatch-picker" id="profileCoverSwatches">
-                <button type="button" class="cover-swatch active" data-pcover="0" style="background:linear-gradient(135deg,#0c4124,#22a057);" onclick="applyProfileCoverPreset(0)" aria-label="Forest Green"></button>
-                <button type="button" class="cover-swatch" data-pcover="1" style="background:linear-gradient(135deg,#134e4a,#0d9488);" onclick="applyProfileCoverPreset(1)" aria-label="Deep Teal"></button>
-                <button type="button" class="cover-swatch" data-pcover="2" style="background:linear-gradient(135deg,#1e3a2f,#4d7c5f);" onclick="applyProfileCoverPreset(2)" aria-label="Sage Moss"></button>
-                <button type="button" class="cover-swatch" data-pcover="3" style="background:linear-gradient(135deg,#14532d,#65a30d);" onclick="applyProfileCoverPreset(3)" aria-label="Olive Canopy"></button>
-                <button type="button" class="cover-swatch" data-pcover="4" style="background:linear-gradient(135deg,#1e293b,#0f766e);" onclick="applyProfileCoverPreset(4)" aria-label="Slate Pine"></button>
+                <button type="button" class="cover-swatch cover-photo-swatch active" data-pcover="0" style="background-image:url('assets/covers/emerald-canopy.jpg');" onclick="applyProfileCoverPreset(0)" aria-label="Emerald Canopy" title="Emerald Canopy"></button>
+                <button type="button" class="cover-swatch cover-photo-swatch" data-pcover="1" style="background-image:url('assets/covers/lagos-sunset.jpg');" onclick="applyProfileCoverPreset(1)" aria-label="Lagos Sunset" title="Lagos Sunset"></button>
+                <button type="button" class="cover-swatch cover-photo-swatch" data-pcover="2" style="background-image:url('assets/covers/botanical-studio.jpg');" onclick="applyProfileCoverPreset(2)" aria-label="Botanical Studio" title="Botanical Studio"></button>
+                <button type="button" class="cover-swatch cover-photo-swatch" data-pcover="3" style="background-image:url('assets/covers/mountain-lake.jpg');" onclick="applyProfileCoverPreset(3)" aria-label="Mountain Lake" title="Mountain Lake"></button>
+                <button type="button" class="cover-swatch" data-pcover="4" style="background:linear-gradient(135deg,#0c4124,#22a057);" onclick="applyProfileCoverPreset(4)" aria-label="Botanical Gradient" title="Botanical Gradient"></button>
               </div>
             </div>
             <div class="form-grid">
@@ -3684,9 +3745,9 @@
             <svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
           </button>
           <div class="profile-more-menu" id="upMoreMenu">
-            <button type="button" id="upMenuAddAvatar" style="display:none;" onclick="toggleProfileMoreMenu(); document.getElementById('avatarFileInput').click();">Add / Change Profile Photo</button>
+            <button type="button" id="upMenuAddAvatar" style="display:none;" onclick="toggleProfileMoreMenu(); openProfileMediaModal('avatar');">Add / Change Profile Photo</button>
             <button type="button" class="danger" id="upMenuRmAvatar" style="display:none;" onclick="toggleProfileMoreMenu(); removeProfileMedia('avatar');">Remove Profile Photo</button>
-            <button type="button" id="upMenuAddCover" style="display:none;" onclick="toggleProfileMoreMenu(); document.getElementById('coverFileInput').click();">Add / Change Cover Photo</button>
+            <button type="button" id="upMenuAddCover" style="display:none;" onclick="toggleProfileMoreMenu(); openProfileMediaModal('cover');">Add / Change Cover Photo</button>
             <button type="button" class="danger" id="upMenuRmCover" style="display:none;" onclick="toggleProfileMoreMenu(); removeProfileMedia('cover');">Remove Cover Photo</button>
             <button type="button" id="upMenuEdit" style="display:none;" onclick="toggleProfileMoreMenu(); closeModal('userProfileModal'); switchView('profile');">Edit Profile Details</button>
             <button type="button" id="upMenuMute" style="display:none;" onclick="toggleProfileMoreMenu(); toggleMuteUser(activeProfileUserId);">Mute User</button>
@@ -3700,7 +3761,7 @@
       <div class="profile-cover-hero" id="upCover" style="cursor:pointer;" onclick="if(event.target.id==='upCover') previewActiveProfileMedia('cover')">
         <span class="profile-cover-badge" id="upCoverRoleBadge">Member</span>
         <div class="profile-cover-actions">
-          <button type="button" class="cover-photo-btn" id="upCoverEditBtn" style="display:none;" onclick="document.getElementById('coverFileInput').click()">Add Cover</button>
+          <button type="button" class="cover-photo-btn" id="upCoverEditBtn" style="display:none;" onclick="openProfileMediaModal('cover')">Add Cover</button>
           <button type="button" class="cover-photo-btn" id="upCoverRemoveBtn" style="display:none;" onclick="removeProfileMedia('cover')">Remove</button>
         </div>
       </div>
@@ -3711,7 +3772,7 @@
             <div class="avatar xl" id="upAvatar">LS</div>
             <span class="profile-time-pill" id="upTimePill">Active</span>
             <span class="presence-dot lg" id="upPresenceDot" style="display:none;"></span>
-            <button type="button" class="profile-cam-btn" id="upAvatarEditBtn" style="display:none;" onclick="event.stopPropagation(); document.getElementById('avatarFileInput').click()" aria-label="Change profile photo" title="Add or change profile photo">
+            <button type="button" class="profile-cam-btn" id="upAvatarEditBtn" style="display:none;" onclick="event.stopPropagation(); openProfileMediaModal('avatar')" aria-label="Change profile photo" title="Add or change profile photo">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </button>
           </div>
@@ -3766,9 +3827,9 @@
         </div>
 
         <div class="profile-media-strip" id="upMediaStrip">
-          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddAvatar" onclick="document.getElementById('avatarFileInput').click()">Add / Change Photo</button>
+          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddAvatar" onclick="openProfileMediaModal('avatar')">Add / Change Photo</button>
           <button type="button" class="btn btn-outline btn-xs danger-btn" id="upAvatarRemoveBtn" style="display:none;" onclick="removeProfileMedia('avatar')">Remove Photo</button>
-          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddCover" onclick="document.getElementById('coverFileInput').click()">Add / Change Cover</button>
+          <button type="button" class="btn btn-soft btn-xs" id="upQuickAddCover" onclick="openProfileMediaModal('cover')">Add / Change Cover</button>
           <button type="button" class="btn btn-outline btn-xs danger-btn" id="upQuickRmCover" style="display:none;" onclick="removeProfileMedia('cover')">Remove Cover</button>
         </div>
       </div>
@@ -3829,9 +3890,102 @@
     <div class="emoji-grid" id="emojiGrid"></div>
   </div>
 
+  <!-- Profile Picture & Cover Photo Studio Modal -->
+  <div class="modal-backdrop" id="profileMediaModal" onclick="if(event.target.id==='profileMediaModal') closeModal('profileMediaModal')">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:520px;">
+      <div class="modal-head">
+        <h2 id="mediaStudioTitle">Profile Photo &amp; Cover Studio</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('profileMediaModal')" aria-label="Close">&times;</button>
+      </div>
+      <div class="segmented" style="margin-bottom:14px;">
+        <button type="button" id="mediaTabAvatar" class="active" onclick="switchMediaStudioTab('avatar')">Profile Picture</button>
+        <button type="button" id="mediaTabCover" onclick="switchMediaStudioTab('cover')">Cover Photo</button>
+      </div>
+
+      <!-- Avatar Pane -->
+      <div id="mediaPaneAvatar" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="media-studio-preview-avatar-wrap">
+          <div class="media-studio-preview-avatar" id="mediaStudioAvatarPreview">LS</div>
+          <span style="font-size:12px; color:var(--text-muted);" id="mediaStudioAvatarStatus">Shown on your profile, posts, stories &amp; messages</span>
+        </div>
+        <div class="media-studio-btn-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('avatarFileInput').click()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Photo
+          </button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('avatarCameraInput').click()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Take Selfie
+          </button>
+        </div>
+        <div>
+          <span class="media-studio-section-lbl">Or Paste Image URL</span>
+          <div class="media-studio-url-row">
+            <input class="input" type="url" id="mediaAvatarUrlInput" placeholder="https://example.com/photo.jpg" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyProfileMediaUrl('avatar')">Apply</button>
+          </div>
+        </div>
+        <div>
+          <span class="media-studio-section-lbl">Quick Portrait Gallery</span>
+          <div class="media-preset-avatars" id="mediaPresetAvatarsGrid"></div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm danger-btn" id="mediaStudioRmAvatar" style="display:none;" onclick="removeProfileMedia('avatar')">Remove Photo</button>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="closeModal('profileMediaModal')">Done</button>
+        </div>
+      </div>
+
+      <!-- Cover Pane -->
+      <div id="mediaPaneCover" style="display:none; flex-direction:column; gap:14px;">
+        <div class="media-studio-preview-cover" id="mediaStudioCoverPreview"></div>
+        <div class="media-studio-btn-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('coverFileInput').click()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Cover
+          </button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('coverCameraInput').click()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Take Photo
+          </button>
+        </div>
+        <div>
+          <span class="media-studio-section-lbl">Framing Position</span>
+          <div class="cover-pos-row" id="coverPosRow">
+            <button type="button" class="btn btn-outline btn-xs" data-cpos="top" onclick="setCoverPosition('top')">Top</button>
+            <button type="button" class="btn btn-outline btn-xs active" data-cpos="center" onclick="setCoverPosition('center')">Center</button>
+            <button type="button" class="btn btn-outline btn-xs" data-cpos="bottom" onclick="setCoverPosition('bottom')">Bottom</button>
+          </div>
+        </div>
+        <div>
+          <span class="media-studio-section-lbl">Or Paste Cover Image URL</span>
+          <div class="media-studio-url-row">
+            <input class="input" type="url" id="mediaCoverUrlInput" placeholder="https://example.com/cover.jpg" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyProfileMediaUrl('cover')">Apply</button>
+          </div>
+        </div>
+        <div>
+          <span class="media-studio-section-lbl">Choose a Cover Photo</span>
+          <div class="media-preset-covers" id="mediaPresetCoversGrid"></div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm danger-btn" id="mediaStudioRmCover" style="display:none;" onclick="removeProfileMedia('cover')">Remove Cover</button>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="closeModal('profileMediaModal')">Done</button>
+        </div>
+      </div>
+
+      <div class="media-sql-note" id="mediaSqlNote">
+        <strong>Saved! For full multi-user Supabase DB sync across devices, run this SQL once:</strong>
+        <code>ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url text, ADD COLUMN IF NOT EXISTS cover_url text;</code>
+        <button type="button" class="btn btn-soft btn-xs" style="width:fit-content;" onclick="copyProfileSqlHelper()">Copy SQL</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Global profile media pickers kept outside display:none views for mobile WebView/Safari reliability -->
   <input type="file" id="coverFileInput" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'cover')" />
   <input type="file" id="avatarFileInput" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'avatar')" />
+  <input type="file" id="coverCameraInput" accept="image/*" capture="environment" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'cover')" />
+  <input type="file" id="avatarCameraInput" accept="image/*" capture="user" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'avatar')" />
 
   <!-- Photo Lightbox -->
   <div class="lightbox" id="lightbox" onclick="if(event.target.id==='lightbox') closeLightbox()">
@@ -3951,6 +4105,7 @@
       if (!u) return '';
       const s = String(u).trim();
       if (/^(https?:|blob:|data:image\/)/i.test(s)) return s;
+      if (/^(\.\/)?assets\/[a-zA-Z0-9._\-\/]+$/i.test(s)) return s;
       if (/^\/[^/]/.test(s)) return s;
       return '';
     };
@@ -4282,8 +4437,12 @@
 
     async function fetchOrCreateProfile(authUser, fallbackName, fallbackRole, fallbackLoc) {
       const extras = readJson(`leafsocial-profile-extra:${authUser.id}`, {})[authUser.id] || {};
-      const pickAvatar = fallback => Object.prototype.hasOwnProperty.call(extras, 'avatar_url') ? extras.avatar_url : (fallback || null);
-      const pickCover = fallback => Object.prototype.hasOwnProperty.call(extras, 'cover_url') ? extras.cover_url : (fallback || null);
+      const metaAv = authUser.user_metadata?.avatar_url || null;
+      const metaCov = authUser.user_metadata?.cover_url || null;
+      const metaPos = authUser.user_metadata?.cover_pos || 'center';
+      const pickAvatar = fallback => Object.prototype.hasOwnProperty.call(extras, 'avatar_url') ? extras.avatar_url : (fallback || metaAv || null);
+      const pickCover = fallback => Object.prototype.hasOwnProperty.call(extras, 'cover_url') ? extras.cover_url : (fallback || metaCov || null);
+      const pickCoverPos = fallback => extras.cover_pos || fallback || metaPos || 'center';
       try {
         const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
         const metaLoc = extras.location || authUser.user_metadata?.location || fallbackLoc || '';
@@ -4291,20 +4450,21 @@
           return {
             id: data.id, name: data.full_name || 'Member', role: extras.role || data.role || 'Member',
             bio: data.bio || '', location: metaLoc, avatar_url: pickAvatar(data.avatar_url),
-            cover_url: pickCover(data.cover_url), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email
+            cover_url: pickCover(data.cover_url), cover_pos: pickCoverPos(data.cover_pos),
+            coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email
           };
         }
         const full_name = fallbackName || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Member';
         const role = extras.role || fallbackRole || authUser.user_metadata?.role || 'Member';
         try { await sb.from('profiles').upsert({ id: authUser.id, full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '' }); } catch (_) {}
-        return { id: authUser.id, name: full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '', location: metaLoc, avatar_url: pickAvatar(null), cover_url: pickCover(null), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email };
+        return { id: authUser.id, name: full_name, role, bio: metaLoc ? `Lives in ${metaLoc}` : '', location: metaLoc, avatar_url: pickAvatar(null), cover_url: pickCover(null), cover_pos: pickCoverPos(null), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email };
       } catch (_) {
         return {
           id: authUser.id,
           name: fallbackName || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Member',
           role: extras.role || fallbackRole || 'Member',
           bio: fallbackLoc ? `Lives in ${fallbackLoc}` : '',
-          location: extras.location || fallbackLoc || '', avatar_url: pickAvatar(null), cover_url: pickCover(null), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email
+          location: extras.location || fallbackLoc || '', avatar_url: pickAvatar(null), cover_url: pickCover(null), cover_pos: pickCoverPos(null), coverTheme: Number.isInteger(extras.coverTheme) ? extras.coverTheme : 0, email: authUser.email
         };
       }
     }
@@ -4321,6 +4481,7 @@
         location: 'Festac Town, Lagos',
         avatar_url: null,
         cover_url: null,
+        cover_pos: 'center',
         coverTheme: 0
       });
       await showMainApp(demoProfile);
@@ -4335,29 +4496,40 @@
       const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${bg1}'/><stop offset='100%' stop-color='${bg2}'/></linearGradient></defs><rect width='160' height='160' fill='url(#b)'/><circle cx='126' cy='34' r='30' fill='${accent}' fill-opacity='0.22'/><path d='M24 166c6-34 29-50 56-50s50 16 56 50z' fill='${shirt}'/><path d='M65 112h30v14a15 15 0 01-30 0z' fill='${skin}'/><ellipse cx='80' cy='76' rx='31' ry='35' fill='${skin}'/><path d='M48 70c2-27 17-40 32-40 16 0 30 13 32 40-7-10-18-16-32-16s-25 6-32 16z' fill='${hair}'/><circle cx='69' cy='78' r='3.1' fill='#1c1917'/><circle cx='91' cy='78' r='3.1' fill='#1c1917'/><path d='M70 93c4 5 16 5 20 0' stroke='#5c2f1d' stroke-width='3' fill='none' stroke-linecap='round'/></svg>`;
       return `data:image/svg+xml,${encodeURIComponent(svg)}`;
     }
+    const COVER_PRESET_META = [
+      { label: 'Emerald Canopy', url: 'assets/covers/emerald-canopy.jpg' },
+      { label: 'Lagos Sunset', url: 'assets/covers/lagos-sunset.jpg' },
+      { label: 'Botanical Studio', url: 'assets/covers/botanical-studio.jpg' },
+      { label: 'Mountain Lake', url: 'assets/covers/mountain-lake.jpg' }
+    ];
     const COVER_ARTWORKS = [
-      makeSvgCover('#0a3b20', '#166534', '#22a057', '#d8f3dc', '#082c18', '#052011'),
-      makeSvgCover('#115e59', '#0d9488', '#2dd4bf', '#ccfbf1', '#0f3d3a', '#082826'),
-      makeSvgCover('#1d3a2c', '#3d634d', '#6b9477', '#e6f4ea', '#13281d', '#0c1c14'),
-      makeSvgCover('#14532d', '#3f6212', '#84cc16', '#ecfccb', '#1a3813', '#0e220a'),
-      makeSvgCover('#1e293b', '#1e4240', '#0f766e', '#a7f3d0', '#0f1c24', '#091117')
+      ...COVER_PRESET_META.map(c => c.url),
+      makeSvgCover('#0a3b20', '#166534', '#22a057', '#d8f3dc', '#082c18', '#052011')
+    ];
+    const AVATAR_PRESET_META = [
+      { label: 'Portrait 1', url: 'assets/avatars/emmanuel.jpg' },
+      { label: 'Portrait 2', url: 'assets/avatars/adaeze.jpg' },
+      { label: 'Portrait 3', url: 'assets/avatars/tunde.jpg' },
+      { label: 'Portrait 4', url: 'assets/avatars/chidi.jpg' }
     ];
     const DEMO_AVATARS = {
-      'demo-user': makeSvgAvatar('#0f5132', '#22a057', '#8d5524', '#1a120b', '#0a3622', '#bbf7d0'),
-      'demo-ada': makeSvgAvatar('#14532d', '#34d399', '#a56940', '#23160f', '#be123c', '#fde68a'),
-      'demo-tunde': makeSvgAvatar('#115e59', '#14b8a6', '#7b4920', '#17120e', '#1e3a8a', '#99f6e4'),
-      'demo-chidi': makeSvgAvatar('#1e293b', '#0f766e', '#9a6035', '#1c1917', '#115e59', '#a7f3d0')
+      'demo-user': 'assets/avatars/emmanuel.jpg',
+      'demo-ada': 'assets/avatars/adaeze.jpg',
+      'demo-tunde': 'assets/avatars/tunde.jpg',
+      'demo-chidi': 'assets/avatars/chidi.jpg'
     };
 
     function seedDemoDataIfEmpty() {
       const extras = getProfileExtrasMap();
       const selfRemovedAv = Object.prototype.hasOwnProperty.call(extras['demo-user'] || {}, 'avatar_url') && extras['demo-user'].avatar_url === null;
+      const selfRemovedCov = Object.prototype.hasOwnProperty.call(extras['demo-user'] || {}, 'cover_url') && extras['demo-user'].cover_url === null;
       if (!currentUser.avatar_url && !selfRemovedAv) currentUser.avatar_url = DEMO_AVATARS['demo-user'];
+      if (!currentUser.cover_url && !selfRemovedCov && !Number.isInteger(extras['demo-user']?.coverTheme)) currentUser.cover_url = COVER_ARTWORKS[0];
       liveProfiles = [
-        { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, coverTheme: currentUser.coverTheme || 0, last_seen: new Date().toISOString() },
-        { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', location: 'Lekki, Lagos', bio: 'Systems thinker, typography nerd & coffee fan. Building calm interfaces.', avatar_url: extras['demo-ada']?.avatar_url || DEMO_AVATARS['demo-ada'], coverTheme: 2, last_seen: new Date().toISOString() },
-        { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', location: 'Ikeja, Lagos', bio: 'Sizing inverters, lithium storage & hybrid grids across Nigeria.', avatar_url: extras['demo-tunde']?.avatar_url || DEMO_AVATARS['demo-tunde'], coverTheme: 1, last_seen: new Date(Date.now() - 180000).toISOString() },
-        { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', location: 'Abuja, FCT', bio: 'DAX, semantic models & clear executive data storytelling.', avatar_url: extras['demo-chidi']?.avatar_url || DEMO_AVATARS['demo-chidi'], coverTheme: 4, last_seen: new Date().toISOString() }
+        { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0, last_seen: new Date().toISOString() },
+        { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', location: 'Lekki, Lagos', bio: 'Systems thinker, typography nerd & coffee fan. Building calm interfaces.', avatar_url: extras['demo-ada']?.avatar_url || DEMO_AVATARS['demo-ada'], cover_url: extras['demo-ada']?.cover_url || COVER_ARTWORKS[2], coverTheme: 2, last_seen: new Date().toISOString() },
+        { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', location: 'Ikeja, Lagos', bio: 'Sizing inverters, lithium storage & hybrid grids across Nigeria.', avatar_url: extras['demo-tunde']?.avatar_url || DEMO_AVATARS['demo-tunde'], cover_url: extras['demo-tunde']?.cover_url || COVER_ARTWORKS[1], coverTheme: 1, last_seen: new Date(Date.now() - 180000).toISOString() },
+        { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', location: 'Abuja, FCT', bio: 'DAX, semantic models & clear executive data storytelling.', avatar_url: extras['demo-chidi']?.avatar_url || DEMO_AVATARS['demo-chidi'], cover_url: extras['demo-chidi']?.cover_url || COVER_ARTWORKS[3], coverTheme: 3, last_seen: new Date().toISOString() }
       ];
       onlineUserIds = new Set(['demo-user', 'demo-ada', 'demo-chidi']);
       if (!loadFriendshipsLocal()) {
@@ -5966,14 +6138,15 @@
           role: ex.role || p.role || 'Member',
           location: ex.location !== undefined ? ex.location : (p.location || ''),
           coverTheme: Number.isInteger(ex.coverTheme) ? ex.coverTheme : (p.coverTheme || 0),
-          avatar_url: Object.prototype.hasOwnProperty.call(ex, 'avatar_url') ? ex.avatar_url : (p.avatar_url || null),
-          cover_url: Object.prototype.hasOwnProperty.call(ex, 'cover_url') ? ex.cover_url : (p.cover_url || null)
+          cover_pos: ex.cover_pos || p.cover_pos || 'center',
+          avatar_url: Object.prototype.hasOwnProperty.call(ex, 'avatar_url') ? ex.avatar_url : (p.avatar_url || (p.id === currentUser?.id ? currentUser.avatar_url : null) || null),
+          cover_url: Object.prototype.hasOwnProperty.call(ex, 'cover_url') ? ex.cover_url : (p.cover_url || (p.id === currentUser?.id ? currentUser.cover_url : null) || null)
         };
       };
       const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
       liveProfiles = (profiles || []).map(mergeExtra);
       if (currentUser?.id && !liveProfiles.some(x => x.id === currentUser.id)) {
-        liveProfiles.unshift(mergeExtra({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, coverTheme: currentUser.coverTheme || 0 }));
+        liveProfiles.unshift(mergeExtra({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0 }));
       }
       lastSeenMap = {};
       liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
@@ -6217,7 +6390,15 @@
     function saveProfileExtra(uid, patch) {
       const map = getProfileExtrasMap();
       map[uid] = { ...(map[uid] || {}), ...patch };
-      writeJson(userKey('leafsocial-profile-extra'), map);
+      try {
+        localStorage.setItem(userKey('leafsocial-profile-extra'), JSON.stringify(map));
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Browser storage is full — connect a smaller photo or image URL.', true);
+      }
+    }
+    function getUserCoverPos(p) {
+      const pos = p?.cover_pos || 'center';
+      return pos === 'top' || pos === 'bottom' ? pos : 'center';
     }
     function getUserCoverStyle(p) {
       const img = safeUrl(p?.cover_url);
@@ -6295,7 +6476,11 @@
       setText('upStatFriendsLbl', friendCount === 1 ? 'friend' : 'friends');
       setText('upStatPhotos', photoCount);
       setText('upStatVideos', videoCount);
-      document.getElementById('upCover').style.backgroundImage = getUserCoverStyle(p);
+      const upCovEl = document.getElementById('upCover');
+      if (upCovEl) {
+        upCovEl.style.backgroundImage = getUserCoverStyle(p);
+        upCovEl.style.backgroundPosition = `center ${getUserCoverPos(p)}`;
+      }
       document.getElementById('upAvatar').innerHTML = safeUrl(p.avatar_url) ? `<img src="${escapeHtml(safeUrl(p.avatar_url))}" alt="${escapeHtml(p.full_name)}" />` : getInitials(p.full_name);
 
       const hasCustomCover = Boolean(safeUrl(p.cover_url));
@@ -6598,7 +6783,10 @@
       if (pi) pi.placeholder = `What's on your mind, ${(currentUser.name || 'there').split(' ')[0]}?`;
       const hasCov = Boolean(safeUrl(currentUser.cover_url));
       const coverBox = document.getElementById('profileCoverBox');
-      if (coverBox) coverBox.style.backgroundImage = getUserCoverStyle(currentUser);
+      if (coverBox) {
+        coverBox.style.backgroundImage = getUserCoverStyle(currentUser);
+        coverBox.style.backgroundPosition = `center ${getUserCoverPos(currentUser)}`;
+      }
       const rmCov = document.getElementById('removeCoverBtn');
       if (rmCov) rmCov.style.display = hasCov ? 'inline-flex' : 'none';
       const rmCovQ = document.getElementById('removeCoverQuickBtn');
@@ -6623,16 +6811,148 @@
       renderStoriesRow();
       renderPosts();
       renderInboxList();
+      if (document.getElementById('profileMediaModal')?.classList.contains('open')) renderMediaStudio();
       if (document.getElementById('userProfileModal')?.classList.contains('open') && activeProfileUserId === currentUser.id) openUserProfile(currentUser.id);
+    }
+    let activeMediaStudioTab = 'avatar';
+    function openProfileMediaModal(tab = 'avatar') {
+      if (!currentUser?.id) return showToast('Please sign in first.', true);
+      activeMediaStudioTab = tab === 'cover' ? 'cover' : 'avatar';
+      switchMediaStudioTab(activeMediaStudioTab);
+      renderMediaStudio();
+      openModal('profileMediaModal');
+    }
+    function switchMediaStudioTab(tab) {
+      activeMediaStudioTab = tab === 'cover' ? 'cover' : 'avatar';
+      document.getElementById('mediaTabAvatar')?.classList.toggle('active', activeMediaStudioTab === 'avatar');
+      document.getElementById('mediaTabCover')?.classList.toggle('active', activeMediaStudioTab === 'cover');
+      const pAv = document.getElementById('mediaPaneAvatar');
+      const pCov = document.getElementById('mediaPaneCover');
+      if (pAv) pAv.style.display = activeMediaStudioTab === 'avatar' ? 'flex' : 'none';
+      if (pCov) pCov.style.display = activeMediaStudioTab === 'cover' ? 'flex' : 'none';
+      renderMediaStudio();
+    }
+    function renderMediaStudio() {
+      if (!currentUser) return;
+      const avUrl = safeUrl(currentUser.avatar_url);
+      const covUrl = safeUrl(currentUser.cover_url);
+      const covPos = getUserCoverPos(currentUser);
+      const avPrev = document.getElementById('mediaStudioAvatarPreview');
+      if (avPrev) avPrev.innerHTML = avUrl ? `<img src="${escapeHtml(avUrl)}" alt="${escapeHtml(currentUser.name || 'Profile')}" />` : escapeHtml(getInitials(currentUser.name));
+      const avStatus = document.getElementById('mediaStudioAvatarStatus');
+      if (avStatus) avStatus.textContent = avUrl ? 'Profile photo active — shown on profile, posts, stories & chat.' : 'Using initials badge — upload a photo, take a selfie, or choose below.';
+      const rmAvBtn = document.getElementById('mediaStudioRmAvatar');
+      if (rmAvBtn) rmAvBtn.style.display = avUrl ? 'inline-flex' : 'none';
+
+      const covPrev = document.getElementById('mediaStudioCoverPreview');
+      if (covPrev) {
+        covPrev.style.backgroundImage = getUserCoverStyle(currentUser);
+        covPrev.style.backgroundPosition = `center ${covPos}`;
+      }
+      const rmCovBtn = document.getElementById('mediaStudioRmCover');
+      if (rmCovBtn) rmCovBtn.style.display = covUrl ? 'inline-flex' : 'none';
+      document.querySelectorAll('#coverPosRow button').forEach(b => b.classList.toggle('active', b.dataset.cpos === covPos));
+
+      const avGrid = document.getElementById('mediaPresetAvatarsGrid');
+      if (avGrid) {
+        const items = AVATAR_PRESET_META.map(item =>
+          `<button type="button" class="media-preset-avatar ${avUrl === item.url ? 'active' : ''}" onclick="applyPresetProfileMedia('avatar', '${escapeHtml(item.url)}')" title="${escapeHtml(item.label)}" aria-label="${escapeHtml(item.label)}"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.label)}" /></button>`
+        );
+        items.push(`<button type="button" class="media-preset-avatar ${!avUrl ? 'active' : ''}" onclick="removeProfileMedia('avatar')" title="Use Initials" aria-label="Use Initials">${escapeHtml(getInitials(currentUser.name))}</button>`);
+        avGrid.innerHTML = items.join('');
+      }
+      const covGrid = document.getElementById('mediaPresetCoversGrid');
+      if (covGrid) {
+        covGrid.innerHTML = COVER_PRESET_META.map((item, idx) =>
+          `<button type="button" class="media-preset-cover ${covUrl === item.url || (!covUrl && currentUser.coverTheme === idx) ? 'active' : ''}" style="background-image:url('${escapeHtml(item.url)}');" onclick="applyPresetProfileMedia('cover', '${escapeHtml(item.url)}', ${idx})" aria-label="${escapeHtml(item.label)}"><span>${escapeHtml(item.label)}</span></button>`
+        ).join('');
+      }
+    }
+    async function syncUserAuthMediaMeta(patch) {
+      if (isDemoMode || !sb?.auth?.updateUser) return;
+      const safePatch = {};
+      Object.entries(patch).forEach(([k, v]) => {
+        if (v === null || (typeof v === 'string' && v.length < 500 && !v.startsWith('data:'))) safePatch[k] = v;
+      });
+      if (!Object.keys(safePatch).length) return;
+      try { await sb.auth.updateUser({ data: safePatch }); } catch (_) {}
+    }
+    function copyProfileSqlHelper() {
+      const sql = 'ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url text, ADD COLUMN IF NOT EXISTS cover_url text;';
+      try { navigator.clipboard?.writeText(sql); } catch (_) {}
+      showToast('SQL copied — run it in your Supabase SQL Editor.');
+    }
+    async function persistProfileMediaValue(type, url, extraPatch = {}) {
+      const key = type === 'avatar' ? 'avatar_url' : 'cover_url';
+      let needSqlHint = false;
+      if (!isDemoMode && sb) {
+        try {
+          const { error } = await sb.from('profiles').update({ [key]: url }).eq('id', currentUser.id);
+          if (error) {
+            needSqlHint = /column|schema cache|does not exist/i.test(error.message || '');
+            if (!needSqlHint) showToast('Saved locally (Supabase: ' + error.message + ')', true);
+          }
+        } catch (_) {
+          showToast('Saved locally (Supabase unavailable).', true);
+        }
+        await syncUserAuthMediaMeta({ [key]: url, ...extraPatch });
+      }
+      const sqlEl = document.getElementById('mediaSqlNote');
+      if (sqlEl && needSqlHint) sqlEl.classList.add('show');
+      currentUser[key] = url;
+      Object.assign(currentUser, extraPatch);
+      saveProfileExtra(currentUser.id, { [key]: url, ...extraPatch });
+      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
+      if (selfProf) { selfProf[key] = url; Object.assign(selfProf, extraPatch); }
+      else liveProfiles.unshift({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0 });
+      if (type === 'avatar') {
+        storiesData.forEach(s => { if (s.author_id === currentUser.id) s.avatar_url = url; });
+        saveStoriesLocal();
+      }
+      if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
+      refreshAllUserMediaUi();
+    }
+    async function applyPresetProfileMedia(type, url, themeIdx) {
+      if (!currentUser?.id) return;
+      const extra = type === 'cover' && Number.isInteger(themeIdx) ? { coverTheme: themeIdx } : {};
+      await persistProfileMediaValue(type, url, extra);
+      if (type === 'cover' && Number.isInteger(themeIdx)) {
+        document.querySelectorAll('#profileCoverSwatches .cover-swatch').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.pcover) === themeIdx);
+        });
+      }
+      showToast(`${type === 'avatar' ? 'Profile picture' : 'Cover photo'} updated.`);
+    }
+    async function applyProfileMediaUrl(type) {
+      const input = document.getElementById(type === 'avatar' ? 'mediaAvatarUrlInput' : 'mediaCoverUrlInput');
+      const raw = (input?.value || '').trim();
+      const valid = safeUrl(raw);
+      if (!valid || !/^https?:\/\//i.test(valid)) return showToast('Enter a valid https:// image URL.', true);
+      await persistProfileMediaValue(type, valid);
+      if (input) input.value = '';
+      showToast(`${type === 'avatar' ? 'Profile picture' : 'Cover photo'} updated from URL.`);
+    }
+    async function setCoverPosition(pos) {
+      if (!currentUser?.id) return;
+      const clean = pos === 'top' || pos === 'bottom' ? pos : 'center';
+      currentUser.cover_pos = clean;
+      saveProfileExtra(currentUser.id, { cover_pos: clean });
+      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
+      if (selfProf) selfProf.cover_pos = clean;
+      if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
+      await syncUserAuthMediaMeta({ cover_pos: clean });
+      refreshAllUserMediaUi();
     }
     function applyProfileCoverPreset(idx) {
       if (!currentUser) return;
+      const photoUrl = idx < COVER_PRESET_META.length ? COVER_PRESET_META[idx].url : null;
       currentUser.coverTheme = idx;
-      currentUser.cover_url = null;
-      saveProfileExtra(currentUser.id, { coverTheme: idx, cover_url: null });
+      currentUser.cover_url = photoUrl;
+      saveProfileExtra(currentUser.id, { coverTheme: idx, cover_url: photoUrl });
       const selfProf = liveProfiles.find(x => x.id === currentUser.id);
-      if (selfProf) { selfProf.coverTheme = idx; selfProf.cover_url = null; }
+      if (selfProf) { selfProf.coverTheme = idx; selfProf.cover_url = photoUrl; }
       if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
+      else syncUserAuthMediaMeta({ cover_url: photoUrl });
       document.querySelectorAll('#profileCoverSwatches .cover-swatch').forEach(b => {
         b.classList.toggle('active', Number(b.dataset.pcover) === idx);
       });
@@ -6654,48 +6974,15 @@
     async function uploadProfileMedia(e, type) {
       const file = e.target.files?.[0]; if (!file) return;
       if (!currentUser?.id) return showToast('Please sign in first.', true);
-      const key = type === 'avatar' ? 'avatar_url' : 'cover_url';
       const url = await persistImageForEntity(file, `profile-${type}`, type === 'avatar' ? 320 : 1080, type === 'avatar' ? 0.84 : 0.78);
       if (!url) return showToast('Could not read image.', true);
-      if (!isDemoMode && sb) {
-        try {
-          const { error } = await sb.from('profiles').update({ [key]: url }).eq('id', currentUser.id);
-          if (error) showToast('Saved locally (Supabase: ' + error.message + ')', true);
-        } catch (err) {
-          showToast('Saved locally (Supabase unavailable).', true);
-        }
-      }
-      currentUser[key] = url;
-      saveProfileExtra(currentUser.id, { [key]: url });
-      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
-      if (selfProf) selfProf[key] = url;
-      else liveProfiles.unshift({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, coverTheme: currentUser.coverTheme || 0 });
-      if (type === 'avatar') {
-        storiesData.forEach(s => { if (s.author_id === currentUser.id) s.avatar_url = url; });
-        saveStoriesLocal();
-      }
-      if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
+      await persistProfileMediaValue(type, url);
       e.target.value = '';
-      refreshAllUserMediaUi();
       showToast(`Profile ${type === 'avatar' ? 'picture' : 'cover photo'} updated.`);
     }
     async function removeProfileMedia(type) {
       if (!currentUser?.id) return;
-      const key = type === 'avatar' ? 'avatar_url' : 'cover_url';
-      const nextVal = null;
-      if (!isDemoMode && sb) {
-        try { await sb.from('profiles').update({ [key]: null }).eq('id', currentUser.id); } catch (_) {}
-      }
-      currentUser[key] = nextVal;
-      saveProfileExtra(currentUser.id, { [key]: nextVal });
-      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
-      if (selfProf) selfProf[key] = nextVal;
-      if (type === 'avatar') {
-        storiesData.forEach(s => { if (s.author_id === currentUser.id) s.avatar_url = null; });
-        saveStoriesLocal();
-      }
-      if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
-      refreshAllUserMediaUi();
+      await persistProfileMediaValue(type, null);
       showToast(`${type === 'avatar' ? 'Profile picture' : 'Cover photo'} removed.`);
     }
     function previewProfileMedia(type) {
