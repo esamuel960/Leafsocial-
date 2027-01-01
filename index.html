@@ -2226,7 +2226,9 @@
       .fb-composer-card, .fb-post, .card { border-radius: 0; border-left: none; border-right: none; }
       .post-act-btn span { display: inline; font-size: 12px; }
       .post-actions.fb-actions .post-act-btn { gap: 4px; padding: 0 4px; }
-      .bottom-nav { background: var(--surface); backdrop-filter: none; }
+      .bottom-nav { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+      .topbar, .modal-backdrop, .chat-scrim, .story-ttl-pill, .story-vid-pill, .story-btn, .story-action-pill, .cover-photo-btn, .fb-pill { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      .story-media-bg { filter: blur(12px) brightness(0.45); }
       .bottom-nav button { border: none; outline: none; position: relative; }
       .bottom-nav button.active { color: var(--green-900); }
       [data-theme="dark"] .bottom-nav button.active { color: var(--accent-text); }
@@ -2670,9 +2672,10 @@
               </div>
             </div>
 
-            <input type="file" id="composerPhotoInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden onchange="handleComposerFile(event, 'photo')" />
-            <input type="file" id="composerVideoInput" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.3gp,.3g2,.mpeg,.mpg,.mpe,.ogv,.ts,.mts,.m2ts,.vob,.asf,.divx,.rmvb,.rm,.qt,.mxf" hidden onchange="handleComposerFile(event, 'video')" />
-            <input type="file" id="composerMusicInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.aifc,.alac,.amr,.awb,.mid,.midi,.kar,.caf,.ra,.ram,.ac3,.dts,.mp2,.mp1,.mka,.wv,.ape,.tak,.tta,.spx,.3ga,.weba" hidden onchange="handleComposerFile(event, 'music')" />
+            <input type="file" id="composerPhotoInput" accept="image/*" hidden onchange="handleComposerFile(event, 'photo')" />
+            <input type="file" id="composerVideoInput" accept="video/*" hidden onchange="handleComposerFile(event, 'video')" />
+            <input type="file" id="composerMusicInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.wma,.amr,.mid,.midi,.aiff" hidden onchange="handleComposerFile(event, 'music')" />
+            <input type="file" id="composerAnyFileInput" accept="*/*" hidden onchange="handleComposerFile(event, 'auto')" />
 
             <div class="composer-preview" id="composerPreview">
               <div class="composer-preview-bar">
@@ -2716,6 +2719,7 @@
                 </button>
               </div>
               <div class="composer-submit-group">
+                <button type="button" class="btn btn-ghost btn-xs" id="composerAnyFileBtn" style="padding:0 7px; font-size:11.5px; color:var(--text-muted);" onclick="document.getElementById('composerAnyFileInput').click()" title="Attach any file format (HEIC, RAW, PSD, MKV, AVI, FLAC, WMA, MIDI, etc.)">Any file</button>
                 <span class="char-count" id="composerCharCount">0/2000</span>
                 <select class="audience-select" id="composerAudience" aria-label="Post visibility">
                   <option value="public">Public</option>
@@ -2893,7 +2897,7 @@
                 <button type="button" class="btn btn-soft btn-xs" onclick="unblockUser(activeInboxPeer.id)">Unblock</button>
               </div>
               <div class="inbox-composer" id="inboxComposerWrap">
-                <input type="file" id="inboxCamInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" capture="environment" hidden onchange="handleInboxFile(event)" />
+                <input type="file" id="inboxCamInput" accept="image/*" capture="environment" hidden onchange="handleInboxFile(event)" />
                 <input type="file" id="inboxAttachInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg,video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.3gp,.3g2,.mpeg,.mpg,.mpe,.ogv,.ts,.mts,.m2ts,.vob,.asf,.divx,.rmvb,.rm,.qt,.mxf,audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.aifc,.alac,.amr,.awb,.mid,.midi,.kar,.caf,.ra,.ram,.ac3,.dts,.mp2,.mp1,.mka,.wv,.ape,.tak,.tta,.spx,.3ga,.weba,.pdf,.doc,.docx,.txt,.csv,.zip,.rar,.7z,.ppt,.pptx,.xls,.xlsx,.json" hidden onchange="handleInboxFile(event)" />
                 <div class="chat-draft" id="inboxDraftBar" style="border-top:none;">
                   <span id="inboxDraftLabel"></span>
@@ -3650,7 +3654,7 @@
       <button type="button" class="btn btn-soft btn-xs" onclick="unblockUser(activeChatPeer.id)">Unblock</button>
     </div>
     <div id="chatComposerWrap">
-      <input type="file" id="chatCamInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" capture="environment" hidden onchange="handleChatFile(event)" />
+      <input type="file" id="chatCamInput" accept="image/*" capture="environment" hidden onchange="handleChatFile(event)" />
       <input type="file" id="chatAttachInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg,video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.3gp,.3g2,.mpeg,.mpg,.mpe,.ogv,.ts,.mts,.m2ts,.vob,.asf,.divx,.rmvb,.rm,.qt,.mxf,audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.aifc,.alac,.amr,.awb,.mid,.midi,.kar,.caf,.ra,.ram,.ac3,.dts,.mp2,.mp1,.mka,.wv,.ape,.tak,.tta,.spx,.3ga,.weba,.pdf,.doc,.docx,.txt,.csv,.zip,.rar,.7z,.ppt,.pptx,.xls,.xlsx,.json" hidden onchange="handleChatFile(event)" />
       <div class="chat-draft" id="chatDraftBar">
         <span id="chatDraftLabel"></span>
@@ -3786,7 +3790,7 @@
       <form onsubmit="submitNewStory(event)" style="display:flex; flex-direction:column; gap:10px;">
         <div class="field"><label for="newStoryHeading">Headline</label><input class="input" id="newStoryHeading" placeholder="Share a highlight..." required /></div>
         <div class="field"><label for="newStoryCaption">Caption</label><input class="input" id="newStoryCaption" placeholder="Short note..." /></div>
-        <div class="field"><label for="newStoryFile">Photo, Video, or Music / Audio (optional)</label><input class="input" style="padding:8px;" type="file" id="newStoryFile" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg,video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.3gp,.3g2,.mpeg,.mpg,.mpe,.ogv,.ts,.mts,.m2ts,.vob,.asf,.divx,.rmvb,.rm,.qt,.mxf,audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.aifc,.alac,.amr,.awb,.mid,.midi,.kar,.caf,.ra,.ram,.ac3,.dts,.mp2,.mp1,.mka,.wv,.ape,.tak,.tta,.spx,.3ga,.weba" /></div>
+        <div class="field"><label for="newStoryFile">Photo, Video, or Music / Audio (optional)</label><input class="input" style="padding:8px;" type="file" id="newStoryFile" accept="image/*,video/*,audio/*" /></div>
         <button type="submit" class="btn btn-primary btn-block">Share Story</button>
       </form>
     </div>
@@ -3817,20 +3821,20 @@
         </div>
         <div class="field"><label for="groupDescInput">Description</label><textarea class="textarea" id="groupDescInput" rows="3" placeholder="What is this group about?" maxlength="280" required></textarea></div>
         <div class="form-grid">
-          <div class="field"><label for="groupAvatarFile">Profile Picture <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" style="padding:7px; height:auto;" type="file" id="groupAvatarFile" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" /></div>
-          <div class="field"><label for="groupCoverFile">Cover Photo <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" style="padding:7px; height:auto;" type="file" id="groupCoverFile" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" /></div>
+          <div class="field"><label for="groupAvatarFile">Profile Picture <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" style="padding:7px; height:auto;" type="file" id="groupAvatarFile" accept="image/*" /></div>
+          <div class="field"><label for="groupCoverFile">Cover Photo <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" style="padding:7px; height:auto;" type="file" id="groupCoverFile" accept="image/*" /></div>
         </div>
         <div class="field"><label for="groupRuleInput">First Guideline <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" id="groupRuleInput" placeholder="e.g. Share real schematics and keep feedback constructive." maxlength="140" /></div>
         <button type="submit" class="btn btn-primary btn-block">Create Group</button>
       </form>
     </div>
   </div>
-  <input type="file" id="groupAvatarEditInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden onchange="uploadGroupMedia(event, 'avatar')" />
-  <input type="file" id="groupCoverEditInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden onchange="uploadGroupMedia(event, 'cover')" />
-  <input type="file" id="commAvatarEditInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden onchange="uploadCommunityMedia(event, 'avatar')" />
-  <input type="file" id="commCoverEditInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden onchange="uploadCommunityMedia(event, 'cover')" />
-  <input type="file" id="spaceAvatarEditInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden onchange="uploadSpaceMedia(event, 'avatar')" />
-  <input type="file" id="spaceCoverEditInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden onchange="uploadSpaceMedia(event, 'cover')" />
+  <input type="file" id="groupAvatarEditInput" accept="image/*" hidden onchange="uploadGroupMedia(event, 'avatar')" />
+  <input type="file" id="groupCoverEditInput" accept="image/*" hidden onchange="uploadGroupMedia(event, 'cover')" />
+  <input type="file" id="commAvatarEditInput" accept="image/*" hidden onchange="uploadCommunityMedia(event, 'avatar')" />
+  <input type="file" id="commCoverEditInput" accept="image/*" hidden onchange="uploadCommunityMedia(event, 'cover')" />
+  <input type="file" id="spaceAvatarEditInput" accept="image/*" hidden onchange="uploadSpaceMedia(event, 'avatar')" />
+  <input type="file" id="spaceCoverEditInput" accept="image/*" hidden onchange="uploadSpaceMedia(event, 'cover')" />
 
   <div class="modal-backdrop" id="biIssueModal" onclick="if(event.target.id==='biIssueModal') closeModal('biIssueModal')">
     <div class="modal" role="dialog" aria-modal="true">
@@ -4118,10 +4122,10 @@
   </div>
 
   <!-- Global profile media pickers kept outside display:none views for mobile WebView/Safari reliability -->
-  <input type="file" id="coverFileInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'cover')" />
-  <input type="file" id="avatarFileInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'avatar')" />
-  <input type="file" id="coverCameraInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" capture="environment" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'cover')" />
-  <input type="file" id="avatarCameraInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" capture="user" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'avatar')" />
+  <input type="file" id="coverFileInput" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'cover')" />
+  <input type="file" id="avatarFileInput" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'avatar')" />
+  <input type="file" id="coverCameraInput" accept="image/*" capture="environment" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'cover')" />
+  <input type="file" id="avatarCameraInput" accept="image/*" capture="user" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="uploadProfileMedia(event, 'avatar')" />
 
   <!-- Photo Lightbox -->
   <div class="lightbox" id="lightbox" onclick="if(event.target.id==='lightbox') closeLightbox()">
@@ -4374,54 +4378,101 @@
       el.style.height = Math.min(el.scrollHeight, 220) + 'px';
     }
 
-    function fileToPersistedImage(file, maxW = 960, quality = 0.8) {
-      if (!file) return Promise.resolve(null);
+    function canSafelyCanvasCompressImage(file) {
+      if (!file) return false;
+      const mime = String(file.type || '').toLowerCase();
+      const name = String(file.name || '').toLowerCase();
+      if (mime === 'image/svg+xml' || mime === 'image/gif') return false;
+      if (/\.(svg|gif|heic|heif|tif|tiff|psd|raw|dng|cr2|nef|arw|orf|rw2)$/i.test(name)) return false;
+      return mime.startsWith('image/') || /\.(jpg|jpeg|jfif|png|webp|bmp|avif)$/i.test(name);
+    }
+
+    async function decodeResizedCanvas(file, maxW = 960) {
+      if (typeof document === 'undefined') return null;
+      // Prefer subsampled hardware decode (uses ~5-10x less RAM than FileReader + full-res Image on Android)
+      if (typeof createImageBitmap === 'function') {
+        try {
+          const probe = await createImageBitmap(file);
+          const natW = probe.width || 0, natH = probe.height || 0;
+          if (natW <= 0 || natH <= 0) { probe.close?.(); return null; }
+          const scale = natW > maxW ? (maxW / natW) : 1;
+          const tw = Math.max(1, Math.round(natW * scale));
+          const th = Math.max(1, Math.round(natH * scale));
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { probe.close?.(); return null; }
+          canvas.width = tw; canvas.height = th;
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th);
+          ctx.drawImage(probe, 0, 0, tw, th);
+          probe.close?.();
+          return { canvas, scaled: scale < 1 };
+        } catch (_) {}
+      }
+      if (typeof URL === 'undefined' || !URL.createObjectURL || typeof Image === 'undefined') return null;
+      const objUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = objUrl;
+        });
+        const natW = img.naturalWidth || img.width || 0;
+        const natH = img.naturalHeight || img.height || 0;
+        if (natW <= 0 || natH <= 0) return null;
+        const scale = natW > maxW ? (maxW / natW) : 1;
+        const tw = Math.max(1, Math.round(natW * scale));
+        const th = Math.max(1, Math.round(natH * scale));
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        canvas.width = tw; canvas.height = th;
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        img.src = '';
+        return { canvas, scaled: scale < 1 };
+      } catch (_) {
+        return null;
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
+    }
+
+    async function optimizeImageForUpload(file, maxW = 1280, quality = 0.82) {
+      if (!file || !canSafelyCanvasCompressImage(file)) return file;
+      // Skip already-tiny photos
+      if ((file.size || 0) > 0 && file.size <= 380 * 1024) return file;
+      try {
+        const res = await decodeResizedCanvas(file, maxW);
+        if (!res?.canvas) return file;
+        const blob = await new Promise(resolve => res.canvas.toBlob(resolve, 'image/jpeg', quality));
+        res.canvas.width = 0; res.canvas.height = 0;
+        if (!blob || blob.size >= file.size) return file;
+        const baseName = String(file.name || 'photo').replace(/\.[a-z0-9]{1,6}$/i, '');
+        return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+      } catch (_) {
+        return file;
+      }
+    }
+
+    async function fileToPersistedImage(file, maxW = 960, quality = 0.8) {
+      if (!file) return null;
+      if (canSafelyCanvasCompressImage(file)) {
+        try {
+          const res = await decodeResizedCanvas(file, maxW);
+          if (res?.canvas) {
+            const out = res.canvas.toDataURL('image/jpeg', quality);
+            res.canvas.width = 0; res.canvas.height = 0;
+            if (out && out.startsWith('data:image/')) return out;
+          }
+        } catch (_) {}
+      }
       return new Promise(resolve => {
         if (typeof FileReader === 'undefined') return resolve(null);
         const reader = new FileReader();
         reader.onerror = () => resolve(null);
-        reader.onload = () => {
-          const dataUrl = typeof reader.result === 'string' ? reader.result : null;
-          if (!dataUrl) return resolve(null);
-          const mime = String(file.type || '').toLowerCase();
-          if (mime === 'image/svg+xml' || mime === 'image/gif' || /\.(svg|gif|heic|heif|tif|tiff|psd|raw|dng|cr2|nef|arw|orf|rw2)$/i.test(file?.name || '') || typeof Image === 'undefined' || typeof document === 'undefined') {
-            return resolve(dataUrl);
-          }
-          try {
-            const img = new Image();
-            img.onerror = () => resolve(dataUrl);
-            img.onload = () => {
-              try {
-                const natW = img.naturalWidth || img.width || 0;
-                const natH = img.naturalHeight || img.height || 0;
-                if (natW <= 0 || natH <= 0) return resolve(dataUrl);
-                const scale = natW > maxW ? (maxW / natW) : 1;
-                const targetW = Math.max(1, Math.round(natW * scale));
-                const targetH = Math.max(1, Math.round(natH * scale));
-                const canvas = document.createElement('canvas');
-                const ctx = canvas?.getContext?.('2d');
-                if (!ctx) return resolve(dataUrl);
-                canvas.width = targetW;
-                canvas.height = targetH;
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, targetW, targetH);
-                ctx.drawImage(img, 0, 0, targetW, targetH);
-                const out = canvas.toDataURL('image/jpeg', quality);
-                resolve(out && out.length < dataUrl.length ? out : (scale < 1 ? out : dataUrl));
-              } catch (_) {
-                resolve(dataUrl);
-              }
-            };
-            img.src = dataUrl;
-          } catch (_) {
-            resolve(dataUrl);
-          }
-        };
-        try {
-          reader.readAsDataURL(file);
-        } catch (_) {
-          resolve(null);
-        }
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+        try { reader.readAsDataURL(file); } catch (_) { resolve(null); }
       });
     }
 
@@ -5699,9 +5750,10 @@
       try {
         if (draftMedia?.file && !isDemoMode && sb) {
           if (navigator.onLine === false) throw new Error('You appear to be offline.');
-          const ext = (draftMedia.name.split('.').pop() || 'bin').toLowerCase();
+          const uploadFile = draftMedia.type === 'photo' ? await optimizeImageForUpload(draftMedia.file, 1280, 0.82) : draftMedia.file;
+          const ext = ((uploadFile?.name || draftMedia.name).split('.').pop() || 'bin').toLowerCase();
           const path = `${currentUser.id}/post-${Date.now()}.${ext}`;
-          const upErr = await uploadMediaWithRetry('leafsocial-media', path, draftMedia.file, buildStorageOpts(draftMedia.file));
+          const upErr = await uploadMediaWithRetry('leafsocial-media', path, uploadFile, buildStorageOpts(uploadFile));
           if (upErr) throw upErr;
           mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
         } else if (draftMedia?.file && isDemoMode) {
@@ -5949,7 +6001,7 @@
         const extBadge = (getFileExt(p.media_name, mUrl) || '').toUpperCase();
         const mUrlEsc = escapeHtml(mUrl);
         if (kind === 'photo') {
-          mediaHtml = `<div class="post-media fb-bleed"><img src="${mUrlEsc}" alt="${safeN}" loading="lazy" onclick="openLightbox('${mUrlEsc}')" data-fb-kind="photo" onerror="handleMediaLoadFallback(this)" /></div>`;
+          mediaHtml = `<div class="post-media fb-bleed"><img src="${mUrlEsc}" alt="${safeN}" loading="lazy" decoding="async" onclick="openLightbox('${mUrlEsc}')" data-fb-kind="photo" onerror="handleMediaLoadFallback(this)" /></div>`;
         } else if (kind === 'video') {
           mediaHtml = `<div class="post-media fb-bleed"><video src="${mUrlEsc}" controls playsinline preload="metadata" data-fb-name="${safeN}" data-fb-kind="video" onerror="handleMediaLoadFallback(this)"></video></div>`;
         } else if (kind === 'music' || kind === 'voice') {
@@ -6399,11 +6451,11 @@
       };
       const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
       liveProfiles = (profiles || []).map(mergeExtra);
-      writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120));
+      writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120).map(x => ({ ...x, avatar_url: (x.avatar_url && x.avatar_url.length > 2048 && x.avatar_url.startsWith('data:')) ? null : x.avatar_url, cover_url: (x.cover_url && x.cover_url.length > 2048 && x.cover_url.startsWith('data:')) ? null : x.cover_url })));
       if (currentUser?.id && !liveProfiles.some(x => x.id === currentUser.id)) {
         liveProfiles.unshift(mergeExtra({ id: currentUser.id, full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, email: currentUser.email || '', phone: currentUser.phone || '', notify_channel: currentUser.notify_channel || 'both', avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, cover_pos: currentUser.cover_pos || 'center', coverTheme: currentUser.coverTheme || 0 }));
       }
-      writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120));
+      writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120).map(x => ({ ...x, avatar_url: (x.avatar_url && x.avatar_url.length > 2048 && x.avatar_url.startsWith('data:')) ? null : x.avatar_url, cover_url: (x.cover_url && x.cover_url.length > 2048 && x.cover_url.startsWith('data:')) ? null : x.cover_url })));
       lastSeenMap = {};
       liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
       const pMap = Object.fromEntries(liveProfiles.map(p => [p.id, p]));
@@ -6452,7 +6504,7 @@
         const av = safeUrl(s.avatar_url) ? `<img src="${escapeHtml(safeUrl(s.avatar_url))}" alt="${escapeHtml(s.author)}" />` : getInitials(s.author);
         const bgGrad = escapeHtml(s.bg || 'linear-gradient(155deg, #0c4124, #259659)');
         return `<div class="story-tile ${hasImgBg ? 'has-media' : ''}" role="button" tabindex="0" style="background:${bgGrad};" onclick="openStory(${idx})" onkeydown="if(event.key==='Enter') openStory(${idx})">
-          ${hasImgBg ? `<img class="story-card-bg" src="${escapeHtml(mUrl)}" alt="" />` : ''}
+          ${hasImgBg ? `<img class="story-card-bg" src="${escapeHtml(mUrl)}" alt="" loading="lazy" decoding="async" />` : ''}
           <div class="story-top-meta">
             <div class="story-avatar-ring ${viewedStoryIds.has(s.id) ? 'viewed' : ''}"><div class="avatar sm">${av}</div></div>
             <span class="${isVid || isAud ? 'story-vid-pill' : 'story-ttl-pill'}">${pillText}</span>
@@ -6478,8 +6530,9 @@
         if (isDemoMode || !sb) {
           mediaUrl = mediaType === 'image' ? await fileToPersistedImage(file, 960, 0.8) : URL.createObjectURL(file);
         } else {
-          const path = `${currentUser.id}/story-${Date.now()}.${(getFileExt(file.name) || (mediaType === 'video' ? 'mp4' : (mediaType === 'music' ? 'mp3' : 'jpg')))}`;
-          const upErr = await uploadMediaWithRetry('leafsocial-media', path, file, buildStorageOpts(file));
+          const uploadFile = mediaType === 'image' ? await optimizeImageForUpload(file, 1280, 0.82) : file;
+          const path = `${currentUser.id}/story-${Date.now()}.${(getFileExt(uploadFile?.name, file.name) || (mediaType === 'video' ? 'mp4' : (mediaType === 'music' ? 'mp3' : 'jpg')))}`;
+          const upErr = await uploadMediaWithRetry('leafsocial-media', path, uploadFile, buildStorageOpts(uploadFile));
           if (upErr) return showToast(upErr.message, true);
           mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
         }
@@ -7123,7 +7176,7 @@
       return { ...base, ...extras, id: targetId, full_name: base.full_name || 'Member', isSelf };
     }
     function openProfileStudio(targetId = null, tab = 'avatar') {
-      try { if (Array.isArray(liveProfiles) && liveProfiles.length) writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120)); } catch (_) {}
+      try { if (Array.isArray(liveProfiles) && liveProfiles.length) writeJson(userKey('leafsocial-profiles-cache'), liveProfiles.slice(0, 120).map(x => ({ ...x, avatar_url: (x.avatar_url && x.avatar_url.length > 2048 && x.avatar_url.startsWith('data:')) ? null : x.avatar_url, cover_url: (x.cover_url && x.cover_url.length > 2048 && x.cover_url.startsWith('data:')) ? null : x.cover_url }))); } catch (_) {}
       const tid = targetId || currentUser?.id || '';
       const q = new URLSearchParams();
       if (tid) q.set('target', tid);
@@ -8456,7 +8509,8 @@
     async function persistImageForEntity(file, prefix, maxW, quality) {
       if (isDemoMode || !sb) return await fileToPersistedImage(file, maxW, quality);
       const path = `${currentUser.id}/${prefix}-${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
-      const upErr = await uploadMediaWithRetry('leafsocial-media', path, file, buildStorageOpts(file, { upsert: true }));
+      const uploadFile = await optimizeImageForUpload(file, maxW || 1080, quality || 0.82);
+      const upErr = await uploadMediaWithRetry('leafsocial-media', path, uploadFile, buildStorageOpts(uploadFile, { upsert: true }));
       if (upErr) { showToast('Upload failed (saved locally): ' + upErr.message, true); return await fileToPersistedImage(file, maxW, quality); }
       return sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
     }

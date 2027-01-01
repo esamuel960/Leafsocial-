@@ -543,8 +543,9 @@
             <button type="button" class="btn btn-soft btn-xs" onclick="resetTransform('avatar')">Reset Framing</button>
           </div>
 
-          <input type="file" id="avatarFileInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden />
-          <input type="file" id="avatarCameraInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" capture="user" hidden />
+          <input type="file" id="avatarFileInput" accept="image/*" hidden />
+          <input type="file" id="avatarCameraInput" accept="image/*" capture="user" hidden />
+          <input type="file" id="avatarAnyInput" accept="*/*" hidden />
 
           <div class="source-row">
             <div class="drop-zone" id="avatarDropZone" onclick="document.getElementById('avatarFileInput').click()">
@@ -561,6 +562,7 @@
           <div class="url-row">
             <input class="input" type="url" id="avatarUrlInput" placeholder="Or paste an image URL (https://example.com/photo.jpg)" />
             <button type="button" class="btn btn-outline btn-sm" onclick="loadImageFromUrl('avatar')">Load URL</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('avatarAnyInput').click()" title="Pick any exotic image format (HEIC, RAW, PSD, TIFF)">Any File</button>
           </div>
 
           <div class="stage-wrap">
@@ -640,8 +642,9 @@
             </div>
           </div>
 
-          <input type="file" id="coverFileInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" hidden />
-          <input type="file" id="coverCameraInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif,.jfif,.jxl,.bmp,.tif,.tiff,.svg,.ico,.psd,.raw,.dng,.cr2,.nef,.arw,.orf,.rw2,.pjp,.pjpeg" capture="environment" hidden />
+          <input type="file" id="coverFileInput" accept="image/*" hidden />
+          <input type="file" id="coverCameraInput" accept="image/*" capture="environment" hidden />
+          <input type="file" id="coverAnyInput" accept="*/*" hidden />
 
           <div class="source-row">
             <div class="drop-zone" id="coverDropZone" onclick="document.getElementById('coverFileInput').click()">
@@ -658,6 +661,7 @@
           <div class="url-row">
             <input class="input" type="url" id="coverUrlInput" placeholder="Or paste a cover image URL (https://example.com/cover.jpg)" />
             <button type="button" class="btn btn-outline btn-sm" onclick="loadImageFromUrl('cover')">Load URL</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('coverAnyInput').click()" title="Pick any exotic image format (HEIC, RAW, PSD, TIFF)">Any File</button>
           </div>
 
           <div class="stage-wrap">
@@ -1177,16 +1181,67 @@
       showToast('Custom gradient applied to canvas');
     }
 
-    function handleFileUpload(kind, file) {
+    async function decodeLowMemSource(file, maxSide = 1400) {
+      // Avoid FileReader base64 + full 48MP bitmap RAM spike on Android Chrome
+      if (typeof createImageBitmap === 'function') {
+        try {
+          const bmp = await createImageBitmap(file);
+          const w = bmp.width || 0, h = bmp.height || 0;
+          if (w > 0 && h > 0) {
+            const scale = Math.max(w, h) > maxSide ? (maxSide / Math.max(w, h)) : 1;
+            const tw = Math.max(1, Math.round(w * scale)), th = Math.max(1, Math.round(h * scale));
+            const c = document.createElement('canvas');
+            const ctx = c.getContext('2d');
+            if (ctx) {
+              c.width = tw; c.height = th;
+              ctx.drawImage(bmp, 0, 0, tw, th);
+              bmp.close?.();
+              const url = c.toDataURL('image/jpeg', 0.9);
+              c.width = 0; c.height = 0;
+              return url;
+            }
+          }
+          bmp.close?.();
+        } catch (_) {}
+      }
+      const objUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = objUrl;
+        });
+        const w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+        const scale = Math.max(w, h) > maxSide ? (maxSide / Math.max(w, h)) : 1;
+        const tw = Math.max(1, Math.round(w * scale)), th = Math.max(1, Math.round(h * scale));
+        const c = document.createElement('canvas');
+        const ctx = c.getContext('2d');
+        c.width = tw; c.height = th;
+        ctx.drawImage(img, 0, 0, tw, th);
+        img.src = '';
+        const url = c.toDataURL('image/jpeg', 0.9);
+        c.width = 0; c.height = 0;
+        return url;
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
+    }
+
+    async function handleFileUpload(kind, file) {
       if (!file) return;
       const mime = String(file.type || '').toLowerCase();
       const ext = (String(file.name || '').split('?')[0].split('.').pop() || '').toLowerCase();
       const imgExts = ['jpg','jpeg','png','gif','webp','avif','heic','heif','jfif','jxl','bmp','tif','tiff','svg','ico','psd','raw','dng','cr2','nef','arw','orf','rw2','pjp','pjpeg'];
       if (!mime.startsWith('image/') && !imgExts.includes(ext)) return showToast('Please select a picture file (JPG, PNG, GIF, WebP, AVIF, HEIC, BMP, SVG, TIFF & more).', true);
       if (file.size > 50 * 1024 * 1024) return showToast('File is too large (max 50 MB).', true);
-      const reader = new FileReader();
-      reader.onload = () => setEditorImage(kind, reader.result);
-      reader.readAsDataURL(file);
+      try {
+        const maxSide = kind === 'avatar' ? 960 : 1400;
+        const lightUrl = await decodeLowMemSource(file, maxSide);
+        await setEditorImage(kind, lightUrl);
+      } catch (_) {
+        showToast('Browser could not decode this format for canvas cropping (try JPG/PNG/WebP or a URL).', true);
+      }
     }
 
     function loadImageFromUrl(kind) {
@@ -1711,6 +1766,8 @@
       document.getElementById('avatarCameraInput').addEventListener('change', e => { handleFileUpload('avatar', e.target.files?.[0]); e.target.value = ''; });
       document.getElementById('coverFileInput').addEventListener('change', e => { handleFileUpload('cover', e.target.files?.[0]); e.target.value = ''; });
       document.getElementById('coverCameraInput').addEventListener('change', e => { handleFileUpload('cover', e.target.files?.[0]); e.target.value = ''; });
+      document.getElementById('avatarAnyInput').addEventListener('change', e => { handleFileUpload('avatar', e.target.files?.[0]); e.target.value = ''; });
+      document.getElementById('coverAnyInput').addEventListener('change', e => { handleFileUpload('cover', e.target.files?.[0]); e.target.value = ''; });
       wireDragPan('avatarCanvasShell', 'avatar');
       wireDragPan('coverCanvasShell', 'cover');
       wireDropZone('avatarDropZone', 'avatar');
