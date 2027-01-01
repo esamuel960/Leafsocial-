@@ -491,33 +491,77 @@
     }
     .demo-banner.show { display: flex; }
 
-    /* ================= STORIES ================= */
+    /* ================= STORIES (FACEBOOK-STYLE) ================= */
     .stories-wrap { position: relative; }
-    .stories-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; scroll-behavior: smooth; }
+    .stories-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 6px; scroll-behavior: smooth; }
     .stories-strip::-webkit-scrollbar { display: none; }
+    .story-scroll-btn {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 6;
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); box-shadow: var(--shadow-md);
+      display: none; align-items: center; justify-content: center;
+    }
+    .story-scroll-btn:hover { background: var(--surface-hover); color: var(--accent-text); }
+    .story-scroll-btn.prev { left: 8px; }
+    .story-scroll-btn.next { right: 8px; }
+    @media (min-width: 769px) { .story-scroll-btn.show { display: inline-flex; } }
     .story-tile {
-      flex: 0 0 108px; height: 158px; border-radius: 16px; padding: 10px;
+      flex: 0 0 128px; height: 214px; border-radius: 16px; padding: 10px;
       display: flex; flex-direction: column; justify-content: space-between;
       position: relative; overflow: hidden; cursor: pointer; color: #fff;
       background: linear-gradient(160deg, #0c4124, #1f7a49);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.18s var(--ease);
+      box-shadow: var(--shadow-sm); border: 1px solid rgba(12, 65, 36, 0.08);
+      transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
     }
-    .story-tile:hover { transform: translateY(-2px); }
+    .story-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .story-tile:hover .story-card-bg { transform: scale(1.04); }
+    .story-card-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      z-index: 0; transition: transform 0.35s var(--ease);
+    }
+    .story-tile.has-media::after {
+      content: ""; position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.06) 44%, rgba(0,0,0,0.78) 100%);
+      pointer-events: none;
+    }
+    .story-tile:not(.create):not(.has-media)::after {
+      content: ""; position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(0,0,0,0.16) 0%, transparent 45%, rgba(0,0,0,0.44) 100%);
+      pointer-events: none;
+    }
+    .story-tile > *:not(.story-card-bg) { position: relative; z-index: 2; }
     .story-tile.create {
-      background: var(--surface); color: var(--text); border: 1.5px dashed var(--border-strong);
-      align-items: center; justify-content: center; text-align: center; gap: 8px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 0; justify-content: flex-start; gap: 0;
     }
-    .story-tile.create:hover { border-color: var(--green-600); background: var(--green-soft); }
-    .story-plus { width: 38px; height: 38px; border-radius: 50%; background: var(--green-900); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
-    .story-tile.has-media { background-size: cover; background-position: center; }
-    .story-tile.has-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.06) 45%, rgba(0,0,0,0.74)); }
-    .story-tile > * { position: relative; z-index: 1; }
-    .story-avatar-ring { width: 34px; height: 34px; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, #34d399, #16a34a); }
-    .story-avatar-ring.viewed { background: rgba(255, 255, 255, 0.45); }
+    .story-create-photo {
+      width: 100%; height: 66%; background: linear-gradient(145deg, var(--green-900), var(--green-600));
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      color: #fff; font-size: 32px; font-weight: 800; position: relative;
+    }
+    .story-create-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .story-create-foot {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding: 0 8px 12px; position: relative; background: var(--surface);
+    }
+    .story-plus {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--green-900); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 4px solid var(--surface); position: absolute; top: -19px; left: 50%; transform: translateX(-50%);
+      box-shadow: var(--shadow-xs);
+    }
+    .story-create-label { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.2; text-align: center; }
+    .story-top-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; width: 100%; }
+    .story-avatar-ring { width: 38px; height: 38px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, #34d399, #16a34a); flex-shrink: 0; }
+    .story-avatar-ring.viewed { background: rgba(255, 255, 255, 0.5); }
     .story-avatar-ring .avatar { width: 100%; height: 100%; font-size: 11px; border: 2px solid #0c4124; }
-    .story-author-name { font-size: 12px; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
-    .story-vid-pill { position: absolute; top: 9px; right: 9px; z-index: 2; font-size: 10px; font-weight: 800; background: rgba(0,0,0,0.65); padding: 2px 6px; border-radius: var(--radius-pill); }
+    .story-card-copy { display: flex; flex-direction: column; gap: 3px; }
+    .story-card-headline { font-size: 12px; font-weight: 700; line-height: 1.22; opacity: 0.96; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,0.45); }
+    .story-author-name { font-size: 12px; font-weight: 800; line-height: 1.2; text-shadow: 0 1px 3px rgba(0,0,0,0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .story-vid-pill, .story-ttl-pill {
+      font-size: 9.5px; font-weight: 800; background: rgba(0,0,0,0.58); color: #fff;
+      padding: 2px 6px; border-radius: var(--radius-pill); backdrop-filter: blur(4px); white-space: nowrap;
+    }
 
     /* ================= COMPOSER ================= */
     .composer-top { display: flex; gap: 12px; align-items: flex-start; }
@@ -874,28 +918,74 @@
     .share-btn:hover { background: var(--green-soft); border-color: var(--green-600); }
     .share-swatch { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
 
-    /* Story viewer */
-    .story-modal { position: fixed; inset: 0; z-index: 1600; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; }
+    /* Story viewer (Full Facebook-Style Display) */
+    .story-modal { position: fixed; inset: 0; z-index: 1600; background: rgba(5, 12, 8, 0.96); display: none; align-items: center; justify-content: center; gap: 18px; padding: 0; }
     .story-modal.open { display: flex; }
-    .story-frame {
-      position: relative; width: 100%; max-width: 440px; height: 100dvh; overflow: hidden;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
-      color: #fff; background: linear-gradient(160deg, #0c4124, #2d8a4e);
+    .story-side-btn {
+      display: none; width: 46px; height: 46px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #fff;
+      align-items: center; justify-content: center; backdrop-filter: blur(8px); flex-shrink: 0;
     }
-    @media (min-width: 640px) { .story-frame { height: min(760px, 92dvh); border-radius: 20px; } }
-    .story-tap { position: absolute; inset: 74px 0 82px; display: grid; grid-template-columns: 1fr 2fr; z-index: 2; }
+    .story-side-btn:hover { background: rgba(255,255,255,0.24); }
+    @media (min-width: 720px) { .story-side-btn { display: inline-flex; } }
+    .story-frame {
+      position: relative; width: 100%; max-width: 480px; height: 100dvh; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+      color: #fff; background: linear-gradient(160deg, #0c4124, #1e7c48);
+    }
+    @media (min-width: 640px) { .story-frame { height: min(820px, 94dvh); border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,0.65); } }
+    .story-tap { position: absolute; inset: 78px 0 116px; display: grid; grid-template-columns: 1fr 2fr; z-index: 2; }
     .story-bars { display: flex; gap: 5px; position: relative; z-index: 4; }
-    .story-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.32); border-radius: 99px; overflow: hidden; }
+    .story-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.34); border-radius: 99px; overflow: hidden; }
     .story-bar-fill { height: 100%; width: 0%; background: #fff; }
-    .story-top { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; position: relative; z-index: 4; }
-    .story-content { position: relative; z-index: 3; text-align: center; padding: 20px; pointer-events: none; }
-    .story-content h3 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+    .story-top { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; position: relative; z-index: 4; gap: 8px; }
+    .story-content { position: relative; z-index: 3; text-align: center; padding: 14px 16px; pointer-events: none; margin-top: auto; }
+    .story-content h3 { font-size: 24px; font-weight: 800; margin-bottom: 6px; text-shadow: 0 2px 10px rgba(0,0,0,0.55); }
+    .story-content p { font-size: 14.5px; line-height: 1.45; opacity: 0.96; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+    .story-media-bg { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(26px) brightness(0.42); z-index: 0; pointer-events: none; }
+    .story-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 1; background: transparent; }
+    video.story-media { z-index: 3; background: #000; object-fit: contain; }
+    .story-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.04) 24%, rgba(0,0,0,0.04) 68%, rgba(0,0,0,0.82) 100%); z-index: 2; pointer-events: none; }
+    .story-footer { position: relative; z-index: 4; display: flex; flex-direction: column; gap: 8px; }
+    .story-reply-row { display: flex; align-items: center; gap: 6px; }
+    .story-reply-row input {
+      flex: 1; min-width: 0; height: 38px; padding: 0 14px; border-radius: var(--radius-pill);
+      border: 1px solid rgba(255,255,255,0.34); background: rgba(0,0,0,0.42);
+      color: #fff; font-size: 13px; outline: none; backdrop-filter: blur(8px);
+    }
+    .story-reply-row input::placeholder { color: rgba(255,255,255,0.72); }
+    .story-quick-reacts { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .story-react-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(0,0,0,0.38); font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(6px); transition: transform 0.14s var(--ease);
+    }
+    .story-react-btn:hover { transform: scale(1.16); background: rgba(255,255,255,0.2); }
     .story-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 4; }
-    .story-nav button { height: 34px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.34); color: #fff; font-size: 12.5px; font-weight: 700; }
-    .story-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-    video.story-media { z-index: 2; background: #000; }
-    .story-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.48), rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.78)); z-index: 1; pointer-events: none; }
+    .story-nav button { height: 32px; padding: 0 13px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.34); background: rgba(0,0,0,0.38); color: #fff; font-size: 12px; font-weight: 700; }
+    /* Shared media edit overlay for group/community/space emblems & covers */
+    .emblem-edit-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+    .emblem-edit-btn {
+      position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--green-900); color: #fff; border: 2px solid var(--surface);
+      display: inline-flex; align-items: center; justify-content: center; z-index: 5; cursor: pointer;
+    }
+    .cover-photo-btn {
+      background: rgba(6, 24, 13, 0.72); color: #f2fbf6; border: 1px solid rgba(255,255,255,0.28);
+      backdrop-filter: blur(6px); font-size: 11.5px; font-weight: 700; height: 29px; padding: 0 11px;
+      border-radius: 8px; display: inline-flex; align-items: center; gap: 5px; z-index: 4; cursor: pointer;
+    }
+    .cover-photo-btn:hover { background: rgba(6, 24, 13, 0.88); }
+    .group-cover img.cover-img, .group-hero-cover img.cover-img, .community-hero-cover img.cover-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none;
+    }
+    .group-cover::after, .group-hero-cover::after, .community-hero-cover::after {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(180deg, rgba(6,24,13,0.22) 0%, rgba(6,24,13,0.44) 100%);
+    }
+    .group-cover > *:not(.cover-img), .group-hero-cover > *:not(.cover-img), .community-hero-cover > *:not(.cover-img) { position: relative; z-index: 2; }
+    .group-emblem-inner img, .community-emblem-inner img, .space-badge img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 
     /* Emoji popover */
     .emoji-pop {
@@ -1603,6 +1693,7 @@
             </button>
             <button type="button" class="side-link" data-side="friends" onclick="switchView('friends')">
               <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Friends</span>
+              <span class="count-pill" id="sideCountFriends" style="display:none;">0</span>
             </button>
             <button type="button" class="side-link" data-side="groups" onclick="switchView('groups')">
               <span><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Groups</span>
@@ -1645,7 +1736,13 @@
         <!-- FEED -->
         <section id="view-feed" class="view-section active">
           <div class="stories-wrap">
-            <div class="stories-strip" id="storiesRow"></div>
+            <button type="button" class="story-scroll-btn prev" id="storyPrevBtn" onclick="scrollStories(-1)" aria-label="Scroll stories left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="stories-strip" id="storiesRow" onscroll="updateStoryScrollBtns()"></div>
+            <button type="button" class="story-scroll-btn next" id="storyNextBtn" onclick="scrollStories(1)" aria-label="Scroll stories right">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
           </div>
 
           <div class="card">
@@ -1860,17 +1957,25 @@
         <!-- COMMUNITY -->
         <section id="view-community" class="view-section">
           <div class="card community-hero">
-            <div class="community-hero-cover">
+            <div class="community-hero-cover" id="commHeroCover">
               <span class="group-cover-pill">Open Community</span>
-              <span class="group-cover-pill" id="commHeroStatus">Live Hub</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="group-cover-pill" id="commHeroStatus">Live Hub</span>
+                <button type="button" class="cover-photo-btn" onclick="document.getElementById('commCoverEditInput').click()">Change Cover</button>
+              </div>
             </div>
             <div class="community-hero-body">
               <div class="community-hero-row">
                 <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;">
-                  <div class="community-emblem">
-                    <div class="community-emblem-inner">
-                      <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 000 18M12 3a13 13 0 010 18"/></svg>
+                  <div class="emblem-edit-wrap" style="margin-top:-34px;">
+                    <div class="community-emblem" style="margin-top:0;">
+                      <div class="community-emblem-inner" id="commHeroEmblemInner">
+                        <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 000 18M12 3a13 13 0 010 18"/></svg>
+                      </div>
                     </div>
+                    <button type="button" class="emblem-edit-btn" onclick="document.getElementById('commAvatarEditInput').click()" aria-label="Change community photo">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
+                    </button>
                   </div>
                   <div style="padding-bottom:2px;">
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2255,16 +2360,20 @@
 
   <!-- STORY VIEWER -->
   <div class="story-modal" id="storyModal" onclick="if(event.target.id==='storyModal') closeStory()">
+    <button type="button" class="story-side-btn" onclick="prevStory()" aria-label="Previous story">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
     <div class="story-frame" id="storyFrame">
       <div class="story-tap"><div onclick="prevStory()"></div><div onclick="nextStory()"></div></div>
       <div>
         <div class="story-bars" id="storyProgressTrack"></div>
         <div class="story-top">
-          <div style="display:flex; align-items:center; gap:9px;">
-            <div class="avatar sm" id="storyAvatar">LS</div>
-            <div><strong id="storyAuthor" style="display:block; font-size:13.5px;">Member</strong><span id="storyTime" style="font-size:11.5px; opacity:0.85;">24h story</span></div>
+          <div style="display:flex; align-items:center; gap:9px; min-width:0; cursor:pointer;" onclick="openActiveStoryAuthor()">
+            <div class="avatar sm" id="storyAvatar" style="border:2px solid rgba(255,255,255,0.85);">LS</div>
+            <div style="min-width:0;"><strong id="storyAuthor" style="display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Member</strong><span id="storyTime" style="font-size:11.5px; opacity:0.88;">24h story</span></div>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+            <button type="button" class="chat-head-btn" onclick="toggleStoryPause()" id="storyPauseBtn" title="Pause / Resume" aria-label="Pause or resume">❚❚</button>
             <button type="button" class="chat-head-btn" id="storyEditBtn" style="display:none;" onclick="editActiveStory()" title="Edit story">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
             </button>
@@ -2276,12 +2385,28 @@
         </div>
       </div>
       <div class="story-content"><h3 id="storyHeading"></h3><p id="storyCaption"></p></div>
-      <div class="story-nav">
-        <button type="button" onclick="prevStory()">Prev</button>
-        <button type="button" onclick="toggleStoryPause()" id="storyPauseBtn">Pause</button>
-        <button type="button" onclick="nextStory()">Next</button>
+      <div class="story-footer">
+        <div class="story-quick-reacts" id="storyQuickReacts">
+          <button type="button" class="story-react-btn" onclick="sendStoryReaction('👍')" aria-label="React like">👍</button>
+          <button type="button" class="story-react-btn" onclick="sendStoryReaction('❤️')" aria-label="React love">❤️</button>
+          <button type="button" class="story-react-btn" onclick="sendStoryReaction('😂')" aria-label="React haha">😂</button>
+          <button type="button" class="story-react-btn" onclick="sendStoryReaction('😮')" aria-label="React wow">😮</button>
+          <button type="button" class="story-react-btn" onclick="sendStoryReaction('🔥')" aria-label="React fire">🔥</button>
+        </div>
+        <div class="story-reply-row" id="storyReplyBar">
+          <input type="text" id="storyReplyInput" placeholder="Reply to story..." onfocus="storyPaused=true;" onblur="if(!this.value) storyPaused=false;" onkeydown="if(event.key==='Enter') sendStoryReply()" />
+          <button type="button" class="btn btn-primary btn-sm" style="height:38px; border-radius:99px;" onclick="sendStoryReply()">Send</button>
+        </div>
+        <div class="story-nav">
+          <button type="button" onclick="prevStory()">Prev</button>
+          <span id="storyExpiryMeta" style="font-size:11px; opacity:0.85; font-weight:600;">Expires in 24h</span>
+          <button type="button" onclick="nextStory()">Next</button>
+        </div>
       </div>
     </div>
+    <button type="button" class="story-side-btn" onclick="nextStory()" aria-label="Next story">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
   </div>
 
   <!-- MODALS -->
@@ -2321,11 +2446,21 @@
           </div>
         </div>
         <div class="field"><label for="groupDescInput">Description</label><textarea class="textarea" id="groupDescInput" rows="3" placeholder="What is this group about?" maxlength="280" required></textarea></div>
+        <div class="form-grid">
+          <div class="field"><label for="groupAvatarFile">Profile Picture <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" style="padding:7px; height:auto;" type="file" id="groupAvatarFile" accept="image/*" /></div>
+          <div class="field"><label for="groupCoverFile">Cover Photo <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" style="padding:7px; height:auto;" type="file" id="groupCoverFile" accept="image/*" /></div>
+        </div>
         <div class="field"><label for="groupRuleInput">First Guideline <span style="font-weight:500;color:var(--text-muted);">(optional)</span></label><input class="input" id="groupRuleInput" placeholder="e.g. Share real schematics and keep feedback constructive." maxlength="140" /></div>
         <button type="submit" class="btn btn-primary btn-block">Create Group</button>
       </form>
     </div>
   </div>
+  <input type="file" id="groupAvatarEditInput" accept="image/*" hidden onchange="uploadGroupMedia(event, 'avatar')" />
+  <input type="file" id="groupCoverEditInput" accept="image/*" hidden onchange="uploadGroupMedia(event, 'cover')" />
+  <input type="file" id="commAvatarEditInput" accept="image/*" hidden onchange="uploadCommunityMedia(event, 'avatar')" />
+  <input type="file" id="commCoverEditInput" accept="image/*" hidden onchange="uploadCommunityMedia(event, 'cover')" />
+  <input type="file" id="spaceAvatarEditInput" accept="image/*" hidden onchange="uploadSpaceMedia(event, 'avatar')" />
+  <input type="file" id="spaceCoverEditInput" accept="image/*" hidden onchange="uploadSpaceMedia(event, 'cover')" />
 
   <div class="modal-backdrop" id="biIssueModal" onclick="if(event.target.id==='biIssueModal') closeModal('biIssueModal')">
     <div class="modal" role="dialog" aria-modal="true">
@@ -2363,15 +2498,20 @@
       </div>
       <div class="profile-cover-hero" id="upCover">
         <span class="profile-cover-badge" id="upCoverRoleBadge">Member</span>
+        <button type="button" class="cover-photo-btn" id="upCoverEditBtn" style="position:absolute; right:14px; bottom:14px; display:none;" onclick="document.getElementById('coverFileInput').click()">Change Cover</button>
       </div>
       <div class="profile-sheet-head">
         <div class="profile-sheet-avatar-row">
           <div class="presence-wrap">
             <div class="avatar xl" id="upAvatar" style="border:4px solid var(--surface); box-shadow:var(--shadow-sm);">LS</div>
+            <button type="button" class="emblem-edit-btn" id="upAvatarEditBtn" style="display:none; width:30px; height:30px; right:2px; bottom:2px;" onclick="document.getElementById('avatarFileInput').click()" aria-label="Change profile photo">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
+            </button>
             <span class="presence-dot lg" id="upPresenceDot"></span>
           </div>
           <div class="profile-sheet-actions">
             <button type="button" class="btn btn-primary btn-sm" id="upFriendBtn">Add Friend</button>
+            <button type="button" class="btn btn-outline btn-sm" id="upFriendDeclineBtn" style="display:none;">Decline</button>
             <button type="button" class="btn btn-soft btn-sm" id="upMessageBtn">Message</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="copyProfileLink()">Share</button>
           </div>
@@ -2515,6 +2655,11 @@
     let chatLiveChannel = null;
     let presenceChannel = null;
     let heartbeatTimer = null;
+    let storyExpiryTimer = null;
+    let messagePollTimer = null;
+    let demoReplyTimers = {};
+    let communityBranding = { avatar_url: null, cover_url: null };
+    let spaceBranding = {};
     let supportsRecipientIdColumn = true;
     let activeProfileUserId = null;
     let activeProfileTab = 'posts';
@@ -2612,6 +2757,57 @@
     function autoGrow(el) {
       el.style.height = 'auto';
       el.style.height = Math.min(el.scrollHeight, 220) + 'px';
+    }
+
+    function fileToPersistedImage(file, maxW = 960, quality = 0.8) {
+      if (!file) return Promise.resolve(null);
+      return new Promise(resolve => {
+        if (typeof FileReader === 'undefined') return resolve(null);
+        const reader = new FileReader();
+        reader.onerror = () => resolve(null);
+        reader.onload = () => {
+          const dataUrl = typeof reader.result === 'string' ? reader.result : null;
+          if (!dataUrl) return resolve(null);
+          const mime = String(file.type || '').toLowerCase();
+          if (mime === 'image/svg+xml' || mime === 'image/gif' || typeof Image === 'undefined' || typeof document === 'undefined') {
+            return resolve(dataUrl);
+          }
+          try {
+            const img = new Image();
+            img.onerror = () => resolve(dataUrl);
+            img.onload = () => {
+              try {
+                const natW = img.naturalWidth || img.width || 0;
+                const natH = img.naturalHeight || img.height || 0;
+                if (natW <= 0 || natH <= 0) return resolve(dataUrl);
+                const scale = natW > maxW ? (maxW / natW) : 1;
+                const targetW = Math.max(1, Math.round(natW * scale));
+                const targetH = Math.max(1, Math.round(natH * scale));
+                const canvas = document.createElement('canvas');
+                const ctx = canvas?.getContext?.('2d');
+                if (!ctx) return resolve(dataUrl);
+                canvas.width = targetW;
+                canvas.height = targetH;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.drawImage(img, 0, 0, targetW, targetH);
+                const out = canvas.toDataURL('image/jpeg', quality);
+                resolve(out && out.length < dataUrl.length ? out : (scale < 1 ? out : dataUrl));
+              } catch (_) {
+                resolve(dataUrl);
+              }
+            };
+            img.src = dataUrl;
+          } catch (_) {
+            resolve(dataUrl);
+          }
+        };
+        try {
+          reader.readAsDataURL(file);
+        } catch (_) {
+          resolve(null);
+        }
+      });
     }
 
     // ================= STORAGE KEYS & PERSISTENCE =================
@@ -2885,18 +3081,26 @@
 
     function seedDemoDataIfEmpty() {
       liveProfiles = [
-        { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, coverTheme: currentUser.coverTheme || 0, last_seen: new Date().toISOString() },
+        { id: 'demo-user', full_name: currentUser.name, role: currentUser.role, location: currentUser.location, bio: currentUser.bio, avatar_url: currentUser.avatar_url || null, cover_url: currentUser.cover_url || null, coverTheme: currentUser.coverTheme || 0, last_seen: new Date().toISOString() },
         { id: 'demo-ada', full_name: 'Adaeze Okafor', role: 'Product Designer', location: 'Lekki, Lagos', bio: 'Systems thinker, typography nerd & coffee fan. Building calm interfaces.', coverTheme: 2, last_seen: new Date().toISOString() },
         { id: 'demo-tunde', full_name: 'Tunde Balogun', role: 'Solar Engineer', location: 'Ikeja, Lagos', bio: 'Sizing inverters, lithium storage & hybrid grids across Nigeria.', coverTheme: 1, last_seen: new Date(Date.now() - 180000).toISOString() },
         { id: 'demo-chidi', full_name: 'Chidi Nwosu', role: 'BI Analyst', location: 'Abuja, FCT', bio: 'DAX, semantic models & clear executive data storytelling.', coverTheme: 4, last_seen: new Date().toISOString() }
       ];
       onlineUserIds = new Set(['demo-user', 'demo-ada', 'demo-chidi']);
-      friendshipMap = { 'demo-ada': { status: 'accepted', requesterId: 'demo-user' }, 'demo-tunde': { status: 'pending', requesterId: 'demo-tunde' } };
-      storiesData = [
-        { id: 'st-1', author_id: 'demo-ada', author: 'Adaeze Okafor', initials: 'AO', heading: 'Design Refresh', caption: 'Exploring crisp emerald tones and calmer typography for LeafSocial v2.', bg: 'linear-gradient(155deg, #0c4124, #259659)' },
-        { id: 'st-2', author_id: 'demo-tunde', author: 'Tunde Balogun', initials: 'TB', heading: 'Solar Grid Check', caption: 'Completed inverter commissioning for Festac site #14 — 99.4% uptime.', bg: 'linear-gradient(155deg, #134e4a, #0d9488)' },
-        { id: 'st-3', author_id: 'demo-chidi', author: 'Chidi Nwosu', initials: 'CN', heading: 'BI Weekly', caption: 'New semantic refresh dropped query latency below 850ms.', bg: 'linear-gradient(155deg, #1c3a27, #40916c)' }
-      ];
+      if (!loadFriendshipsLocal()) {
+        friendshipMap = { 'demo-ada': { status: 'accepted', requesterId: 'demo-user' }, 'demo-tunde': { status: 'pending', requesterId: 'demo-tunde' } };
+        saveFriendshipsLocal();
+      }
+      const hasSavedStoriesKey = (() => { try { return localStorage.getItem(userKey('leafsocial-stories')) !== null; } catch (_) { return false; } })();
+      if (!hasSavedStoriesKey && !storiesData.length) {
+        const now = Date.now();
+        storiesData = [
+          { id: 'st-1', author_id: 'demo-ada', author: 'Adaeze Okafor', initials: 'AO', heading: 'Design Refresh', caption: 'Exploring crisp emerald tones and calmer typography for LeafSocial v2.', created_at: new Date(now - 2 * 3600000).toISOString(), expires_at: new Date(now + 22 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #0c4124, #259659)' },
+          { id: 'st-2', author_id: 'demo-tunde', author: 'Tunde Balogun', initials: 'TB', heading: 'Solar Grid Check', caption: 'Completed inverter commissioning for Festac site #14 — 99.4% uptime.', created_at: new Date(now - 6 * 3600000).toISOString(), expires_at: new Date(now + 18 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #134e4a, #0d9488)' },
+          { id: 'st-3', author_id: 'demo-chidi', author: 'Chidi Nwosu', initials: 'CN', heading: 'BI Weekly', caption: 'New semantic refresh dropped query latency below 850ms.', created_at: new Date(now - 18 * 3600000).toISOString(), expires_at: new Date(now + 6 * 3600000).toISOString(), bg: 'linear-gradient(155deg, #1c3a27, #40916c)' }
+        ];
+        saveStoriesLocal();
+      }
       if (!posts.length) {
         posts = [
           {
@@ -3053,18 +3257,27 @@
       // Hydrate immediately from local storage (zero blank flash)
       posts = sortPosts(loadPostsLocal());
       communityPosts = loadCommunityLocal();
+      communityBranding = loadCommunityBranding();
+      spaceBranding = loadSpaceBranding();
       groupsData = loadGroupsLocal();
       groupPostsMap = loadGroupPostsLocal();
       followedSpaces = loadFollowedSpaces();
       inboxThreads = loadInboxThreadsLocal();
+      storiesData = loadStoriesLocal();
+      const savedFriends = loadFriendshipsLocal();
+      if (savedFriends) friendshipMap = savedFriends;
       studioDrafts = loadDraftsLocal();
       notifications = readJson(userKey('leafsocial-notifs'), []);
       const savedShield = readJson(userKey('leafsocial-shield'), null);
       if (savedShield) shieldState = { ...shieldState, ...savedShield };
       applyShieldSwitches();
 
+      clearInterval(storyExpiryTimer);
+      storyExpiryTimer = setInterval(() => pruneExpiredStories(true), 60000);
+
       if (isDemoMode) {
         seedDemoDataIfEmpty();
+        pruneExpiredStories(false);
         renderAllUi();
         return;
       }
@@ -3072,7 +3285,7 @@
       // Render skeleton briefly only when nothing cached
       if (!posts.length) renderFeedSkeleton();
       else renderPosts();
-      renderCommunity(); renderGroups(); renderDrafts(); renderNotifications(); renderInboxList();
+      renderCommunity(); renderGroups(); renderDrafts(); renderNotifications(); renderInboxList(); renderStoriesRow();
 
       requestNotificationPermission();
       await safeStep('loadProfilesAndStories', loadProfilesAndStories);
@@ -3253,10 +3466,18 @@
 
     // ================= LOGOUT =================
     function resetClientSessionUi() {
+      clearInterval(storyExpiryTimer); storyExpiryTimer = null;
+      clearInterval(messagePollTimer); messagePollTimer = null;
+      Object.values(demoReplyTimers).forEach(t => clearTimeout(t));
+      demoReplyTimers = {};
       currentUser = null;
       isDemoMode = false;
       posts = [];
+      storiesData = [];
+      friendshipMap = {};
       communityPosts = [];
+      communityBranding = { avatar_url: null, cover_url: null };
+      spaceBranding = {};
       chatMessagesCache = [];
       inboxThreads = {};
       groupPostsMap = {};
@@ -3385,20 +3606,32 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async payload => {
           const row = payload.new || payload.old;
           if (!row || !currentUser?.id) return;
-          if (payload.eventType === 'INSERT' && row.recipient_id === currentUser.id && row.sender_id !== currentUser.id) {
-            const isViewingSender = document.getElementById('view-inbox')?.classList.contains('active') && activeInboxPeer.id === row.sender_id;
-            if (!isViewingSender) {
-              const t = ensureInboxThread(row.sender_id);
-              t.unread = (t.unread || 0) + 1;
-              saveInboxThreadsLocal();
-              updateUnreadBadge();
-              pushNotification(`New message from ${resolveSenderName(row.sender_id, 'a member')}`);
+          if (payload.eventType === 'INSERT' && row.sender_id !== currentUser.id) {
+            const isDirectToMe = (supportsRecipientIdColumn && row.recipient_id === currentUser.id) || (!supportsRecipientIdColumn && row.recipient_name === currentUser.name);
+            const isRoom = row.recipient_name === 'Community Chat' || groupsData.some(g => g.joined && g.name === row.recipient_name);
+            if (isDirectToMe || isRoom) {
+              const threadId = isDirectToMe ? row.sender_id : (row.recipient_name === 'Community Chat' ? 'community' : `group:${groupsData.find(g => g.name === row.recipient_name)?.id || ''}`);
+              const viewingInbox = document.getElementById('view-inbox')?.classList.contains('active') && activeInboxPeer.id === threadId;
+              const viewingDock = document.getElementById('chatPopup')?.classList.contains('open') && activeChatPeer.id === threadId;
+              if (!viewingInbox && !viewingDock && threadId && threadId !== 'group:') {
+                const t = ensureInboxThread(threadId);
+                t.unread = (t.unread || 0) + 1;
+                saveInboxThreadsLocal();
+                updateUnreadBadge();
+                pushNotification(`New message from ${resolveSenderName(row.sender_id, row.recipient_name || 'a member')}`);
+              }
             }
           }
           if (document.getElementById('chatPopup').classList.contains('open')) await loadChatMessages();
           if (document.getElementById('view-inbox')?.classList.contains('active')) await loadInboxMessages();
           renderInboxList();
         }).subscribe();
+      clearInterval(messagePollTimer);
+      messagePollTimer = setInterval(async () => {
+        if (!currentUser || isDemoMode || !sb) return;
+        if (document.getElementById('view-inbox')?.classList.contains('active')) await loadInboxMessages();
+        if (document.getElementById('chatPopup')?.classList.contains('open')) await loadChatMessages();
+      }, 15000);
     }
 
     // ================= COMPOSER & RICH POSTS =================
@@ -4043,41 +4276,136 @@
       document.getElementById('emojiPopover').classList.remove('open');
     }
 
-    // ================= PROFILES & STORIES =================
+    // ================= PROFILES & STORIES (FACEBOOK-STYLE, 24H EXPIRY) =================
+    const getStoryExpiryMs = s => {
+      if (s?.expires_at) {
+        const exp = new Date(s.expires_at).getTime();
+        if (!Number.isNaN(exp)) return exp;
+      }
+      if (s?.created_at) {
+        const cr = new Date(s.created_at).getTime();
+        if (!Number.isNaN(cr)) return cr + STORY_TTL_MS;
+      }
+      return Date.now() + STORY_TTL_MS;
+    };
+    const isStoryExpired = s => Date.now() >= getStoryExpiryMs(s);
+    function formatStoryRemaining(s) {
+      const remMs = Math.max(0, getStoryExpiryMs(s) - Date.now());
+      const mins = Math.floor(remMs / 60000);
+      if (mins < 1) return '<1m left';
+      if (mins < 60) return `${mins}m left`;
+      return `${Math.ceil(mins / 60)}h left`;
+    }
+    function loadStoriesLocal() {
+      const list = readJson(userKey('leafsocial-stories'), null);
+      if (!Array.isArray(list)) return [];
+      const active = list.filter(s => s && s.id && !isStoryExpired(s));
+      if (active.length !== list.length) writeJson(userKey('leafsocial-stories'), active);
+      return active;
+    }
+    function saveStoriesLocal() {
+      const active = storiesData.filter(s => s && s.id && !isStoryExpired(s)).slice(0, 50);
+      writeJson(userKey('leafsocial-stories'), active);
+    }
+    async function pruneExpiredStories(notify = false) {
+      const expired = storiesData.filter(isStoryExpired);
+      if (!expired.length) return;
+      const activeId = storiesData[activeStoryIndex]?.id;
+      storiesData = storiesData.filter(s => !isStoryExpired(s));
+      saveStoriesLocal();
+      if (!isDemoMode && sb && currentUser?.id) {
+        for (const s of expired) {
+          if (s.author_id === currentUser.id && !String(s.id).startsWith('st-')) {
+            try { await sb.from('stories').delete().eq('id', s.id).eq('user_id', currentUser.id); } catch (_) {}
+          }
+        }
+      }
+      const viewerOpen = document.getElementById('storyModal')?.classList.contains('open');
+      if (viewerOpen) {
+        if (!storiesData.length) closeStory();
+        else if (activeId && !storiesData.some(s => s.id === activeId)) {
+          activeStoryIndex = Math.min(activeStoryIndex, storiesData.length - 1);
+          renderStorySlide();
+        }
+      }
+      renderStoriesRow();
+      if (notify) showToast(`${expired.length} expired ${expired.length === 1 ? 'story' : 'stories'} removed (24h limit).`);
+    }
+    function updateStoryScrollBtns() {
+      const row = document.getElementById('storiesRow');
+      const prev = document.getElementById('storyPrevBtn');
+      const next = document.getElementById('storyNextBtn');
+      if (!row || !prev || !next) return;
+      const maxScroll = Math.max(0, (row.scrollWidth || 0) - (row.clientWidth || 0));
+      prev.classList.toggle('show', (row.scrollLeft || 0) > 4);
+      next.classList.toggle('show', maxScroll > 4 && (row.scrollLeft || 0) < maxScroll - 4);
+    }
+    function scrollStories(dir) {
+      const row = document.getElementById('storiesRow');
+      if (!row) return;
+      row.scrollLeft += dir * 320;
+      setTimeout(updateStoryScrollBtns, 320);
+    }
+    window.addEventListener('resize', updateStoryScrollBtns);
     async function loadProfilesAndStories() {
       if (!sb || isDemoMode) return;
       const { data: profiles } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
       liveProfiles = profiles || []; lastSeenMap = {};
       liveProfiles.forEach(p => { if (p.last_seen) lastSeenMap[p.id] = p.last_seen; });
       const pMap = Object.fromEntries(liveProfiles.map(p => [p.id, p]));
-      const { data: stories } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(30);
-      storiesData = (stories || []).map(s => {
+      const { data: stories } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(40);
+      const mapped = (stories || []).map(s => {
         const ownerId = s.user_id || s.author_id;
         const prof = pMap[ownerId] || {};
         const author = s.author_name || prof.full_name || 'Member';
+        const createdAt = s.created_at || new Date().toISOString();
+        const expiresAt = s.expires_at || new Date(new Date(createdAt).getTime() + STORY_TTL_MS).toISOString();
         return {
           id: s.id, author_id: ownerId, author, initials: getInitials(author), avatar_url: prof.avatar_url || null,
           heading: s.heading || s.caption || '', caption: s.subheading || s.caption || '',
           media_url: s.media_url || s.image_url || null, media_type: s.media_type || 'image',
+          created_at: createdAt, expires_at: expiresAt,
           bg: s.bg_gradient || 'linear-gradient(155deg, #0c4124, #259659)'
         };
       });
+      storiesData = mapped;
+      await pruneExpiredStories(false);
+      saveStoriesLocal();
     }
     const isVideoStory = s => Boolean(s?.media_url) && (s.media_type === 'video' || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(s.media_url || ''));
     function renderStoriesRow() {
       const row = document.getElementById('storiesRow');
       if (!row) return;
-      const createTile = `<div class="story-tile create" onclick="openModal('createStoryModal')"><div class="story-plus"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><span style="font-size:12px; font-weight:700;">Your Story</span></div>`;
+      const before = storiesData.length;
+      storiesData = storiesData.filter(s => !isStoryExpired(s));
+      if (storiesData.length !== before) saveStoriesLocal();
+      const myAv = safeUrl(currentUser?.avatar_url);
+      const createTile = `<div class="story-tile create" role="button" tabindex="0" onclick="openModal('createStoryModal')" onkeydown="if(event.key==='Enter') openModal('createStoryModal')">
+        <div class="story-create-photo">${myAv ? `<img src="${escapeHtml(myAv)}" alt="" />` : escapeHtml(getInitials(currentUser?.name))}</div>
+        <div class="story-create-foot">
+          <div class="story-plus"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+          <span class="story-create-label">Create story</span>
+        </div>
+      </div>`;
       row.innerHTML = createTile + storiesData.map((s, idx) => {
         const mUrl = safeUrl(s.media_url);
-        const bgStyle = mUrl && !isVideoStory(s) ? `background-image:url('${escapeHtml(mUrl)}')` : `background:${escapeHtml(s.bg || 'linear-gradient(155deg, #0c4124, #259659)')}`;
+        const isVid = isVideoStory(s);
         const av = safeUrl(s.avatar_url) ? `<img src="${escapeHtml(safeUrl(s.avatar_url))}" alt="${escapeHtml(s.author)}" />` : getInitials(s.author);
-        return `<div class="story-tile ${mUrl ? 'has-media' : ''}" style="${bgStyle}" onclick="openStory(${idx})">
-          ${isVideoStory(s) ? '<span class="story-vid-pill">VIDEO</span>' : ''}
-          <div class="story-avatar-ring ${viewedStoryIds.has(s.id) ? 'viewed' : ''}"><div class="avatar sm">${av}</div></div>
-          <span class="story-author-name">${escapeHtml(s.author)}</span>
+        const bgGrad = escapeHtml(s.bg || 'linear-gradient(155deg, #0c4124, #259659)');
+        return `<div class="story-tile ${mUrl && !isVid ? 'has-media' : ''}" role="button" tabindex="0" style="background:${bgGrad};" onclick="openStory(${idx})" onkeydown="if(event.key==='Enter') openStory(${idx})">
+          ${mUrl && !isVid ? `<img class="story-card-bg" src="${escapeHtml(mUrl)}" alt="" />` : ''}
+          <div class="story-top-meta">
+            <div class="story-avatar-ring ${viewedStoryIds.has(s.id) ? 'viewed' : ''}"><div class="avatar sm">${av}</div></div>
+            <span class="${isVid ? 'story-vid-pill' : 'story-ttl-pill'}">${isVid ? 'VIDEO' : escapeHtml(formatStoryRemaining(s))}</span>
+          </div>
+          <div class="story-card-copy">
+            ${s.heading ? `<span class="story-card-headline">${escapeHtml(s.heading)}</span>` : ''}
+            <span class="story-author-name">${escapeHtml(s.author)}</span>
+          </div>
         </div>`;
       }).join('');
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateStoryScrollBtns);
+      else updateStoryScrollBtns();
     }
     async function submitNewStory(e) {
       e.preventDefault();
@@ -4087,39 +4415,60 @@
       let mediaUrl = null, mediaType = 'image';
       if (file) {
         mediaType = file.type?.startsWith('video/') ? 'video' : 'image';
-        if (isDemoMode || !sb) mediaUrl = URL.createObjectURL(file);
-        else {
+        if (isDemoMode || !sb) {
+          mediaUrl = mediaType === 'image' ? await fileToPersistedImage(file, 960, 0.8) : URL.createObjectURL(file);
+        } else {
           const path = `${currentUser.id}/story-${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
           const upErr = await uploadMediaWithRetry('leafsocial-media', path, file, buildStorageOpts(file));
           if (upErr) return showToast(upErr.message, true);
           mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
         }
       }
+      const createdAt = new Date().toISOString();
+      const expiresAt = new Date(Date.now() + STORY_TTL_MS).toISOString();
       if (!isDemoMode && sb) {
-        const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url: mediaUrl, media_type: mediaType, image_url: mediaUrl, expires_at: new Date(Date.now() + STORY_TTL_MS).toISOString() });
+        const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url: mediaUrl, media_type: mediaType, image_url: mediaUrl, expires_at: expiresAt });
         if (error) return showToast(error.message, true);
         await loadProfilesAndStories();
       } else {
-        storiesData.unshift({ id: 'st-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), heading, caption, media_url: mediaUrl, media_type: mediaType, bg: 'linear-gradient(155deg, #0c4124, #1c8046)' });
+        storiesData.unshift({ id: 'st-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), avatar_url: currentUser.avatar_url || null, heading, caption, media_url: mediaUrl, media_type: mediaType, created_at: createdAt, expires_at: expiresAt, bg: COVER_THEMES[Math.floor(Math.random() * COVER_THEMES.length)] });
+        saveStoriesLocal();
       }
-      closeModal('createStoryModal'); e.target.reset(); renderStoriesRow(); showToast('Story shared (24h).');
+      closeModal('createStoryModal'); e.target.reset(); renderStoriesRow(); showToast('Story shared — auto-expires in 24h.');
     }
-    function openStory(idx) { activeStoryIndex = idx; storyPaused = false; document.getElementById('storyModal').classList.add('open'); renderStorySlide(); }
-    function closeStory() { clearInterval(storyTimer); document.getElementById('storyModal').classList.remove('open'); renderStoriesRow(); }
+    function openStory(idx) {
+      storiesData = storiesData.filter(s => !isStoryExpired(s));
+      saveStoriesLocal();
+      if (!storiesData[idx]) { renderStoriesRow(); return showToast('This story has expired.', true); }
+      activeStoryIndex = idx; storyPaused = false;
+      document.getElementById('storyModal').classList.add('open');
+      renderStorySlide();
+    }
+    function closeStory() { clearInterval(storyTimer); document.getElementById('storyModal')?.classList.remove('open'); renderStoriesRow(); }
+    function openActiveStoryAuthor() {
+      const s = storiesData[activeStoryIndex]; if (!s) return;
+      closeStory(); openUserProfile(s.author_id);
+    }
     function renderStorySlide() {
       clearInterval(storyTimer); storyProgress = 0;
-      const s = storiesData[activeStoryIndex]; if (!s) return closeStory();
+      const s = storiesData[activeStoryIndex];
+      if (!s || isStoryExpired(s)) { pruneExpiredStories(false); return; }
       viewedStoryIds.add(s.id);
       const frame = document.getElementById('storyFrame');
-      frame.querySelectorAll('.story-media, .story-scrim').forEach(el => el.remove());
+      frame.querySelectorAll('.story-media, .story-media-bg, .story-scrim').forEach(el => el.remove());
+      frame.style.background = s.bg || 'linear-gradient(160deg, #0c4124, #1e7c48)';
       const mUrl = safeUrl(s.media_url);
       if (mUrl && isVideoStory(s)) {
         const v = document.createElement('video'); v.src = mUrl; v.className = 'story-media'; v.autoplay = true; v.playsInline = true; v.controls = true; v.onended = nextStory; frame.prepend(v);
       } else {
-        if (mUrl) { const img = document.createElement('img'); img.src = mUrl; img.className = 'story-media'; frame.prepend(img); const sc = document.createElement('div'); sc.className = 'story-scrim'; frame.appendChild(sc); }
+        if (mUrl) {
+          const bg = document.createElement('img'); bg.src = mUrl; bg.className = 'story-media-bg'; bg.alt = ''; frame.prepend(bg);
+          const img = document.createElement('img'); img.src = mUrl; img.className = 'story-media'; img.alt = s.heading || 'Story'; frame.prepend(img);
+          const sc = document.createElement('div'); sc.className = 'story-scrim'; frame.appendChild(sc);
+        }
         storyTimer = setInterval(() => {
           if (storyPaused) return;
-          storyProgress += 2;
+          storyProgress += 1.6;
           const fill = document.getElementById('sfill-' + activeStoryIndex);
           if (fill) fill.style.width = Math.min(100, storyProgress) + '%';
           if (storyProgress >= 100) nextStory();
@@ -4128,25 +4477,67 @@
       const isMine = s.author_id === currentUser?.id;
       document.getElementById('storyEditBtn').style.display = isMine ? 'inline-flex' : 'none';
       document.getElementById('storyDelBtn').style.display = isMine ? 'inline-flex' : 'none';
-      document.getElementById('storyAvatar').textContent = getInitials(s.author);
-      setText('storyAuthor', s.author); setText('storyHeading', s.heading); setText('storyCaption', s.caption);
+      document.getElementById('storyQuickReacts').style.display = isMine ? 'none' : 'flex';
+      document.getElementById('storyReplyBar').style.display = isMine ? 'none' : 'flex';
+      const avEl = document.getElementById('storyAvatar');
+      if (avEl) avEl.innerHTML = safeUrl(s.avatar_url) ? `<img src="${escapeHtml(safeUrl(s.avatar_url))}" alt="" />` : getInitials(s.author);
+      setText('storyAuthor', s.author);
+      setText('storyTime', formatRelativeTime(s.created_at));
+      setText('storyExpiryMeta', `Expires in ${formatStoryRemaining(s).replace(' left', '')}`);
+      setText('storyHeading', s.heading);
+      setText('storyCaption', s.caption);
+      setText('storyPauseBtn', storyPaused ? '▶' : '❚❚');
+      const rInp = document.getElementById('storyReplyInput');
+      if (rInp) { rInp.value = ''; rInp.placeholder = `Reply to ${(s.author || 'Member').split(' ')[0]}...`; }
       document.getElementById('storyProgressTrack').innerHTML = storiesData.map((_, i) => `<div class="story-bar"><div class="story-bar-fill" id="sfill-${i}" style="width:${i < activeStoryIndex ? '100%' : '0%'}"></div></div>`).join('');
+    }
+    async function deliverStoryMessage(story, text) {
+      if (!story || !text || story.author_id === currentUser?.id) return;
+      const body = `↳ "Story: ${(story.heading || '24h story').slice(0, 32)}"\n${text}`;
+      const peer = { id: story.author_id, name: story.author, kind: 'dm' };
+      const t = ensureInboxThread(peer.id);
+      if (isDemoMode || !sb) {
+        t.messages.push({ id: 'dm-' + Date.now(), sender_id: currentUser.id, sender_name: currentUser.name, body, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() });
+        saveInboxThreadsLocal(); renderInboxList();
+        scheduleDemoReply(peer, text);
+      } else {
+        const { error } = await sb.from('messages').insert({
+          sender_id: currentUser.id, recipient_name: peer.name,
+          ...(supportsRecipientIdColumn ? { recipient_id: peer.id } : {}),
+          body
+        });
+        if (error) return showToast(error.message, true);
+      }
+      showToast(`Sent to ${peer.name}'s inbox.`);
+    }
+    async function sendStoryReaction(emoji) {
+      const s = storiesData[activeStoryIndex]; if (!s) return;
+      await deliverStoryMessage(s, emoji);
+    }
+    async function sendStoryReply() {
+      const inp = document.getElementById('storyReplyInput');
+      const text = (inp?.value || '').trim();
+      const s = storiesData[activeStoryIndex];
+      if (!text || !s) return;
+      await deliverStoryMessage(s, text);
+      if (inp) inp.value = '';
+      storyPaused = false;
     }
     function nextStory() { if (activeStoryIndex < storiesData.length - 1) { activeStoryIndex++; renderStorySlide(); } else closeStory(); }
     function prevStory() { if (activeStoryIndex > 0) { activeStoryIndex--; renderStorySlide(); } }
-    function toggleStoryPause() { storyPaused = !storyPaused; setText('storyPauseBtn', storyPaused ? 'Resume' : 'Pause'); }
+    function toggleStoryPause() { storyPaused = !storyPaused; setText('storyPauseBtn', storyPaused ? '▶' : '❚❚'); }
     async function editActiveStory() {
       const s = storiesData[activeStoryIndex]; if (!s) return;
       storyPaused = true;
       const h = prompt('Edit headline:', s.heading || '');
       if (h === null) { storyPaused = false; return; }
       if (!isDemoMode && sb) { const { error } = await sb.from('stories').update({ heading: h.trim() }).eq('id', s.id); if (error) { storyPaused = false; return showToast(error.message, true); } }
-      s.heading = h.trim(); storyPaused = false; renderStorySlide();
+      s.heading = h.trim(); saveStoriesLocal(); storyPaused = false; renderStorySlide();
     }
     async function deleteActiveStory() {
       const s = storiesData[activeStoryIndex]; if (!s || !confirm('Delete this story?')) return;
       if (!isDemoMode && sb) { const { error } = await sb.from('stories').delete().eq('id', s.id); if (error) return showToast(error.message, true); }
-      storiesData.splice(activeStoryIndex, 1);
+      storiesData.splice(activeStoryIndex, 1); saveStoriesLocal();
       if (!storiesData.length) closeStory(); else { activeStoryIndex = Math.min(activeStoryIndex, storiesData.length - 1); renderStorySlide(); }
     }
 
@@ -4208,13 +4599,18 @@
       document.getElementById('upCover').style.backgroundImage = getUserCoverStyle(p);
       document.getElementById('upAvatar').innerHTML = safeUrl(p.avatar_url) ? `<img src="${escapeHtml(safeUrl(p.avatar_url))}" alt="${escapeHtml(p.full_name)}" />` : getInitials(p.full_name);
 
-      const fBtn = document.getElementById('upFriendBtn'), mBtn = document.getElementById('upMessageBtn');
+      const covEdit = document.getElementById('upCoverEditBtn');
+      const avEdit = document.getElementById('upAvatarEditBtn');
+      if (covEdit) covEdit.style.display = isSelf ? 'inline-flex' : 'none';
+      if (avEdit) avEdit.style.display = isSelf ? 'inline-flex' : 'none';
+      const fBtn = document.getElementById('upFriendBtn'), dBtn = document.getElementById('upFriendDeclineBtn'), mBtn = document.getElementById('upMessageBtn');
+      if (dBtn) dBtn.style.display = 'none';
       if (isSelf) {
         fBtn.textContent = 'Edit Profile'; fBtn.onclick = () => { closeModal('userProfileModal'); switchView('profile'); };
         mBtn.textContent = 'Add Story'; mBtn.onclick = () => { closeModal('userProfileModal'); openModal('createStoryModal'); };
       } else {
         const st = getFriendState(targetId);
-        fBtn.textContent = st === 'friends' ? 'Friends ✓' : (st === 'pending_sent' ? 'Request Sent' : (st === 'pending_received' ? 'Accept Request' : 'Add Friend'));
+        fBtn.textContent = st === 'friends' ? 'Friends ✓' : (st === 'pending_sent' ? 'Cancel Request' : (st === 'pending_received' ? 'Accept Request' : 'Add Friend'));
         fBtn.onclick = async () => {
           if (st === 'friends') await removeFriend(targetId);
           else if (st === 'pending_sent') await cancelFriendRequest(targetId);
@@ -4222,6 +4618,10 @@
           else await addSuggestedFriend(targetId);
           openUserProfile(targetId);
         };
+        if (dBtn && st === 'pending_received') {
+          dBtn.style.display = 'inline-flex';
+          dBtn.onclick = async () => { await declineFriend(targetId); openUserProfile(targetId); };
+        }
         mBtn.textContent = 'Message'; mBtn.onclick = () => { closeModal('userProfileModal'); openInboxThread({ id: targetId, name: p.full_name, kind: 'dm' }); };
       }
       document.querySelectorAll('[data-up-tab]').forEach(b => b.classList.toggle('active', b.dataset.upTab === 'posts'));
@@ -4330,18 +4730,20 @@
     }
     async function uploadProfileMedia(e, type) {
       const file = e.target.files?.[0]; if (!file) return;
-      let url = '';
-      if (isDemoMode || !sb) url = URL.createObjectURL(file);
-      else {
-        const path = `${currentUser.id}/${type}-${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
-        const upErr = await uploadMediaWithRetry('leafsocial-media', path, file, buildStorageOpts(file, { upsert: true }));
-        if (upErr) return showToast(upErr.message, true);
-        url = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
-        await sb.from('profiles').update({ [type === 'avatar' ? 'avatar_url' : 'cover_url']: url }).eq('id', currentUser.id);
+      const url = await persistImageForEntity(file, `profile-${type}`, type === 'avatar' ? 320 : 1080, type === 'avatar' ? 0.84 : 0.78);
+      if (!url) return showToast('Could not read image.', true);
+      if (!isDemoMode && sb) {
+        const { error } = await sb.from('profiles').update({ [type === 'avatar' ? 'avatar_url' : 'cover_url']: url }).eq('id', currentUser.id);
+        if (error) showToast('Saved locally (Supabase: ' + error.message + ')', true);
       }
       currentUser[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
+      const selfProf = liveProfiles.find(x => x.id === currentUser.id);
+      if (selfProf) selfProf[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
       if (isDemoMode) writeJson('leafsocial-demo-profile', currentUser);
-      await showMainApp(currentUser); showToast('Profile updated.');
+      e.target.value = '';
+      await showMainApp(currentUser);
+      if (document.getElementById('userProfileModal')?.classList.contains('open') && activeProfileUserId === currentUser.id) openUserProfile(currentUser.id);
+      showToast(`Profile ${type === 'avatar' ? 'picture' : 'cover photo'} updated.`);
     }
     async function saveProfileDetails() {
       const name = document.getElementById('editFullName').value.trim();
@@ -4362,6 +4764,11 @@
     }
 
     // ================= FRIENDS =================
+    function loadFriendshipsLocal() {
+      const saved = readJson(userKey('leafsocial-friendships'), null);
+      return (saved && typeof saved === 'object') ? saved : null;
+    }
+    function saveFriendshipsLocal() { writeJson(userKey('leafsocial-friendships'), friendshipMap); }
     function getFriendState(id) {
       const rel = friendshipMap[id];
       if (!rel) return 'none';
@@ -4377,12 +4784,15 @@
       if (sb && !isDemoMode) {
         try {
           const { data } = await sb.from('friendships').select('*').or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
-          friendshipMap = {};
-          (data || []).forEach(r => { friendshipMap[r.user_id === currentUser.id ? r.friend_id : r.user_id] = { status: r.status || 'pending', requesterId: r.user_id }; });
+          if (Array.isArray(data)) {
+            friendshipMap = {};
+            data.forEach(r => { friendshipMap[r.user_id === currentUser.id ? r.friend_id : r.user_id] = { status: r.status || 'pending', requesterId: r.user_id }; });
+            saveFriendshipsLocal();
+          }
         } catch (_) {}
       }
       const q = (document.getElementById('friendsSearchInput')?.value || '').trim().toLowerCase();
-      const req = [], friends = [], sug = [];
+      const req = [], sent = [], friends = [], sug = [];
       liveProfiles.forEach(p => {
         if (p.id === currentUser?.id) return;
         const name = p.full_name || 'Member';
@@ -4391,10 +4801,16 @@
         const item = { ...p, name, st };
         if (st === 'friends') friends.push(item);
         else if (st === 'pending_received') req.push(item);
+        else if (st === 'pending_sent') sent.push(item);
         else sug.push(item);
       });
       const acceptedFriendCount = Object.values(friendshipMap).filter(r => r.status === 'accepted').length;
+      const incomingCount = Object.entries(friendshipMap).filter(([, r]) => r.status === 'pending' && r.requesterId !== currentUser?.id).length;
       setText('friendsCountBadge', `${acceptedFriendCount} ${acceptedFriendCount === 1 ? 'Friend' : 'Friends'}`);
+      const scf = document.getElementById('sideCountFriends');
+      if (scf) { scf.textContent = String(incomingCount); scf.style.display = incomingCount > 0 ? 'inline-flex' : 'none'; }
+      const reqTabBtn = document.querySelector('[data-ftab="requests"]');
+      if (reqTabBtn) reqTabBtn.textContent = incomingCount > 0 ? `Requests (${incomingCount})` : 'Requests';
       const cardHtml = (p, actions) => `<div class="mini-card">
         <div class="mini-card-top" onclick="openUserProfile('${p.id}')">
           <div class="presence-wrap"><div class="avatar">${safeUrl(p.avatar_url) ? `<img src="${escapeHtml(safeUrl(p.avatar_url))}" alt="" />` : getInitials(p.name)}</div><span class="presence-dot ${isPeerOnline(p.id) ? 'online' : ''}"></span></div>
@@ -4402,39 +4818,67 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">${actions}</div>
       </div>`;
+      const msgBtn = p => `<button type="button" class="btn btn-soft btn-xs" onclick="openInboxThread({id:'${escapeHtml(p.id)}', name:'${escapeHtml(p.name).replace(/'/g, "\\'")}', kind:'dm'})">Message</button>`;
       const parts = [];
       if (friendsTab === 'all' || friendsTab === 'requests') {
-        parts.push(`<div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Friend Requests (${req.length})</h3><div class="grid-2">${req.length ? req.map(p => cardHtml(p, `<button class="btn btn-primary btn-xs" onclick="acceptFriend('${p.id}')">Confirm</button><button class="btn btn-outline btn-xs" onclick="declineFriend('${p.id}')">Decline</button>`)).join('') : '<p style="font-size:13px; color:var(--text-muted);">No pending requests.</p>'}</div></div>`);
+        parts.push(`<div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Incoming Friend Requests (${req.length})</h3><div class="grid-2">${req.length ? req.map(p => cardHtml(p, `<button type="button" class="btn btn-primary btn-xs" onclick="acceptFriend('${p.id}')">Confirm</button><button type="button" class="btn btn-outline btn-xs" onclick="declineFriend('${p.id}')">Decline</button>${msgBtn(p)}`)).join('') : '<p style="font-size:13px; color:var(--text-muted);">No incoming requests right now.</p>'}</div></div>`);
+        parts.push(`<div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Sent Requests (${sent.length})</h3><div class="grid-2">${sent.length ? sent.map(p => cardHtml(p, `<span class="chip warn">Pending</span><button type="button" class="btn btn-outline btn-xs" onclick="cancelFriendRequest('${p.id}')">Cancel Request</button>`)).join('') : '<p style="font-size:13px; color:var(--text-muted);">No pending outgoing requests.</p>'}</div></div>`);
       }
       if (friendsTab === 'all') {
-        parts.push(`<div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Your Friends (${friends.length})</h3><div class="grid-2">${friends.length ? friends.map(p => cardHtml(p, `<button class="btn btn-soft btn-xs" onclick="openChat({id:'${p.id}', name:'${escapeHtml(p.name).replace(/'/g, "\\'")}'})">Message</button><button class="btn btn-ghost btn-xs" onclick="removeFriend('${p.id}')">Remove</button>`)).join('') : '<p style="font-size:13px; color:var(--text-muted);">Add people below to grow your circle.</p>'}</div></div>`);
+        parts.push(`<div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Your Friends (${friends.length})</h3><div class="grid-2">${friends.length ? friends.map(p => cardHtml(p, `${msgBtn(p)}<button type="button" class="btn btn-outline btn-xs" onclick="openUserProfile('${p.id}')">Profile</button><button type="button" class="btn btn-ghost btn-xs" style="color:var(--danger);" onclick="removeFriend('${p.id}')">Remove</button>`)).join('') : '<p style="font-size:13px; color:var(--text-muted);">Add people below to grow your circle.</p>'}</div></div>`);
       }
       if (friendsTab === 'all' || friendsTab === 'suggestions') {
-        parts.push(`<div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Discover People (${sug.length})</h3><div class="grid-2">${sug.length ? sug.map(p => cardHtml(p, p.st === 'pending_sent' ? `<button class="btn btn-outline btn-xs" onclick="cancelFriendRequest('${p.id}')">Cancel Request</button>` : `<button class="btn btn-primary btn-xs" onclick="addSuggestedFriend('${p.id}')">Add Friend</button>`)).join('') : '<p style="font-size:13px; color:var(--text-muted);">All caught up.</p>'}</div></div>`);
+        parts.push(`<div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Discover People (${sug.length})</h3><div class="grid-2">${sug.length ? sug.map(p => cardHtml(p, `<button type="button" class="btn btn-primary btn-xs" onclick="addSuggestedFriend('${p.id}')">Add Friend</button>${msgBtn(p)}`)).join('') : '<p style="font-size:13px; color:var(--text-muted);">All caught up.</p>'}</div></div>`);
       }
       document.getElementById('friendsPanels').innerHTML = parts.join('');
       updateSidebarStats();
     }
     async function addSuggestedFriend(id) {
-      if (isDemoMode || !sb) friendshipMap[id] = { status: 'pending', requesterId: currentUser.id };
-      else { const { error } = await sb.from('friendships').insert({ user_id: currentUser.id, friend_id: id, status: 'pending', requester_key: `${currentUser.id}:${id}` }); if (error) return showToast(error.message, true); }
+      if (!isDemoMode && sb) {
+        let { error } = await sb.from('friendships').insert({ user_id: currentUser.id, friend_id: id, status: 'pending', requester_key: `${currentUser.id}:${id}` });
+        if (error && /requester_key/i.test(error.message || '')) {
+          const retry = await sb.from('friendships').insert({ user_id: currentUser.id, friend_id: id, status: 'pending' });
+          error = retry.error;
+        }
+        if (error) return showToast(error.message, true);
+      }
+      friendshipMap[id] = { status: 'pending', requesterId: currentUser.id };
+      saveFriendshipsLocal();
+      const target = liveProfiles.find(x => x.id === id);
+      pushNotification(`Friend request sent to ${target?.full_name || 'member'}.`);
       renderFriends(); showToast('Friend request sent.');
     }
     async function cancelFriendRequest(id) {
-      if (!isDemoMode && sb) await sb.from('friendships').delete().eq('user_id', currentUser.id).eq('friend_id', id);
-      delete friendshipMap[id]; renderFriends();
+      if (!isDemoMode && sb) {
+        const { error } = await sb.from('friendships').delete().eq('user_id', currentUser.id).eq('friend_id', id);
+        if (error) return showToast(error.message, true);
+      }
+      delete friendshipMap[id]; saveFriendshipsLocal(); renderFriends(); showToast('Request cancelled.');
     }
     async function acceptFriend(id) {
-      if (!isDemoMode && sb) await sb.from('friendships').update({ status: 'accepted' }).eq('user_id', id).eq('friend_id', currentUser.id);
-      friendshipMap[id] = { status: 'accepted', requesterId: id }; renderFriends(); showToast('Friend request accepted.');
+      if (!isDemoMode && sb) {
+        const { error } = await sb.from('friendships').update({ status: 'accepted' }).eq('user_id', id).eq('friend_id', currentUser.id);
+        if (error) return showToast(error.message, true);
+      }
+      friendshipMap[id] = { status: 'accepted', requesterId: id };
+      saveFriendshipsLocal();
+      const target = liveProfiles.find(x => x.id === id);
+      pushNotification(`You and ${target?.full_name || 'member'} are now friends!`);
+      renderFriends(); showToast('Friend request accepted.');
     }
     async function declineFriend(id) {
-      if (!isDemoMode && sb) await sb.from('friendships').delete().eq('user_id', id).eq('friend_id', currentUser.id);
-      delete friendshipMap[id]; renderFriends();
+      if (!isDemoMode && sb) {
+        const { error } = await sb.from('friendships').delete().eq('user_id', id).eq('friend_id', currentUser.id);
+        if (error) return showToast(error.message, true);
+      }
+      delete friendshipMap[id]; saveFriendshipsLocal(); renderFriends(); showToast('Friend request declined.');
     }
     async function removeFriend(id) {
-      if (!isDemoMode && sb) await sb.from('friendships').delete().or(`and(user_id.eq.${currentUser.id},friend_id.eq.${id}),and(user_id.eq.${id},friend_id.eq.${currentUser.id})`);
-      delete friendshipMap[id]; renderFriends();
+      if (!isDemoMode && sb) {
+        const { error } = await sb.from('friendships').delete().or(`and(user_id.eq.${currentUser.id},friend_id.eq.${id}),and(user_id.eq.${id},friend_id.eq.${currentUser.id})`);
+        if (error) return showToast(error.message, true);
+      }
+      delete friendshipMap[id]; saveFriendshipsLocal(); renderFriends(); showToast('Friend removed.');
     }
 
     // ================= GROUP PROFILES =================
@@ -4535,11 +4979,12 @@
         const stackHtml = sampleMembers.map(m => `<span class="avatar">${safeUrl(m.avatar_url) ? `<img src="${escapeHtml(safeUrl(m.avatar_url))}" alt="" />` : getInitials(m.full_name)}</span>`).join('');
         return `<article class="group-card">
           <div class="group-cover" style="background:${bg}; cursor:pointer;" onclick="openGroupProfile('${escapeHtml(g.id)}')">
+            ${safeUrl(g.cover_url) ? `<img class="cover-img" src="${escapeHtml(safeUrl(g.cover_url))}" alt="" />` : ''}
             <span class="group-cover-pill">${escapeHtml(g.privacy)}</span>
             <span class="group-cover-pill">${escapeHtml(g.category)}</span>
           </div>
           <div class="group-card-body">
-            <div class="group-emblem"><div class="group-emblem-inner">${getInitials(g.name)}</div></div>
+            <div class="group-emblem"><div class="group-emblem-inner" style="overflow:hidden;">${safeUrl(g.avatar_url) ? `<img src="${escapeHtml(safeUrl(g.avatar_url))}" alt="" />` : getInitials(g.name)}</div></div>
             <div>
               <h3 class="group-card-title" onclick="openGroupProfile('${escapeHtml(g.id)}')">${escapeHtml(g.name)}</h3>
               <span class="meta">${g.members} members • ${postCount} ${postCount === 1 ? 'post' : 'posts'}</span>
@@ -4682,13 +5127,22 @@
         <button type="button" class="btn btn-ghost btn-sm" style="width:fit-content;" onclick="closeGroupProfile()">&larr; Back to Groups</button>
         <div class="card group-hero-card">
           <div class="group-hero-cover" style="background:${bg};">
+            ${safeUrl(g.cover_url) ? `<img class="cover-img" src="${escapeHtml(safeUrl(g.cover_url))}" alt="${escapeHtml(g.name)} cover" />` : ''}
             <span class="group-cover-pill">${escapeHtml(g.privacy)} Group</span>
-            <span class="group-cover-pill">${escapeHtml(g.category)}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="group-cover-pill">${escapeHtml(g.category)}</span>
+              <button type="button" class="cover-photo-btn" onclick="document.getElementById('groupCoverEditInput').click()">Change Cover</button>
+            </div>
           </div>
           <div class="group-hero-content">
             <div class="group-hero-top">
               <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;">
-                <div class="group-emblem lg"><div class="group-emblem-inner">${getInitials(g.name)}</div></div>
+                <div class="emblem-edit-wrap" style="margin-top:-36px;">
+                  <div class="group-emblem lg" style="margin-top:0;"><div class="group-emblem-inner" style="overflow:hidden;">${safeUrl(g.avatar_url) ? `<img src="${escapeHtml(safeUrl(g.avatar_url))}" alt="${escapeHtml(g.name)}" />` : getInitials(g.name)}</div></div>
+                  <button type="button" class="emblem-edit-btn" onclick="document.getElementById('groupAvatarEditInput').click()" aria-label="Change group photo">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
+                  </button>
+                </div>
                 <div style="padding-bottom:4px;">
                   <h2 style="font-size:22px; font-weight:800; letter-spacing:-0.02em;">${escapeHtml(g.name)}</h2>
                   <p style="font-size:13px; color:var(--text-muted); max-width:54ch; margin-top:2px;">${escapeHtml(g.desc)}</p>
@@ -4761,17 +5215,35 @@
       openReplyDrawers.add('gp:' + postId);
       saveGroupPostsLocal(); renderGroupProfile();
     }
+    async function uploadGroupMedia(e, type) {
+      const file = e.target.files?.[0];
+      const g = groupsData.find(x => x.id === activeGroupId);
+      if (!file || !g) return;
+      const url = await persistImageForEntity(file, `group-${g.id}-${type}`, type === 'avatar' ? 320 : 1080, type === 'avatar' ? 0.84 : 0.78);
+      if (!url) return showToast('Could not read image.', true);
+      g[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
+      saveGroupsLocal();
+      e.target.value = '';
+      renderGroups(); renderInboxList();
+      if (activeInboxPeer.groupId === g.id) updateInboxHeader();
+      showToast(`Group ${type === 'avatar' ? 'profile picture' : 'cover photo'} updated.`);
+    }
     function openCreateGroupModal() { selectGroupCoverTheme(0); openModal('createGroupModal'); }
-    function submitNewGroup(e) {
+    async function submitNewGroup(e) {
       e.preventDefault();
       const name = document.getElementById('groupNameInput').value.trim();
       const category = document.getElementById('groupCatInput').value;
       const privacy = document.getElementById('groupPrivacyInput')?.value || 'Public';
       const desc = document.getElementById('groupDescInput').value.trim();
       const rule = (document.getElementById('groupRuleInput')?.value || '').trim();
+      const avFile = document.getElementById('groupAvatarFile')?.files?.[0];
+      const covFile = document.getElementById('groupCoverFile')?.files?.[0];
       if (!name) return;
+      const id = 'g-' + Date.now();
+      const avatar_url = avFile ? await persistImageForEntity(avFile, `group-${id}-avatar`, 320, 0.84) : null;
+      const cover_url = covFile ? await persistImageForEntity(covFile, `group-${id}-cover`, 1080, 0.78) : null;
       const rules = rule ? [rule, 'Keep discussions constructive and on topic.'] : ['Keep discussions constructive and on topic.', 'Share context so members can help.'];
-      const newGroup = { id: 'g-' + Date.now(), name, category, privacy, coverTheme: selectedGroupCoverTheme, members: 1, joined: true, owner_id: currentUser.id, desc, rules };
+      const newGroup = { id, name, category, privacy, coverTheme: selectedGroupCoverTheme, avatar_url, cover_url, members: 1, joined: true, owner_id: currentUser.id, desc, rules };
       groupsData.unshift(newGroup);
       saveGroupsLocal(); closeModal('createGroupModal'); e.target.reset();
       activeGroupId = newGroup.id; activeGroupTab = 'feed';
@@ -4865,7 +5337,60 @@
       } catch (_) { communityPosts = cached; }
       renderCommunity();
     }
+    function loadCommunityBranding() { return readJson(userKey('leafsocial-community-branding'), { avatar_url: null, cover_url: null }); }
+    function saveCommunityBranding() { writeJson(userKey('leafsocial-community-branding'), communityBranding); }
+    function loadSpaceBranding() { return readJson(userKey('leafsocial-space-branding'), {}); }
+    function saveSpaceBranding() { writeJson(userKey('leafsocial-space-branding'), spaceBranding); }
+    async function persistImageForEntity(file, prefix, maxW, quality) {
+      if (isDemoMode || !sb) return await fileToPersistedImage(file, maxW, quality);
+      const path = `${currentUser.id}/${prefix}-${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
+      const upErr = await uploadMediaWithRetry('leafsocial-media', path, file, buildStorageOpts(file, { upsert: true }));
+      if (upErr) { showToast('Upload failed (saved locally): ' + upErr.message, true); return await fileToPersistedImage(file, maxW, quality); }
+      return sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+    }
+    async function uploadCommunityMedia(e, type) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const url = await persistImageForEntity(file, `community-${type}`, type === 'avatar' ? 320 : 1080, type === 'avatar' ? 0.84 : 0.78);
+      if (!url) return showToast('Could not read image.', true);
+      communityBranding[type === 'avatar' ? 'avatar_url' : 'cover_url'] = url;
+      saveCommunityBranding();
+      e.target.value = '';
+      renderCommunity(); renderInboxList();
+      if (activeInboxPeer.kind === 'community') updateInboxHeader();
+      showToast(`Community ${type === 'avatar' ? 'profile picture' : 'cover photo'} updated.`);
+    }
+    async function uploadSpaceMedia(e, type) {
+      const file = e.target.files?.[0];
+      if (!file || activeCommunitySpace === 'all') return;
+      const url = await persistImageForEntity(file, `space-${activeCommunitySpace}-${type}`, type === 'avatar' ? 280 : 960, type === 'avatar' ? 0.84 : 0.78);
+      if (!url) return showToast('Could not read image.', true);
+      spaceBranding[activeCommunitySpace] = { ...(spaceBranding[activeCommunitySpace] || {}), [type === 'avatar' ? 'avatar_url' : 'cover_url']: url };
+      saveSpaceBranding();
+      e.target.value = '';
+      renderCommunity();
+      showToast(`Space ${type === 'avatar' ? 'profile picture' : 'cover photo'} updated.`);
+    }
+    function applyCommunityHeroBranding() {
+      const heroCover = document.getElementById('commHeroCover');
+      if (heroCover) {
+        heroCover.querySelector('img.cover-img')?.remove();
+        const cu = safeUrl(communityBranding?.cover_url);
+        if (cu) {
+          const img = document.createElement('img');
+          img.src = cu; img.className = 'cover-img'; img.alt = 'Community cover';
+          heroCover.prepend(img);
+        }
+      }
+      const emblem = document.getElementById('commHeroEmblemInner');
+      if (emblem) {
+        const au = safeUrl(communityBranding?.avatar_url);
+        emblem.innerHTML = au
+          ? `<img src="${escapeHtml(au)}" alt="Community profile" />`
+          : `<svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 000 18M12 3a13 13 0 010 18"/></svg>`;
+      }
+    }
     function renderCommunity() {
+      applyCommunityHeroBranding();
       const strip = document.getElementById('communitySpacesStrip');
       const banner = document.getElementById('activeSpaceBannerWrap');
       const sel = document.getElementById('communitySpaceSelect');
@@ -4884,9 +5409,10 @@
           const cnt = communityPosts.filter(p => (p.space || 'general') === s.id).length;
           const isAct = activeCommunitySpace === s.id;
           const isFol = followedSpaces.has(s.id);
+          const sbImg = safeUrl(spaceBranding[s.id]?.avatar_url);
           return `<div class="space-pill-card ${isAct ? 'active' : ''}" role="button" tabindex="0" onclick="selectCommunitySpace('${s.id}')" onkeydown="if(event.key==='Enter') selectCommunitySpace('${s.id}')">
             <div class="space-card-top">
-              <span class="space-badge" style="background:${s.color};">${s.monogram}</span>
+              <span class="space-badge" style="background:${s.color}; overflow:hidden;">${sbImg ? `<img src="${escapeHtml(sbImg)}" alt="" />` : s.monogram}</span>
               <button type="button" class="btn ${isFol ? 'btn-soft' : 'btn-outline'} btn-xs" style="height:24px; padding:0 9px; font-size:11px;" onclick="toggleFollowSpace('${s.id}', event)">${isFol ? 'Following' : 'Follow'}</button>
             </div>
             <div><strong>${escapeHtml(s.name)}</strong><span class="meta">${s.members + (isFol ? 1 : 0)} members • ${cnt} ${cnt === 1 ? 'post' : 'posts'}</span></div>
@@ -4897,17 +5423,34 @@
         const sp = COMMUNITY_SPACES.find(s => s.id === activeCommunitySpace);
         if (sp) {
           const isFol = followedSpaces.has(sp.id);
-          banner.innerHTML = `<div class="space-banner" style="border-left-color:${sp.color};">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span class="space-badge" style="background:${sp.color}; width:40px; height:40px; border-radius:11px; font-size:13px;">${sp.monogram}</span>
-              <div>
-                <strong style="font-size:15px; display:block;">${escapeHtml(sp.name)}</strong>
-                <span style="font-size:12.5px; color:var(--text-muted);">${escapeHtml(sp.desc)} • Mod: ${escapeHtml(sp.mod)}</span>
-              </div>
+          const sBrand = spaceBranding[sp.id] || {};
+          const sAv = safeUrl(sBrand.avatar_url);
+          const sCov = safeUrl(sBrand.cover_url);
+          banner.innerHTML = `<div class="card" style="padding:0; overflow:hidden;">
+            <div class="group-hero-cover" style="height:98px; background:${sCov ? '#0c4124' : `linear-gradient(135deg, ${sp.color}, #1e824c)`};">
+              ${sCov ? `<img class="cover-img" src="${escapeHtml(sCov)}" alt="${escapeHtml(sp.name)} cover" />` : ''}
+              <span class="group-cover-pill">Topic Space</span>
+              <button type="button" class="cover-photo-btn" onclick="document.getElementById('spaceCoverEditInput').click()">Change Cover</button>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn ${isFol ? 'btn-soft' : 'btn-primary'} btn-xs" onclick="toggleFollowSpace('${sp.id}', event)">${isFol ? 'Following ✓' : 'Follow Space'}</button>
-              <button type="button" class="btn btn-outline btn-xs" onclick="activeCommunitySpace='all'; renderCommunity();">Show All</button>
+            <div style="padding:0 16px 14px;">
+              <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+                  <div class="emblem-edit-wrap" style="margin-top:-26px;">
+                    <span class="space-badge" style="background:${sp.color}; width:52px; height:52px; border-radius:14px; font-size:16px; border:3px solid var(--surface); box-shadow:var(--shadow-xs); overflow:hidden;">${sAv ? `<img src="${escapeHtml(sAv)}" alt="" />` : sp.monogram}</span>
+                    <button type="button" class="emblem-edit-btn" style="width:22px;height:22px;" onclick="document.getElementById('spaceAvatarEditInput').click()" aria-label="Change space photo">
+                      <svg class="icon icon-sm" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4z"/></svg>
+                    </button>
+                  </div>
+                  <div style="padding-bottom:2px;">
+                    <strong style="font-size:15.5px; display:block;">${escapeHtml(sp.name)}</strong>
+                    <span style="font-size:12.5px; color:var(--text-muted);">${escapeHtml(sp.desc)} • Mod: ${escapeHtml(sp.mod)}</span>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; padding-bottom:2px;">
+                  <button type="button" class="btn ${isFol ? 'btn-soft' : 'btn-primary'} btn-xs" onclick="toggleFollowSpace('${sp.id}', event)">${isFol ? 'Following ✓' : 'Follow Space'}</button>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="activeCommunitySpace='all'; renderCommunity();">Show All</button>
+                </div>
+              </div>
             </div>
           </div>`;
         } else {
@@ -5272,8 +5815,15 @@
       return p?.full_name || fallback || 'Member';
     }
     function resolvePeerAvatar(peer) {
-      if (peer.kind === 'community') return { html: 'CC', online: true };
-      if (peer.kind === 'group') return { html: getInitials(peer.name), online: true };
+      if (peer.kind === 'community') {
+        const cu = safeUrl(communityBranding?.avatar_url);
+        return { html: cu ? `<img src="${escapeHtml(cu)}" alt="" />` : 'CC', online: true };
+      }
+      if (peer.kind === 'group') {
+        const g = groupsData.find(x => x.id === peer.groupId || `group:${x.id}` === peer.id);
+        const gu = safeUrl(g?.avatar_url);
+        return { html: gu ? `<img src="${escapeHtml(gu)}" alt="" />` : getInitials(peer.name), online: true };
+      }
       const u = liveProfiles.find(x => x.id === peer.id);
       const url = safeUrl(u?.avatar_url);
       return { html: url ? `<img src="${escapeHtml(url)}" alt="" />` : getInitials(peer.name), online: isPeerOnline(peer.id) };
@@ -5428,6 +5978,11 @@
             if (res.error && /recipient_id/i.test(res.error.message || '')) supportsRecipientIdColumn = false;
             else data = res.data || [];
           }
+          if (!supportsRecipientIdColumn && activeInboxPeer.kind === 'dm') {
+            const qName = v => `"${String(v || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+            const res = await sb.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},recipient_name.eq.${qName(activeInboxPeer.name)}),and(sender_id.eq.${activeInboxPeer.id},recipient_name.eq.${qName(currentUser.name)})`).order('created_at', { ascending: true }).limit(80);
+            data = res.data || [];
+          }
           if (data.length) {
             t.messages = data;
             saveInboxThreadsLocal();
@@ -5562,8 +6117,9 @@
       const body = inboxReplyTo ? `↳ "${inboxReplyTo.slice(0, 48)}"\n${raw}` : raw;
       let mediaUrl = null, mediaType = inboxDraftMedia?.type || null, mediaName = inboxDraftMedia?.name || null;
       if (inboxDraftMedia?.file) {
-        if (isDemoMode || !sb) mediaUrl = URL.createObjectURL(inboxDraftMedia.file);
-        else {
+        if (isDemoMode || !sb) {
+          mediaUrl = mediaType === 'photo' ? await fileToPersistedImage(inboxDraftMedia.file, 720, 0.78) : URL.createObjectURL(inboxDraftMedia.file);
+        } else {
           const path = `${currentUser.id}/chat-${Date.now()}.${(mediaName.split('.').pop() || 'bin').toLowerCase()}`;
           const upErr = await uploadMediaWithRetry('leafsocial-media', path, inboxDraftMedia.file, buildStorageOpts(inboxDraftMedia.file));
           if (upErr) return showToast('Upload failed: ' + upErr.message, true);
@@ -5579,10 +6135,7 @@
         saveInboxThreadsLocal();
         renderInboxMessages(); renderInboxList();
         if (activeChatPeer.id === activeInboxPeer.id) renderChatList(t.messages);
-        if (isDemoMode && activeInboxPeer.kind === 'dm') {
-          setText('inboxTypingNote', `${activeInboxPeer.name} is typing...`);
-          setTimeout(() => setText('inboxTypingNote', ''), 1200);
-        }
+        scheduleDemoReply(activeInboxPeer, raw);
         return;
       }
       const { error } = await sb.from('messages').insert({
@@ -5682,19 +6235,26 @@
       const t = ensureInboxThread(activeChatPeer.id);
       if (isDemoMode || !sb) { renderChatList(t.messages); return; }
       let data = [];
-      if (activeChatPeer.id === 'community' || activeChatPeer.kind === 'group') {
-        data = (await sb.from('messages').select('*').eq('recipient_name', activeChatPeer.name).order('created_at', { ascending: true }).limit(60)).data || [];
-      } else if (supportsRecipientIdColumn) {
-        const res = await sb.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeChatPeer.id}),and(sender_id.eq.${activeChatPeer.id},recipient_id.eq.${currentUser.id})`).order('created_at', { ascending: true }).limit(60);
-        if (res.error && /recipient_id/i.test(res.error.message || '')) supportsRecipientIdColumn = false;
-        else data = res.data || [];
-      }
-      if (data.length) {
-        t.messages = data; saveInboxThreadsLocal();
-        const { data: rx } = await sb.from('message_reactions').select('message_id, user_id, emoji').in('message_id', data.map(m => m.id));
-        messageReactionsByMsg = {};
-        (rx || []).forEach(r => { (messageReactionsByMsg[r.message_id] ||= []).push({ user_id: r.user_id, emoji: r.emoji }); });
-      }
+      try {
+        if (activeChatPeer.id === 'community' || activeChatPeer.kind === 'group') {
+          data = (await sb.from('messages').select('*').eq('recipient_name', activeChatPeer.name).order('created_at', { ascending: true }).limit(80)).data || [];
+        } else if (supportsRecipientIdColumn) {
+          const res = await sb.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeChatPeer.id}),and(sender_id.eq.${activeChatPeer.id},recipient_id.eq.${currentUser.id})`).order('created_at', { ascending: true }).limit(80);
+          if (res.error && /recipient_id/i.test(res.error.message || '')) supportsRecipientIdColumn = false;
+          else data = res.data || [];
+        }
+        if (!supportsRecipientIdColumn && activeChatPeer.kind === 'dm') {
+          const qName = v => `"${String(v || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+          const res = await sb.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},recipient_name.eq.${qName(activeChatPeer.name)}),and(sender_id.eq.${activeChatPeer.id},recipient_name.eq.${qName(currentUser.name)})`).order('created_at', { ascending: true }).limit(80);
+          data = res.data || [];
+        }
+        if (data.length) {
+          t.messages = data; saveInboxThreadsLocal();
+          const { data: rx } = await sb.from('message_reactions').select('message_id, user_id, emoji').in('message_id', data.map(m => m.id));
+          messageReactionsByMsg = {};
+          (rx || []).forEach(r => { (messageReactionsByMsg[r.message_id] ||= []).push({ user_id: r.user_id, emoji: r.emoji }); });
+        }
+      } catch (_) {}
       renderChatList(data.length ? data : t.messages);
     }
     function renderChatList(rows) {
@@ -5740,6 +6300,37 @@
       saveInboxThreadsLocal(); renderChatList(t.messages); renderInboxList();
       if (activeInboxPeer.id === activeChatPeer.id) renderInboxMessages();
     }
+    function scheduleDemoReply(peer, sentText) {
+      if (!isDemoMode || !peer || peer.kind !== 'dm' || peer.id === currentUser?.id) return;
+      const peerId = peer.id, peerName = peer.name;
+      const first = (peerName || 'Friend').split(' ')[0];
+      const lower = String(sentText || '').toLowerCase();
+      const replyText = /hello|hi|hey|morning|evening/.test(lower)
+        ? `Hey ${(currentUser?.name || '').split(' ')[0] || 'there'}! Good to hear from you.`
+        : (/\?/.test(lower) ? `Good question — let me check on that and share details shortly.` : `Got it, thanks for the update!`);
+      const timerKey = 'typing:' + peerId;
+      setText('inboxTypingNote', activeInboxPeer.id === peerId ? `${peerName} is typing...` : '');
+      setText('chatTypingNote', activeChatPeer.id === peerId ? `${peerName} is typing...` : '');
+      clearTimeout(demoReplyTimers[timerKey]);
+      demoReplyTimers[timerKey] = setTimeout(() => {
+        if (!currentUser || !isDemoMode) return;
+        const thread = ensureInboxThread(peerId);
+        const replyMsg = { id: 'dm-r-' + Date.now(), sender_id: peerId, sender_name: peerName, body: replyText, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() };
+        thread.messages.push(replyMsg);
+        const viewingInInbox = document.getElementById('view-inbox')?.classList.contains('active') && activeInboxPeer.id === peerId;
+        const viewingInDock = document.getElementById('chatPopup')?.classList.contains('open') && activeChatPeer.id === peerId;
+        if (!viewingInInbox && !viewingInDock) {
+          thread.unread = (thread.unread || 0) + 1;
+          pushNotification(`New message from ${first}: "${replyText.slice(0, 42)}"`);
+          showToast(`New message from ${first}`);
+        }
+        saveInboxThreadsLocal();
+        if (activeInboxPeer.id === peerId) { setText('inboxTypingNote', ''); renderInboxMessages(); }
+        if (activeChatPeer.id === peerId) { setText('chatTypingNote', ''); renderChatList(thread.messages); }
+        renderInboxList();
+        updateUnreadBadge();
+      }, 1400);
+    }
     async function sendChat() {
       const inp = document.getElementById('chatInput');
       const raw = inp.value.trim();
@@ -5747,8 +6338,9 @@
       const body = chatReplyTo ? `↳ "${chatReplyTo.slice(0, 40)}"\n${raw}` : raw;
       let mediaUrl = null, mediaType = chatDraftMedia?.type || null, mediaName = chatDraftMedia?.name || null;
       if (chatDraftMedia?.file) {
-        if (isDemoMode || !sb) mediaUrl = URL.createObjectURL(chatDraftMedia.file);
-        else {
+        if (isDemoMode || !sb) {
+          mediaUrl = mediaType === 'photo' ? await fileToPersistedImage(chatDraftMedia.file, 720, 0.78) : URL.createObjectURL(chatDraftMedia.file);
+        } else {
           const path = `${currentUser.id}/chat-${Date.now()}.${(mediaName.split('.').pop() || 'bin').toLowerCase()}`;
           const upErr = await uploadMediaWithRetry('leafsocial-media', path, chatDraftMedia.file, buildStorageOpts(chatDraftMedia.file));
           if (upErr) return showToast('Upload failed: ' + upErr.message, true);
@@ -5761,10 +6353,7 @@
         t.messages.push({ id: 'dm-' + Date.now(), sender_id: currentUser.id, sender_name: currentUser.name, body, media_url: mediaUrl, media_type: mediaType, media_name: mediaName, created_at: new Date().toISOString(), delivered_at: new Date().toISOString() });
         saveInboxThreadsLocal(); renderChatList(t.messages); renderInboxList();
         if (activeInboxPeer.id === activeChatPeer.id) renderInboxMessages();
-        if (isDemoMode && activeChatPeer.id !== 'community' && activeChatPeer.kind !== 'group') {
-          setText('chatTypingNote', `${activeChatPeer.name} is typing...`);
-          setTimeout(() => { setText('chatTypingNote', ''); }, 1200);
-        }
+        scheduleDemoReply(activeChatPeer, raw);
         return;
       }
       const { error } = await sb.from('messages').insert({
