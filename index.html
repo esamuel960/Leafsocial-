@@ -3797,11 +3797,31 @@
   <div class="modal-backdrop" id="createStoryModal" onclick="if(event.target.id==='createStoryModal') closeModal('createStoryModal')">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head"><h2>Create Story (24h)</h2><button type="button" class="icon-btn" onclick="closeModal('createStoryModal')">&times;</button></div>
-      <form onsubmit="submitNewStory(event)" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="field"><label for="newStoryHeading">Headline</label><input class="input" id="newStoryHeading" placeholder="Share a highlight..." required /></div>
+      <form id="createStoryForm" onsubmit="submitNewStory(event)" style="display:flex; flex-direction:column; gap:10px;" novalidate>
+        <div class="field">
+          <span style="font-size:12.5px; font-weight:700; color:var(--text-secondary);">Choose Story Media</span>
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; margin-top:4px;">
+            <button type="button" class="btn btn-soft btn-xs" onclick="document.getElementById('newStoryPhotoInput').click()">Photo</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="document.getElementById('newStoryVideoInput').click()">Video</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="document.getElementById('newStoryAudioInput').click()">Audio</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('newStoryFile').click()">Any File</button>
+          </div>
+          <input type="file" id="newStoryPhotoInput" accept="image/*" hidden onchange="handleStoryFilePick(event, 'photo')" />
+          <input type="file" id="newStoryVideoInput" accept="video/*" hidden onchange="handleStoryFilePick(event, 'video')" />
+          <input type="file" id="newStoryAudioInput" accept="audio/*" hidden onchange="handleStoryFilePick(event, 'music')" />
+          <input type="file" id="newStoryFile" accept="*/*" hidden onchange="handleStoryFilePick(event, 'auto')" />
+        </div>
+        <div id="storyDraftPreviewBox" style="display:none; flex-direction:column; gap:6px; padding:9px; border-radius:10px; background:var(--surface-subtle); border:1px solid var(--border);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="storyDraftLabel" style="font-size:12px; font-weight:700; color:var(--accent-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Media ready</span>
+            <button type="button" class="btn btn-ghost btn-xs" onclick="clearStoryDraftMedia()">Remove</button>
+          </div>
+          <div id="storyDraftPreviewMedia" style="max-height:200px; overflow:hidden; border-radius:8px;"></div>
+        </div>
+        <div class="field"><label for="newStoryHeading">Headline <span style="font-weight:500; color:var(--text-muted);">(optional if media attached)</span></label><input class="input" id="newStoryHeading" placeholder="Share a highlight..." /></div>
         <div class="field"><label for="newStoryCaption">Caption</label><input class="input" id="newStoryCaption" placeholder="Short note..." /></div>
-        <div class="field"><label for="newStoryFile">Photo, Video, or Music / Audio (optional)</label><input class="input" style="padding:8px;" type="file" id="newStoryFile" accept="image/*,video/*,audio/*" /></div>
-        <button type="submit" class="btn btn-primary btn-block">Share Story</button>
+        <div id="storyUploadStatus" style="display:none; padding:9px 11px; border-radius:9px; font-size:12.5px; font-weight:600; line-height:1.4;"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="shareStoryBtn">Share Story</button>
       </form>
     </div>
   </div>
@@ -6563,11 +6583,13 @@
         const isVid = isVideoStory(s);
         const isAud = isAudioStory(s);
         const hasImgBg = Boolean(mUrl && !isVid && !isAud);
+        const hasVidBg = Boolean(mUrl && isVid);
         const pillText = isVid ? 'VIDEO' : (isAud ? 'AUDIO' : escapeHtml(formatStoryRemaining(s)));
         const av = safeUrl(s.avatar_url) ? `<img src="${escapeHtml(safeUrl(s.avatar_url))}" alt="${escapeHtml(s.author)}" />` : getInitials(s.author);
         const bgGrad = escapeHtml(s.bg || 'linear-gradient(155deg, #0c4124, #259659)');
-        return `<div class="story-tile ${hasImgBg ? 'has-media' : ''}" role="button" tabindex="0" style="background:${bgGrad};" onclick="openStory(${idx})" onkeydown="if(event.key==='Enter') openStory(${idx})">
+        return `<div class="story-tile ${hasImgBg || hasVidBg ? 'has-media' : ''}" role="button" tabindex="0" style="background:${bgGrad};" onclick="openStory(${idx})" onkeydown="if(event.key==='Enter') openStory(${idx})">
           ${hasImgBg ? `<img class="story-card-bg" src="${escapeHtml(mUrl)}" alt="" loading="lazy" decoding="async" />` : ''}
+          ${hasVidBg ? `<video class="story-card-bg" src="${escapeHtml(mUrl)}#t=0.1" muted playsinline preload="metadata"></video>` : ''}
           <div class="story-top-meta">
             <div class="story-avatar-ring ${viewedStoryIds.has(s.id) ? 'viewed' : ''}"><div class="avatar sm">${av}</div></div>
             <span class="${isVid || isAud ? 'story-vid-pill' : 'story-ttl-pill'}">${pillText}</span>
@@ -6581,36 +6603,156 @@
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateStoryScrollBtns);
       else updateStoryScrollBtns();
     }
+    let storyDraftFile = null;
+    let storyDraftPreviewUrl = null;
+    let storyDraftKind = 'image';
+
+    function setStoryUploadStatus(msg, kind = 'info') {
+      const box = document.getElementById('storyUploadStatus');
+      if (!box) return;
+      if (!msg) { box.style.display = 'none'; box.textContent = ''; return; }
+      box.style.display = 'block';
+      box.textContent = msg;
+      if (kind === 'error') {
+        box.style.background = 'var(--danger-soft)';
+        box.style.color = 'var(--danger)';
+        box.style.border = '1px solid var(--danger-border)';
+      } else if (kind === 'ok') {
+        box.style.background = 'var(--ok-soft)';
+        box.style.color = 'var(--ok)';
+        box.style.border = '1px solid rgba(22,101,52,0.25)';
+      } else {
+        box.style.background = 'var(--green-soft)';
+        box.style.color = 'var(--accent-text)';
+        box.style.border = '1px solid var(--border)';
+      }
+    }
+
+    function handleStoryFilePick(e, hint = 'auto') {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl = null; }
+      const skind = inferMediaKind({ type: file.type, name: file.name }, hint === 'auto' ? 'photo' : hint);
+      storyDraftKind = skind === 'video' ? 'video' : ((skind === 'music' || skind === 'voice') ? 'music' : 'image');
+      storyDraftFile = file;
+      storyDraftPreviewUrl = URL.createObjectURL(file);
+      const box = document.getElementById('storyDraftPreviewBox');
+      const media = document.getElementById('storyDraftPreviewMedia');
+      const ext = getFileExt(file.name).toUpperCase();
+      setText('storyDraftLabel', [storyDraftKind.toUpperCase(), ext, file.name, formatFileSize(file.size)].filter(Boolean).join(' • '));
+      const safeN = escapeHtml(file.name || 'story-media');
+      if (media) {
+        if (storyDraftKind === 'image') media.innerHTML = `<img src="${storyDraftPreviewUrl}" alt="${safeN}" style="width:100%; max-height:190px; object-fit:cover; display:block;" data-fb-name="${safeN}" data-fb-kind="photo" onerror="handleMediaLoadFallback(this)" />`;
+        else if (storyDraftKind === 'video') media.innerHTML = `<video src="${storyDraftPreviewUrl}" controls playsinline muted style="width:100%; max-height:190px; display:block; background:#000;" data-fb-name="${safeN}" data-fb-kind="video" onerror="handleMediaLoadFallback(this)"></video>`;
+        else media.innerHTML = `<audio src="${storyDraftPreviewUrl}" controls style="width:100%;" data-fb-name="${safeN}" data-fb-kind="audio" onerror="handleMediaLoadFallback(this)"></audio>`;
+      }
+      if (box) box.style.display = 'flex';
+      setStoryUploadStatus('', 'info');
+    }
+
+    function clearStoryDraftMedia() {
+      if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl = null; }
+      storyDraftFile = null;
+      storyDraftKind = 'image';
+      ['newStoryFile', 'newStoryPhotoInput', 'newStoryVideoInput', 'newStoryAudioInput'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      const box = document.getElementById('storyDraftPreviewBox');
+      const media = document.getElementById('storyDraftPreviewMedia');
+      if (media) media.innerHTML = '';
+      if (box) box.style.display = 'none';
+      setStoryUploadStatus('', 'info');
+    }
+
     async function submitNewStory(e) {
       e.preventDefault();
-      const heading = document.getElementById('newStoryHeading').value.trim();
-      const caption = document.getElementById('newStoryCaption').value.trim();
-      const file = document.getElementById('newStoryFile').files?.[0];
+      const headingEl = document.getElementById('newStoryHeading');
+      const captionEl = document.getElementById('newStoryCaption');
+      const btn = document.getElementById('shareStoryBtn');
+      const heading = (headingEl?.value || '').trim();
+      const caption = (captionEl?.value || '').trim();
+      const fallbackInputFile = document.getElementById('newStoryFile')?.files?.[0] || null;
+      const file = storyDraftFile || fallbackInputFile;
+
+      if (!heading && !caption && !file) {
+        setStoryUploadStatus('Add a headline, caption, or pick a photo, video, or audio file first.', 'error');
+        return showToast('Add text or media for your story.', true);
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = file ? 'Uploading story…' : 'Sharing…'; }
+      setStoryUploadStatus(file ? `Uploading ${file.name} (${formatFileSize(file.size) || 'media'})… please keep this window open.` : 'Sharing story…', 'info');
+
       let mediaUrl = null, mediaType = 'image';
-      if (file) {
-        const skind = inferMediaKind({ type: file.type, name: file.name }, 'photo');
-        mediaType = skind === 'video' ? 'video' : ((skind === 'music' || skind === 'voice') ? 'music' : 'image');
-        if (isDemoMode || !sb) {
-          mediaUrl = mediaType === 'image' ? await fileToPersistedImage(file, 960, 0.8) : URL.createObjectURL(file);
-        } else {
-          const uploadFile = mediaType === 'image' ? await optimizeImageForUpload(file, 1280, 0.82) : file;
-          const path = `${currentUser.id}/story-${Date.now()}.${(getFileExt(uploadFile?.name, file.name) || (mediaType === 'video' ? 'mp4' : (mediaType === 'music' ? 'mp3' : 'jpg')))}`;
-          const upErr = await uploadMediaWithRetry('leafsocial-media', path, uploadFile, buildStorageOpts(uploadFile));
-          if (upErr) return showToast(upErr.message, true);
-          mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+      try {
+        if (file) {
+          const skind = inferMediaKind({ type: file.type, name: file.name }, storyDraftKind || 'photo');
+          mediaType = skind === 'video' ? 'video' : ((skind === 'music' || skind === 'voice') ? 'music' : 'image');
+          if (isDemoMode || !sb) {
+            mediaUrl = mediaType === 'image' ? await fileToPersistedImage(file, 960, 0.8) : URL.createObjectURL(file);
+          } else {
+            if (navigator.onLine === false) throw new Error('You appear to be offline.');
+            const uploadFile = mediaType === 'image' ? await optimizeImageForUpload(file, 1280, 0.82) : file;
+            if ((uploadFile?.size || 0) > 50 * 1024 * 1024) {
+              throw new Error(`File is ${formatFileSize(uploadFile.size)}. Supabase free storage caps uploads at 50 MB — trim or compress the video first.`);
+            }
+            const ext = getFileExt(uploadFile?.name, file.name) || (mediaType === 'video' ? 'mp4' : (mediaType === 'music' ? 'mp3' : 'jpg'));
+            const path = `${currentUser.id}/story-${Date.now()}.${ext}`;
+            const upErr = await uploadMediaWithRetry('leafsocial-media', path, uploadFile, buildStorageOpts(uploadFile));
+            if (upErr) throw new Error(upErr.message || 'Storage upload failed.');
+            mediaUrl = sb.storage.from('leafsocial-media').getPublicUrl(path).data.publicUrl;
+          }
         }
+        const createdAt = new Date().toISOString();
+        const expiresAt = new Date(Date.now() + STORY_TTL_MS).toISOString();
+        const safeHeading = heading || (file ? '' : 'Status update');
+        if (!isDemoMode && sb) {
+          setStoryUploadStatus('Saving story to feed…', 'info');
+          const { error } = await sb.from('stories').insert({
+            user_id: currentUser.id,
+            author_id: currentUser.id,
+            author_name: currentUser.name,
+            heading: safeHeading,
+            caption,
+            media_url: mediaUrl,
+            media_type: mediaType,
+            image_url: mediaUrl,
+            expires_at: expiresAt
+          });
+          if (error) {
+            // If DB constraint rejects media_type='music', surface clearly AND keep local preview
+            throw new Error(error.message || 'Could not save story row.');
+          }
+          await loadProfilesAndStories();
+        } else {
+          storiesData.unshift({
+            id: 'st-' + Date.now(),
+            author_id: currentUser.id,
+            author: currentUser.name,
+            initials: getInitials(currentUser.name),
+            avatar_url: currentUser.avatar_url || null,
+            heading: safeHeading,
+            caption,
+            media_url: mediaUrl,
+            media_type: mediaType,
+            created_at: createdAt,
+            expires_at: expiresAt,
+            bg: COVER_THEMES[Math.floor(Math.random() * COVER_THEMES.length)]
+          });
+          saveStoriesLocal();
+        }
+        clearStoryDraftMedia();
+        if (e.target?.reset) e.target.reset();
+        closeModal('createStoryModal');
+        renderStoriesRow();
+        showToast('Story shared — auto-expires in 24h.');
+      } catch (err) {
+        const msg = err?.message || 'Story upload failed. Check your connection and try a smaller file.';
+        setStoryUploadStatus(`Upload failed: ${msg}`, 'error');
+        showToast(`Story upload failed: ${msg}`, true);
+        console.error('[Story] upload error:', err);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Share Story'; }
       }
-      const createdAt = new Date().toISOString();
-      const expiresAt = new Date(Date.now() + STORY_TTL_MS).toISOString();
-      if (!isDemoMode && sb) {
-        const { error } = await sb.from('stories').insert({ user_id: currentUser.id, author_id: currentUser.id, author_name: currentUser.name, heading, caption, media_url: mediaUrl, media_type: mediaType, image_url: mediaUrl, expires_at: expiresAt });
-        if (error) return showToast(error.message, true);
-        await loadProfilesAndStories();
-      } else {
-        storiesData.unshift({ id: 'st-' + Date.now(), author_id: currentUser.id, author: currentUser.name, initials: getInitials(currentUser.name), avatar_url: currentUser.avatar_url || null, heading, caption, media_url: mediaUrl, media_type: mediaType, created_at: createdAt, expires_at: expiresAt, bg: COVER_THEMES[Math.floor(Math.random() * COVER_THEMES.length)] });
-        saveStoriesLocal();
-      }
-      closeModal('createStoryModal'); e.target.reset(); renderStoriesRow(); showToast('Story shared — auto-expires in 24h.');
     }
     function openStory(idx) {
       storiesData = storiesData.filter(s => !isStoryExpired(s));
