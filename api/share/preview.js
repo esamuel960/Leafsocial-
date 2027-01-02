@@ -1,7 +1,7 @@
 'use strict';
 
 const SITE_ORIGIN = process.env.SITE_ORIGIN || 'https://leafsocial-lilac.vercel.app';
-const BANNER_URL = `${SITE_ORIGIN}/og-invite-v2.jpg`;
+const BANNER_URL = `${SITE_ORIGIN}/og-invite-v3.jpg`;
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://hgqcflcebwulalpatdxk.supabase.co';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8';
 
@@ -76,7 +76,7 @@ module.exports = async function handler(req, res) {
       ? `${ref} invited you to LeafSocial — Join Free Today`
       : "You're Invited to LeafSocial — Connect, Share & Create";
     const description =
-      'Real-time chats, 24h stories, local Marketplace, music & video Studio, and a fast 98 KB Android & iOS app. Join free in seconds!';
+      'Real-time chats, 24h stories, local Marketplace, and music & video Studio. Join free in seconds!';
     const jsonLd = JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
