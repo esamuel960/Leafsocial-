@@ -2548,6 +2548,7 @@
           <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); switchView('feed'); document.getElementById('postInput')?.focus();"><span class="fb-ic-sm emerald">+</span> Post</button>
           <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); openModal('createStoryModal');"><span class="fb-ic-sm teal">✦</span> Story</button>
           <a href="./studio.html" class="dropdown-item" style="text-decoration:none; color:inherit;" onclick="closeAllDropdowns();"><span class="fb-ic-sm emerald"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span> All-in-One Studio</a>
+          <a href="./choir-invite.html" class="dropdown-item" style="text-decoration:none; color:inherit;" onclick="closeAllDropdowns();"><span class="fb-ic-sm amber"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span> Choir Invite (WhatsApp)</a>
           <a href="./profile-studio.html" class="dropdown-item" style="text-decoration:none; color:inherit;" onclick="closeAllDropdowns();"><span class="fb-ic-sm teal"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span> Profile Photo &amp; Cover Tool</a>
           <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); switchView('studio');"><span class="fb-ic-sm rose">✎</span> Article</button>
           <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); switchView('groups'); openModal('createGroupModal');"><span class="fb-ic-sm blue">◈</span> Group</button>
@@ -2650,6 +2651,9 @@
             </button>
             <a href="./studio.html" class="side-link" style="text-decoration:none; color:inherit;">
               <span><span class="fb-ic-sm emerald"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span> Music &amp; Video Studio</span>
+            </a>
+            <a href="./choir-invite.html" class="side-link" style="text-decoration:none; color:inherit;">
+              <span><span class="fb-ic-sm amber"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span> Choir Invite</span>
             </a>
             <a href="./profile-studio.html" class="side-link" style="text-decoration:none; color:inherit;">
               <span><span class="fb-ic-sm teal"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span> Profile Photo &amp; Cover</span>
@@ -3007,7 +3011,10 @@
                   <h2>Groups</h2>
                   <p>Topic-focused communities across engineering, ops, and trades.</p>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="openCreateGroupModal()">+ New Group</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <a href="./choir-invite.html" class="btn btn-soft btn-sm" style="text-decoration:none;">Choir Invite</a>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openCreateGroupModal()">+ New Group</button>
+                </div>
               </div>
               <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
                 <div class="pill-tabs" id="groupFilterTabs">
@@ -3568,6 +3575,10 @@
             <a href="./studio.html" class="menu-tile" style="text-decoration:none; color:inherit;">
               <span class="fb-ic emerald"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
               <strong>All-in-One Studio</strong><span>SATB, Duet, Video &amp; Skits</span>
+            </a>
+            <a href="./choir-invite.html" class="menu-tile" style="text-decoration:none; color:inherit;">
+              <span class="fb-ic amber"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+              <strong>Choir Invite</strong><span>WhatsApp banner &amp; studio</span>
             </a>
             <a href="./profile-studio.html" class="menu-tile" style="text-decoration:none; color:inherit;">
               <span class="fb-ic teal"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
@@ -4761,7 +4772,7 @@
       try {
         const curParams = new URLSearchParams(window.location.search || '');
         const pendingLink = {};
-        ['post', 'profile', 'openProfile', 'ref', 'utm_source', 'src', 'source'].forEach(k => {
+        ['post', 'profile', 'openProfile', 'view', 'group', 'joinGroup', 'choir', 'part', 'ref', 'utm_source', 'src', 'source'].forEach(k => {
           const v = curParams.get(k);
           if (v) pendingLink[k] = v;
         });
@@ -8368,6 +8379,12 @@
         members: 41, joined: false, owner_id: 'demo-ada',
         desc: 'Meetups, coffee stops, and local neighborhood updates across Lagos.',
         rules: ['Confirm meetup times and safe parking locations.', 'Welcome first-time walkers!']
+      },
+      {
+        id: 'g-choir', name: 'LeafSocial Choir Group', category: 'Community', privacy: 'Public', coverTheme: 0,
+        members: 96, joined: false, owner_id: 'demo-user',
+        desc: 'Official WhatsApp Choir Group hub — rehearse Soprano, Alto, Tenor & Bass harmonies, share voice notes, run duets & challenges, and create skits with sound FX in our free Musical & Skit Studio.',
+        rules: ['Share your voice part (Soprano, Alto, Tenor, Bass, Instrumentalist, or Skit Crew) when introducing yourself.', 'Use the 4-Part Musical Studio & Skit Studio for rehearsal mixes and drama skits.', 'Keep rehearsals encouraging, constructive, and on schedule.']
       }
     ];
     function normalizeGroup(g) {
@@ -8381,7 +8398,11 @@
     }
     function loadGroupsLocal() {
       const saved = readJson(userKey('leafsocial-groups'), null);
-      const base = Array.isArray(saved) && saved.length ? saved : DEFAULT_GROUPS;
+      const base = Array.isArray(saved) && saved.length ? [...saved] : [...DEFAULT_GROUPS];
+      const choirDefault = DEFAULT_GROUPS.find(g => g.id === 'g-choir');
+      if (choirDefault && !base.some(g => g && g.id === 'g-choir')) {
+        base.push(choirDefault);
+      }
       return base.map(normalizeGroup);
     }
     function saveGroupsLocal() { writeJson(userKey('leafsocial-groups'), groupsData); }
@@ -10357,13 +10378,28 @@
         return {
           openProf: dp.get('openProfile') || dp.get('profile') || pending.openProfile || pending.profile || '',
           postId: dp.get('post') || pending.post || '',
-          reqView: dp.get('view') || ''
+          reqView: dp.get('view') || pending.view || '',
+          groupId: dp.get('joinGroup') || dp.get('group') || pending.joinGroup || pending.group || '',
+          shouldJoinGroup: Boolean(dp.get('joinGroup') || pending.joinGroup)
         };
       };
       const applyDeepLink = () => {
         try {
-          const { openProf, postId, reqView } = getMergedLinkParams();
+          const { openProf, postId, reqView, groupId, shouldJoinGroup } = getMergedLinkParams();
           if (reqView === 'profile') switchView('profile');
+          if (reqView === 'groups' || groupId) {
+            switchView('groups');
+            if (groupId) {
+              const targetGroup = Array.isArray(groupsData) ? groupsData.find(g => g.id === groupId) : null;
+              if (targetGroup && shouldJoinGroup && !targetGroup.joined) {
+                targetGroup.joined = true;
+                targetGroup.members = (Number(targetGroup.members) || 0) + 1;
+                saveGroupsLocal();
+                if (typeof showToast === 'function') showToast(`Joined ${targetGroup.name}!`);
+              }
+              if (targetGroup) openGroupProfile(groupId);
+            }
+          }
           if (openProf) openUserProfile(openProf);
           if (postId) {
             switchView('feed');
