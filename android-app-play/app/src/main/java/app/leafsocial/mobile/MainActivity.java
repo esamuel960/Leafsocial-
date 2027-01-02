@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = "https://leafsocial-lilac.vercel.app/?source=android-app";
     private static final String PRIMARY_HOST = "leafsocial-lilac.vercel.app";
     private static final String SUPABASE_HOST = "hgqcflcebwulalpatdxk.supabase.co";
-    private static final String APP_UA_SUFFIX = " LeafSocialApp/1.0.1";
+    private static final String APP_UA_SUFFIX = " LeafSocialApp/1.0.2";
 
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_MEDIA_PERMS = 1002;
@@ -113,11 +113,8 @@ public class MainActivity extends Activity {
         } else {
             String target = (launchUrl != null && !launchUrl.isEmpty()) ? launchUrl : HOME_URL;
             lastUrl = target;
-            if (isOnline()) {
-                webView.loadUrl(target);
-            } else {
-                showOfflineOverlay(true);
-            }
+            webView.getSettings().setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+            webView.loadUrl(target);
         }
     }
 
@@ -261,6 +258,7 @@ public class MainActivity extends Activity {
         retryBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                webView.getSettings().setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
                 showOfflineOverlay(false);
                 webView.loadUrl(lastUrl != null ? lastUrl : HOME_URL);
             }
@@ -284,6 +282,7 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 lastUrl = HOME_URL;
+                webView.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
                 showOfflineOverlay(false);
                 webView.loadUrl(HOME_URL);
             }
