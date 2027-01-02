@@ -1,0 +1,75 @@
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file("keystore.properties")
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+def resolveSigningProp = { String propKey, String envKey ->
+    def envVal = System.getenv(envKey)
+    if (envVal != null && !envVal.isEmpty()) return envVal
+    return keystoreProps.getProperty(propKey)
+}
+
+def playStoreFile = resolveSigningProp("storeFile", "PLAY_KEYSTORE_PATH")
+def playStorePass = resolveSigningProp("storePassword", "PLAY_KEYSTORE_PASS")
+def playKeyAlias  = resolveSigningProp("keyAlias", "PLAY_KEY_ALIAS")
+def playKeyPass   = resolveSigningProp("keyPassword", "PLAY_KEY_PASS")
+def hasReleaseSigning = playStoreFile && file(playStoreFile).exists() && playStorePass && playKeyAlias && playKeyPass
+
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.leafsocial.mobile'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "app.leafsocial.mobile"
+        minSdk 23
+        targetSdk 36
+        versionCode 2
+        versionName "1.0.1"
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(playStoreFile)
+                storePassword playStorePass
+                keyAlias playKeyAlias
+                keyPassword playKeyPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    bundle {
+        language { enableSplit = true }
+        density  { enableSplit = true }
+        abi      { enableSplit = true }
+    }
+}
+
+dependencies {
+    // Zero third-party dependencies — ultra-light, fast, Play-friendly build
+}

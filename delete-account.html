@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Delete Account &amp; Data — LeafSocial</title>
+  <meta name="description" content="Permanently delete your LeafSocial account, posts, profile details, listings, and associated personal data." />
+  <meta name="theme-color" content="#0c4124" />
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg: #f0f5f2; --surface: #fff; --subtle: #f5f9f6; --border: #d5e2da;
+      --text: #0e1e15; --text-2: #2f4538; --muted: #566c5f;
+      --brand-900: #0c4124; --brand-soft: #e6f4ec; --brand-text: #0d5230;
+      --danger: #b91c1c; --danger-soft: #fef2f2; --danger-border: #fecaca;
+      --ok-soft: #dcfce7; --ok-text: #166534;
+    }
+    [data-theme="dark"] {
+      --bg: #0b120e; --surface: #131e18; --subtle: #18251e; --border: #25382d;
+      --text: #ebf4ee; --text-2: #c5d6cb; --muted: #8ea597;
+      --brand-900: #1b7e4a; --brand-soft: #173224; --brand-text: #6ee7a8;
+      --danger: #f87171; --danger-soft: #2e1517; --danger-border: #5a2326;
+      --ok-soft: #143222; --ok-text: #6ee7a8;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.55; overflow-x: clip; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-in { max-width: 780px; margin: 0 auto; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); }
+    .brand strong { font-size: 15px; font-weight: 800; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 26px 16px 64px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px 22px; box-shadow: 0 10px 28px -18px rgba(10,42,24,.18); }
+    .card.danger-card { border-color: var(--danger-border); }
+    h1 { font-size: clamp(23px, 4vw, 30px); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 6px; }
+    h2 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    p, li { font-size: 14px; color: var(--text-2); }
+    ul { margin: 8px 0 10px 20px; }
+    li { margin-bottom: 5px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin: 12px 0; }
+    label { font-size: 13px; font-weight: 700; }
+    input, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 14px; }
+    .check { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: var(--text-2); margin: 12px 0; cursor: pointer; }
+    .check input { width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; accent-color: var(--danger); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+    .btn-sm { min-height: 34px; padding: 0 12px; font-size: 12.5px; }
+    .btn-primary { background: var(--brand-900); border-color: transparent; color: #fff; }
+    .btn-danger { background: var(--danger); border-color: transparent; color: #fff; }
+    .btn-outline-danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .status { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+    .status.ok { display: block; background: var(--ok-soft); color: var(--ok-text); }
+    .status.err { display: block; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .session-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-text); font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .foot { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 4px; }
+    .foot a { color: var(--brand-text); font-weight: 700; text-decoration: none; }
+    @media (max-width: 560px) { .card { padding: 18px 16px; } .btn-row .btn { width: 100%; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="./index.html"><img src="/assets/icons/icon-192.png" alt="LeafSocial" /><strong>LeafSocial</strong></a>
+      <a href="./index.html" class="btn btn-sm btn-primary">Back to App</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>Delete Your LeafSocial Account &amp; Data</h1>
+      <p class="muted">Permanent account and data deletion request page for LeafSocial (web, Android APK / Google Play app <code>app.leafsocial.mobile</code>, and Apple iOS).</p>
+      <ul>
+        <li><strong>What is deleted immediately when signed in:</strong> Your profile row, posts, comments, reactions, stories, Marketplace listings, push notification subscriptions, and local browser/app cache (drafts, saved items, preferences).</li>
+        <li><strong>What is removed by our team within 7–30 days:</strong> Your authentication record in Supabase Auth (email/password login), uploaded media files, and temporary backups.</li>
+        <li><strong>What may be retained if required by law:</strong> Completed payment verification receipts or abuse/moderation logs needed strictly for fraud prevention or legal compliance.</li>
+      </ul>
+    </section>
+
+    <section class="card danger-card" id="signedInCard" style="display:none;">
+      <span class="session-pill" id="sessionLabel">Signed in</span>
+      <h2>Option 1: Erase My Data &amp; Sign Out Now</h2>
+      <p>Deletes your profile &amp; content rows owned by your account in Supabase, clears all LeafSocial data cached on this device, signs you out, and opens a final login-removal confirmation email to <strong>puffd@live.com</strong>.</p>
+      <label class="check">
+        <input type="checkbox" id="confirmEraseChk" />
+        <span>I understand that deleting my LeafSocial account and content is <strong>permanent and cannot be undone</strong>.</span>
+      </label>
+      <div class="btn-row">
+        <button type="button" class="btn btn-outline-danger" onclick="clearLocalOnly()">Clear Device Cache Only</button>
+        <button type="button" class="btn btn-danger" id="eraseBtn" onclick="eraseSignedInAccount()">Delete My Data &amp; Account</button>
+      </div>
+      <div class="status" id="eraseStatus" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>Request Permanent Account Deletion by Email</h2>
+      <p class="muted">Use this form if you are signed out, uninstalled the app, or want to confirm complete removal of your Supabase Auth login. Requests go directly to <strong>puffd@live.com</strong> and are processed within <strong>7–30 days</strong>.</p>
+      <div class="field">
+        <label for="delEmail">Account Email or Phone Number</label>
+        <input type="text" id="delEmail" placeholder="you@example.com or +234..." autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="delReason">Reason (optional)</label>
+        <textarea id="delReason" rows="2" placeholder="Optional feedback..."></textarea>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="confirmReqChk" />
+        <span>I confirm I own this LeafSocial account and want it permanently deleted.</span>
+      </label>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="submitEmailDeletion()">Submit Deletion Request</button>
+        <a href="./privacy.html" class="btn">Read Privacy Policy</a>
+      </div>
+      <div class="status" id="reqStatus" role="status"></div>
+    </section>
+
+    <footer class="foot">
+      <span>&copy; 2027 LeafSocial • Safety contact: <a href="mailto:puffd@live.com">puffd@live.com</a></span>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="./privacy.html">Privacy</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./download.html">Download App</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://hgqcflcebwulalpatdxk.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhncWNmbGNlYnd1bGFscGF0ZHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1Mzk5NjgsImV4cCI6MjExMTExNTk2OH0.irlsfi5a7FwWUTlqYg4zfdODsR1EJ997Wftwi8aJdM8';
+    try { document.documentElement.setAttribute('data-theme', localStorage.getItem('leafsocial-theme') || 'light'); } catch (_) {}
+
+    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let activeUser = null;
+
+    function setStatus(id, kind, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'status ' + kind;
+      el.textContent = msg;
+    }
+
+    function wipeLeafSocialLocalStorage() {
+      try {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('leafsocial') || k.startsWith('ls_'))) keys.push(k);
+        }
+        keys.forEach((k) => localStorage.removeItem(k));
+        sessionStorage.clear();
+      } catch (_) {}
+    }
+
+    function clearLocalOnly() {
+      wipeLeafSocialLocalStorage();
+      setStatus('eraseStatus', 'ok', 'Local device cache cleared. Your cloud account was not deleted.');
+    }
+
+    async function loadSession() {
+      if (!sb) return;
+      try {
+        const { data } = await sb.auth.getUser();
+        if (data?.user) {
+          activeUser = data.user;
+          document.getElementById('signedInCard').style.display = 'block';
+          document.getElementById('sessionLabel').textContent = 'Signed in as ' + (activeUser.email || activeUser.id);
+          document.getElementById('delEmail').value = activeUser.email || '';
+        }
+      } catch (_) {}
+    }
+
+    async function eraseSignedInAccount() {
+      if (!activeUser) return setStatus('eraseStatus', 'err', 'No active session found. Use the email form below.');
+      if (!document.getElementById('confirmEraseChk').checked) {
+        return setStatus('eraseStatus', 'err', 'Please check the confirmation box first.');
+      }
+      const btn = document.getElementById('eraseBtn');
+      btn.disabled = true;
+      btn.textContent = 'Deleting data…';
+      const uid = activeUser.id;
+      const email = activeUser.email || uid;
+
+      // Best-effort cleanup of user-owned rows under RLS
+      const ops = [
+        sb.from('post_reactions').delete().eq('user_id', uid),
+        sb.from('post_comments').delete().eq('author_id', uid),
+        sb.from('posts').delete().eq('author_id', uid),
+        sb.from('stories').delete().eq('author_id', uid),
+        sb.from('marketplace_listings').delete().eq('seller_id', String(uid)),
+        sb.from('push_subscriptions').delete().eq('user_id', uid),
+        sb.from('profiles').delete().eq('id', uid)
+      ];
+      await Promise.allSettled(ops);
+      wipeLeafSocialLocalStorage();
+      try { await sb.auth.signOut(); } catch (_) {}
+
+      const subject = encodeURIComponent('LeafSocial Permanent Auth Deletion — ' + email);
+      const body = encodeURIComponent(
+        `Please permanently delete my LeafSocial Supabase Auth login and any remaining stored media/backups.\n\nAccount email: ${email}\nUser ID: ${uid}\nRequested at: ${new Date().toISOString()}\n\nI have already cleared my app profile/content data.`
+      );
+      setStatus('eraseStatus', 'ok', 'Your app data and local cache were cleared and you have been signed out. Send the pre-filled email to puffd@live.com to finalize removing your login record.');
+      btn.textContent = 'Deleted & Signed Out';
+      window.location.href = `mailto:puffd@live.com?subject=${subject}&body=${body}`;
+    }
+
+    function submitEmailDeletion() {
+      const email = document.getElementById('delEmail').value.trim();
+      const reason = document.getElementById('delReason').value.trim();
+      if (!email) return setStatus('reqStatus', 'err', 'Enter your LeafSocial account email or phone number.');
+      if (!document.getElementById('confirmReqChk').checked) {
+        return setStatus('reqStatus', 'err', 'Please check the ownership confirmation box.');
+      }
+      const subject = encodeURIComponent('LeafSocial Account Deletion Request — ' + email);
+      const body = encodeURIComponent(
+        `Hello LeafSocial Team,\n\nPlease permanently delete my LeafSocial account and associated personal data.\n\nAccount email/phone: ${email}\n${reason ? 'Reason: ' + reason + '\n' : ''}Requested at: ${new Date().toISOString()}\n\nThank you.`
+      );
+      setStatus('reqStatus', 'ok', 'Opening your email app to send the deletion request to puffd@live.com. Requests are completed within 7–30 days.');
+      window.location.href = `mailto:puffd@live.com?subject=${subject}&body=${body}`;
+    }
+
+    loadSession();
+  </script>
+</body>
+</html>
