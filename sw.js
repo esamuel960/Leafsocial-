@@ -1,9 +1,10 @@
 /* LeafSocial Service Worker — Lightweight App Shell + Web Push Handler */
-const CACHE_NAME = 'leafsocial-shell-v1';
+const CACHE_NAME = 'leafsocial-shell-v2';
 const STATIC_ASSETS = [
   '/manifest.webmanifest',
   '/assets/icons/icon-192.png',
-  '/assets/icons/icon-512.png'
+  '/assets/icons/icon-512.png',
+  '/assets/icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -27,8 +28,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   let url;
   try { url = new URL(req.url); } catch (_) { return; }
-  // Never intercept cross-origin Supabase/API calls or /api/ routes
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  // Never intercept cross-origin Supabase/API calls, /api/ routes, or binary /downloads/
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/downloads/')) return;
 
   // Cache-first for static brand icons & preset artworks
   if (url.pathname.startsWith('/assets/icons/') || url.pathname.startsWith('/assets/avatars/') || url.pathname.startsWith('/assets/covers/') || url.pathname === '/manifest.webmanifest') {
