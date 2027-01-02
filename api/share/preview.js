@@ -20,7 +20,7 @@ function safeImageUrl(u) {
   if (/^https:\/\//i.test(s)) return s;
   if (/^\/assets\//i.test(s)) return `${SITE_ORIGIN}${s}`;
   if (/^assets\//i.test(s)) return `${SITE_ORIGIN}/${s}`;
-  return `${SITE_ORIGIN}/og-invite.jpg`;
+  return `${SITE_ORIGIN}/og-invite-v2.jpg`;
 }
 
 async function sbFetch(path) {
@@ -53,7 +53,7 @@ module.exports = async function handler(req, res) {
 
   let title = 'LeafSocial — Connect, Marketplace & Create';
   let description = 'Join LeafSocial for communities, 24h stories, local marketplace, live messaging, and creator tools.';
-  let image = `${SITE_ORIGIN}/og-invite.jpg`;
+  let image = `${SITE_ORIGIN}/og-invite-v2.jpg`;
   const targetUrl = safeId
     ? `${SITE_ORIGIN}/?${type}=${encodeURIComponent(safeId)}`
     : `${SITE_ORIGIN}/`;
